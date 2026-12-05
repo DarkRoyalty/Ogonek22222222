@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.vknofeelings.app"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "com.vknofeelings.app"
         minSdk = 26
@@ -14,7 +15,21 @@ android {
         versionCode = 3
         versionName = "0.3.0"
     }
-    buildFeatures { compose = true }
+
+    buildFeatures {
+        compose = true
+    }
+
+    // --- ДОБАВЛЕННЫЕ НАСТРОЙКИ JAVA И KOTLIN ---
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    // ------------------------------------------
 }
 
 dependencies {
