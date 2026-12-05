@@ -109,8 +109,8 @@ private fun NoFeelingsApp(prefs: AppPreferences) {
                     if (draft.isNotBlank()) { messages.add(draft.trim()); draft="" }
                 }, fg, muted, surface, Modifier.padding(padding))
                 subpage == "Оформление" -> SettingsDetail("Оформление", fg, muted, surface) {
-                    SettingToggle("Тёмная тема", "Графитовый фон и фиолетовый акцент", dark) { dark=it; prefs.darkTheme=it }
-                    SettingToggle("Компактный интерфейс", "Уменьшить отступы", compact) { compact=it; prefs.compactMode=it }
+                    SettingToggle("Тёмная тема", "Графитовый фон и фиолетовый акцент", dark, { dark=it; prefs.darkTheme=it }, surface, fg, muted)
+                    SettingToggle("Компактный интерфейс", "Уменьшить отступы", compact, { compact=it; prefs.compactMode=it }, surface, fg, muted)
                 }
                 subpage == "Приватность" -> SettingsDetail("Приватность", fg, muted, surface) {
                     InfoCard("Автономный режим", "Без авторизации приложение не получает данные VK и не меняет настройки аккаунта.", surface, fg, muted)
@@ -119,7 +119,7 @@ private fun NoFeelingsApp(prefs: AppPreferences) {
                 }
                 subpage == "Поиск" -> SearchScreen(query, {query=it}, posts, chats, fg, muted, surface, Modifier.padding(padding))
                 subpage == "Избранное" -> FeedList(posts.filter { it.saved }, posts, {id -> togglePost(posts,id,true)}, {id -> togglePost(posts,id,false)}, fg, muted, surface, Modifier.padding(padding))
-                subpage == "Редактировать профиль" -> SettingsDetail("Профиль") {
+                subpage == "Редактировать профиль" -> SettingsDetail("Профиль", fg, muted, surface) {
                     OutlinedTextField(profileName, {profileName=it}, label={Text("Имя")}, singleLine=true)
                     OutlinedTextField(status, {status=it}, label={Text("Статус")})
                     Text("Изменения локальные и не отправляются в VK.", color=muted, fontSize=12.sp)
@@ -179,7 +179,7 @@ private fun togglePost(posts: SnapshotStateList<Post>, id: Int, like: Boolean) {
     Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=surface)) { Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) { Avatar(p.author.take(1),38); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)){Text(p.author,color=fg,fontWeight=FontWeight.Bold);Text("${p.handle} · ${p.time}",color=muted,fontSize=11.sp)}; IconButton(onClick=onSave){Icon(if(p.saved)Icons.Default.Bookmark else Icons.Default.BookmarkBorder,null,tint=if(p.saved)Violet else muted)} }
         Text(p.text,color=fg,fontSize=14.sp,lineHeight=21.sp)
-        Row(verticalAlignment=Alignment.CenterVertically) { TextButton(onClick=onLike){Icon(if(p.liked)Icons.Default.Favorite else Icons.Default.FavoriteBorder,null,tint=if(p.liked)Color(0xFFFF6B88) else muted); Spacer(Modifier.width(5.dp)); Text(p.likes.toString(),color=muted)}; TextButton(onClick={}){Icon(Icons.Default.ModeCommentOutline,null,tint=muted);Spacer(Modifier.width(5.dp));Text(p.comments.toString(),color=muted)}; Spacer(Modifier.weight(1f)); Text("Локально",color=muted,fontSize=10.sp) }
+        Row(verticalAlignment=Alignment.CenterVertically) { TextButton(onClick=onLike){Icon(if(p.liked)Icons.Default.Favorite else Icons.Default.FavoriteBorder,null,tint=if(p.liked)Color(0xFFFF6B88) else muted); Spacer(Modifier.width(5.dp)); Text(p.likes.toString(),color=muted)}; TextButton(onClick={}){Icon(Icons.Default.ChatBubbleOutline,null,tint=muted);Spacer(Modifier.width(5.dp));Text(p.comments.toString(),color=muted)}; Spacer(Modifier.weight(1f)); Text("Локально",color=muted,fontSize=10.sp) }
     } }
 }
 @Composable private fun MessagesList(chats:SnapshotStateList<Chat>,previews:Boolean,fg:Color,muted:Color,surface:Color,onOpen:(Chat)->Unit,modifier:Modifier=Modifier) {
