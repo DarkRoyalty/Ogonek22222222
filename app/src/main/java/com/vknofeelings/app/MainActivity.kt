@@ -3,12 +3,15 @@ package com.vknofeelings.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import kotlinx.coroutines.launch
 import com.vknofeelings.app.data.ClientSection
 import com.vknofeelings.app.data.DemoNoFeelingsRepository
 import com.vknofeelings.app.ui.*
@@ -100,7 +103,7 @@ private fun NoFeelingsRoot() {
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
+        Box(Modifier.padding(padding)) {
             if (extraPage != null) {
                 PlaceholderScreen(extraPage!!)
             } else {
