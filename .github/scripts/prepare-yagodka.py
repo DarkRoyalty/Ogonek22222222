@@ -4869,49 +4869,31 @@ print("Yagodka NEXT Module 15: persisted global font scaling and interface densi
 
 
 # --- YAGODKA NEXT / Module 16: Navigation Engine foundation ---
-# Preserve each tab's back stack and scroll position when switching between
-# destinations. This replaces destructive inclusive pops with Navigation's
-# save/restore mechanism for both compact bottom navigation and expanded rail.
+# Preserve tab destination state while switching between bottom navigation items.
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.navigation.compose.NavHost\n",
-    "import androidx.navigation.NavGraph.Companion.findStartDestination\n"
-    "import androidx.navigation.compose.NavHost\n"
+    "import androidx.navigation.compose.NavHost\\n",
+    "import androidx.navigation.NavGraph.Companion.findStartDestination\\n"
+    "import androidx.navigation.compose.NavHost\\n"
 )
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    """                                    navController.navigate(item.route) {
-                                        popUpTo(route = currentRoute) {
-                                            inclusive = true
-                                        }
+    """                                navController.navigate(item.route) {
+                                    popUpTo(route = currentRoute) {
+                                        inclusive = true
                                     }
+                                }
 """,
-    """                                    navController.navigate(item.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
+    """                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
                                     }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
 """
 )
 
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    """                                    navController.navigate(item.route) {
-                                        popUpTo(route = currentRoute) { inclusive = true }
-                                    }
-""",
-    """                                    navController.navigate(item.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-"""
-)
-
-print("Yagodka NEXT Module 16: tab back-stack and destination state preservation applied.")
+print("Yagodka NEXT Module 16: tab destination state preservation applied.")
