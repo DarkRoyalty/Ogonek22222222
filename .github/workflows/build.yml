@@ -42,6 +42,9 @@ jobs:
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
+      - name: Connect Voice Studio to the message composer
+        run: python3 .github/scripts/prepare-voice-ui.py vendor/fast-messenger
+
       - name: Verify Voice Studio Opus compile dependency
         working-directory: vendor/fast-messenger
         run: |
@@ -66,6 +69,14 @@ jobs:
           APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
           test -n "$APK"
           $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs "$APK"
+
+      - name: Report APK size and contents
+        working-directory: vendor/fast-messenger
+        run: |
+          APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          echo "APK_BYTES=$(stat -c%s "$APK")"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -n 5
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" list "$APK" | grep -E 'lib/|assets/|classes[0-9]*\.dex' | head -n 80 || true
 
       - name: Upload Yagodka APK
         uses: actions/upload-artifact@v4
