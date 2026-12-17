@@ -48,6 +48,9 @@ jobs:
       - name: Fix VK sign-in flow and localize two-factor screen
         run: python3 .github/scripts/prepare-auth.py vendor/fast-messenger
 
+      - name: Add privacy-safe VK authentication diagnostics
+        run: python3 .github/scripts/prepare-auth-diagnostics.py vendor/fast-messenger
+
       - name: Verify Voice Studio Opus compile dependency
         working-directory: vendor/fast-messenger
         run: |
