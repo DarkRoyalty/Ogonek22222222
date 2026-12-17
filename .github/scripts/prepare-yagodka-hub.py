@@ -207,7 +207,7 @@ private fun HubCategory(marker: String, title: String, subtitle: String) {
 private fun formatBytes(value: Long): String = when {
     value >= 1024L * 1024L -> "%.1f МБ".format(value / (1024.0 * 1024.0))
     value >= 1024L -> "%.0f КБ".format(value / 1024.0)
-    else -> "\$value Б"
+    else -> "$value Б"
 }
 ''', encoding="utf-8")
 
