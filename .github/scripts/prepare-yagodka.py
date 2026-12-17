@@ -5548,48 +5548,48 @@ private fun HomeShortcutCard(
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaHomeScreen.kt",
-    "import androidx.compose.foundation.layout.Arrangement\\n",
-    "import androidx.compose.foundation.background\\n"
-    "import androidx.compose.foundation.layout.Arrangement\\n"
+    "import androidx.compose.foundation.layout.Arrangement\n",
+    "import androidx.compose.foundation.background\n"
+    "import androidx.compose.foundation.layout.Arrangement\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaHomeScreen.kt",
-    "import androidx.compose.foundation.layout.fillMaxWidth\\n",
-    "import androidx.compose.foundation.layout.fillMaxWidth\\n"
-    "import androidx.compose.ui.draw.clip\\n"
+    "import androidx.compose.foundation.layout.fillMaxWidth\n",
+    "import androidx.compose.foundation.layout.fillMaxWidth\n"
+    "import androidx.compose.ui.draw.clip\n"
 )
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-    "import dev.meloda.fast.presentation.MainScreen\\n",
-    "import dev.meloda.fast.presentation.MainScreen\\n"
-    "import dev.meloda.fast.presentation.YagodkaHomeScreen\\n"
+    "import dev.meloda.fast.presentation.MainScreen\n",
+    "import dev.meloda.fast.presentation.MainScreen\n"
+    "import dev.meloda.fast.presentation.YagodkaHomeScreen\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-    "import dev.meloda.fast.ui.R\\n",
-    "import dev.meloda.fast.ui.R\\n"
+    "import dev.meloda.fast.ui.R\n",
+    "import dev.meloda.fast.ui.R\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-    "@Serializable\\nobject Main\\n",
-    "@Serializable\\nobject Main\\n\\n@Serializable\\nobject YagodkaHome\\n"
+    "@Serializable\nobject Main\n",
+    "@Serializable\nobject Main\n\n@Serializable\nobject YagodkaHome\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-    "    val navigationItems = ImmutableList.of(\\n",
-    "    val navigationItems = ImmutableList.of(\\n"
-    "        BottomNavigationItem(\\n"
-    "            titleResId = R.string.title_home,\\n"
-    "            selectedIconResId = R.drawable.ic_yagodka_home,\\n"
-    "            unselectedIconResId = R.drawable.ic_yagodka_home,\\n"
-    "            route = YagodkaHome,\\n"
-    "        ),\\n"
+    "    val navigationItems = ImmutableList.of(\n",
+    "    val navigationItems = ImmutableList.of(\n"
+    "        BottomNavigationItem(\n"
+    "            titleResId = R.string.title_home,\n"
+    "            selectedIconResId = R.drawable.ic_yagodka_home,\n"
+    "            unselectedIconResId = R.drawable.ic_yagodka_home,\n"
+    "            route = YagodkaHome,\n"
+    "        ),\n"
 )
 replace_once(
     "core/ui/src/main/res/values/strings.xml",
     "</resources>",
-    "    <string name=\\"title_home\\">Главная</string>\\n</resources>"
+    "    <string name=\\"title_home\\">Главная</string>\n</resources>"
 )
 
 home_icon = root / "app/src/main/res/drawable/ic_yagodka_home.xml"
@@ -5604,34 +5604,34 @@ home_icon.write_text("""<?xml version="1.0" encoding="utf-8"?>
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.navigation.compose.NavHost\\n",
-    "import androidx.navigation.compose.NavHost\\n"
-    "import androidx.navigation.compose.composable\\n"
+    "import androidx.navigation.compose.NavHost\n",
+    "import androidx.navigation.compose.NavHost\n"
+    "import androidx.navigation.compose.composable\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import dev.meloda.fast.navigation.MainGraph\\n",
-    "import dev.meloda.fast.navigation.MainGraph\\n"
-    "import dev.meloda.fast.navigation.YagodkaHome\\n"
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\n"
+    "import dev.meloda.fast.navigation.YagodkaHome\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "        mutableIntStateOf(1)\\n",
-    "        mutableIntStateOf(0)\\n"
+    "        mutableIntStateOf(1)\n",
+    "        mutableIntStateOf(0)\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "    BackHandler(enabled = selectedItemIndex != 1) {\\n",
-    "    BackHandler(enabled = selectedItemIndex != 0) {\\n"
+    "    BackHandler(enabled = selectedItemIndex != 1) {\n",
+    "    BackHandler(enabled = selectedItemIndex != 0) {\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "        selectedItemIndex = 1\\n",
-    "        selectedItemIndex = 0\\n"
+    "        selectedItemIndex = 1\n",
+    "        selectedItemIndex = 0\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "                    ) {\\n                        friendsScreen(\\n",
+    "                    ) {\n                        friendsScreen(\n",
     """                    ) {
                         composable<YagodkaHome> {
                             YagodkaHomeScreen(
