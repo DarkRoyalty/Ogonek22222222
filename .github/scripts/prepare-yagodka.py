@@ -485,7 +485,27 @@ replace_once(
                 onSurfaceVariant = Color(0xFFC7B5C9),
                 outline = Color(0xFF776477)
             )
-        } else scheme
+        } else {
+            scheme.copy(
+                primary = Color(0xFFE6537D),
+                onPrimary = Color(0xFFFFFFFF),
+                primaryContainer = Color(0xFFFFD9E3),
+                onPrimaryContainer = Color(0xFF3A1020),
+                secondary = Color(0xFF986A8D),
+                onSecondary = Color(0xFFFFFFFF),
+                secondaryContainer = Color(0xFFF2DCEB),
+                onSecondaryContainer = Color(0xFF321D30),
+                tertiary = Color(0xFF9B6251),
+                onTertiary = Color(0xFFFFFFFF),
+                background = Color(0xFFFFF8FA),
+                onBackground = Color(0xFF241923),
+                surface = Color(0xFFFFFBFC),
+                onSurface = Color(0xFF241923),
+                surfaceVariant = Color(0xFFF4E8EF),
+                onSurfaceVariant = Color(0xFF665563),
+                outline = Color(0xFF9A8795)
+            )
+        }
 
         if (useDarkTheme && useAmoledBackground) {
 """
@@ -723,5 +743,62 @@ replace_once(
                             )
                         },
                         alwaysShowLabel = true,
+"""
+)
+
+
+# Replace the inherited Fast logo with a Yagodka wordmark and berry mark.
+replace_once(
+    "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/Logo.kt",
+    """            Icon(
+                painter = painterResource(id = R.drawable.ic_logo_big),
+                contentDescription = "Application Logo",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .width(iconWidth)
+                    .combinedClickable(
+                        interactionSource = null,
+                        indication = null,
+                        onLongClick = onLogoLongClicked,
+                        onClick = onLogoClicked
+                    )
+            )
+""",
+    """            Text(
+                text = "🍓",
+                fontSize = 82.sp,
+                modifier = Modifier
+                    .width(iconWidth)
+                    .combinedClickable(
+                        interactionSource = null,
+                        indication = null,
+                        onLongClick = onLogoLongClicked,
+                        onClick = onLogoClicked
+                    ),
+                textAlign = TextAlign.Center
+            )
+"""
+)
+replace_once(
+    "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/Logo.kt",
+    """                text = stringResource(id = R.string.fast_messenger),
+                style = MaterialTheme.typography.displayMedium.copy(fontSize = appNameFontSize.sp),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+""",
+    """                text = "Ягодка",
+                style = MaterialTheme.typography.displayMedium.copy(fontSize = appNameFontSize.sp),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "ТВОЁ ПРОСТРАНСТВО В VK",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                letterSpacing = 2.sp,
+                textAlign = TextAlign.Center
+            )
 """
 )
