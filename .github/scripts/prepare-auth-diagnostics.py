@@ -280,6 +280,18 @@ if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
     )
     interceptor_path.write_text(interceptor, encoding="utf-8")
 
+# Fix VK access-token query encoding. OkHttp addQueryParameter() performs
+# percent-encoding itself; URLEncoder here double-encodes the token and VK
+# rejects the resulting credential with ACCESS_DENIED.
+interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
+interceptor = interceptor_path.read_text(encoding="utf-8")
+encoded_token = 'URLEncoder.encode(UserConfig.accessToken, "utf-8")'
+if interceptor.count(encoded_token) != 1:
+    raise RuntimeError("AccessTokenInterceptor.kt: expected one encoded access-token expression")
+interceptor = interceptor.replace(encoded_token, "UserConfig.accessToken", 1)
+interceptor = interceptor.replace("import java.net.URLEncoder\\n", "")
+interceptor_path.write_text(interceptor, encoding="utf-8")
+
 # Add a one-tap copy action beside the visible failure details.
 screen = screen_path.read_text(encoding="utf-8")
 if "import android.content.ClipData\n" not in screen:
