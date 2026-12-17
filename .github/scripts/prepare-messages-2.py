@@ -223,7 +223,7 @@ rep(screen,
         }
     )
     BackHandler(
-        enabled = selectedMessages.isNotEmpty() || screenState.editCmId != null,
+        enabled = !searchVisible && (selectedMessages.isNotEmpty() || screenState.editCmId != null),
         onBack = onClose
     )
 """)
