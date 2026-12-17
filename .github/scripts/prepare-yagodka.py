@@ -1443,3 +1443,34 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
     "    }\n\n"
     "    override fun onActionButtonClicked() {\n"
 )
+
+
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
+    "import dev.meloda.fast.model.api.domain.VkAttachment\n",
+    "import dev.meloda.fast.model.api.domain.VkAttachment\n"
+    "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\n"
+)
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
+    "            // TODO: 05/05/2024, Danil Nikolaev: add attachments\n"
+    "//            attachments?.let {\n"
+    "//                this[\"attachment\"] = it.joinToString() { attachment ->\n"
+    "//                    attachment.asString(true)\n"
+    "//                }\n"
+    "//            }\n",
+    "            attachments?.takeIf { it.isNotEmpty() }?.let { items ->\n"
+    "                this[\"attachment\"] = items.joinToString(\",\") { attachment ->\n"
+    "                    when (attachment) {\n"
+    "                        is VkAudioMessageDomain -> buildString {\n"
+    "                            append(\"audio_message\")\n"
+    "                            append(attachment.ownerId)\n"
+    "                            append('_')\n"
+    "                            append(attachment.id)\n"
+    "                            attachment.accessKey.takeIf(String::isNotBlank)?.let { append('_').append(it) }\n"
+    "                        }\n"
+    "                        else -> throw IllegalArgumentException(\"Unsupported attachment type for VK message send: \" + attachment.type)\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n"
+);
