@@ -2,11 +2,7 @@ name: Build Yagodka VK Client
 # Rebuild after the profile patch compatibility fix.
 
 on:
-  # PR branches are built by pull_request; avoid duplicate push + PR runs.
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # Builds are intentionally manual during the implementation phase.
   workflow_dispatch:
 
 permissions:
