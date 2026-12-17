@@ -878,69 +878,103 @@ replace_once(
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    '            CompositionLocalProvider(LocalLogger provides logger) {\n                RootScreen(\n',
-    '            CompositionLocalProvider(LocalLogger provides logger) {\n'
-    '                var appUnlocked by remember { mutableStateOf(!AppSettings.Security.appLockEnabled) }\n'
-    '                var unlockError by remember { mutableStateOf(false) }\n'
-    '                fun requestAppUnlock() {\n'
-    '                    val prompt = BiometricPrompt(\n'
-    '                        this@MainActivity,\n'
-    '                        ContextCompat.getMainExecutor(this@MainActivity),\n'
-    '                        object : BiometricPrompt.AuthenticationCallback() {\n'
-    '                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {\n'
-    '                                appUnlocked = true\n'
-    '                                unlockError = false\n'
-    '                            }\n'
-    '                            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {\n'
-    '                                unlockError = true\n'
-    '                            }\n'
-    '                        }\n'
-    '                    )\n'
-    '                    val promptInfo = BiometricPrompt.PromptInfo.Builder()\n'
-    '                        .setTitle("Разблокировать Ягодку")\n'
-    '                        .setSubtitle("Подтверди, что это ты")\n'
-    '                        .setAllowedAuthenticators(\n'
-    '                            BiometricManager.Authenticators.BIOMETRIC_STRONG or\n'
-    '                                BiometricManager.Authenticators.DEVICE_CREDENTIAL\n'
-    '                        )\n'
-    '                        .build()\n'
-    '                    try {\n'
-    '                        prompt.authenticate(promptInfo)\n'
-    '                    } catch (_: Exception) {\n'
-    '                        unlockError = true\n'
-    '                    }\n'
-    '                }\n'
-    '                LaunchedEffect(Unit) {\n'
-    '                    if (!appUnlocked) requestAppUnlock()\n'
-    '                }\n'
-    '                if (appUnlocked) {\n'
-    '                    RootScreen(\n'
-)
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    '                    toggleOnlineService = ::toggleOnlineService\n'
-    '                )\n'
-    '            }\n',
-    '                    toggleOnlineService = ::toggleOnlineService\n'
-    '                    )\n'
-    '                } else {\n'
-    '                    Column(\n'
-    '                        modifier = Modifier.fillMaxSize().background(Color(0xFF100D17)).padding(28.dp),\n'
-    '                        verticalArrangement = Arrangement.Center,\n'
-    '                        horizontalAlignment = Alignment.CenterHorizontally\n'
-    '                    ) {\n'
-    '                        Text("🍓", style = MaterialTheme.typography.displayLarge)\n'
-    '                        Text("Ягодка", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFF9DB7))\n'
-    '                        Text("Приложение защищено", color = Color(0xFFFFF1F5), modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))\n'
-    '                        Button(onClick = { requestAppUnlock() }) { Text("Разблокировать") }\n'
-    '                        if (unlockError) {\n'
-    '                            Text("Не удалось подтвердить личность. Проверь блокировку экрана устройства.", color = Color(0xFFFFB4C7), modifier = Modifier.padding(top = 14.dp))\n'
-    '                            Button(onClick = {\n'
-    '                                AppSettings.Security.appLockEnabled = false\n'
-    '                                appUnlocked = true\n'
-    '                            }, modifier = Modifier.padding(top = 8.dp)) { Text("Отключить блокировку") }\n'
-    '                        }\n'
-    '                    }\n'
-    '                }\n'
-    '            }\n'
+    """            CompositionLocalProvider(LocalLogger provides logger) {
+                var showYagodkaSplash by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    delay(1400)
+                    showYagodkaSplash = false
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    RootScreen(
+                        toggleLongPollService = { enable, inBackground ->
+                            toggleLongPollService(
+                                enable = enable,
+                                inBackground = inBackground
+                                    ?: AppSettings.Experimental.longPollInBackground
+                            )
+                        },
+                        toggleOnlineService = ::toggleOnlineService
+                    )
+                    if (showYagodkaSplash) {
+                        YagodkaSplash()
+                    }
+                }
+            }
+""",
+    """            CompositionLocalProvider(LocalLogger provides logger) {
+                var appUnlocked by remember { mutableStateOf(!AppSettings.Security.appLockEnabled) }
+                var unlockError by remember { mutableStateOf(false) }
+                fun requestAppUnlock() {
+                    val prompt = BiometricPrompt(
+                        this@MainActivity,
+                        ContextCompat.getMainExecutor(this@MainActivity),
+                        object : BiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                                appUnlocked = true
+                                unlockError = false
+                            }
+                            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                                unlockError = true
+                            }
+                        }
+                    )
+                    val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Разблокировать Ягодку")
+                        .setSubtitle("Подтверди, что это ты")
+                        .setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                        )
+                        .build()
+                    try {
+                        prompt.authenticate(promptInfo)
+                    } catch (_: Exception) {
+                        unlockError = true
+                    }
+                }
+                LaunchedEffect(Unit) {
+                    if (!appUnlocked) requestAppUnlock()
+                }
+                if (appUnlocked) {
+                    var showYagodkaSplash by remember { mutableStateOf(true) }
+                    LaunchedEffect(Unit) {
+                        delay(1400)
+                        showYagodkaSplash = false
+                    }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        RootScreen(
+                            toggleLongPollService = { enable, inBackground ->
+                                toggleLongPollService(
+                                    enable = enable,
+                                    inBackground = inBackground
+                                        ?: AppSettings.Experimental.longPollInBackground
+                                )
+                            },
+                            toggleOnlineService = ::toggleOnlineService
+                        )
+                        if (showYagodkaSplash) {
+                            YagodkaSplash()
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize().background(Color(0xFF100D17)).padding(28.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("🍓", style = MaterialTheme.typography.displayLarge)
+                        Text("Ягодка", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFF9DB7))
+                        Text("Приложение защищено", color = Color(0xFFFFF1F5), modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))
+                        Button(onClick = { requestAppUnlock() }) { Text("Разблокировать") }
+                        if (unlockError) {
+                            Text("Не удалось подтвердить личность. Проверь блокировку экрана устройства.", color = Color(0xFFFFB4C7), modifier = Modifier.padding(top = 14.dp))
+                            Button(onClick = {
+                                AppSettings.Security.appLockEnabled = false
+                                appUnlocked = true
+                            }, modifier = Modifier.padding(top = 8.dp)) { Text("Отключить блокировку") }
+                        }
+                    }
+                }
+            }
+"""
 )
