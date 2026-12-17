@@ -178,6 +178,9 @@ private fun YagodkaMusicCenterScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var position by remember { mutableIntStateOf(0) }
     var duration by remember { mutableIntStateOf(0) }
+    var shuffleEnabled by remember { mutableStateOf(false) }
+    var repeatOneEnabled by remember { mutableStateOf(false) }
+    var playbackSpeed by remember { mutableFloatStateOf(1f) }
     val player = remember { mutableStateOf<MediaPlayer?>(null) }
 
     fun playTrack(track: YagodkaMusicTrack) {
@@ -193,13 +196,18 @@ private fun YagodkaMusicCenterScreen() {
         next.setOnPreparedListener { media ->
             loading = false
             duration = media.duration.coerceAtLeast(0)
+            runCatching { media.playbackParams = media.playbackParams.setSpeed(playbackSpeed) }
             media.start()
             playing = true
         }
         next.setOnCompletionListener {
             val index = queue.indexOfFirst { it.id == track.id }
-            if (index >= 0 && index + 1 < queue.size) playTrack(queue[index + 1])
-            else playing = false
+            when {
+                repeatOneEnabled -> playTrack(track)
+                shuffleEnabled -> queue.filterNot { it.id == track.id }.randomOrNull()?.let(::playTrack) ?: run { playing = false }
+                index >= 0 && index + 1 < queue.size -> playTrack(queue[index + 1])
+                else -> playing = false
+            }
         }
         next.setOnErrorListener { _, what, extra ->
             loading = false
@@ -233,7 +241,7 @@ private fun YagodkaMusicCenterScreen() {
         }
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Музыкальный центр", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text("Локальная очередь для прямых аудиоссылок, к которым у тебя есть доступ. Каталог и защищённые аудиозаписи VK не извлекаются и не обходятся.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(value = title, onValueChange = { title = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("Название трека") }, singleLine = true)
@@ -255,6 +263,18 @@ private fun YagodkaMusicCenterScreen() {
                         runCatching { player.value?.seekTo(position) }
                     }, valueRange = 0f..duration.coerceAtLeast(1).toFloat())
                     Text(formatMusicTime(position) + " / " + formatMusicTime(duration), style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { shuffleEnabled = !shuffleEnabled }) { Text(if (shuffleEnabled) "✓ Перемешать" else "Перемешать") }
+                        OutlinedButton(onClick = { repeatOneEnabled = !repeatOneEnabled }) { Text(if (repeatOneEnabled) "✓ Повтор" else "Повтор") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
+                            OutlinedButton(onClick = {
+                                playbackSpeed = speed
+                                runCatching { player.value?.playbackParams = player.value?.playbackParams?.setSpeed(speed) }
+                            }) { Text(if (playbackSpeed == speed) "✓" + speed.toString() + "x" else speed.toString() + "x") }
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
                             val index = queue.indexOfFirst { it.id == currentId }
