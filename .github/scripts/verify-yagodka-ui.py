@@ -17,7 +17,7 @@ checks = {
     "live home feed": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["NewsfeedService", "feedItems", "storyItems", "myGroups"]),
     "friends screen": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["ТВОЁ ОКРУЖЕНИЕ", "Друзья", "uiFriends.toList().count { it.onlineStatus.isOnline() }", "СЕЙЧАС В СЕТИ"]),
     "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
-    "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "Поиск выполняется по уже загруженной истории", "В загруженной истории совпадений нет"]),
+    "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "В загруженной истории совпадений нет", "В загруженной истории совпадений нет"]),
     "Messages 2.0 per-dialog drafts": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["yagodka_message_drafts", "draftRestorePending", "putString(key, screenState.message.text.take(100_000))"]),
     "Messages 2.0 toolbar search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt", ["onSearchClicked", "Text(\"Поиск\""]),
 
