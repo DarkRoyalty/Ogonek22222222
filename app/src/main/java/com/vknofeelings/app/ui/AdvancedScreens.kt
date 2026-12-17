@@ -7,9 +7,11 @@ import android.os.Build
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.VideoView
+import android.widget.MediaController
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +24,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -201,11 +206,35 @@ fun MediaHubScreen(title: String, onOpen: (String) -> Unit, store: LocalDataStor
                 val bitmap = remember(selectedUri) {
                     runCatching { context.contentResolver.openInputStream(selectedUri!!)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
                 }
-                if (bitmap != null) androidx.compose.foundation.Image(bitmap, null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                else Text("Не удалось открыть изображение.", color = NFMuted)
+                if (bitmap != null) {
+                    var imageScale by remember(selectedUri) { mutableFloatStateOf(1f) }
+                    var imageOffset by remember(selectedUri) { mutableStateOf(Offset.Zero) }
+                    androidx.compose.foundation.Image(
+                        bitmap, null,
+                        modifier = Modifier.fillMaxSize()
+                            .pointerInput(selectedUri) {
+                                detectTransformGestures { _, pan, zoom, _ ->
+                                    imageScale = (imageScale * zoom).coerceIn(1f, 5f)
+                                    imageOffset += pan
+                                }
+                            }
+                            .graphicsLayer {
+                                scaleX = imageScale; scaleY = imageScale
+                                translationX = imageOffset.x; translationY = imageOffset.y
+                            },
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                    )
+                } else Text("Не удалось открыть изображение.", color = NFMuted)
             } else if (selectedMime.startsWith("video/")) {
-                AndroidView(factory = { VideoView(it).apply { setVideoURI(selectedUri); setOnPreparedListener { player -> player.isLooping = false; start() } } },
-                    modifier = Modifier.fillMaxWidth().weight(1f))
+                AndroidView(factory = { viewContext ->
+                    VideoView(viewContext).apply {
+                        val controls = MediaController(viewContext)
+                        controls.setAnchorView(this)
+                        setMediaController(controls)
+                        setVideoURI(selectedUri)
+                        setOnPreparedListener { player -> player.isLooping = false; start() }
+                    }
+                }, modifier = Modifier.fillMaxWidth().weight(1f))
             } else {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.InsertDriveFile, null, tint = NFViolet, modifier = Modifier.size(56.dp))
