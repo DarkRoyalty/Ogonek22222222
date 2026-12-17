@@ -280,3 +280,195 @@ replace_once(
                     color = Color(0xFFFFF3F7)
 """
 )
+
+
+# --- Full Yagodka screen identity: branded messenger header and profile card ---
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """import androidx.compose.material3.Scaffold
+""",
+    """import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """            Column(modifier = Modifier.fillMaxWidth()) {
+                TopAppBar(
+""",
+    """            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF100D17))
+            ) {
+                TopAppBar(
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                val showHorizontalProgressBar by remember(screenState) {
+""",
+    """                if (!isArchive) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                        color = Color(0xFF241827),
+                        shape = RoundedCornerShape(22.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                            Text(
+                                text = "ТВОЁ ПРОСТРАНСТВО",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFF8EAC)
+                            )
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(
+                                text = "Всё важное — рядом",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFFFFF1F5)
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = "Личные сообщения, беседы и новые знакомства",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFC7B5C9)
+                            )
+                        }
+                    }
+                }
+                val showHorizontalProgressBar by remember(screenState) {
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """import androidx.compose.foundation.layout.Column
+""",
+    """import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = toolbarContainerColor.copy(
+                            alpha = if (currentTheme.enableBlur) toolbarColorAlpha else 1f
+                        )
+                    ),
+""",
+    """                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color(0xFF100D17),
+                        titleContentColor = Color(0xFFFFF1F5),
+                        navigationIconContentColor = Color(0xFFFF9DB7),
+                        actionIconContentColor = Color(0xFFFF9DB7)
+                    ),
+"""
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    """import androidx.compose.foundation.layout.Box
+""",
+    """import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+"""
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    """import androidx.compose.material3.Scaffold
+""",
+    """import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+"""
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    """    Scaffold(
+        topBar = {
+""",
+    """    Scaffold(
+        containerColor = Color(0xFF100D17),
+        topBar = {
+"""
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    """                AsyncImage(
+                    modifier = Modifier
+                        .size(120.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            onPhotoClicked(screenState.avatarUrl.orEmpty())
+                        },
+                    model = screenState.avatarUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Text(
+                    text = screenState.fullName.orEmpty(),
+                    style = MaterialTheme.typography.headlineLarge
+                )
+""",
+    """                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp),
+                    color = Color(0xFF241827),
+                    shape = RoundedCornerShape(28.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "ТВОЯ ЯГОДКА",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFFF8EAC)
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        AsyncImage(
+                            modifier = Modifier
+                                .size(112.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    onPhotoClicked(screenState.avatarUrl.orEmpty())
+                                },
+                            model = screenState.avatarUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Text(
+                            text = screenState.fullName.orEmpty(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color(0xFFFFF1F5)
+                        )
+                        Spacer(modifier = Modifier.height(7.dp))
+                        Text(
+                            text = "Профиль VK",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFC7B5C9)
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Surface(
+                            color = Color(0xFF3A2439),
+                            shape = RoundedCornerShape(50.dp)
+                        ) {
+                            Text(
+                                text = "ЛИЧНЫЙ ПРОФИЛЬ",
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFFFFB4C7)
+                            )
+                        }
+                    }
+                }
+"""
+)
