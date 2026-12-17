@@ -103,7 +103,7 @@ private fun NoFeelingsRoot() {
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when {
-                activeChat != null -> LocalChatScreen(activeChat!!, store) { activeChat = null }
+                activeChat != null -> LocalChatScreen(activeChat!!, store, preferences) { activeChat = null }
                 extraPage != null -> MediaHubScreen(extraPage!!, { extraPage = it }, store)
                 else -> when (section) {
                     ClientSection.HOME -> HomeScreen { target ->
