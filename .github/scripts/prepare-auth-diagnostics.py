@@ -289,10 +289,10 @@ if "import android.content.ClipData\n" not in screen:
         1
     )
 # Add a one-tap copy action below the password field; this screen has no inline API-error Text.
-if "import android.content.ClipData\\n" not in screen:
+if "import android.content.ClipData\n" not in screen:
     screen = screen.replace(
-        "import android.content.Intent\\n",
-        "import android.content.ClipData\\nimport android.content.ClipboardManager\\nimport android.content.Intent\\n",
+        "import android.content.Intent\n",
+        "import android.content.ClipData\nimport android.content.ClipboardManager\nimport android.content.Intent\n",
         1
     )
 button_anchor = """                    AnimatedVisibility(
