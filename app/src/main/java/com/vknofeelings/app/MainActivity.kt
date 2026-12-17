@@ -1,10 +1,6 @@
 package com.vknofeelings.app
 
 import android.os.Bundle
-import com.vk.id.AccessToken
-import com.vk.id.VKID
-import com.vk.id.VKIDAuthFail
-import com.vk.id.auth.VKIDAuthCallback
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -42,43 +38,22 @@ private data class Post(val id: Int, val author: String, val handle: String, val
 private data class Chat(val id: Int, val name: String, val message: String, val time: String, val unread: Int = 0)
 
 class MainActivity : ComponentActivity() {
-    private var vkAuthStatus by mutableStateOf(
-        if (BuildConfig.VKID_CONFIGURED) "VK ID готов к подключению" else "Добавь VKID_CLIENT_SECRET в GitHub Secrets"
-    )
+    private var vkAuthStatus by mutableStateOf("Авторизация VK временно отключена. Кнопка останется здесь для будущего подключения.")
 
-    private val vkAuthCallback = object : VKIDAuthCallback {
-        override fun onAuth(accessToken: AccessToken) {
-            runOnUiThread {
-                // На первом этапе токен намеренно не сохраняется.
-                vkAuthStatus = "Авторизация VK ID выполнена. Токен пока не сохраняется."
-            }
-        }
-
-        override fun onFail(fail: VKIDAuthFail) {
-            runOnUiThread {
-                vkAuthStatus = "Авторизация не завершена. Попробуй ещё раз."
-            }
-        }
-    }
-
-    private fun startVkAuthorization() {
-        if (!BuildConfig.VKID_CONFIGURED) {
-            vkAuthStatus = "Для входа добавь VKID_CLIENT_SECRET в GitHub Secrets."
-            return
-        }
-        VKID.instance.authorize(this, vkAuthCallback)
+    private fun showVkAuthorizationNotice() {
+        vkAuthStatus = "Вход через VK появится в одном из следующих обновлений."
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = AppPreferences(applicationContext)
-        setContent { NoFeelingsApp(prefs, vkAuthStatus, BuildConfig.VKID_CONFIGURED, ::startVkAuthorization) }
+        setContent { NoFeelingsApp(prefs, vkAuthStatus, ::showVkAuthorizationNotice) }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NoFeelingsApp(prefs: AppPreferences, vkAuthStatus: String, vkAuthEnabled: Boolean, onVkLogin: () -> Unit) {
+private fun NoFeelingsApp(prefs: AppPreferences, vkAuthStatus: String, onVkLogin: () -> Unit) {
     var dark by remember { mutableStateOf(prefs.darkTheme) }
     var compact by remember { mutableStateOf(prefs.compactMode) }
     var hideStories by remember { mutableStateOf(prefs.hideStories) }
@@ -157,7 +132,7 @@ private fun NoFeelingsApp(prefs: AppPreferences, vkAuthStatus: String, vkAuthEna
                 }
                 else -> when(tab) {
                     Tab.HOME -> HomeScreen(profileName, status, posts.size, fg, muted, surface, compact,
-                        vkAuthStatus, vkAuthEnabled, onVkLogin,
+                        vkAuthStatus, onVkLogin,
                         {tab=Tab.FEED}, {tab=Tab.MESSAGES}, {subpage="Поиск"}, Modifier.padding(padding))
                     Tab.FEED -> FeedScreen(posts, hideStories, hideRecs, {id -> togglePost(posts,id,true)}, {id -> togglePost(posts,id,false)}, fg, muted, surface, Modifier.padding(padding))
                     Tab.MESSAGES -> MessagesList(chats, previews, fg, muted, surface, {activeChat=it}, Modifier.padding(padding))
@@ -179,7 +154,7 @@ private fun togglePost(posts: SnapshotStateList<Post>, id: Int, like: Boolean) {
     if(i>=0) { val p=posts[i]; posts[i]=if(like) p.copy(liked=!p.liked, likes=p.likes+(if(p.liked)-1 else 1)) else p.copy(saved=!p.saved) }
 }
 
-@Composable private fun HomeScreen(name:String,status:String,count:Int,fg:Color,muted:Color,surface:Color,compact:Boolean,vkAuthStatus:String,vkAuthEnabled:Boolean,onVkLogin:()->Unit,onFeed:()->Unit,onChats:()->Unit,onSearch:()->Unit,modifier:Modifier=Modifier) {
+@Composable private fun HomeScreen(name:String,status:String,count:Int,fg:Color,muted:Color,surface:Color,compact:Boolean,vkAuthStatus:String,onVkLogin:()->Unit,onFeed:()->Unit,onChats:()->Unit,onSearch:()->Unit,modifier:Modifier=Modifier) {
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(if(compact)14.dp else 20.dp),verticalArrangement=Arrangement.spacedBy(15.dp)) {
         item { Text("VK NO FEELINGS",color=Violet,fontSize=12.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=2.sp); Text("Твой VK.\nТвои правила.",color=fg,fontSize=32.sp,lineHeight=37.sp,fontWeight=FontWeight.ExtraBold); Text("Независимый клиент · автономный режим",color=muted,fontSize=13.sp) }
         item { Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=surface)) { Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -192,12 +167,10 @@ private fun togglePost(posts: SnapshotStateList<Post>, id: Int, like: Boolean) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("ОФИЦИАЛЬНЫЙ VK ID", color=Violet, fontSize=11.sp, fontWeight=FontWeight.Bold)
                     Text(vkAuthStatus, color=muted, fontSize=12.sp)
-                    Button(onClick=onVkLogin, enabled=vkAuthEnabled, colors=ButtonDefaults.buttonColors(containerColor=Violet)) {
+                    Button(onClick=onVkLogin, colors=ButtonDefaults.buttonColors(containerColor=Violet)) {
                         Text("Войти через VK ID")
                     }
-                    if (!vkAuthEnabled) {
-                        Text("Авторизация станет доступна после настройки секрета сборки.", color=muted, fontSize=11.sp)
-                    }
+                    Text("Авторизация пока не подключена. Кнопка сохранена для будущего обновления.", color=muted, fontSize=11.sp)
                 }
             }
         }
