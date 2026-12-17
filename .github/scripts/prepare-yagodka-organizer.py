@@ -97,7 +97,7 @@ organizer = '''        item {
                 } else {
                     visibleItems.forEach { entry ->
                         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                            Text(entry.alias?.takeIf(String::isNotBlank) ?: "Беседа \${entry.peerId}", fontWeight = FontWeight.SemiBold)
+                            Text(entry.alias?.takeIf(String::isNotBlank) ?: "Беседа ${entry.peerId}", fontWeight = FontWeight.SemiBold)
                             Text(
                                 listOfNotNull(entry.category, entry.labels.takeIf { it.isNotEmpty() }?.joinToString(" · "))
                                     .joinToString("  •  ").ifBlank { "Без категории и меток" },
@@ -125,3 +125,157 @@ organizer = '''        item {
 rep(anchor, organizer)
 path.write_text(source, encoding="utf-8")
 print("Yagodka local conversation organizer installed.")
+
+
+# Connect local aliases, labels and archive state to the real VK conversation list.
+metadata_file = root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/YagodkaLocalConvoMetadata.kt"
+metadata_file.write_text(r'''package dev.meloda.fast.convos.presentation
+
+import android.content.Context
+import org.json.JSONArray
+
+internal data class YagodkaLocalConvoMetadata(
+    val alias: String?,
+    val category: String?,
+    val labels: List<String>,
+    val locallyArchived: Boolean
+)
+
+internal fun loadYagodkaLocalConvoMetadata(context: Context, peerId: Long): YagodkaLocalConvoMetadata? {
+    val raw = context.getSharedPreferences(
+        "yagodka_local_conversations",
+        Context.MODE_PRIVATE
+    ).getString("conversation_metadata_v1", null) ?: return null
+    return runCatching {
+        val rows = JSONArray(raw)
+        (0 until rows.length())
+            .mapNotNull { rows.optJSONObject(it) }
+            .firstOrNull { it.optLong("peerId", -1L) == peerId }
+            ?.let { row ->
+                val labelsJson = row.optJSONArray("labels") ?: JSONArray()
+                YagodkaLocalConvoMetadata(
+                    alias = row.optString("alias").takeIf { it.isNotBlank() && it != "null" },
+                    category = row.optString("category").takeIf { it.isNotBlank() && it != "null" },
+                    labels = (0 until labelsJson.length()).mapNotNull { labelsJson.optString(it).takeIf(String::isNotBlank) },
+                    locallyArchived = row.optBoolean("locallyArchived", false)
+                )
+            }
+    }.getOrNull()
+}
+
+internal fun isYagodkaLocallyArchived(context: Context, peerId: Long): Boolean =
+    loadYagodkaLocalConvoMetadata(context, peerId)?.locallyArchived == true
+'''
+
+def patch_feature(relative: str, old: str, new: str) -> None:
+    target = root / relative
+    content = target.read_text(encoding="utf-8")
+    count = content.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one anchor, found {count}: {old[:100]!r}")
+    target.write_text(content.replace(old, new, 1), encoding="utf-8")
+
+convos_screen = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
+patch_feature(
+    convos_screen,
+    "import androidx.compose.ui.unit.dp\n",
+    "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.platform.LocalContext\n"
+)
+patch_feature(
+    convos_screen,
+    "    val currentTheme = LocalThemeConfig.current\n",
+    "    val currentTheme = LocalThemeConfig.current\n    val localContext = LocalContext.current\n"
+)
+patch_feature(
+    convos_screen,
+    "    val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter) {\n",
+    "    val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter, localContext) {\n"
+)
+patch_feature(
+    convos_screen,
+    '''                    val matchesSearch = searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true)
+                    val matchesFilter = when (selectedFilter) {
+                        "unread" -> convo.isUnread
+                        "pinned" -> convo.isPinned
+                        "people" -> convo.peerType.isUser()
+                        "groups" -> convo.peerType.isGroup()
+                        "chats" -> convo.peerType.isChat()
+                        else -> true
+                    }
+''',
+    '''                    val localMeta = loadYagodkaLocalConvoMetadata(localContext, convo.id)
+                    val localSearchText = listOfNotNull(
+                        localMeta?.alias,
+                        localMeta?.category,
+                        localMeta?.labels?.joinToString(" ")
+                    ).joinToString(" ")
+                    val matchesSearch = searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true) ||
+                        localSearchText.contains(searchQuery, ignoreCase = true)
+                    val matchesFilter = when (selectedFilter) {
+                        "local_archive" -> localMeta?.locallyArchived == true
+                        "unread" -> localMeta?.locallyArchived != true && convo.isUnread
+                        "pinned" -> localMeta?.locallyArchived != true && convo.isPinned
+                        "people" -> localMeta?.locallyArchived != true && convo.peerType.isUser()
+                        "groups" -> localMeta?.locallyArchived != true && convo.peerType.isGroup()
+                        "chats" -> localMeta?.locallyArchived != true && convo.peerType.isChat()
+                        else -> localMeta?.locallyArchived != true
+                    }
+''')
+patch_feature(
+    convos_screen,
+    '''                        "chats" to "Беседы"
+''',
+    '''                        "chats" to "Беседы",
+                        "local_archive" to "Локальный архив"
+''')
+patch_feature(
+    convos_screen,
+    "text = \"Поиск по диалогам и сообщениям\",",
+    "text = \"Поиск по диалогам, меткам и сообщениям\","
+)
+
+convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+patch_feature(
+    convo_item,
+    "import androidx.compose.ui.platform.LocalHapticFeedback\n",
+    "import androidx.compose.ui.platform.LocalHapticFeedback\nimport androidx.compose.ui.platform.LocalContext\n"
+)
+patch_feature(
+    convo_item,
+    "    val hapticFeedback = LocalHapticFeedback.current\n",
+    "    val hapticFeedback = LocalHapticFeedback.current\n    val localMeta = remember(convo.id) { loadYagodkaLocalConvoMetadata(LocalContext.current, convo.id) }\n"
+)
+patch_feature(
+    convo_item,
+    '''                    Text(
+                        text = convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
+                    )
+''',
+    '''                    Text(
+                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
+                    )
+                    if (localMeta != null && (localMeta.category != null || localMeta.labels.isNotEmpty() || localMeta.locallyArchived)) {
+                        Text(
+                            text = listOfNotNull(
+                                localMeta.category,
+                                localMeta.labels.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+                                if (localMeta.locallyArchived) "Локальный архив" else null
+                            ).joinToString("  •  "),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+''')
+print("Yagodka local conversation metadata is now connected to real VK conversation search, labels, aliases and local archive.")
