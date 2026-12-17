@@ -12,8 +12,8 @@ def read(relative: str) -> str:
     return path.read_text(encoding="utf-8")
 
 checks = {
-    "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems"]),
-    "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["YagodkaAdaptiveWindow", "NavigationBar", "NavigationRail", "YagodkaHomeScreen", "YagodkaSystemsScreen"]),
+    "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub"]),
+    "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["YagodkaAdaptiveWindow", "NavigationBar", "NavigationRail", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen"]),
     "live home feed": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["NewsfeedService", "feedItems", "storyItems", "myGroups"]),
     "friends screen": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["ТВОЁ ОКРУЖЕНИЕ", "Друзья", "uiFriends.count { it.onlineStatus.isOnline() }", "СЕЙЧАС В СЕТИ"]),
     "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
