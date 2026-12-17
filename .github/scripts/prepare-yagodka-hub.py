@@ -99,9 +99,9 @@ fun YagodkaSystemsScreen() {
             context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
                 it.write(YagodkaBackupCodec.encode(backup))
             } ?: error("Не удалось открыть файл для записи")
-            status = "Резервная копия создана. Локальных записей: \${backup.conversations.size}."
+            status = "Резервная копия создана. Локальных записей: ${backup.conversations.size}."
         }.onFailure {
-            status = "Ошибка экспорта: \${it.message ?: "неизвестная ошибка"}"
+            status = "Ошибка экспорта: ${it.message ?: "неизвестная ошибка"}"
         }
     }
 
@@ -114,16 +114,16 @@ fun YagodkaSystemsScreen() {
             when (val validation = YagodkaBackupCodec.validateAndDecode(raw)) {
                 is BackupValidation.Valid -> {
                     pendingBackup = validation.backup
-                    status = "Файл проверен. Найдено записей: \${validation.backup.conversations.size}. Подтверди восстановление."
+                    status = "Файл проверен. Найдено записей: ${validation.backup.conversations.size}. Подтверди восстановление."
                 }
                 is BackupValidation.Invalid -> {
                     pendingBackup = null
-                    status = "Резервная копия отклонена: \${validation.reason}."
+                    status = "Резервная копия отклонена: ${validation.reason}."
                 }
             }
         }.onFailure {
             pendingBackup = null
-            status = "Не удалось прочитать резервную копию: \${it.message ?: "ошибка файла"}."
+            status = "Не удалось прочитать резервную копию: ${it.message ?: "ошибка файла"}."
         }
     }
 
@@ -146,7 +146,7 @@ fun YagodkaSystemsScreen() {
                     OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) }) { Text("Восстановить") }
                 }
                 pendingBackup?.let { backup ->
-                    Text("Проверено: \${backup.conversations.size} записей · \${backup.createdAt}", color = HubAccent, style = MaterialTheme.typography.bodySmall)
+                    Text("Проверено: ${backup.conversations.size} записей · ${backup.createdAt}", color = HubAccent, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = {
                         conversationStore.replaceAll(backup.conversations)
                         pendingBackup = null
@@ -157,11 +157,11 @@ fun YagodkaSystemsScreen() {
         }
         item {
             HubCard("Приватность и память", "Очистка только временного кэша. Авторизация, настройки и файлы приложения не затрагиваются.") {
-                Text("Размер временного кэша: \${formatBytes(cacheBytes)}", style = MaterialTheme.typography.bodyMedium)
+                Text("Размер временного кэша: ${formatBytes(cacheBytes)}", style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = {
                     val cleared = privacyCenter.clearDisposableCache(context)
                     cacheBytes = privacyCenter.cacheSizeBytes(context)
-                    status = "Очищено временных данных: \${formatBytes(cleared)}."
+                    status = "Очищено временных данных: ${formatBytes(cleared)}."
                 }) { Text("Очистить кэш") }
             }
         }
