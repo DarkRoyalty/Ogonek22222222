@@ -1222,3 +1222,268 @@ replace_once(
     '@Json(name = "list") val list: List<Int>,',
     '@Json(name = "list") val list: List<Long>,'
 )
+
+
+# --- Voice Studio: in-chat OGG/Opus recording, preview and VK audio_message delivery ---
+replace_once("feature/messageshistory/build.gradle.kts",
+    "    implementation(projects.core.domain)\n",
+    "    implementation(projects.core.domain)\n"
+    "    implementation(project(\":core:data\"))\n"
+    "    implementation(project(\":feature:voice-studio\"))\n"
+)
+replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt",
+    "    override fun intercept(chain: Interceptor.Chain): Response {\n        val builder = chain.request().url.newBuilder()\n",
+    "    override fun intercept(chain: Interceptor.Chain): Response {\n"
+    "        val originalRequest = chain.request()\n"
+    "        // Never attach the VK account token to the external file-upload host.\n"
+    "        if (originalRequest.url.host != \"api.vk.com\") return chain.proceed(originalRequest)\n"
+    "        val builder = originalRequest.url.newBuilder()\n"
+)
+replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
+    "import dev.meloda.fast.network.service.files.FilesService\nimport okhttp3.MultipartBody\n",
+    "import com.slack.eithernet.ApiResult\n"
+    "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\n"
+    "import dev.meloda.fast.network.mapApiDefault\n"
+    "import dev.meloda.fast.network.mapDefault\n"
+    "import dev.meloda.fast.network.service.files.FilesService\n"
+    "import okhttp3.MediaType.Companion.toMediaType\n"
+    "import okhttp3.MultipartBody\n"
+    "import okhttp3.RequestBody.Companion.asRequestBody\n"
+    "import java.io.File\n"
+)
+replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
+    "    suspend fun saveMessageFile(file: String) = filesService.save(mapOf(\"file\" to file))\n\n}",
+    "    suspend fun saveMessageFile(file: String) = filesService.save(mapOf(\"file\" to file))\n\n"
+    "    suspend fun uploadVoiceMessage(peerId: Long, file: File): VkAudioMessageDomain {\n"
+    "        val server = filesService.getUploadServer(mapOf(\"peer_id\" to peerId.toString(), \"type\" to \"audio_message\"))\n"
+    "            .mapApiDefault().requireVoiceResult(\"VK upload server\")\n"
+    "        val part = MultipartBody.Part.createFormData(\"file\", file.name, file.asRequestBody(\"audio/ogg\".toMediaType()))\n"
+    "        val uploaded = filesService.upload(server.uploadUrl, part).mapDefault().requireVoiceResult(\"Audio upload\")\n"
+    "        val uploadKey = uploaded.file?.takeIf(String::isNotBlank)\n"
+    "            ?: throw IllegalStateException(uploaded.error ?: \"VK did not return an uploaded audio file.\")\n"
+    "        val saved = filesService.save(mapOf(\"file\" to uploadKey)).mapApiDefault().requireVoiceResult(\"VK audio save\")\n"
+    "        return saved.voiceMessage?.toDomain() ?: throw IllegalStateException(\"VK did not return an audio_message attachment.\")\n"
+    "    }\n\n"
+    "    private fun <T : Any, E : Any> ApiResult<T, E>.requireVoiceResult(step: String): T = when (this) {\n"
+    "        is ApiResult.Success -> value\n"
+    "        is ApiResult.Failure -> throw IllegalStateException(step + \" failed: \" + this)\n"
+    "    }\n"
+    "}"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    "import dev.meloda.fast.ui.model.vk.MessageUiItem\n",
+    "import dev.meloda.fast.ui.model.vk.MessageUiItem\nimport java.io.File\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    "    fun onActionButtonClicked()\n",
+    "    fun onActionButtonClicked()\n    fun sendVoiceMessage(file: File)\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
+    "        onActionButtonClicked = viewModel::onActionButtonClicked,\n        onVoiceMessageSend = viewModel::sendVoiceMessage,\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import dev.meloda.fast.common.emptyImmutableList\n",
+    "import dev.meloda.fast.common.emptyImmutableList\nimport java.io.File\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "    onActionButtonClicked: () -> Unit = {},\n",
+    "    onActionButtonClicked: () -> Unit = {},\n    onVoiceMessageSend: (File) -> Unit = {},\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "                onActionButtonClicked = onActionButtonClicked,\n",
+    "                onActionButtonClicked = onActionButtonClicked,\n                onVoiceMessageSend = onVoiceMessageSend,\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "import androidx.compose.animation.togetherWith\n",
+    "import androidx.compose.animation.togetherWith\n"
+    "import androidx.activity.compose.rememberLauncherForActivityResult\n"
+    "import androidx.activity.result.contract.ActivityResultContracts\n"
+    "import android.Manifest\nimport android.content.pm.PackageManager\nimport android.media.MediaPlayer\nimport android.widget.Toast\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "import androidx.compose.material3.Text\n",
+    "import androidx.compose.material3.Text\nimport androidx.compose.material3.Button\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "import androidx.compose.runtime.LaunchedEffect\n",
+    "import androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.DisposableEffect\nimport androidx.compose.runtime.mutableIntStateOf\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "import androidx.core.view.HapticFeedbackConstantsCompat\n",
+    "import androidx.core.view.HapticFeedbackConstantsCompat\nimport androidx.core.content.ContextCompat\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "import dev.meloda.fast.ui.theme.LocalThemeConfig\n",
+    "import dev.meloda.fast.ui.theme.LocalThemeConfig\nimport dev.meloda.yagodka.voice.VoiceRecorder\nimport java.io.File\nimport kotlinx.coroutines.delay\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    onActionButtonClicked: () -> Unit = {},\n",
+    "    onActionButtonClicked: () -> Unit = {},\n    onVoiceMessageSend: (File) -> Unit = {},\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",
+    "    val theme = LocalThemeConfig.current\n"
+    "    val voiceRecorder = remember { VoiceRecorder() }\n"
+    "    var isVoiceRecording by remember { mutableStateOf(false) }\n"
+    "    var voiceFile by remember { mutableStateOf<File?>(null) }\n"
+    "    var voiceSeconds by remember { mutableIntStateOf(0) }\n"
+    "    var isVoicePlaying by remember { mutableStateOf(false) }\n"
+    "    var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }\n"
+    "    val startVoiceRecording: () -> Unit = {\n"
+    "        val file = File(context.cacheDir, \"voice-notes/voice-\" + System.currentTimeMillis() + \".ogg\")\n"
+    "        try {\n"
+    "            voicePlayer?.release(); voicePlayer = null; voiceFile?.delete(); voiceFile = null\n"
+    "            voiceRecorder.start(file); voiceSeconds = 0; isVoiceRecording = true\n"
+    "        } catch (error: Throwable) {\n"
+    "            Toast.makeText(context, error.message ?: \"Не удалось начать запись\", Toast.LENGTH_LONG).show()\n"
+    "        }\n"
+    "    }\n"
+    "    val voicePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->\n"
+    "        if (granted) startVoiceRecording() else Toast.makeText(context, \"Для записи нужен доступ к микрофону\", Toast.LENGTH_LONG).show()\n"
+    "    }\n"
+    "    fun stopVoiceRecording() {\n"
+    "        try { voiceFile = voiceRecorder.stop() } catch (error: Throwable) {\n"
+    "            Toast.makeText(context, error.message ?: \"Не удалось завершить запись\", Toast.LENGTH_LONG).show()\n"
+    "        }\n"
+    "        isVoiceRecording = false\n"
+    "    }\n"
+    "    fun toggleVoicePlayback() {\n"
+    "        val file = voiceFile ?: return\n"
+    "        if (isVoicePlaying) { voicePlayer?.pause(); isVoicePlaying = false; return }\n"
+    "        try {\n"
+    "            voicePlayer?.release()\n"
+    "            voicePlayer = MediaPlayer().apply {\n"
+    "                setDataSource(file.absolutePath)\n"
+    "                setOnCompletionListener { isVoicePlaying = false; it.release(); voicePlayer = null }\n"
+    "                prepare(); start()\n"
+    "            }\n"
+    "            isVoicePlaying = true\n"
+    "        } catch (error: Throwable) { isVoicePlaying = false; Toast.makeText(context, \"Не удалось воспроизвести запись\", Toast.LENGTH_SHORT).show() }\n"
+    "    }\n"
+    "    LaunchedEffect(isVoiceRecording) { while (isVoiceRecording) { delay(1000); voiceSeconds += 1 } }\n"
+    "    DisposableEffect(Unit) {\n"
+    "        onDispose { if (isVoiceRecording) voiceRecorder.cancel(); runCatching { voicePlayer?.release() }; voiceFile?.delete() }\n"
+    "    }\n\n"
+    "    var localMessage by retain(message) {\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    ) {\n        AnimatedVisibility(replyTitle != null) {\n",
+    "    ) {\n"
+    "        AnimatedVisibility(isVoiceRecording || voiceFile != null) {\n"
+    "            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)\n"
+    "                .clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp)).padding(12.dp)) {\n"
+    "                Text(if (isVoiceRecording) \"● Запись голосового  %02d:%02d\".format(voiceSeconds / 60, voiceSeconds % 60) else \"Голосовое готово к отправке\",\n"
+    "                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)\n"
+    "                Spacer(modifier = Modifier.height(8.dp))\n"
+    "                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {\n"
+    "                    if (isVoiceRecording) {\n"
+    "                        Button(onClick = ::stopVoiceRecording) { Text(\"Стоп\") }\n"
+    "                        Button(onClick = { voiceRecorder.cancel(); isVoiceRecording = false; voiceFile = null; voiceSeconds = 0 }) { Text(\"Отмена\") }\n"
+    "                    } else {\n"
+    "                        Button(onClick = ::toggleVoicePlayback) { Text(if (isVoicePlaying) \"Пауза\" else \"Прослушать\") }\n"
+    "                        Button(onClick = { runCatching { voicePlayer?.release() }; voicePlayer = null; isVoicePlaying = false; voiceFile?.delete(); voiceFile = null }) { Text(\"Удалить\") }\n"
+    "                        Button(onClick = {\n"
+    "                            val readyFile = voiceFile ?: return@Button\n"
+    "                            runCatching { voicePlayer?.release() }; voicePlayer = null; isVoicePlaying = false; voiceFile = null\n"
+    "                            onVoiceMessageSend(readyFile)\n"
+    "                        }) { Text(\"Отправить\") }\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n"
+    "        }\n"
+    "        AnimatedVisibility(replyTitle != null) {\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "                        onClick = {\n                            onActionButtonClicked()\n                            if (AppSettings.General.enableHaptic && actionMode.isRecord()) {\n",
+    "                        onClick = {\n"
+    "                            if (actionMode == ActionMode.RECORD_AUDIO) {\n"
+    "                                if (isVoiceRecording) stopVoiceRecording()\n"
+    "                                else if (voiceFile == null) {\n"
+    "                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startVoiceRecording()\n"
+    "                                    else voicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)\n"
+    "                                }\n"
+    "                            } else onActionButtonClicked()\n"
+    "                            if (AppSettings.General.enableHaptic && actionMode.isRecord()) {\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "import dev.meloda.fast.data.State\n",
+    "import dev.meloda.fast.data.State\nimport dev.meloda.fast.data.api.files.FilesRepository\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "    private val messagesUseCase: MessagesUseCase,\n",
+    "    private val messagesUseCase: MessagesUseCase,\n    private val filesRepository: FilesRepository,\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "import java.io.FileOutputStream\n",
+    "import java.io.FileOutputStream\nimport java.io.File\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "            ActionMode.RECORD_AUDIO -> {\n                screenState.setValue { it.copy(actionMode = ActionMode.RECORD_VIDEO) }\n            }\n",
+    "            ActionMode.RECORD_AUDIO -> Unit\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "    override fun onActionButtonClicked() {\n",
+    "    override fun sendVoiceMessage(file: File) {\n"
+    "        val peerId = screenState.value.convoId\n"
+    "        viewModelScope.launch {\n"
+    "            try {\n"
+    "                val audioMessage = withContext(Dispatchers.IO) { filesRepository.uploadVoiceMessage(peerId, file) }\n"
+    "                file.delete()\n"
+    "                messagesUseCase.sendMessage(peerId, Random.nextInt().toLong(), null, null, listOf(audioMessage), null)\n"
+    "                    .listenValue(viewModelScope) { state ->\n"
+    "                        state.processState(any = {}, error = {\n"
+    "                            Toast.makeText(applicationContext, \"VK не смог отправить голосовое сообщение\", Toast.LENGTH_LONG).show()\n"
+    "                        }, success = { loadMessagesHistory() })\n"
+    "                    }\n"
+    "            } catch (error: Throwable) {\n"
+    "                Toast.makeText(applicationContext, \"Ошибка отправки голосового: \" + (error.message ?: \"неизвестная ошибка\"), Toast.LENGTH_LONG).show()\n"
+    "            }\n"
+    "        }\n"
+    "    }\n\n"
+    "    override fun onActionButtonClicked() {\n"
+)
+
+
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
+    "import dev.meloda.fast.model.api.domain.VkAttachment\n",
+    "import dev.meloda.fast.model.api.domain.VkAttachment\n"
+    "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\n"
+)
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
+    "            // TODO: 05/05/2024, Danil Nikolaev: add attachments\n"
+    "//            attachments?.let {\n"
+    "//                this[\"attachment\"] = it.joinToString() { attachment ->\n"
+    "//                    attachment.asString(true)\n"
+    "//                }\n"
+    "//            }\n",
+    "            attachments?.takeIf { it.isNotEmpty() }?.let { items ->\n"
+    "                this[\"attachment\"] = items.joinToString(\",\") { attachment ->\n"
+    "                    when (attachment) {\n"
+    "                        is VkAudioMessageDomain -> buildString {\n"
+    "                            append(\"audio_message\")\n"
+    "                            append(attachment.ownerId)\n"
+    "                            append('_')\n"
+    "                            append(attachment.id)\n"
+    "                            attachment.accessKey.takeIf(String::isNotBlank)?.let { append('_').append(it) }\n"
+    "                        }\n"
+    "                        else -> throw IllegalArgumentException(\"Unsupported attachment type for VK message send: \" + attachment.type)\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n"
+);
+
+replace_once(
+    "app/src/main/AndroidManifest.xml",
+    '    <uses-permission android:name="android.permission.INTERNET" />\n',
+    '    <uses-permission android:name="android.permission.INTERNET" />\n'
+    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+)
+
+replace_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "import java.io.File\nimport java.io.FileOutputStream\nimport java.io.File\n",
+    "import java.io.File\nimport java.io.FileOutputStream\n"
+)
