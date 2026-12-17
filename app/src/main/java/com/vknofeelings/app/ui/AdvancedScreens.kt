@@ -1,5 +1,11 @@
 package com.vknofeelings.app.ui
 
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.widget.VideoView
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,34 +18,35 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.vknofeelings.app.data.AppPreferences
 import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.FeedPost
-
-private data class LocalMessage(val id: Long, val text: String, val mine: Boolean, val time: String)
+import com.vknofeelings.app.data.LocalDataStore
+import com.vknofeelings.app.data.LocalMessage
 
 @Composable
-fun InteractiveFeedScreen(initialPosts: List<FeedPost>) {
-    var posts by remember { mutableStateOf(initialPosts) }
+fun InteractiveFeedScreen(store: LocalDataStore) {
+    var posts by remember { mutableStateOf(store.getPosts()) }
     var composerOpen by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
-
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { PageTitle("Лента", "Ваш поток публикаций") }
+                Column(Modifier.weight(1f)) { PageTitle("Лента", "Публикации сохраняются на устройстве") }
                 FilledTonalIconButton(onClick = { composerOpen = true }) { Icon(Icons.Default.Add, "Создать запись") }
             }
-            Spacer(Modifier.height(8.dp))
             Surface(color = NFSurface, shape = RoundedCornerShape(14.dp)) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null, tint = NFViolet)
+                    Icon(Icons.Default.Storage, null, tint = NFViolet)
                     Spacer(Modifier.width(8.dp))
-                    Text("Локальный предпросмотр. Публикации пока не отправляются в сеть.", color = NFMuted, fontSize = 11.sp)
+                    Text("Автономный режим: публикации не отправляются в VK.", color = NFMuted, fontSize = 11.sp)
                 }
             }
         }
@@ -47,31 +54,23 @@ fun InteractiveFeedScreen(initialPosts: List<FeedPost>) {
             Surface(color = NFSurface, shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar(post.author.take(1), 42)
-                        Spacer(Modifier.width(10.dp))
+                        NFAvatar(post.author.take(1), 42); Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(post.author, color = NFText, fontWeight = FontWeight.Bold)
                             Text("${post.handle} · ${post.time}", color = NFMuted, fontSize = 11.sp)
                         }
-                        IconButton(onClick = {}) { Icon(Icons.Default.MoreVert, null, tint = NFMuted) }
                     }
                     Text(post.text, color = NFText, fontSize = 14.sp, lineHeight = 21.sp)
                     HorizontalDivider(color = NFLine)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = {
-                            posts = posts.map { if (it.id == post.id) it.copy(isLiked = !it.isLiked, likes = it.likes + if (it.isLiked) -1 else 1) else it }
-                        }) {
+                        TextButton(onClick = { store.toggleLike(post.id); posts = store.getPosts() }) {
                             Icon(if (post.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
                                 tint = if (post.isLiked) Color(0xFFFF6B86) else NFMuted)
                             Spacer(Modifier.width(5.dp)); Text(post.likes.toString())
                         }
-                        TextButton(onClick = {}) {
-                            Icon(Icons.Default.ChatBubbleOutline, null); Spacer(Modifier.width(5.dp)); Text(post.comments.toString())
-                        }
+                        TextButton(onClick = {}) { Icon(Icons.Default.ChatBubbleOutline, null); Spacer(Modifier.width(5.dp)); Text(post.comments.toString()) }
                         Spacer(Modifier.weight(1f))
-                        IconButton(onClick = {
-                            posts = posts.map { if (it.id == post.id) it.copy(isSaved = !it.isSaved) else it }
-                        }) {
+                        IconButton(onClick = { store.toggleSaved(post.id); posts = store.getPosts() }) {
                             Icon(if (post.isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null,
                                 tint = if (post.isSaved) NFViolet else NFMuted)
                         }
@@ -80,69 +79,48 @@ fun InteractiveFeedScreen(initialPosts: List<FeedPost>) {
             }
         }
     }
-
-    if (composerOpen) {
-        AlertDialog(
-            onDismissRequest = { composerOpen = false },
-            title = { Text("Новая публикация") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("О чём хотите рассказать?") }, minLines = 3)
-                    Text("Запись сохранится только в текущем сеансе приложения.", color = NFMuted, fontSize = 11.sp)
-                }
-            },
-            confirmButton = {
-                Button(enabled = draft.isNotBlank(), onClick = {
-                    posts = listOf(FeedPost(System.currentTimeMillis(), "Гостевой профиль", "@guest", "только что", draft.trim(), 0, 0)) + posts
-                    draft = ""; composerOpen = false
-                }) { Text("Добавить") }
-            },
-            dismissButton = { TextButton(onClick = { composerOpen = false }) { Text("Отмена") } }
-        )
-    }
+    if (composerOpen) AlertDialog(
+        onDismissRequest = { composerOpen = false }, title = { Text("Новая публикация") },
+        text = { OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("О чём хотите рассказать?") }, minLines = 3) },
+        confirmButton = { Button(enabled = draft.isNotBlank(), onClick = { store.addPost(draft.trim()); posts = store.getPosts(); draft = ""; composerOpen = false }) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = { composerOpen = false }) { Text("Отмена") } }
+    )
 }
 
 @Composable
-fun InteractiveMessagesScreen(chats: List<ChatPreview>, onOpenChat: (ChatPreview) -> Unit) {
+fun InteractiveMessagesScreen(chats: List<ChatPreview>, onOpenChat: (ChatPreview) -> Unit, store: LocalDataStore) {
     var search by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            PageTitle("Сообщения", "Диалоги и переписки")
+            PageTitle("Сообщения", "Локальная история переписок")
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Поиск по диалогам") }, leadingIcon = { Icon(Icons.Default.Search, null) },
                 singleLine = true, shape = RoundedCornerShape(15.dp))
         }
         LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(chats.filter { it.title.contains(search, true) || it.subtitle.contains(search, true) }, key = { it.id }) { chat ->
+            val filtered = chats.filter { it.title.contains(search, true) || it.subtitle.contains(search, true) ||
+                store.getMessages(it.id).any { m -> m.text.contains(search, true) } }
+            items(filtered, key = { it.id }) { chat ->
                 Surface(color = NFSurface, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenChat(chat) }) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         NFAvatar(chat.title.take(1), 46); Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(chat.title, color = NFText, fontWeight = FontWeight.SemiBold)
-                            Text(chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1)
+                            Text(store.getMessages(chat.id).lastOrNull()?.text ?: chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1)
                         }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(chat.time, color = NFMuted, fontSize = 10.sp)
-                            if (chat.unread > 0) Text(chat.unread.toString(), color = NFViolet, fontWeight = FontWeight.Bold)
-                        }
+                        Text(chat.time, color = NFMuted, fontSize = 10.sp)
                     }
                 }
             }
-            item { Text("Демо-диалоги. Сообщения пока не отправляются другим пользователям.", color = NFMuted, fontSize = 11.sp) }
+            item { Text("Переписки локальные и доступны только на этом устройстве.", color = NFMuted, fontSize = 11.sp) }
         }
     }
 }
 
 @Composable
-fun LocalChatScreen(chat: ChatPreview, onBack: () -> Unit) {
-    val messages = remember(chat.id) {
-        mutableStateListOf(
-            LocalMessage(1, chat.subtitle, false, chat.time),
-            LocalMessage(2, "Это локальный макет переписки VK No Feelings.", false, "12:41")
-        )
-    }
+fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, onBack: () -> Unit) {
+    var messages by remember(chat.id) { mutableStateOf(store.getMessages(chat.id)) }
     var draft by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(NFSurface).padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -167,33 +145,121 @@ fun LocalChatScreen(chat: ChatPreview, onBack: () -> Unit) {
                 placeholder = { Text("Сообщение") }, maxLines = 4, shape = RoundedCornerShape(22.dp))
             Spacer(Modifier.width(7.dp))
             FilledIconButton(enabled = draft.isNotBlank(), onClick = {
-                messages.add(LocalMessage(System.currentTimeMillis(), draft.trim(), true, "сейчас")); draft = ""
-            }) { Icon(Icons.Default.Send, "Отправить") }
+                store.addMessage(chat.id, draft.trim(), true); messages = store.getMessages(chat.id); draft = ""
+            }) { Icon(Icons.Default.Send, "Сохранить сообщение") }
         }
     }
 }
 
 @Composable
-fun MediaHubScreen(title: String, onOpen: (String) -> Unit) {
-    val entries = when (title.lowercase()) {
-        "сообщества" -> listOf("Мои сообщества" to "Список групп и подписок", "Рекомендации" to "Подборки сообществ", "Обсуждения" to "Темы и комментарии")
-        "фотографии", "медиа" -> listOf("Альбомы" to "Коллекции изображений", "Загрузки" to "Локальные файлы", "Сохранённое" to "Избранные изображения")
-        "видео" -> listOf("Видеотека" to "Просмотренные и сохранённые", "Плейлисты" to "Подборки видео")
-        "музыка" -> listOf("Моя музыка" to "Музыкальная библиотека", "Плейлисты" to "Ваши подборки", "Недавно слушали" to "История воспроизведения")
-        "закладки" -> listOf("Публикации" to "Сохранённые записи", "Ссылки" to "Сохранённые материалы", "Медиа" to "Избранные файлы")
-        else -> listOf("Люди" to "Поиск пользователей", "Сообщества" to "Поиск групп", "Публикации" to "Поиск по записям")
+fun MediaHubScreen(title: String, onOpen: (String) -> Unit, store: LocalDataStore? = null) {
+    val context = LocalContext.current
+    val db = store
+    var selectedUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedMime by remember { mutableStateOf("") }
+    var selectedName by remember { mutableStateOf("") }
+    var files by remember { mutableStateOf(db?.getFiles().orEmpty()) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            val mime = context.contentResolver.getType(uri) ?: "application/octet-stream"
+            val name = runCatching {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else uri.lastPathSegment ?: "Файл"
+                } ?: "Файл"
+            }.getOrDefault("Файл")
+            db?.addFile(uri.toString(), name, mime)
+            files = db?.getFiles().orEmpty()
+            selectedUri = uri; selectedMime = mime; selectedName = name
+        }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { PageTitle(title, "Разделы клиента") }
-        item {
-            Surface(color = NFSurface, shape = RoundedCornerShape(15.dp)) {
-                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null, tint = NFViolet); Spacer(Modifier.width(8.dp))
-                    Text("Пока доступна структура интерфейса. Контент подключим позже.", color = NFMuted, fontSize = 11.sp)
+
+    if (selectedUri != null) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { selectedUri = null }) { Icon(Icons.Default.ArrowBack, "Назад") }
+                Text(selectedName, color = NFText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
+                IconButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(selectedUri, selectedMime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                }) { Icon(Icons.Default.OpenInNew, "Открыть отдельно") }
+            }
+            if (selectedMime.startsWith("image/")) {
+                val bitmap = remember(selectedUri) {
+                    runCatching { context.contentResolver.openInputStream(selectedUri!!)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+                }
+                if (bitmap != null) androidx.compose.foundation.Image(bitmap, null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                else Text("Не удалось открыть изображение.", color = NFMuted)
+            } else if (selectedMime.startsWith("video/")) {
+                AndroidView(factory = { VideoView(it).apply { setVideoURI(selectedUri); setOnPreparedListener { player -> player.isLooping = false; start() } } },
+                    modifier = Modifier.fillMaxWidth().weight(1f))
+            } else {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.InsertDriveFile, null, tint = NFViolet, modifier = Modifier.size(56.dp))
+                    Text(selectedName, color = NFText)
+                    Text("Предпросмотр для этого формата недоступен. Откройте файл внешним приложением.", color = NFMuted)
                 }
             }
         }
-        items(entries) { entry -> FeatureRow(Icons.Default.FolderOpen, entry.first, entry.second) { onOpen(entry.first) } }
+        return
+    }
+
+    if (title.equals("поиск", true)) {
+        var query by remember { mutableStateOf("") }
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            PageTitle("Поиск", "По локальным публикациям и файлам")
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Введите запрос") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
+            val posts = db?.getPosts().orEmpty().filter { it.text.contains(query, true) || it.author.contains(query, true) }
+            val matchedFiles = files.filter { it.name.contains(query, true) }
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(posts, key = { "p${it.id}" }) { Text("Публикация · ${it.author}: ${it.text}", color = NFText, modifier = Modifier.padding(8.dp)) }
+                items(matchedFiles, key = { "f${it.id}" }) { Text("Файл · ${it.name}", color = NFText, modifier = Modifier.padding(8.dp).clickable { selectedUri = Uri.parse(it.uri); selectedMime = it.mimeType; selectedName = it.name }) }
+                if (query.isNotBlank() && posts.isEmpty() && matchedFiles.isEmpty()) item { Text("Ничего не найдено", color = NFMuted) }
+            }
+        }
+        return
+    }
+
+    val isFilesPage = title.equals("загрузки", true) || title.equals("альбомы", true) || title.equals("видеотека", true) || title.equals("медиа", true) || title.equals("фотографии", true)
+    val entries = when (title.lowercase()) {
+        "сообщества" -> listOf("Мои сообщества" to "Список групп и подписок", "Рекомендации" to "Подборки сообществ", "Обсуждения" to "Темы и комментарии")
+        "фотографии", "медиа", "альбомы", "загрузки" -> listOf("Загрузки" to "Импортированные файлы и медиа", "Выбрать файл" to "Добавить фото, видео или документ")
+        "видео" -> listOf("Видеотека" to "Импортированные видео", "Выбрать файл" to "Добавить видео")
+        "музыка" -> listOf("Моя музыка" to "Музыкальная библиотека", "Плейлисты" to "Ваши подборки")
+        "закладки" -> listOf("Публикации" to "Сохранённые записи", "Медиа" to "Избранные файлы")
+        else -> listOf("Люди" to "Локальный поиск", "Сообщества" to "Поиск групп", "Публикации" to "Поиск по записям")
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        PageTitle(title, "Локальная медиатека и файлы")
+        if (isFilesPage && db != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { picker.launch(arrayOf("image/*", "video/*", "application/pdf", "*/*")) }) {
+                    Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("Добавить файл")
+                }
+                OutlinedButton(onClick = { files = db.getFiles() }) { Icon(Icons.Default.Refresh, null); Text("Обновить") }
+            }
+            Text("Файлы доступны офлайн, пока исходный документ не удалён из хранилища устройства.", color = NFMuted, fontSize = 11.sp)
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(files, key = { it.id }) { file ->
+                    Surface(color = NFSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
+                        selectedUri = Uri.parse(file.uri); selectedMime = file.mimeType; selectedName = file.name
+                    }) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (file.mimeType.startsWith("image/")) Icons.Default.Image else if (file.mimeType.startsWith("video/")) Icons.Default.PlayCircle else Icons.Default.InsertDriveFile, null, tint = NFViolet)
+                            Spacer(Modifier.width(10.dp)); Text(file.name, color = NFText, modifier = Modifier.weight(1f), maxLines = 1)
+                            IconButton(onClick = { db.deleteFile(file.id); files = db.getFiles() }) { Icon(Icons.Default.DeleteOutline, "Убрать из списка") }
+                        }
+                    }
+                }
+                if (files.isEmpty()) item { Text("Пока нет загруженных файлов. Нажмите «Добавить файл».", color = NFMuted) }
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(entries) { entry -> FeatureRow(Icons.Default.FolderOpen, entry.first, entry.second) {
+                    if (entry.first == "Выбрать файл") picker.launch(arrayOf("image/*", "video/*", "*/*")) else onOpen(entry.first)
+                } }
+            }
+        }
     }
 }
 
@@ -205,7 +271,6 @@ fun PreferencesScreen(preferences: AppPreferences) {
     var quiet by remember { mutableStateOf(preferences.quietNotifications) }
     var previews by remember { mutableStateOf(preferences.showMessagePreviews) }
     var media by remember { mutableStateOf(preferences.saveMediaEnabled) }
-
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { PageTitle("Настройки", "Параметры сохраняются на устройстве") }
         item { PreferenceToggle("Компактный интерфейс", "Уменьшить отступы в списках", compact) { compact = it; preferences.compactMode = it } }
@@ -231,7 +296,6 @@ private fun PreferenceToggle(title: String, subtitle: String, checked: Boolean, 
     }
 }
 
-
 @Composable
 fun EditableGuestProfile(preferences: AppPreferences) {
     var name by remember { mutableStateOf(preferences.profileName) }
@@ -239,39 +303,27 @@ fun EditableGuestProfile(preferences: AppPreferences) {
     var editOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         PageTitle("Профиль", "Локальный профиль этого устройства")
-        Spacer(Modifier.height(8.dp))
-        NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "N", 92)
+        Spacer(Modifier.height(8.dp)); NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "N", 92)
         Text(name, color = NFText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Text(bio, color = NFMuted, fontSize = 13.sp)
         Button(onClick = { editOpen = true }) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Изменить профиль") }
         Surface(color = NFSurface, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Гостевой режим", color = NFText, fontWeight = FontWeight.Bold)
-                Text("Имя и описание сохраняются только на этом устройстве. Это не профиль VK и он не виден другим пользователям.", color = NFMuted, fontSize = 12.sp, lineHeight = 18.sp)
+                Text("Имя и описание сохраняются только на этом устройстве. Это не профиль VK.", color = NFMuted, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
     }
-    if (editOpen) {
-        AlertDialog(
-            onDismissRequest = { editOpen = false },
-            title = { Text("Редактировать профиль") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
-                    OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val safeName = name.trim().ifBlank { "No Feelings" }
-                    name = safeName
-                    preferences.profileName = safeName
-                    preferences.profileBio = bio.trim()
-                    bio = bio.trim()
-                    editOpen = false
-                }) { Text("Сохранить") }
-            },
-            dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Отмена") } }
-        )
-    }
+    if (editOpen) AlertDialog(
+        onDismissRequest = { editOpen = false }, title = { Text("Редактировать профиль") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
+            OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
+        } },
+        confirmButton = { Button(onClick = {
+            val safeName = name.trim().ifBlank { "No Feelings" }; name = safeName
+            preferences.profileName = safeName; preferences.profileBio = bio.trim(); bio = bio.trim(); editOpen = false
+        }) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Отмена") } }
+    )
 }
