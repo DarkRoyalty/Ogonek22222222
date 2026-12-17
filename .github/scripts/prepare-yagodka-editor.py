@@ -131,7 +131,7 @@ fun YagodkaEditorScreen() {
                     typeface = Typeface.DEFAULT_BOLD
                     setShadowLayer(8f, 2f, 2f, Color.BLACK)
                 }
-                val lines = overlayText.take(90).split("\\n").take(3)
+                val lines = overlayText.take(90).split("\n").take(3)
                 val lineHeight = textPaint.textSize * 1.2f
                 val firstY = output.height / 2f - (lines.size - 1) * lineHeight / 2f
                 lines.forEachIndexed { index, line ->
