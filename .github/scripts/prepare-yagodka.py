@@ -76,11 +76,3 @@ icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
 </vector>
 ''', encoding="utf-8")
 
-# The upstream repository currently declares preview API 37. The hosted runner
-# does not publish that platform yet, so use the latest available stable API 36.
-version_catalog = root / "gradle/libs.versions.toml"
-if version_catalog.exists():
-    catalog_text = version_catalog.read_text(encoding="utf-8")
-    catalog_text = catalog_text.replace('compileSdk = "37"', 'compileSdk = "36"')
-    catalog_text = catalog_text.replace('targetSdk = "37"', 'targetSdk = "36"')
-    version_catalog.write_text(catalog_text, encoding="utf-8")
