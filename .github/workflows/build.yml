@@ -82,6 +82,9 @@ jobs:
       - name: Add privacy-safe VK authentication diagnostics
         run: python3 .github/scripts/prepare-auth-diagnostics.py vendor/fast-messenger
 
+      - name: Apply complete Yagodka NEXT strict screen composition
+        run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
