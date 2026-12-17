@@ -2635,3 +2635,390 @@ replace_once(
 )
 
 print("Yagodka NEXT typography and Friends screen finish applied.")
+
+
+# --- YAGODKA NEXT / Module 06: live VK Newsfeed + Communities ---
+# These sections use the signed-in VK user token. If VK denies access, the UI
+# shows the real API error instead of substituting sample content.
+newsfeed_service_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt"
+newsfeed_service_path.parent.mkdir(parents=True, exist_ok=True)
+newsfeed_service_path.write_text('''package dev.meloda.fast.network.service.newsfeed
+
+import com.slack.eithernet.ApiResult
+import dev.meloda.fast.network.ApiResponse
+import dev.meloda.fast.network.RestApiError
+import retrofit2.http.FieldMap
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+
+interface NewsfeedService {
+    @FormUrlEncoded
+    @POST("newsfeed.get")
+    suspend fun getNewsfeed(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("groups.get")
+    suspend fun getMyGroups(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+}
+''', encoding="utf-8")
+
+replace_once(
+    "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt",
+    "import dev.meloda.fast.network.service.messages.MessagesService\n",
+    "import dev.meloda.fast.network.service.messages.MessagesService\n"
+    "import dev.meloda.fast.network.service.newsfeed.NewsfeedService\n"
+)
+replace_once(
+    "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt",
+    "    single { service(FriendsService::class.java) }\n",
+    "    single { service(FriendsService::class.java) }\n"
+    "    single { service(NewsfeedService::class.java) }\n"
+)
+
+home_gradle_path = root / "feature/home/build.gradle.kts"
+home_gradle = home_gradle_path.read_text(encoding="utf-8")
+if "implementation(projects.core.network)" not in home_gradle:
+    home_gradle = home_gradle.replace(
+        "dependencies {\n",
+        "dependencies {\n    implementation(projects.core.network)\n    implementation(libs.eithernet)\n",
+        1
+    )
+home_gradle_path.write_text(home_gradle, encoding="utf-8")
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.model.BottomNavigationItem\n",
+    "import dev.meloda.fast.model.BottomNavigationItem\n"
+    "import dev.meloda.fast.network.service.newsfeed.NewsfeedService\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.common.ImmutableList\n",
+    "import dev.meloda.fast.common.ImmutableList\n"
+    "import org.koin.compose.koinInject\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                            YagodkaHomeScreen(\n",
+    "                            YagodkaHomeScreen(\n"
+    "                                newsfeedService = koinInject<NewsfeedService>(),\n"
+)
+
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+home_imports = [
+    "import androidx.compose.foundation.lazy.items\n",
+    "import androidx.compose.material3.CircularProgressIndicator\n",
+    "import androidx.compose.runtime.LaunchedEffect\n",
+    "import androidx.compose.runtime.getValue\n",
+    "import androidx.compose.runtime.mutableIntStateOf\n",
+    "import androidx.compose.runtime.mutableStateOf\n",
+    "import androidx.compose.runtime.remember\n",
+    "import androidx.compose.runtime.setValue\n",
+    "import com.slack.eithernet.successOrElse\n",
+    "import dev.meloda.fast.network.service.newsfeed.NewsfeedService\n",
+    "import kotlin.math.abs\n"
+]
+anchor = "import androidx.compose.foundation.lazy.LazyColumn\n"
+if home_text.count(anchor) != 1:
+    raise RuntimeError("Could not locate Home screen import anchor")
+for import_line in home_imports:
+    if import_line.strip() not in home_text:
+        home_text = home_text.replace(anchor, anchor + import_line, 1)
+replace_home_signature = """fun YagodkaHomeScreen(
+    accountName: String?,"""
+replace_home_signature_with = """fun YagodkaHomeScreen(
+    newsfeedService: NewsfeedService,
+    accountName: String?,"""
+if home_text.count(replace_home_signature) != 1:
+    raise RuntimeError("Could not locate Home screen signature")
+home_text = home_text.replace(replace_home_signature, replace_home_signature_with, 1)
+
+state_anchor = """    LazyColumn(
+        modifier = Modifier.fillMaxSize(),"""
+state_replacement = """    var feedItems by remember { mutableStateOf<List<HomeFeedItem>>(emptyList()) }
+    var myGroups by remember { mutableStateOf<List<HomeCommunity>>(emptyList()) }
+    var feedLoading by remember { mutableStateOf(true) }
+    var feedError by remember { mutableStateOf<String?>(null) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(newsfeedService, refreshKey) {
+        feedLoading = true
+        feedError = null
+
+        val feedAttempt = runCatching {
+            val response = newsfeedService.getNewsfeed(
+                mapOf(
+                    "count" to "15",
+                    "filters" to "post",
+                    "fields" to "photo_100,screen_name"
+                )
+            ).successOrElse { failure ->
+                throw IllegalStateException(failure.toString())
+            }.requireResponse()
+            parseHomeFeed(response)
+        }
+        feedItems = feedAttempt.getOrDefault(emptyList())
+
+        val groupsAttempt = runCatching {
+            val response = newsfeedService.getMyGroups(
+                mapOf(
+                    "extended" to "1",
+                    "count" to "12",
+                    "fields" to "photo_50,screen_name"
+                )
+            ).successOrElse { failure ->
+                throw IllegalStateException(failure.toString())
+            }.requireResponse()
+            parseHomeCommunities(response)
+        }
+        myGroups = groupsAttempt.getOrDefault(emptyList())
+
+        feedError = feedAttempt.exceptionOrNull()?.message
+            ?: groupsAttempt.exceptionOrNull()?.message
+        feedLoading = false
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),"""
+if home_text.count(state_anchor) != 1:
+    raise RuntimeError("Could not locate Home screen LazyColumn anchor")
+home_text = home_text.replace(state_anchor, state_replacement, 1)
+
+section_anchor = """        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(18.dp)
+            ) {"""
+section_insert = """        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "ЛЕНТА VK",
+                    color = YagodkaMuted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp
+                )
+                OutlinedButton(onClick = { refreshKey++ }) {
+                    Text("Обновить")
+                }
+            }
+        }
+
+        if (feedLoading) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+
+        if (feedError != null && feedItems.isEmpty()) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Не удалось загрузить данные VK",
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = feedError.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedButton(onClick = { refreshKey++ }) {
+                            Text("Повторить")
+                        }
+                    }
+                }
+            }
+        }
+
+        items(feedItems, key = { it.key }) { post ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(17.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text(
+                        text = post.author,
+                        color = YagodkaAccent,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = post.text.ifBlank { "Публикация с вложениями" },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "♡ " + post.likes + "     Комментарии " + post.comments + "     Репосты " + post.reposts,
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+        }
+
+        if (myGroups.isEmpty() && !feedLoading) {
+            item {
+                Text(
+                    text = "Список сообществ пока пуст или недоступен для этого аккаунта.",
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        items(myGroups, key = { it.id }) { community ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(15.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            text = community.name,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = community.membersLabel,
+                            color = YagodkaMuted,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Text(
+                        text = "VK",
+                        color = YagodkaAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+""" + section_anchor
+if home_text.count(section_anchor) != 1:
+    raise RuntimeError("Could not locate Home screen footer anchor")
+home_text = home_text.replace(section_anchor, section_insert, 1)
+
+home_helpers = """
+
+private data class HomeFeedItem(
+    val key: String,
+    val author: String,
+    val text: String,
+    val likes: Long,
+    val comments: Long,
+    val reposts: Long
+)
+
+private data class HomeCommunity(
+    val id: Long,
+    val name: String,
+    val membersLabel: String
+)
+
+private fun parseHomeFeed(payload: Map<String, Any?>): List<HomeFeedItem> {
+    val profiles = (payload["profiles"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { profile ->
+            val id = (profile["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val name = listOfNotNull(
+                profile["first_name"] as? String,
+                profile["last_name"] as? String
+            ).joinToString(" ").ifBlank { "Пользователь VK" }
+            id to name
+        }.toMap()
+
+    val groups = (payload["groups"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { group ->
+            val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            (id * -1L) to (group["name"] as? String ?: "Сообщество VK")
+        }.toMap()
+
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .map { item ->
+            val sourceId = (item["source_id"] as? Number)?.toLong() ?: 0L
+            val postId = (item["post_id"] as? Number)?.toLong()
+                ?: (item["id"] as? Number)?.toLong()
+                ?: 0L
+            val metrics = { key: String ->
+                ((item[key] as? Map<*, *>)?.get("count") as? Number)?.toLong() ?: 0L
+            }
+            HomeFeedItem(
+                key = sourceId.toString() + "_" + postId,
+                author = if (sourceId < 0) groups[sourceId] ?: "Сообщество VK"
+                    else profiles[sourceId] ?: "Пользователь VK",
+                text = item["text"] as? String ?: "",
+                likes = metrics("likes"),
+                comments = metrics("comments"),
+                reposts = metrics("reposts")
+            )
+        }
+}
+
+private fun parseHomeCommunities(payload: Map<String, Any?>): List<HomeCommunity> {
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { group ->
+            val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val name = group["name"] as? String ?: return@mapNotNull null
+            val count = (group["members_count"] as? Number)?.toLong() ?: 0L
+            HomeCommunity(
+                id = id,
+                name = name,
+                membersLabel = if (count > 0) "Участников: " + count else "Сообщество VK"
+            )
+        }
+}
+"""
+if "private data class HomeFeedItem(" not in home_text:
+    home_text += home_helpers
+home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT live VK feed and communities sections applied.")
