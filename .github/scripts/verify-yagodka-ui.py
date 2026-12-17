@@ -17,7 +17,7 @@ checks = {
     "live home feed": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["NewsfeedService", "feedItems", "storyItems", "myGroups"]),
     "friends screen": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["ТВОЁ ОКРУЖЕНИЕ", "Друзья"]),
     "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
-    "profile screen": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["ЯГОДКА", "ИНФОРМАЦИЯ VK"]),
+    "profile screen": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["screenState.fullName", "screenState.avatarUrl"]),
     "searchable settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["settingsSearch", "Поиск по настройкам"]),
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Резервное копирование", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы"]),
