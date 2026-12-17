@@ -3022,3 +3022,334 @@ if "private data class HomeFeedItem(" not in home_text:
     home_text += home_helpers
 home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT live VK feed and communities sections applied.")
+
+
+# --- YAGODKA NEXT / Module 07: VK Search + Notifications ---
+# Reuse the authenticated VK Retrofit client. Permission failures are surfaced
+# in the UI; the client never fabricates search results or notifications.
+discovery_service_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt"
+discovery_service_path.write_text('''package dev.meloda.fast.network.service.newsfeed
+
+import com.slack.eithernet.ApiResult
+import dev.meloda.fast.network.ApiResponse
+import dev.meloda.fast.network.RestApiError
+import retrofit2.http.FieldMap
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+
+interface NewsfeedService {
+    @FormUrlEncoded
+    @POST("newsfeed.get")
+    suspend fun getNewsfeed(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("groups.get")
+    suspend fun getMyGroups(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("users.search")
+    suspend fun searchUsers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("groups.search")
+    suspend fun searchGroups(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("notifications.get")
+    suspend fun getNotifications(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+}
+''', encoding="utf-8")
+
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+if "import androidx.compose.material3.OutlinedTextField" not in home_text:
+    home_text = home_text.replace(
+        "import androidx.compose.material3.OutlinedButton\n",
+        "import androidx.compose.material3.OutlinedButton\nimport androidx.compose.material3.OutlinedTextField\n",
+        1
+    )
+
+search_state_anchor = """    var refreshKey by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(newsfeedService, refreshKey) {"""
+search_state_replacement = """    var refreshKey by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchKey by remember { mutableIntStateOf(0) }
+    var searchLoading by remember { mutableStateOf(false) }
+    var searchError by remember { mutableStateOf<String?>(null) }
+    var searchUsers by remember { mutableStateOf<List<HomeSearchResult>>(emptyList()) }
+    var searchGroups by remember { mutableStateOf<List<HomeSearchResult>>(emptyList()) }
+    var notificationItems by remember { mutableStateOf<List<HomeNotification>>(emptyList()) }
+    var notificationError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(searchKey) {
+        if (searchKey > 0 && searchQuery.isNotBlank()) {
+            searchLoading = true
+            searchError = null
+            val query = searchQuery.trim()
+            val usersAttempt = runCatching {
+                val response = newsfeedService.searchUsers(
+                    mapOf(
+                        "q" to query,
+                        "count" to "8",
+                        "fields" to "photo_100,screen_name,online"
+                    )
+                ).successOrElse { failure ->
+                    throw IllegalStateException(failure.toString())
+                }.requireResponse()
+                parseHomeSearchResults(response, false)
+            }
+            val groupsSearchAttempt = runCatching {
+                val response = newsfeedService.searchGroups(
+                    mapOf(
+                        "q" to query,
+                        "count" to "8",
+                        "fields" to "photo_50,screen_name,members_count"
+                    )
+                ).successOrElse { failure ->
+                    throw IllegalStateException(failure.toString())
+                }.requireResponse()
+                parseHomeSearchResults(response, true)
+            }
+            searchUsers = usersAttempt.getOrDefault(emptyList())
+            searchGroups = groupsSearchAttempt.getOrDefault(emptyList())
+            searchError = usersAttempt.exceptionOrNull()?.message
+                ?: groupsSearchAttempt.exceptionOrNull()?.message
+            searchLoading = false
+        }
+    }
+
+    LaunchedEffect(newsfeedService, refreshKey) {"""
+if home_text.count(search_state_anchor) != 1:
+    raise RuntimeError("Could not locate Home state block for discovery features")
+home_text = home_text.replace(search_state_anchor, search_state_replacement, 1)
+
+notification_anchor = """        myGroups = groupsAttempt.getOrDefault(emptyList())
+
+        feedError = feedAttempt.exceptionOrNull()?.message
+            ?: groupsAttempt.exceptionOrNull()?.message
+        feedLoading = false"""
+notification_replacement = """        myGroups = groupsAttempt.getOrDefault(emptyList())
+
+        val notificationsAttempt = runCatching {
+            val response = newsfeedService.getNotifications(
+                mapOf("count" to "10")
+            ).successOrElse { failure ->
+                throw IllegalStateException(failure.toString())
+            }.requireResponse()
+            parseHomeNotifications(response)
+        }
+        notificationItems = notificationsAttempt.getOrDefault(emptyList())
+        notificationError = notificationsAttempt.exceptionOrNull()?.message
+
+        feedError = feedAttempt.exceptionOrNull()?.message
+            ?: groupsAttempt.exceptionOrNull()?.message
+        feedLoading = false"""
+if home_text.count(notification_anchor) != 1:
+    raise RuntimeError("Could not locate notification load anchor")
+home_text = home_text.replace(notification_anchor, notification_replacement, 1)
+
+ui_anchor = """        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА","""
+ui_replacement = """        item {
+            Text(
+                text = "ПОИСК VK",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                singleLine = true,
+                label = { Text("Люди и сообщества") }
+            )
+            OutlinedButton(
+                onClick = { searchKey++ },
+                enabled = searchQuery.isNotBlank() && !searchLoading
+            ) {
+                Text(if (searchLoading) "Ищем…" else "Найти в VK")
+            }
+            if (searchError != null && searchUsers.isEmpty() && searchGroups.isEmpty()) {
+                Text(
+                    text = "Поиск недоступен: " + searchError.orEmpty(),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        items(searchUsers, key = { "user_" + it.id }) { result ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(result.title, fontWeight = FontWeight.SemiBold)
+                    Text(result.subtitle, color = YagodkaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        items(searchGroups, key = { "group_" + it.id }) { result ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(result.title, fontWeight = FontWeight.SemiBold)
+                    Text(result.subtitle, color = YagodkaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "УВЕДОМЛЕНИЯ",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+        }
+
+        if (notificationError != null && notificationItems.isEmpty()) {
+            item {
+                Text(
+                    text = "Уведомления VK недоступны: " + notificationError.orEmpty(),
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        if (notificationItems.isEmpty() && notificationError == null && !feedLoading) {
+            item {
+                Text(
+                    text = "Новых уведомлений нет.",
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        items(notificationItems, key = { it.key }) { notification ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(notification.title, fontWeight = FontWeight.SemiBold)
+                    Text(notification.subtitle, color = YagodkaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА","""
+if home_text.count(ui_anchor) != 1:
+    raise RuntimeError("Could not locate community heading for discovery UI")
+home_text = home_text.replace(ui_anchor, ui_replacement, 1)
+
+helpers = """
+
+private data class HomeSearchResult(
+    val id: Long,
+    val title: String,
+    val subtitle: String
+)
+
+private data class HomeNotification(
+    val key: String,
+    val title: String,
+    val subtitle: String
+)
+
+private fun parseHomeSearchResults(
+    payload: Map<String, Any?>,
+    isGroup: Boolean
+): List<HomeSearchResult> {
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { item ->
+            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val title = if (isGroup) {
+                item["name"] as? String
+            } else {
+                listOfNotNull(
+                    item["first_name"] as? String,
+                    item["last_name"] as? String
+                ).joinToString(" ").ifBlank { null }
+            } ?: return@mapNotNull null
+            val subtitle = if (isGroup) {
+                val count = (item["members_count"] as? Number)?.toLong() ?: 0L
+                if (count > 0) "Сообщество · участников: " + count else "Сообщество VK"
+            } else {
+                if ((item["online"] as? Number)?.toInt() == 1) "Пользователь · онлайн"
+                else "Пользователь VK"
+            }
+            HomeSearchResult(id, title, subtitle)
+        }
+}
+
+private fun parseHomeNotifications(
+    payload: Map<String, Any?>
+): List<HomeNotification> {
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapIndexedNotNull { index, item ->
+            val type = item["type"] as? String ?: return@mapIndexedNotNull null
+            val date = (item["date"] as? Number)?.toLong()
+            val title = when (type) {
+                "friend_accepted" -> "Заявка в друзья принята"
+                "friend_found" -> "Найден знакомый"
+                "comment_post" -> "Новый комментарий к записи"
+                "comment_photo" -> "Новый комментарий к фотографии"
+                "comment_video" -> "Новый комментарий к видео"
+                "reply_comment" -> "Ответ на комментарий"
+                "mention" -> "Упоминание"
+                "like_post" -> "Новая отметка «Нравится»"
+                "like_comment" -> "Отметка «Нравится» к комментарию"
+                "follow" -> "Новый подписчик"
+                else -> "Уведомление VK: " + type.replace('_', ' ')
+            }
+            HomeNotification(
+                key = type + "_" + (date ?: index.toLong()),
+                title = title,
+                subtitle = date?.let { "VK · " + it } ?: "Уведомление VK"
+            )
+        }
+}
+"""
+if "private data class HomeSearchResult(" not in home_text:
+    home_text += helpers
+home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT VK Search and Notifications sections applied.")
