@@ -103,6 +103,9 @@ jobs:
       - name: Load VK reaction asset catalog contract
         run: python3 .github/scripts/prepare-messages-2-reactions-assets.py vendor/fast-messenger
 
+      - name: Apply VK reaction chips, picker and live counter sync
+        run: python3 .github/scripts/prepare-messages-2-reactions-ui.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
