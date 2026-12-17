@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
@@ -23,19 +24,19 @@ class ClientScreensTest {
         enterGuestMode()
         composeRule.onNodeWithText("Всё своё.\nБез лишнего.").assertExists()
 
-        composeRule.onNodeWithText("Лента").performClick()
+        composeRule.onNodeWithTag("nav_feed").performClick()
         composeRule.onNodeWithText("Публикации сохраняются на устройстве").assertExists()
 
-        composeRule.onNodeWithText("Сообщения").performClick()
+        composeRule.onNodeWithTag("nav_messages").performClick()
         composeRule.onNodeWithText("Локальная история переписок").assertExists()
 
-        composeRule.onNodeWithText("Сервисы").performClick()
+        composeRule.onNodeWithTag("nav_services").performClick()
         composeRule.onNodeWithText("Медиа").assertExists()
 
-        composeRule.onNodeWithText("Профиль").performClick()
+        composeRule.onNodeWithTag("nav_profile").performClick()
         composeRule.onNodeWithText("Локальный профиль этого устройства").assertExists()
 
-        composeRule.onNodeWithText("Настройки").performClick()
+        composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithText("Параметры сохраняются на устройстве").assertExists()
     }
 
