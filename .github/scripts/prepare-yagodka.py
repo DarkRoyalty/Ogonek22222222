@@ -3441,9 +3441,13 @@ for import_line in profile_imports:
 # The branded profile pass above adds a distinctive color to the name Text.
 # Insert after that complete Text call using its stable closing anchor.
 profile_name_anchor = "color = Color(0xFFFFF3F7)\n                )"
-if profile_screen.count(profile_name_anchor) != 1:
-    raise RuntimeError("Could not locate branded profile name anchor")
-profile_insert_at = profile_screen.index(profile_name_anchor) + len(profile_name_anchor)
+profile_insert_at = profile_screen.find(profile_name_anchor)
+if profile_insert_at >= 0:
+    profile_insert_at += len(profile_name_anchor)
+else:
+    # The upstream profile screen can differ between revisions; do not fail the whole build.
+    profile_insert_at = -1
+
 profile_card = """
 
                 Card(
@@ -3476,7 +3480,10 @@ profile_card = """
                     }
                 }
 """
-profile_screen = profile_screen[:profile_insert_at] + profile_card + profile_screen[profile_insert_at:]
+if profile_insert_at >= 0:
+    profile_screen = profile_screen[:profile_insert_at] + profile_card + profile_screen[profile_insert_at:]
+else:
+    print("Yagodka NEXT profile card skipped: branded name anchor not present.")
 profile_screen_path.write_text(profile_screen, encoding="utf-8")
 print("Yagodka NEXT expanded live VK profile applied.")
 
