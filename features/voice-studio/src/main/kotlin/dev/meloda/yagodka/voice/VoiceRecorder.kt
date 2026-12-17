@@ -7,9 +7,9 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import dev.meloda.fast.datastore.AppSettings
-import org.concentus.OpusApplication
-import org.concentus.OpusEncoder
-import org.concentus.OpusSignal
+import io.github.jaredmdobson.concentus.OpusApplication
+import io.github.jaredmdobson.concentus.OpusEncoder
+import io.github.jaredmdobson.concentus.OpusSignal
 import java.io.File
 import kotlin.math.ceil
 
