@@ -25,6 +25,12 @@ rep("""        val currentState = screenState.value.copy()
             val elapsed = SystemClock.elapsedRealtime() - authStartedAt
             Log.i("YAGODKA_AUTH", "elapsed_ms=" + elapsed + " stage=" + stage + " result=" + result +
                 (detail?.let { " detail=" + it } ?: ""))
+            screenState.updateValue {
+                copy(
+                    authStage = stage,
+                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null
+                )
+            }
         }
         authEvent("auth_start", detail = "force_sms=" + forceSms + "; has_validation_code=" + !code.isNullOrBlank())
         val currentState = screenState.value.copy()
@@ -129,4 +135,93 @@ rep("""                                } else {
                                     screenEffect.tryEmit(
 """)
 path.write_text(source, encoding="utf-8")
-print("YAGODKA_AUTH diagnostics added. Credentials, tokens, phone numbers, and validation codes are not logged.")
+
+
+# Show the live authentication stage directly on the login screen.
+state_path = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/model/LoginScreenState.kt"
+state_source = state_path.read_text(encoding="utf-8")
+state_anchor = "    val dialog: LoginDialog?\n)"
+state_replacement = "    val dialog: LoginDialog?,\n    val authStage: String = \"\",\n    val authStageError: String? = null\n)"
+if state_source.count(state_anchor) != 1:
+    raise RuntimeError("LoginScreenState.kt: expected one dialog field anchor")
+state_path.write_text(state_source.replace(state_anchor, state_replacement, 1), encoding="utf-8")
+
+screen_path = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
+screen = screen_path.read_text(encoding="utf-8")
+screen_anchor = """                    AnimatedVisibility(
+                        visible = screenState.passwordError,
+                        label = "Password error visibility"
+                    ) {
+                        TextFieldErrorText(text = stringResource(id = R.string.error_empty_field))
+                    }
+                }
+            }
+"""
+screen_replacement = """                    AnimatedVisibility(
+                        visible = screenState.passwordError,
+                        label = "Password error visibility"
+                    ) {
+                        TextFieldErrorText(text = stringResource(id = R.string.error_empty_field))
+                    }
+
+                    AnimatedVisibility(
+                        visible = screenState.isLoading || screenState.authStageError != null,
+                        label = "Authentication progress visibility"
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 20.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Вход в аккаунт VK",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = when (screenState.authStage) {
+                                    "auth_start", "input_validation" -> "Проверка введённых данных"
+                                    "silent_token_request" -> "Запрос авторизации VK"
+                                    "anonymous_token_request" -> "Подготовка защищённого соединения"
+                                    "silent_token_exchange" -> "Обмен временного ключа авторизации"
+                                    "exchange_token_request" -> "Получение ключа доступа"
+                                    "exchange_token_match" -> "Проверка ключа аккаунта"
+                                    "account_saved" -> "Сохранение аккаунта"
+                                    "longpoll_start" -> "Подключение к сообщениям VK"
+                                    "profile_request" -> "Загрузка профиля VK"
+                                    "profile_response" -> "Обработка профиля VK"
+                                    "navigate_main" -> "Завершение входа"
+                                    "auth_pipeline" -> "Обработка ответа авторизации"
+                                    else -> "Подготовка входа"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (screenState.authStageError != null) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Сбой на этом этапе: " + screenState.authStageError,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            } else if (screenState.isLoading) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Пожалуйста, подождите…",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+"""
+if(screen.split(screen_anchor).length!==2) throw new Error("LoginScreen anchor missing or ambiguous");
+screen_path.write_text(screen.replace(screen_anchor,screen_replacement,1),encoding="utf-8")
+
+print("YAGODKA_AUTH diagnostics and visible login-stage progress added. Credentials, tokens, phone numbers, and validation codes are not logged.")
