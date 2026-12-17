@@ -282,28 +282,32 @@ if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
 
 # Add a one-tap copy action beside the visible failure details.
 screen = screen_path.read_text(encoding="utf-8")
-screen = screen.replace(
-    'import android.content.Intent\n',
-    'import android.content.ClipData\nimport android.content.ClipboardManager\nimport android.content.Intent\n',
-    1
-)
-button_anchor = '                                color = MaterialTheme.colorScheme.error\n                            )\n'
+if "import android.content.ClipData\\n" not in screen:
+    screen = screen.replace(
+        "import android.content.Intent\\n",
+        "import android.content.ClipData\\nimport android.content.ClipboardManager\\nimport android.content.Intent\\n",
+        1
+    )
+button_anchor = """                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+"""
 if screen.count(button_anchor) != 1:
-    raise RuntimeError("LoginScreen.kt: error text anchor missing or ambiguous")
+    raise RuntimeError("LoginScreen.kt: authentication error text anchor missing or ambiguous")
 screen = screen.replace(
     button_anchor,
-    button_anchor + '''                                TextButton(onClick = {
-                                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                                    clipboard?.setPrimaryClip(
-                                        ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport)
+    button_anchor + """                            TextButton(onClick = {
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                clipboard?.setPrimaryClip(
+                                    ClipData.newPlainText(
+                                        "YAGODKA auth diagnostics",
+                                        screenState.authDiagnosticsReport
                                     )
-                                }) {
-                                    Text("Скопировать диагностику")
-                                }
-''',
+                                )
+                            }) {
+                                Text("Скопировать диагностику")
+                            }
+""",
     1
 )
 screen_path.write_text(screen, encoding="utf-8")
-
-
-print("YAGODKA_AUTH diagnostics and visible login-stage progress added. Credentials, tokens, phone numbers, and validation codes are not logged.")
