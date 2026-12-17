@@ -29,7 +29,7 @@ patch("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
       "@Serializable\nobject YagodkaHome\n\n@Serializable\nobject MainGraph",
       "@Serializable\nobject YagodkaHome\n\n@Serializable\nobject YagodkaSystems\n\n@Serializable\nobject MainGraph")
 patch("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-      "            route = YagodkaHome,\n        ),\n",
+      "            route = Profile,\n        ),\n",
       "            route = YagodkaHome,\n        ),\n        BottomNavigationItem(\n            titleResId = R.string.title_yagodka_hub,\n            selectedIconResId = R.drawable.ic_yagodka_hub_24,\n            unselectedIconResId = R.drawable.ic_yagodka_hub_24,\n            route = YagodkaSystems,\n        ),\n")
 patch("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
       "import dev.meloda.fast.navigation.YagodkaHome\n",
