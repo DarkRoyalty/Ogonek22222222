@@ -6,6 +6,14 @@ import android.content.Context
 class AppPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("vk_no_feelings", Context.MODE_PRIVATE)
 
+    var profileName: String
+        get() = prefs.getString("profile_name", "No Feelings") ?: "No Feelings"
+        set(value) = prefs.edit().putString("profile_name", value).apply()
+
+    var profileBio: String
+        get() = prefs.getString("profile_bio", "Гостевой профиль") ?: "Гостевой профиль"
+        set(value) = prefs.edit().putString("profile_bio", value).apply()
+
     var darkTheme: Boolean
         get() = prefs.getBoolean("dark_theme", true)
         set(value) = prefs.edit().putBoolean("dark_theme", value).apply()
