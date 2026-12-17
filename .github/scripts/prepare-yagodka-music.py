@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Add an original local music queue/player for user-provided permitted media URLs."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def patch(relative: str, old: str, new: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one anchor, found {count}: {old[:120]!r}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+music = root / "app/src/main/kotlin/dev/meloda/fast/yagodka/media/YagodkaMusicCenter.kt"
+music.parent.mkdir(parents=True, exist_ok=True)
+music.write_text(r'''package dev.meloda.fast.yagodka.media
+
+import android.content.Context
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.net.URI
+import java.util.UUID
+
+@Serializable
+data class YagodkaMusicTrack(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val url: String,
+    val addedAt: Long = System.currentTimeMillis()
+)
+
+class YagodkaMusicQueueStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("yagodka_music_queue", Context.MODE_PRIVATE)
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun getAll(): List<YagodkaMusicTrack> {
+        val raw = prefs.getString(KEY_QUEUE, null) ?: return emptyList()
+        return runCatching { json.decodeFromString<List<YagodkaMusicTrack>>(raw) }.getOrDefault(emptyList())
+    }
+
+    @Synchronized
+    fun add(title: String, url: String): YagodkaMusicTrack {
+        require(title.isNotBlank() && title.length <= 100) { "Укажи название трека." }
+        require(isAllowedUrl(url)) { "Нужна прямая ссылка http(s) на доступный аудиофайл." }
+        val item = YagodkaMusicTrack(title = title.trim(), url = url.trim())
+        prefs.edit().putString(KEY_QUEUE, json.encodeToString((getAll() + item).takeLast(500))).apply()
+        return item
+    }
+
+    @Synchronized
+    fun remove(id: String) {
+        prefs.edit().putString(KEY_QUEUE, json.encodeToString(getAll().filterNot { it.id == id })).apply()
+    }
+
+    private fun isAllowedUrl(value: String): Boolean = runCatching {
+        val uri = URI(value.trim())
+        uri.scheme in setOf("http", "https") && !uri.host.isNullOrBlank()
+    }.getOrDefault(false)
+
+    companion object { private const val KEY_QUEUE = "queue_v1" }
+}
+''', encoding="utf-8")
+
+screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
+patch(screen, '''import android.content.Intent
+''', '''import android.content.Intent
+import android.media.MediaPlayer
+''')
+patch(screen, '''import androidx.compose.material3.TabRow
+''', '''import androidx.compose.material3.TabRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.IconButton
+''')
+patch(screen, '''import androidx.compose.runtime.Composable
+''', '''import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+''')
+patch(screen, '''import dev.meloda.fast.network.service.newsfeed.NewsfeedService
+''', '''import dev.meloda.fast.network.service.newsfeed.NewsfeedService
+import dev.meloda.fast.yagodka.media.YagodkaMusicQueueStore
+import dev.meloda.fast.yagodka.media.YagodkaMusicTrack
+''')
+patch(screen, '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
+''', '''            2 -> YagodkaMusicCenterScreen()
+''')
+
+path = root / screen
+src = path.read_text(encoding="utf-8")
+if "fun YagodkaMusicCenterScreen()" not in src:
+    src += r'''
+
+@Composable
+private fun YagodkaMusicCenterScreen() {
+    val context = LocalContext.current
+    val store = remember { YagodkaMusicQueueStore(context) }
+    var queue by remember { mutableStateOf(store.getAll()) }
+    var title by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var currentId by remember { mutableStateOf<String?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var position by remember { mutableIntStateOf(0) }
+    var duration by remember { mutableIntStateOf(0) }
+    val player = remember { mutableStateOf<MediaPlayer?>(null) }
+
+    fun playTrack(track: YagodkaMusicTrack) {
+        runCatching { player.value?.release() }
+        val next = MediaPlayer()
+        player.value = next
+        currentId = track.id
+        loading = true
+        playing = false
+        error = null
+        position = 0
+        duration = 0
+        next.setOnPreparedListener { media ->
+            loading = false
+            duration = media.duration.coerceAtLeast(0)
+            media.start()
+            playing = true
+        }
+        next.setOnCompletionListener {
+            val index = queue.indexOfFirst { it.id == track.id }
+            if (index >= 0 && index + 1 < queue.size) playTrack(queue[index + 1])
+            else playing = false
+        }
+        next.setOnErrorListener { _, what, extra ->
+            loading = false
+            playing = false
+            error = "Источник не удалось воспроизвести (код " + what + "/" + extra + "). Проверь прямую ссылку."
+            true
+        }
+        runCatching {
+            next.setDataSource(track.url)
+            next.prepareAsync()
+        }.onFailure {
+            loading = false
+            playing = false
+            error = it.message ?: "Не удалось открыть аудиоисточник."
+            runCatching { next.release() }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { runCatching { player.value?.release() } }
+    }
+    LaunchedEffect(playing, currentId) {
+        while (playing) {
+            runCatching {
+                player.value?.let {
+                    position = it.currentPosition.coerceAtLeast(0)
+                    duration = it.duration.coerceAtLeast(0)
+                }
+            }
+            kotlinx.coroutines.delay(500)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Музыкальный центр", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("Локальная очередь для прямых аудиоссылок, к которым у тебя есть доступ. Каталог и защищённые аудиозаписи VK не извлекаются и не обходятся.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(value = title, onValueChange = { title = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("Название трека") }, singleLine = true)
+        OutlinedTextField(value = url, onValueChange = { url = it.take(2048) }, modifier = Modifier.fillMaxWidth(), label = { Text("Прямая ссылка http(s) на аудиофайл") }, singleLine = true)
+        Button(onClick = {
+            runCatching { store.add(title, url) }
+                .onSuccess { queue = store.getAll(); title = ""; url = ""; error = null }
+                .onFailure { error = it.message ?: "Не удалось добавить трек." }
+        }) { Text("Добавить в очередь") }
+
+        val activeTrack = queue.firstOrNull { it.id == currentId }
+        if (activeTrack != null) {
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("СЕЙЧАС В ПЛЕЕРЕ", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                    Text(activeTrack.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Slider(value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()), onValueChange = {
+                        position = it.toInt()
+                        runCatching { player.value?.seekTo(position) }
+                    }, valueRange = 0f..duration.coerceAtLeast(1).toFloat())
+                    Text(formatMusicTime(position) + " / " + formatMusicTime(duration), style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            val index = queue.indexOfFirst { it.id == currentId }
+                            if (index > 0) playTrack(queue[index - 1])
+                        }, enabled = queue.indexOfFirst { it.id == currentId } > 0) { Text("Назад") }
+                        Button(onClick = {
+                            val media = player.value
+                            if (media != null) runCatching {
+                                if (media.isPlaying) { media.pause(); playing = false }
+                                else if (duration > 0) { media.start(); playing = true }
+                            } else playTrack(activeTrack)
+                        }, enabled = !loading) { Text(if (playing) "Пауза" else if (loading) "Загрузка…" else "Продолжить") }
+                        OutlinedButton(onClick = {
+                            val index = queue.indexOfFirst { it.id == currentId }
+                            if (index >= 0 && index + 1 < queue.size) playTrack(queue[index + 1])
+                        }, enabled = queue.indexOfFirst { it.id == currentId } >= 0 && queue.indexOfFirst { it.id == currentId } + 1 < queue.size) { Text("Далее") }
+                    }
+                }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("Очередь · " + queue.size, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (queue.isEmpty()) Text("Очередь пока пуста.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        queue.forEachIndexed { index, track ->
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text((index + 1).toString() + ". " + track.title, fontWeight = FontWeight.Medium)
+                    Text(if (track.id == currentId) "Выбран" else "Локальная очередь", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                OutlinedButton(onClick = { playTrack(track) }) { Text("Играть") }
+                IconButton(onClick = {
+                    if (currentId == track.id) {
+                        runCatching { player.value?.release() }
+                        player.value = null
+                        currentId = null
+                        playing = false
+                    }
+                    store.remove(track.id)
+                    queue = store.getAll()
+                }) { Text("×") }
+            }
+        }
+    }
+}
+
+private fun formatMusicTime(milliseconds: Int): String {
+    val seconds = milliseconds.coerceAtLeast(0) / 1000
+    return "%d:%02d".format(seconds / 60, seconds % 60)
+}
+'''
+    path.write_text(src, encoding="utf-8")
+
+print("Yagodka NEXT Music Center installed.")
