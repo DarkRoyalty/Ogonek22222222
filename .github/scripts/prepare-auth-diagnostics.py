@@ -224,7 +224,8 @@ screen_replacement = """                    AnimatedVisibility(
                 }
             }
 """
-if(screen.split(screen_anchor).length!==2) throw new Error("LoginScreen anchor missing or ambiguous");
+if screen.count(screen_anchor) != 1:
+    raise RuntimeError("LoginScreen anchor missing or ambiguous")
 screen_path.write_text(screen.replace(screen_anchor,screen_replacement,1),encoding="utf-8")
 
 print("YAGODKA_AUTH diagnostics and visible login-stage progress added. Credentials, tokens, phone numbers, and validation codes are not logged.")
