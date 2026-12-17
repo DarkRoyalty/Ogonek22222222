@@ -111,7 +111,8 @@ patch(vm, "    companion object {\n        const val MESSAGES_LOAD_COUNT = 30\n 
                     availableReactionAssets = response.reactionIds.distinct().map { id ->
                         MessageReactionAssetUi(id, assetsById[id]?.links?.staticUrl)
                     }
-                    syncUiMessages()
+                    if (messages.value.isNotEmpty()) refreshMessageReactions()
+                    else syncUiMessages()
                 }
             )
         }
