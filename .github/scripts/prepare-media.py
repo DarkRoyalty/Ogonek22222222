@@ -161,24 +161,20 @@ rep(p, "    override fun sendVoiceMessage(file: File) {\n",
 
 # Wire uploaded attachments into messages.send (the upstream request model left this TODO disabled).
 p = "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt"
-rep(p,
-    """            // TODO: 05/05/2024, Danil Nikolaev: add attachments
-//            attachments?.let {
-//                this["attachment"] = it.joinToString() { attachment ->
-//                    attachment.asString(true)
-//                }
-//            }
-""",
-    """            attachments?.takeIf { it.isNotEmpty() }?.let { items ->
-                this["attachment"] = items.joinToString(",") { attachment -> attachment.toString() }
-            }
-""")
-
-# Extend the serializer so photo/document objects become valid VK attachment keys.
-p = "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt"
-rep(p, "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\n",
-    "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\nimport dev.meloda.fast.model.api.domain.VkPhotoDomain\nimport dev.meloda.fast.model.api.domain.VkFileDomain\n")
-rep(p, "                        else -> throw IllegalArgumentException(\"Unsupported attachment type for VK message send: \" + attachment.type)\n",
-    "                        is VkPhotoDomain -> attachment.toString()\n                        is VkFileDomain -> attachment.toString()\n                        else -> throw IllegalArgumentException(\"Unsupported attachment type for VK message send: \" + attachment.type)\n")
+# The upstream source keeps this TODO block commented; replace it by locating
+# the marker and the enclosing apply-block boundary instead of whitespace-sensitive text.
+request_file = root / p
+request_source = request_file.read_text(encoding="utf-8")
+marker = "// TODO: 05/05/2024, Danil Nikolaev: add attachments"
+if request_source.count(marker) != 1:
+    raise RuntimeError(f"{p}: expected one attachment TODO marker")
+start = request_source.index(marker)
+end = request_source.index("\\n        }", start)
+request_source = request_source[:start] + """attachments?.let {
+                this["attachment"] = it.joinToString() { attachment ->
+                    attachment.asString(true)
+                }
+            }""" + request_source[end:]
+request_file.write_text(request_source, encoding="utf-8")
 
 print("Yagodka Media 2.0 photo/document attachment patch applied.")
