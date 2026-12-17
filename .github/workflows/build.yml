@@ -45,14 +45,15 @@ jobs:
       - name: Install dedicated VK Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-hub.py vendor/fast-messenger
 
-      - name: Install Yagodka Music Center and local playback queue
-        run: python3 .github/scripts/prepare-yagodka-music.py vendor/fast-messenger
 
       - name: Install Yagodka local conversation organizer
         run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
 
       - name: Install Yagodka favorites and QR tools
         run: python3 .github/scripts/prepare-yagodka-tools.py vendor/fast-messenger
+
+      - name: Install Yagodka Music Center and local playback queue
+        run: python3 .github/scripts/prepare-yagodka-music.py vendor/fast-messenger
 
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
