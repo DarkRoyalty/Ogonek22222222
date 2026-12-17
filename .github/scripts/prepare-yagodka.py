@@ -4385,6 +4385,316 @@ home_text = home_text.replace(
 home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT photo viewer and VK video opening applied.")
 
+# --- YAGODKA NEXT / Module 14: persisted Theme Engine presets ---
+# Theme selection is stored locally, exposed as observable UserSettings state,
+# and applied centrally by AppTheme to the complete Material 3 component tree.
+
+replace_once(
+    "core/designsystem/build.gradle.kts",
+    '    implementation(libs.compose.ui)\\n',
+    '    implementation(libs.compose.ui)\\n'
+    '    implementation(libs.compose.material3)\\n'
+)
+
+design_source = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+design_source.write_text('''package dev.meloda.yagodka.designsystem
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * Breakpoints are based on the app window, not the physical device model.
+ * This keeps the layout correct in split-screen, freeform windows and foldables.
+ */
+enum class YagodkaWindowClass {
+    Compact,
+    Medium,
+    Expanded
+}
+
+object YagodkaPalette {
+    val Accent = Color(0xFFFF789B)
+    val AccentSoft = Color(0xFFFFB0C4)
+    val Muted = Color(0xFFB9AABD)
+    val Surface = Color(0xFF17131F)
+    val RailIndicator = Color(0xFF432B43)
+}
+
+/**
+ * Central palette resolver. Preset IDs are persisted by AppSettings:
+ * 0 Strawberry, 1 VK Blue, 2 Graphite, 3 Minimal, 4 AMOLED.
+ */
+object YagodkaThemePresets {
+    fun resolve(preset: Int, dark: Boolean): ColorScheme = when (preset) {
+        1 -> if (dark) {
+            darkColorScheme(
+                primary = Color(0xFF4C9EFF),
+                onPrimary = Color(0xFF001B35),
+                secondary = Color(0xFF9CCAFF),
+                background = Color(0xFF101722),
+                surface = Color(0xFF172231),
+                surfaceVariant = Color(0xFF26384B),
+                onSurface = Color(0xFFF2F7FF),
+                onSurfaceVariant = Color(0xFFB8C8DA)
+            )
+        } else {
+            lightColorScheme(
+                primary = Color(0xFF0077FF),
+                onPrimary = Color.White,
+                secondary = Color(0xFF326DAA),
+                background = Color(0xFFF4F8FD),
+                surface = Color.White,
+                surfaceVariant = Color(0xFFE7F0FA),
+                onSurface = Color(0xFF142235),
+                onSurfaceVariant = Color(0xFF52677E)
+            )
+        }
+
+        2 -> if (dark) {
+            darkColorScheme(
+                primary = Color(0xFFB9A5FF),
+                secondary = Color(0xFFB7C2D4),
+                background = Color(0xFF17181C),
+                surface = Color(0xFF222329),
+                surfaceVariant = Color(0xFF303139),
+                onSurface = Color(0xFFF1F0F5),
+                onSurfaceVariant = Color(0xFFC0BFCA)
+            )
+        } else {
+            lightColorScheme(
+                primary = Color(0xFF555B6B),
+                secondary = Color(0xFF697386),
+                background = Color(0xFFF1F2F4),
+                surface = Color.White,
+                surfaceVariant = Color(0xFFE5E7EB),
+                onSurface = Color(0xFF20232A),
+                onSurfaceVariant = Color(0xFF5C626E)
+            )
+        }
+
+        3 -> if (dark) {
+            darkColorScheme(
+                primary = Color(0xFF9FA8DA),
+                secondary = Color(0xFFB0BEC5),
+                background = Color(0xFF15171E),
+                surface = Color(0xFF1D2029),
+                surfaceVariant = Color(0xFF292D38),
+                onSurface = Color(0xFFF2F3F8),
+                onSurfaceVariant = Color(0xFFB9BECC)
+            )
+        } else {
+            lightColorScheme(
+                primary = Color(0xFF303F9F),
+                secondary = Color(0xFF52618F),
+                background = Color(0xFFF7F8FC),
+                surface = Color.White,
+                surfaceVariant = Color(0xFFEAECF4),
+                onSurface = Color(0xFF20243A),
+                onSurfaceVariant = Color(0xFF62677D)
+            )
+        }
+
+        4 -> if (dark) {
+            darkColorScheme(
+                primary = Color(0xFFFF789B),
+                onPrimary = Color(0xFF2B1020),
+                secondary = Color(0xFFD7B5E0),
+                background = Color.Black,
+                surface = Color.Black,
+                surfaceVariant = Color(0xFF151019),
+                onSurface = Color(0xFFFFF3F7),
+                onSurfaceVariant = Color(0xFFC7B5C9)
+            )
+        } else {
+            strawberryLight()
+        }
+
+        else -> if (dark) {
+            darkColorScheme(
+                primary = Color(0xFFFF789B),
+                onPrimary = Color(0xFF2B1020),
+                secondary = Color(0xFFD7B5E0),
+                background = Color(0xFF100D17),
+                surface = Color(0xFF17131F),
+                surfaceVariant = Color(0xFF2A1D2B),
+                onSurface = Color(0xFFFFF3F7),
+                onSurfaceVariant = Color(0xFFC7B5C9),
+                outline = Color(0xFF5B4A60)
+            )
+        } else {
+            strawberryLight()
+        }
+    }
+
+    private fun strawberryLight() = lightColorScheme(
+        primary = Color(0xFFC33D68),
+        onPrimary = Color.White,
+        secondary = Color(0xFF80528B),
+        background = Color(0xFFFFF8FA),
+        surface = Color.White,
+        surfaceVariant = Color(0xFFF5E8EE),
+        onSurface = Color(0xFF241720),
+        onSurfaceVariant = Color(0xFF75616D),
+        outline = Color(0xFFD8C4CE)
+    )
+}
+
+/**
+ * Provides a stable, shared window-size decision to feature and navigation UI.
+ * Compact: phones; Medium: narrow tablets/foldables; Expanded: large windows.
+ */
+@Composable
+fun YagodkaAdaptiveWindow(
+    content: @Composable (YagodkaWindowClass) -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val windowClass = when {
+            maxWidth < 600.dp -> YagodkaWindowClass.Compact
+            maxWidth < 840.dp -> YagodkaWindowClass.Medium
+            else -> YagodkaWindowClass.Expanded
+        }
+        content(windowClass)
+    }
+}
+''', encoding="utf-8")
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
+    "    object Appearance {\\n",
+    "    object Appearance {\\n"
+    "        var selectedColorScheme: Int\\n"
+    "            get() = get(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME)\\n"
+    "            set(value) = put(SettingsKeys.KEY_COLOR_SCHEME, value.coerceIn(0, 4))\\n\\n"
+)
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    val enableDynamicColors: StateFlow<Boolean>\\n",
+    "    val enableDynamicColors: StateFlow<Boolean>\\n"
+    "    val selectedColorScheme: StateFlow<Int>\\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    fun onEnableDynamicColorsChanged(enable: Boolean)\\n",
+    "    fun onEnableDynamicColorsChanged(enable: Boolean)\\n"
+    "    fun onSelectedColorSchemeChanged(preset: Int)\\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\\n",
+    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\\n"
+    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    override fun onEnableDynamicColorsChanged(enable: Boolean) {\\n"
+    "        enableDynamicColors.value = enable\\n"
+    "    }\\n",
+    "    override fun onEnableDynamicColorsChanged(enable: Boolean) {\\n"
+    "        enableDynamicColors.value = enable\\n"
+    "    }\\n\\n"
+    "    override fun onSelectedColorSchemeChanged(preset: Int) {\\n"
+    "        selectedColorScheme.value = preset.coerceIn(0, 4)\\n"
+    "    }\\n"
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    "            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {\\n"
+    "                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS\\n"
+    "                userSettings.onEnableDynamicColorsChanged(isUsing)\\n"
+    "            }\\n",
+    "            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {\\n"
+    "                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS\\n"
+    "                userSettings.onEnableDynamicColorsChanged(isUsing)\\n"
+    "            }\\n\\n"
+    "            SettingsKeys.KEY_COLOR_SCHEME -> {\\n"
+    "                val preset = newValue as? Int ?: SettingsKeys.DEFAULT_COLOR_SCHEME\\n"
+    "                userSettings.onSelectedColorSchemeChanged(preset)\\n"
+    "            }\\n"
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    "        val appearanceTitle = SettingsItem.Title(\\n"
+    "            key = SettingsKeys.KEY_APPEARANCE,\\n"
+    "            title = UiText.Resource(R.string.settings_appearance_title)\\n"
+    "        )\\n",
+    "        val appearanceTitle = SettingsItem.Title(\\n"
+    "            key = SettingsKeys.KEY_APPEARANCE,\\n"
+    "            title = UiText.Resource(R.string.settings_appearance_title)\\n"
+    "        )\\n"
+    "        val appearanceColorScheme = SettingsItem.ListItem(\\n"
+    "            key = SettingsKeys.KEY_COLOR_SCHEME,\\n"
+    "            title = UiText.Simple(\\"Цветовая тема\\"),\\n"
+    "            valueClass = Int::class,\\n"
+    "            defaultValue = SettingsKeys.DEFAULT_COLOR_SCHEME,\\n"
+    "            titles = listOf(\\n"
+    "                UiText.Simple(\\"Ягодка\\"),\\n"
+    "                UiText.Simple(\\"Классическая VK\\"),\\n"
+    "                UiText.Simple(\\"Графитовая\\"),\\n"
+    "                UiText.Simple(\\"Минималистичная\\"),\\n"
+    "                UiText.Simple(\\"AMOLED\\" )\\n"
+    "            ),\\n"
+    "            values = listOf(0, 1, 2, 3, 4)\\n"
+    "        )\\n"
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    "        val appearanceList = listOf(\\n"
+    "            appearanceTitle,\\n",
+    "        val appearanceList = listOf(\\n"
+    "            appearanceTitle,\\n"
+    "            appearanceColorScheme,\\n"
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\\n",
+    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\\n"
+    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "        dynamicColors,\\n"
+    "        amoledDark,\\n",
+    "        dynamicColors,\\n"
+    "        selectedColorScheme,\\n"
+    "        amoledDark,\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "                selectedColorScheme = 0,\\n",
+    "                selectedColorScheme = selectedColorScheme,\\n"
+)
+
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    "import dev.meloda.fast.ui.model.ThemeConfig\\n",
+    "import dev.meloda.fast.ui.model.ThemeConfig\\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaThemePresets\\n"
+)
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    "        else -> {\\n"
+    "            // TODO: 03/07/2024, Danil Nikolaev: add color picker to settings\\n"
+    "            when (selectedColorScheme) {\\n"
+    "                1 -> if (useDarkTheme) darkColorScheme() else lightColorScheme()\\n"
+    "                else -> if (useDarkTheme) ClassicColorScheme.darkScheme else ClassicColorScheme.lightScheme\\n"
+    "            }\\n"
+    "        }\\n",
+    "        else -> YagodkaThemePresets.resolve(selectedColorScheme, useDarkTheme)\\n"
+)
+
+print("Yagodka NEXT Theme Engine presets and persistent color-theme selection applied.")
+
+
 
 
 
