@@ -120,7 +120,7 @@ private fun NoFeelingsRoot() {
                     ClientSection.FEED -> InteractiveFeedScreen(repository.getFeed())
                     ClientSection.MESSAGES -> InteractiveMessagesScreen(repository.getChats()) { activeChat = it }
                     ClientSection.SERVICES -> MediaHubScreen("Сервисы") { extraPage = it }
-                    ClientSection.PROFILE -> ProfileScreen()
+                    ClientSection.PROFILE -> EditableGuestProfile(preferences)
                     ClientSection.SETTINGS -> PreferencesScreen(preferences)
                 }
             }
