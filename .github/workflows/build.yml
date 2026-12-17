@@ -85,6 +85,9 @@ jobs:
       - name: Apply complete Yagodka NEXT strict screen composition
         run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
 
+      - name: Apply Yagodka Messages 2.0 search and drafts
+        run: python3 .github/scripts/prepare-messages-2.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
