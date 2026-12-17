@@ -4726,20 +4726,20 @@ replace_once(
 
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    val selectedColorScheme: StateFlow<Int>\\n",
-    "    val selectedColorScheme: StateFlow<Int>\\n    val yagodkaFontScale: StateFlow<Float>\\n    val yagodkaInterfaceScale: StateFlow<Float>\\n"
+    "    val selectedColorScheme: StateFlow<Int>\n",
+    "    val selectedColorScheme: StateFlow<Int>\n    val yagodkaFontScale: StateFlow<Float>\n    val yagodkaInterfaceScale: StateFlow<Float>\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    fun onSelectedColorSchemeChanged(preset: Int)\\n",
-    "    fun onSelectedColorSchemeChanged(preset: Int)\\n    fun onYagodkaFontScaleChanged(scale: Float)\\n    fun onYagodkaInterfaceScaleChanged(scale: Float)\\n"
+    "    fun onSelectedColorSchemeChanged(preset: Int)\n",
+    "    fun onSelectedColorSchemeChanged(preset: Int)\n    fun onYagodkaFontScaleChanged(scale: Float)\n    fun onYagodkaInterfaceScaleChanged(scale: Float)\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\\n",
-    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\\n"
-    "    override val yagodkaFontScale = MutableStateFlow(AppSettings.Appearance.fontScale)\\n"
-    "    override val yagodkaInterfaceScale = MutableStateFlow(AppSettings.Appearance.interfaceScale)\\n"
+    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\n",
+    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\n"
+    "    override val yagodkaFontScale = MutableStateFlow(AppSettings.Appearance.fontScale)\n"
+    "    override val yagodkaInterfaceScale = MutableStateFlow(AppSettings.Appearance.interfaceScale)\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
@@ -4833,21 +4833,21 @@ replace_once(
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "import androidx.compose.ui.platform.LocalContext\\n",
-    "import androidx.compose.ui.platform.LocalContext\\n"
-    "import androidx.compose.ui.platform.LocalDensity\\n"
-    "import androidx.compose.ui.unit.Density\\n"
+    "import androidx.compose.ui.platform.LocalContext\n",
+    "import androidx.compose.ui.platform.LocalContext\n"
+    "import androidx.compose.ui.platform.LocalDensity\n"
+    "import androidx.compose.ui.unit.Density\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\\n",
-    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\\n"
-    "    val yagodkaFontScale by userSettings.yagodkaFontScale.collectAsStateWithLifecycle()\\n"
-    "    val yagodkaInterfaceScale by userSettings.yagodkaInterfaceScale.collectAsStateWithLifecycle()\\n"
+    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\n",
+    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\n"
+    "    val yagodkaFontScale by userSettings.yagodkaFontScale.collectAsStateWithLifecycle()\n"
+    "    val yagodkaInterfaceScale by userSettings.yagodkaInterfaceScale.collectAsStateWithLifecycle()\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "    val setDarkMode = isNeedToEnableDarkMode(darkMode = darkMode)\\n",
+    "    val setDarkMode = isNeedToEnableDarkMode(darkMode = darkMode)\n",
     """    val baseDensity = LocalDensity.current
     val adjustedDensity = remember(baseDensity, yagodkaFontScale, yagodkaInterfaceScale) {
         Density(
@@ -4861,8 +4861,8 @@ replace_once(
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "    CompositionLocalProvider(\\n        LocalThemeConfig provides themeConfig,\\n",
-    "    CompositionLocalProvider(\\n        LocalDensity provides adjustedDensity,\\n        LocalThemeConfig provides themeConfig,\\n"
+    "    CompositionLocalProvider(\n        LocalThemeConfig provides themeConfig,\n",
+    "    CompositionLocalProvider(\n        LocalDensity provides adjustedDensity,\n        LocalThemeConfig provides themeConfig,\n"
 )
 
 print("Yagodka NEXT Module 15: persisted global font scaling and interface density controls applied.")
