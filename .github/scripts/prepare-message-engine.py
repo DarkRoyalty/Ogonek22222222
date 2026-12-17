@@ -81,13 +81,13 @@ replace_once(
 
 replace_once(
     path,
-    "                        convos = screenState.convos,\n",
+    "convos = screenState.convos,",
     "                        convos = filteredConvos,\n"
 )
 
 replace_once(
     path,
-    "                    if (screenState.convos.isEmpty()) {\n",
+    "if (screenState.convos.isEmpty()) {",
     "                    if (filteredConvos.values.isEmpty() && screenState.convos.isNotEmpty()) {\n"
     "                        Text(\n"
     "                            text = \"По заданным условиям диалоги не найдены\",\n"
