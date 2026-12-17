@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply the personal Yagodka identity to the pinned GPL-3.0 Fast Messenger source."""
 from pathlib import Path
+import shutil
 import sys
 
 root = Path(sys.argv[1]).resolve()
@@ -1096,4 +1097,35 @@ replace_all(
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
     "convos.toMutableList()",
     "snapshotConvos().toMutableList()"
+)
+
+# --- Modular Yagodka feature: Voice Studio ---
+# Keep feature source in the top-level repository, then stage it into the pinned
+# upstream build tree. This avoids editing the vendor submodule by hand.
+feature_source = Path(__file__).resolve().parents[2] / "features" / "voice-studio"
+feature_target = root / "feature" / "voice-studio"
+if not feature_source.is_dir():
+    raise RuntimeError(f"Missing Yagodka Voice Studio source directory: {feature_source}")
+shutil.copytree(feature_source, feature_target, dirs_exist_ok=True)
+
+settings_file = root / "settings.gradle.kts"
+settings_text = settings_file.read_text(encoding="utf-8")
+voice_module_include = 'include(":feature:voice-studio")'
+if voice_module_include not in settings_text:
+    settings_file.write_text(
+        settings_text.rstrip() + "\n\n" + voice_module_include + "\n",
+        encoding="utf-8"
+    )
+
+replace_once(
+    "app/build.gradle.kts",
+    "dependencies {\n",
+    "dependencies {\n    implementation(projects.feature.voice.studio)\n"
+)
+
+replace_once(
+    "app/src/main/AndroidManifest.xml",
+    '    <uses-permission android:name="android.permission.INTERNET" />\n',
+    '    <uses-permission android:name="android.permission.INTERNET" />\n'
+    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
 )
