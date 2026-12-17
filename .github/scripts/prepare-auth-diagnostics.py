@@ -148,6 +148,9 @@ state_path.write_text(state_source.replace(state_anchor, state_replacement, 1), 
 
 screen_path = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 screen = screen_path.read_text(encoding="utf-8")
+background_import = "import androidx.compose.foundation.background\\n"
+if background_import.strip() not in screen:
+    screen = screen.replace("import androidx.compose.foundation.layout.Box\\n", background_import + "import androidx.compose.foundation.layout.Box\\n", 1)
 screen_anchor = """                    AnimatedVisibility(
                         visible = screenState.passwordError,
                         label = "Password error visibility"
