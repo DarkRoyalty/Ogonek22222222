@@ -546,3 +546,182 @@ replace_once(
                 ),
 """
 )
+
+
+# --- Yagodka full-screen redesign v1 ---
+# Branded native launch screen shown over the real app while it initializes.
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    "import androidx.compose.runtime.CompositionLocalProvider\\n",
+    """import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
+"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    "import androidx.compose.ui.graphics.Color\\n",
+    """import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    "class MainActivity : AppCompatActivity() {",
+    """@Composable
+private fun YagodkaSplash() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF100D17), Color(0xFF241827), Color(0xFF17131F))
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .size(112.dp)
+                    .clip(RoundedCornerShape(34.dp))
+                    .background(Color(0xFF432B43)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "🍓", fontSize = 58.sp, textAlign = TextAlign.Center)
+            }
+            Spacer(modifier = Modifier.height(22.dp))
+            Text(
+                text = "Ягодка",
+                color = Color(0xFFFFF1F5),
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "ТВОЁ ПРОСТРАНСТВО В VK",
+                color = Color(0xFFFF9DB7),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 2.sp
+            )
+        }
+    }
+}
+
+class MainActivity : AppCompatActivity() {"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    """            CompositionLocalProvider(LocalLogger provides logger) {
+                RootScreen(
+                    toggleLongPollService = { enable, inBackground ->
+                        toggleLongPollService(
+                            enable = enable,
+                            inBackground = inBackground
+                                ?: AppSettings.Experimental.longPollInBackground
+                        )
+                    },
+                    toggleOnlineService = ::toggleOnlineService
+                )
+            }
+""",
+    """            CompositionLocalProvider(LocalLogger provides logger) {
+                var showYagodkaSplash by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    delay(1400)
+                    showYagodkaSplash = false
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    RootScreen(
+                        toggleLongPollService = { enable, inBackground ->
+                            toggleLongPollService(
+                                enable = enable,
+                                inBackground = inBackground
+                                    ?: AppSettings.Experimental.longPollInBackground
+                            )
+                        },
+                        toggleOnlineService = ::toggleOnlineService
+                    )
+                    if (showYagodkaSplash) {
+                        YagodkaSplash()
+                    }
+                }
+            }
+"""
+)
+
+# A distinct, branded login screen while preserving the original VK auth flow.
+replace_once(
+    "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt",
+    """                    Text(
+                        text = stringResource(id = R.string.sign_in_to_vk),
+""",
+    """                    Text(
+                        text = "ЯГОДКА",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Твоё пространство для общения",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Text(
+                        text = stringResource(id = R.string.sign_in_to_vk),
+"""
+)
+
+# Give the main navigation readable labels and the Yagodka palette.
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """import androidx.compose.material3.NavigationBarItem
+""",
+    """import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """import androidx.compose.ui.res.painterResource
+""",
+    """import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """                        alwaysShowLabel = false,
+""",
+    """                        label = {
+                            Text(
+                                text = stringResource(id = item.titleResId),
+                                style = androidx.compose.material3.MaterialTheme.typography.labelSmall
+                            )
+                        },
+                        alwaysShowLabel = true,
+"""
+)
