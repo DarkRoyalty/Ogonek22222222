@@ -16,7 +16,6 @@ editor = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorS
 editor.parent.mkdir(parents=True, exist_ok=True)
 editor.write_text(r'''package dev.meloda.fast.presentation
 
-import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -25,8 +24,6 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.os.Build
-import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -56,9 +53,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 private enum class EditorFilter { Original, Mono, Warm }
 
@@ -69,6 +63,22 @@ fun YagodkaEditorScreen() {
     var rotation by remember { mutableStateOf(0f) }
     var filter by remember { mutableStateOf(EditorFilter.Original) }
     var status by remember { mutableStateOf("Выбери фотографию из галереи.") }
+    var pendingSave by remember { mutableStateOf<Bitmap?>(null) }
+
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
+        val bitmap = pendingSave
+        pendingSave = null
+        if (uri == null || bitmap == null) {
+            status = "Сохранение отменено."
+        } else {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, output)) error("Не удалось сохранить изображение.")
+                } ?: error("Не удалось открыть файл для записи.")
+            }.onSuccess { status = "Готово: копия фотографии сохранена." }
+                .onFailure { status = it.message ?: "Ошибка сохранения." }
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) {
@@ -115,28 +125,8 @@ fun YagodkaEditorScreen() {
 
     fun saveImage() {
         val bitmap = preview ?: return
-        runCatching {
-            val name = "Yagodka-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".jpg"
-            val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Yagodka")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-            }
-            val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                ?: error("Не удалось создать файл в галерее.")
-            context.contentResolver.openOutputStream(uri)?.use { output ->
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, output)) error("Не удалось сохранить изображение.")
-            } ?: error("Не удалось открыть файл для записи.")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                values.clear()
-                values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                context.contentResolver.update(uri, values, null, null)
-            }
-            status = "Готово: фото сохранено в Pictures/Yagodka."
-        }.onFailure { status = it.message ?: "Ошибка сохранения." }
+        pendingSave = bitmap
+        saveLauncher.launch("Yagodka-" + System.currentTimeMillis() + ".jpg")
     }
 
     Column(
