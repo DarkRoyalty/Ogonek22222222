@@ -61,6 +61,14 @@ object YagodkaBackupCodec {
 
     private val allowedSettings = setOf(
         "appearance_color_scheme",
+        "appearance_appearance_dark_mode",
+        "appearance_amoled_theme",
+        "appearance_use_dynamic_colors",
+        "appearance_language",
+        "appearance_multiline",
+        "use_system_font",
+        "use_blur",
+        "more_animations",
         "yagodka_font_scale",
         "yagodka_interface_scale",
         "yagodka_animations_enabled",
