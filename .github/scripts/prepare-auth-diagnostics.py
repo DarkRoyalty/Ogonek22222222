@@ -12,6 +12,7 @@ def rep(old: str, new: str) -> None:
         raise RuntimeError(f"LoginViewModel.kt: expected one diagnostics anchor, found {count}: {old[:100]!r}")
     source = source.replace(old, new, 1)
 rep("import android.os.Build\n", "import android.os.Build\nimport android.os.SystemClock\nimport android.util.Log\n")
+rep("import dev.meloda.fast.data.State\\n", "import dev.meloda.fast.data.State\\nimport dev.meloda.fast.data.VkAuthRequestDiagnostics\\n")
 rep("""    fun onValidationCodeReceived(code: String?) {
         logger.debug(this::class, "VALIDATION CODE: $code")
 """, """    fun onValidationCodeReceived(code: String?) {
