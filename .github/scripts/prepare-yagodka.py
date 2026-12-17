@@ -4877,7 +4877,7 @@ replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     "import androidx.navigation.compose.NavHost\n",
     "import androidx.navigation.NavGraph.Companion.findStartDestination\n"
-    "import androidx.navigation.compose.NavHost\\n"
+    "import androidx.navigation.compose.NavHost\n"
 )
 
 replace_once(
