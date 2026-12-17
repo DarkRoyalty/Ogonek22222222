@@ -1474,3 +1474,10 @@ replace_once(
     "                }\n"
     "            }\n"
 );
+
+replace_once(
+    "app/src/main/AndroidManifest.xml",
+    '    <uses-permission android:name="android.permission.INTERNET" />\n',
+    '    <uses-permission android:name="android.permission.INTERNET" />\n'
+    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+)
