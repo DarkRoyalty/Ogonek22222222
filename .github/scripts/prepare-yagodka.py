@@ -3353,3 +3353,128 @@ if "private data class HomeSearchResult(" not in home_text:
     home_text += helpers
 home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT VK Search and Notifications sections applied.")
+
+
+# --- YAGODKA NEXT / Module 08: Expanded live VK profile ---
+# Enrich the existing profile screen with fields already returned by users.get.
+profile_state_path = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt"
+profile_state = profile_state_path.read_text(encoding="utf-8")
+profile_state_anchor = """    val avatarUrl: String?,
+    val fullName: String?
+)"""
+profile_state_replacement = """    val avatarUrl: String?,
+    val fullName: String?,
+    val userId: Long? = null,
+    val birthday: String? = null,
+    val onlineLabel: String? = null
+)"""
+if profile_state.count(profile_state_anchor) != 1:
+    raise RuntimeError("Could not locate profile state fields")
+profile_state_path.write_text(
+    profile_state.replace(profile_state_anchor, profile_state_replacement, 1),
+    encoding="utf-8"
+)
+
+profile_vm_path = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt"
+profile_vm = profile_vm_path.read_text(encoding="utf-8")
+if "import dev.meloda.fast.model.api.domain.OnlineStatus" not in profile_vm:
+    profile_vm = profile_vm.replace(
+        "import dev.meloda.fast.logger.FastLogger\n",
+        "import dev.meloda.fast.logger.FastLogger\nimport dev.meloda.fast.model.api.domain.OnlineStatus\n",
+        1
+    )
+local_profile_anchor = """                            avatarUrl = user?.photo200,
+                            fullName = user?.fullName
+"""
+local_profile_replacement = """                            avatarUrl = user?.photo200,
+                            fullName = user?.fullName,
+                            userId = user?.id,
+                            birthday = user?.birthday,
+                            onlineLabel = user?.let(::profileOnlineLabel)
+"""
+if profile_vm.count(local_profile_anchor) != 1:
+    raise RuntimeError("Could not locate local profile mapping")
+profile_vm = profile_vm.replace(local_profile_anchor, local_profile_replacement, 1)
+remote_profile_anchor = """                            avatarUrl = user.photo200,
+                            fullName = user.fullName
+"""
+remote_profile_replacement = """                            avatarUrl = user.photo200,
+                            fullName = user.fullName,
+                            userId = user.id,
+                            birthday = user.birthday,
+                            onlineLabel = profileOnlineLabel(user)
+"""
+if profile_vm.count(remote_profile_anchor) != 1:
+    raise RuntimeError("Could not locate remote profile mapping")
+profile_vm = profile_vm.replace(remote_profile_anchor, remote_profile_replacement, 1)
+if "private fun profileOnlineLabel(" not in profile_vm:
+    profile_vm += """
+
+private fun profileOnlineLabel(user: dev.meloda.fast.model.api.domain.VkUser): String {
+    return when (user.onlineStatus) {
+        is OnlineStatus.Online -> "В сети"
+        is OnlineStatus.OnlineMobile -> "В сети с телефона"
+        OnlineStatus.Recently -> "Был(а) недавно"
+        OnlineStatus.LastWeek -> "Был(а) на этой неделе"
+        OnlineStatus.LastMonth -> "Был(а) в этом месяце"
+        OnlineStatus.Offline -> "Не в сети"
+    }
+}
+"""
+profile_vm_path.write_text(profile_vm, encoding="utf-8")
+
+profile_screen_path = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+profile_screen = profile_screen_path.read_text(encoding="utf-8")
+profile_imports = [
+    "import androidx.compose.foundation.layout.fillMaxWidth\n",
+    "import androidx.compose.material3.Card\n",
+    "import androidx.compose.material3.CardDefaults\n",
+    "import androidx.compose.foundation.shape.RoundedCornerShape\n"
+]
+for import_line in profile_imports:
+    if import_line.strip() not in profile_screen:
+        profile_screen = profile_screen.replace(
+            "import androidx.compose.foundation.layout.fillMaxSize\n",
+            "import androidx.compose.foundation.layout.fillMaxSize\n" + import_line,
+            1
+        )
+profile_name_anchor = """                Text(
+                    text = screenState.fullName.orEmpty(),
+                    style = MaterialTheme.typography.headlineLarge
+                )"""
+profile_name_replacement = profile_name_anchor + """
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 22.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text(
+                            text = "ИНФОРМАЦИЯ VK",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        screenState.userId?.let { id ->
+                            Text("ID профиля · $id", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        screenState.onlineLabel?.let { label ->
+                            Text("Статус · $label", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->
+                            Text("День рождения · $birthday", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }"""
+if profile_screen.count(profile_name_anchor) != 1:
+    raise RuntimeError("Could not locate profile name UI anchor")
+profile_screen = profile_screen.replace(profile_name_anchor, profile_name_replacement, 1)
+profile_screen_path.write_text(profile_screen, encoding="utf-8")
+print("Yagodka NEXT expanded live VK profile applied.")
