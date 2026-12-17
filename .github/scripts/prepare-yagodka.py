@@ -1375,11 +1375,35 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
     "import dev.meloda.fast.ui.theme.LocalThemeConfig\nimport dev.meloda.yagodka.voice.VoiceRecorder\nimport java.io.File\nimport kotlinx.coroutines.delay\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    modifier: Modifier = Modifier,\n    message: TextFieldValue,\n",
+    "    modifier: Modifier = Modifier,\n    draftKey: String,\n    message: TextFieldValue,\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "                message = screenState.message,\n",
+    "                message = screenState.message,\n                draftKey = screenState.convoId.toString(),\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     "    onActionButtonClicked: () -> Unit = {},\n",
     "    onActionButtonClicked: () -> Unit = {},\n    onVoiceMessageSend: (File) -> Unit = {},\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",
+    "                    onValueChange = { newValue ->\n                        localMessage = newValue\n                        onMessageInputChanged(newValue)\n                    },\n",
+    "                    onValueChange = { newValue ->\n                        localMessage = newValue\n                        draftPreferences.edit().putString(draftPreferenceKey, newValue.text).apply()\n                        onMessageInputChanged(newValue)\n                    },\n"
+)
+replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    var localMessage by retain(message) {\n",
+    "    val draftPreferences = remember(context) { context.getSharedPreferences(\"yagodka_message_drafts\", android.content.Context.MODE_PRIVATE) }\n"
+    "    val draftPreferenceKey = \"draft_\" + draftKey\n"
+    "    val restoredDraft = remember(draftKey) { draftPreferences.getString(draftPreferenceKey, \"\").orEmpty() }\n"
+    "    var localMessage by retain(draftKey) {\n"
+    "        mutableStateOf(if (message.text.isBlank() && restoredDraft.isNotBlank()) TextFieldValue(restoredDraft) else message)\n"
+    "    }\n"
+    "    LaunchedEffect(draftKey) {\n"
+    "        if (message.text.isBlank() && restoredDraft.isNotBlank()) onMessageInputChanged(TextFieldValue(restoredDraft))\n"
+    "    }\n"
+)
+
     "    val theme = LocalThemeConfig.current\n"
     "    val voiceRecorder = remember { VoiceRecorder() }\n"
     "    var isVoiceRecording by remember { mutableStateOf(false) }\n"
