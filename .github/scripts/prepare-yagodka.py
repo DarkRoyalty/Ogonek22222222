@@ -5143,9 +5143,12 @@ replace_once(
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "                    enterTransition = { fadeIn(animationSpec = tween(200)) },\n                    exitTransition = { fadeOut(animationSpec = tween(200)) }\n",
-    "                    enterTransition = { yagodkaEnterTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) },\n"
-    "                    exitTransition = { yagodkaExitTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) }\n"
+    """                            enterTransition = { fadeIn(animationSpec = tween(200)) },
+                            exitTransition = { fadeOut(animationSpec = tween(200)) }
+""",
+    """                            enterTransition = { yagodkaEnterTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) },
+                            exitTransition = { yagodkaExitTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) }
+"""
 )
 
 replace_once(
