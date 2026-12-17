@@ -46,6 +46,9 @@ jobs:
       - name: Install Yagodka NEXT Systems Hub screens
         run: python3 .github/scripts/prepare-yagodka-hub.py vendor/fast-messenger
 
+      - name: Install Yagodka local conversation organizer
+        run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
+
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
