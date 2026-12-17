@@ -4875,6 +4875,15 @@ replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     """import androidx.navigation.compose.NavHost
 """,
+    """import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+"""
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """import androidx.navigation.compose.NavHost
+""",
     """import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 """
