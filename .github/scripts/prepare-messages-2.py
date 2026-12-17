@@ -139,7 +139,8 @@ rep(screen,
     }
     LaunchedEffect(screenState.convoId, screenState.isLoading) {
         if (screenState.convoId > 0 && !screenState.isLoading && !draftRestored && screenState.editCmId == null) {
-            val draft = draftPreferences.getString(screenState.convoId.toString(), null)
+            val draftKey = UserConfig.userId.toString() + "_" + screenState.convoId
+            val draft = draftPreferences.getString(draftKey, null)
             if (!draft.isNullOrBlank() && screenState.message.text.isBlank()) {
                 draftRestorePending = true
                 onMessageInputChanged(TextFieldValue(draft))
@@ -151,7 +152,7 @@ rep(screen,
         if (draftRestorePending && screenState.message.text.isBlank()) return@LaunchedEffect
         if (draftRestorePending && screenState.message.text.isNotBlank()) draftRestorePending = false
         if (draftRestored && screenState.convoId > 0 && screenState.editCmId == null) {
-            val key = screenState.convoId.toString()
+            val key = UserConfig.userId.toString() + "_" + screenState.convoId
             if (screenState.message.text.isBlank()) {
                 draftPreferences.edit().remove(key).apply()
             } else {
