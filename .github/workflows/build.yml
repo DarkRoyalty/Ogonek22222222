@@ -61,6 +61,9 @@ jobs:
       - name: Install Yagodka biometric privacy gate
         run: python3 .github/scripts/prepare-yagodka-privacy.py vendor/fast-messenger
 
+      - name: Install selective backup restore controls
+        run: python3 .github/scripts/prepare-yagodka-backup-selective.py vendor/fast-messenger
+
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
