@@ -1487,7 +1487,7 @@ dependencies {
 
 design_source = design_module / "src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
 design_source.parent.mkdir(parents=True, exist_ok=True)
-design_source.write_text('''package dev.meloda.fast.ui.theme
+design_source.write_text('''package dev.meloda.yagodka.designsystem
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
