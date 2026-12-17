@@ -60,7 +60,7 @@ object YagodkaBackupCodec {
     }
 
     private val allowedSettings = setOf(
-        "yagodka_color_scheme",
+        "appearance_color_scheme",
         "yagodka_font_scale",
         "yagodka_interface_scale",
         "yagodka_animations_enabled",
