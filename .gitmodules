@@ -1,0 +1,3 @@
+[submodule "vendor/fast-messenger"]
+	path = vendor/fast-messenger
+	url = https://github.com/melod1n/fast-messenger.git
