@@ -17,12 +17,12 @@ object LocalNotifier {
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Локальные сообщения", NotificationManager.IMPORTANCE_DEFAULT))
         }
-        val notification = if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(context, CHANNEL_ID)
-            else @Suppress("DEPRECATION") android.app.Notification.Builder(context)
-        notification.setSmallIcon(android.R.drawable.ic_dialog_info)
+        val notification = android.app.Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
             .setContentText(message.take(120))
             .setAutoCancel(true)
-        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification.build())
+            .build()
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
     }
 }
