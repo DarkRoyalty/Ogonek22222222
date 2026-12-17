@@ -39,6 +39,9 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Install Yagodka NEXT local-data and backup foundations
+        run: python3 .github/scripts/prepare-yagodka-systems.py vendor/fast-messenger
+
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
