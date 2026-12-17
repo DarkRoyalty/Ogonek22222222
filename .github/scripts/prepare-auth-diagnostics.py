@@ -254,7 +254,7 @@ source = source.replace(
 )
 source = source.replace(
     '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null\n',
-    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\n                    authDiagnosticsReport = authReportEvents.joinToString("\\n")\n',
+    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\n                    authDiagnosticsReport = authReportEvents.joinToString("\n")\n',
     1
 )
 path.write_text(source, encoding="utf-8")
@@ -282,10 +282,10 @@ if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
 
 # Add a one-tap copy action beside the visible failure details.
 screen = screen_path.read_text(encoding="utf-8")
-if "import android.content.ClipData\\n" not in screen:
+if "import android.content.ClipData\n" not in screen:
     screen = screen.replace(
-        "import android.content.Intent\\n",
-        "import android.content.ClipData\\nimport android.content.ClipboardManager\\nimport android.content.Intent\\n",
+        "import android.content.Intent\n",
+        "import android.content.ClipData\nimport android.content.ClipboardManager\nimport android.content.Intent\n",
         1
     )
 button_anchor = """                                    color = MaterialTheme.colorScheme.error
