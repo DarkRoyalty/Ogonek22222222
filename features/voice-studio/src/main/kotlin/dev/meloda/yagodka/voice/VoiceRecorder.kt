@@ -1,18 +1,20 @@
 package dev.meloda.yagodka.voice
 
 import android.media.MediaRecorder
-import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import java.io.File
 
 /**
  * Records mono Ogg/Opus voice notes using the Android platform encoder.
  * Ogg/Opus capture is available from Android 10 (API 29).
+ *
+ * The CLEAN and STUDIO profiles select Android's voice-recognition audio
+ * source, allowing the device's supported speech capture processing to apply.
+ * Processing availability and strength remain device-dependent.
  */
 class VoiceRecorder {
 
     private var recorder: MediaRecorder? = null
-    private var noiseSuppressor: NoiseSuppressor? = null
     private var outputFile: File? = null
 
     val isRecording: Boolean
@@ -30,7 +32,10 @@ class VoiceRecorder {
 
         val activeRecorder = MediaRecorder()
         try {
-            activeRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            activeRecorder.setAudioSource(
+                if (profile.noiseSuppression) MediaRecorder.AudioSource.VOICE_RECOGNITION
+                else MediaRecorder.AudioSource.MIC
+            )
             activeRecorder.setOutputFormat(MediaRecorder.OutputFormat.OGG)
             activeRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.OPUS)
             activeRecorder.setAudioChannels(1)
@@ -42,21 +47,11 @@ class VoiceRecorder {
 
             recorder = activeRecorder
             outputFile = file
-
-            if (profile.noiseSuppression && NoiseSuppressor.isAvailable()) {
-                runCatching {
-                    NoiseSuppressor.create(activeRecorder.audioSessionId)?.also {
-                        it.enabled = true
-                        noiseSuppressor = it
-                    }
-                }
-            }
             return file
         } catch (error: Throwable) {
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
             file.delete()
-            releaseEffects()
             throw error
         }
     }
@@ -98,7 +93,6 @@ class VoiceRecorder {
         } finally {
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
-            releaseEffects()
         }
     }
 
@@ -114,12 +108,6 @@ class VoiceRecorder {
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
         }
-        releaseEffects()
         file?.delete()
-    }
-
-    private fun releaseEffects() {
-        noiseSuppressor?.let { effect -> runCatching { effect.release() } }
-        noiseSuppressor = null
     }
 }
