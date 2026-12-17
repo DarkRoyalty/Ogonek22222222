@@ -1060,7 +1060,8 @@ replace_once(
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
     """    private val pinnedConvosCount get() = convos.count(VkConvo::isPinned)
 """,
-    "    private val pinnedConvosCount get() = snapshotConvos().count(VkConvo::isPinned)\\n"
+    """    private val pinnedConvosCount get() = snapshotConvos().count(VkConvo::isPinned)
+"""
 )
 replace_once(
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
