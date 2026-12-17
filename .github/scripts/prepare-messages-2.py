@@ -133,6 +133,7 @@ rep(screen,
 
     // Drafts are local to this device and isolated by VK peer ID.
     var draftRestored by remember(screenState.convoId) { mutableStateOf(false) }
+    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(false) }
     val draftPreferences = remember(context) {
         context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
     }
@@ -140,12 +141,15 @@ rep(screen,
         if (screenState.convoId > 0 && !screenState.isLoading && !draftRestored && screenState.editCmId == null) {
             val draft = draftPreferences.getString(screenState.convoId.toString(), null)
             if (!draft.isNullOrBlank() && screenState.message.text.isBlank()) {
+                draftRestorePending = true
                 onMessageInputChanged(TextFieldValue(draft))
             }
             draftRestored = true
         }
     }
-    LaunchedEffect(screenState.convoId, screenState.message.text, screenState.editCmId, draftRestored) {
+    LaunchedEffect(screenState.convoId, screenState.message.text, screenState.editCmId, draftRestored, draftRestorePending) {
+        if (draftRestorePending && screenState.message.text.isBlank()) return@LaunchedEffect
+        if (draftRestorePending && screenState.message.text.isNotBlank()) draftRestorePending = false
         if (draftRestored && screenState.convoId > 0 && screenState.editCmId == null) {
             val key = screenState.convoId.toString()
             if (screenState.message.text.isBlank()) {
@@ -159,7 +163,14 @@ rep(screen,
 rep(screen,
     "                onRefresh = onRefresh,\n",
     """                onRefresh = onRefresh,
-                onSearchClicked = { searchVisible = !searchVisible },
+                onSearchClicked = {
+                    if (searchVisible) {
+                        searchVisible = false
+                        messageSearchQuery = ""
+                    } else {
+                        searchVisible = true
+                    }
+                },
                 showSearchField = searchVisible,
                 searchQuery = messageSearchQuery,
                 searchResultCount = searchResultCount,
@@ -200,7 +211,7 @@ rep(screen,
 # 4. Ensure search closes cleanly on back without interfering with selection/edit back handling.
 rep(screen,
     """    BackHandler(
-        enabled = selectedMessages.isNotEmpty() || screenState.editCmId != null,
+        enabled = !searchVisible && (selectedMessages.isNotEmpty() || screenState.editCmId != null),
         onBack = onClose
     )
 """,
