@@ -176,7 +176,7 @@ test = root / "app/src/test/kotlin/dev/meloda/fast/yagodka/data/YagodkaBackupCod
 if test.exists():
     src = test.read_text(encoding="utf-8")
     src = src.replace(
-        '''        assertEquals(setOf("yagodka_color_scheme"), backup.settings.keys)
+        '''        assertEquals(setOf("appearance_color_scheme"), backup.settings.keys)
 ''',
         '''        assertEquals(setOf("yagodka_color_scheme"), backup.settings.keys)
         assertTrue(backup.favorites.isEmpty())
@@ -196,6 +196,52 @@ if dependency not in g:
     gradle.write_text(g, encoding="utf-8")
 
 screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
+patch(screen,
+'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
+''',
+'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
+import dev.meloda.fast.datastore.AppSettings
+import dev.meloda.fast.datastore.SettingsKeys
+''')
+patch(screen,
+'''                settings = emptyMap(),
+''',
+'''                settings = mapOf(
+                    "appearance_color_scheme" to AppSettings.getInt(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME).toString(),
+                    "yagodka_font_scale" to AppSettings.getFloat(SettingsKeys.KEY_YAGODKA_FONT_SCALE, SettingsKeys.DEFAULT_YAGODKA_FONT_SCALE).toString(),
+                    "yagodka_interface_scale" to AppSettings.getFloat(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE).toString(),
+                    "yagodka_animations_enabled" to AppSettings.getBoolean(SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED, SettingsKeys.DEFAULT_YAGODKA_ANIMATIONS_ENABLED).toString(),
+                    "yagodka_animation_style" to AppSettings.getInt(SettingsKeys.KEY_YAGODKA_ANIMATION_STYLE, SettingsKeys.DEFAULT_YAGODKA_ANIMATION_STYLE).toString(),
+                    "yagodka_animation_duration" to AppSettings.getInt(SettingsKeys.KEY_YAGODKA_ANIMATION_DURATION, SettingsKeys.DEFAULT_YAGODKA_ANIMATION_DURATION).toString(),
+                    "yagodka_privacy_notification_preview" to privacyCenter.notificationPreviewMode.toString(),
+                    "yagodka_privacy_lock_enabled" to privacyCenter.localLockEnabled.toString(),
+                    "yagodka_privacy_lock_timeout" to privacyCenter.lockTimeoutSeconds.toString()
+                ),
+''')
+patch(screen,
+'''                        conversationStore.replaceAll(backup.conversations)
+                        favoritesStore.replaceAll(backup.favorites)
+                        favorites = favoritesStore.getAll()
+''',
+'''                        conversationStore.replaceAll(backup.conversations)
+                        favoritesStore.replaceAll(backup.favorites)
+                        backup.settings["appearance_color_scheme"]?.toIntOrNull()?.let { AppSettings.Appearance.selectedColorScheme = it }
+                        backup.settings["yagodka_font_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.fontScale = it }
+                        backup.settings["yagodka_interface_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.interfaceScale = it }
+                        backup.settings["yagodka_animations_enabled"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.animationsEnabled = it }
+                        backup.settings["yagodka_animation_style"]?.toIntOrNull()?.let { AppSettings.Appearance.animationStyle = it }
+                        backup.settings["yagodka_animation_duration"]?.toIntOrNull()?.let { AppSettings.Appearance.animationDuration = it }
+                        backup.settings["yagodka_privacy_notification_preview"]?.toIntOrNull()?.let {
+                            privacyCenter.notificationPreviewMode = it
+                            notificationPreviewMode = it
+                        }
+                        backup.settings["yagodka_privacy_lock_enabled"]?.toBooleanStrictOrNull()?.let {
+                            privacyCenter.localLockEnabled = it
+                            localLockEnabled = it
+                        }
+                        backup.settings["yagodka_privacy_lock_timeout"]?.toIntOrNull()?.let { privacyCenter.lockTimeoutSeconds = it }
+                        favorites = favoritesStore.getAll()
+''')
 patch(screen,
 '''import androidx.compose.material3.Button
 ''',
@@ -218,6 +264,8 @@ patch(screen,
 import dev.meloda.fast.yagodka.data.YagodkaFavoritesStore
 import dev.meloda.fast.yagodka.data.FavoriteLink
 import dev.meloda.fast.yagodka.data.YagodkaQrCode
+import dev.meloda.fast.datastore.AppSettings
+import dev.meloda.fast.datastore.SettingsKeys
 ''')
 patch(screen,
 '''    val conversationStore = remember { YagodkaConversationStore(context) }
