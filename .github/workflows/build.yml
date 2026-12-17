@@ -1,4 +1,5 @@
 name: Build Yagodka VK Client
+# Rebuild after the profile patch compatibility fix.
 
 on:
   push:
