@@ -103,10 +103,10 @@ replace_once(route,
             viewModel.onNavigatedToLogin()
 """)
 replacements = [
-    ('"SMS with the code is sent to \${screenState.phoneMask}"', '"Код подтверждения отправлен на \${screenState.phoneMask}"'),
+    ('"SMS with the code is sent to ${screenState.phoneMask}"', '"Код подтверждения отправлен на ${screenState.phoneMask}"'),
     ('"Enter the code from the code generator application"', '"Введите код из приложения-аутентификатора"'),
     ('"Two-Factor\\nAuthentication"', '"Подтверждение входа"'),
-    ('"Can resend after \${screenState.delayTime} seconds"', '"Повторный запрос будет доступен через \${screenState.delayTime} сек."'),
+    ('"Can resend after ${screenState.delayTime} seconds"', '"Повторный запрос будет доступен через ${screenState.delayTime} сек."'),
     ('text = "Cancel"', 'text = "Назад"'),
     ('contentDescription = "Close icon"', 'contentDescription = "Назад"'),
     ('label = { Text(text = "Code") }', 'label = { Text(text = "Код подтверждения") }'),
