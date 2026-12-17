@@ -3693,3 +3693,18 @@ if "private data class HomeStory(" not in home_text:
     home_text += stories_helpers
 home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT VK Stories shelf applied.")
+
+
+# Stories shelf uses explicit size modifiers.
+if "import androidx.compose.ui.unit.width\n" not in home_text:
+    home_text = home_text.replace(
+        "import androidx.compose.ui.unit.dp\n",
+        "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.width\n",
+        1
+    )
+if "import androidx.compose.foundation.layout.size\n" not in home_text:
+    home_text = home_text.replace(
+        "import androidx.compose.foundation.layout.padding\n",
+        "import androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.size\n",
+        1
+    )
