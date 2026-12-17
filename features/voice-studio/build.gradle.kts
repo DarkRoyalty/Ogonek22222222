@@ -9,4 +9,5 @@ android {
 
 dependencies {
     implementation(project(":core:datastore"))
+    implementation("io.github.jaredmdobson:concentus:1.0.2")
 }
