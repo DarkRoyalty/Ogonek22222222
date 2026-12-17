@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
 
@@ -43,7 +44,9 @@ class ClientScreensTest {
         enterGuestMode()
         composeRule.onNodeWithText("Лента").performClick()
         composeRule.onNodeWithContentDescription("Создать запись").performClick()
-        composeRule.onNodeWithText("О чём хотите рассказать?").assertExists()
+        composeRule.onNodeWithText("О чём хотите рассказать?").performTextInput("Тестовая локальная публикация")
+        composeRule.onNodeWithText("Сохранить").performClick()
+        composeRule.onNodeWithText("Тестовая локальная публикация").assertExists()
     }
 
     @Test
