@@ -2586,3 +2586,131 @@ replace_once(
 """
 )
 
+
+
+# --- YAGODKA NEXT / Module 04: Messages 2.0 conversation experience ---
+# Preserve the upstream message actions and VK data flow; this pass upgrades
+# the visual hierarchy of the conversation, bubbles, reply preview and composer.
+
+messages_root = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation"
+
+input_bar_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"
+replace_once(
+    input_bar_path,
+    "import androidx.compose.foundation.background\n",
+    "import androidx.compose.foundation.background\n"
+    "import androidx.compose.foundation.border\n"
+)
+replace_once(
+    input_bar_path,
+    """                    .clip(inputBarShape)
+                    .then(
+""",
+    """                    .clip(inputBarShape)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        shape = inputBarShape
+                    )
+                    .then(
+"""
+)
+replace_once(
+    input_bar_path,
+    """                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+""",
+    """                                contentDescription = null,
+                                tint = if (actionMode == ActionMode.SEND) {
+                                    Color(0xFFFF789B)
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                }
+                            )
+"""
+)
+
+# Reply preview gets a consistent Yagodka accent without changing reply behavior.
+reply_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/ReplyContainer.kt"
+replace_once(
+    reply_path,
+    """            tint = MaterialTheme.colorScheme.primary
+        )
+
+        Column(
+""",
+    """            tint = Color(0xFFFF789B)
+        )
+
+        Column(
+"""
+)
+replace_once(
+    reply_path,
+    """                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+""",
+    """                color = Color(0xFFFF8EAC),
+                maxLines = 1,
+"""
+)
+
+# More distinct outgoing bubbles in dark mode; light mode keeps the user's theme.
+bubble_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
+replace_once(
+    bubble_path,
+    """    return if (isOut) {
+        val containerColor = MaterialTheme.colorScheme.primaryContainer
+
+        MessageBubbleColors(
+            container = containerColor,
+            content = MaterialTheme.colorScheme.onPrimaryContainer,
+""",
+    """    return if (isOut) {
+        val containerColor = if (isSystemInDarkTheme()) {
+            Color(0xFF48283B)
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        }
+        val contentColor = if (isSystemInDarkTheme()) {
+            Color(0xFFFFEAF1)
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
+
+        MessageBubbleColors(
+            container = containerColor,
+            content = contentColor,
+"""
+)
+replace_once(
+    bubble_path,
+    """            replyTitle = MaterialTheme.colorScheme.primary,
+            replyText = MaterialTheme.colorScheme.onBackground
+        )
+    } else {
+""",
+    """            replyTitle = Color(0xFFFF8EAC),
+            replyText = MaterialTheme.colorScheme.onBackground
+        )
+    } else {
+"""
+)
+
+# Make the conversation canvas use the app background explicitly, so the
+# message stream and composer have a stable contrast on dynamic-color devices.
+history_screen_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
+replace_once(
+    history_screen_path,
+    """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.statusBars,
+""",
+    """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.statusBars,
+"""
+)
+
