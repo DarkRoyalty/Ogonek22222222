@@ -26,6 +26,9 @@ rep(mapper, '        date = extractDate(),\n', '        date = extractDate(),\n 
 # carry different local calendar dates.
 messages_list = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
 rep(messages_list,
+    "import androidx.compose.foundation.lazy.items\n",
+    "import androidx.compose.foundation.lazy.items\nimport androidx.compose.foundation.lazy.itemsIndexed\n")
+rep(messages_list,
     "import androidx.compose.foundation.layout.Column\n",
     "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\n")
 rep(messages_list,
