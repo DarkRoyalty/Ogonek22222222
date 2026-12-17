@@ -208,6 +208,14 @@ patch(screen,
 ''',
 '''                settings = mapOf(
                     "appearance_color_scheme" to AppSettings.getInt(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME).toString(),
+                    "appearance_appearance_dark_mode" to AppSettings.getInt(SettingsKeys.KEY_APPEARANCE_DARK_MODE, SettingsKeys.DEFAULT_VALUE_APPEARANCE_DARK_MODE).toString(),
+                    "appearance_amoled_theme" to AppSettings.getBoolean(SettingsKeys.KEY_APPEARANCE_AMOLED_THEME, SettingsKeys.DEFAULT_VALUE_APPEARANCE_AMOLED_THEME).toString(),
+                    "appearance_use_dynamic_colors" to AppSettings.getBoolean(SettingsKeys.KEY_USE_DYNAMIC_COLORS, SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS).toString(),
+                    "appearance_language" to (AppSettings.getString(SettingsKeys.KEY_APPEARANCE_LANGUAGE, SettingsKeys.DEFAULT_APPEARANCE_LANGUAGE) ?: ""),
+                    "appearance_multiline" to AppSettings.getBoolean(SettingsKeys.KEY_APPEARANCE_MULTILINE, SettingsKeys.DEFAULT_VALUE_MULTILINE).toString(),
+                    "use_system_font" to AppSettings.getBoolean(SettingsKeys.KEY_USE_SYSTEM_FONT, SettingsKeys.DEFAULT_USE_SYSTEM_FONT).toString(),
+                    "use_blur" to AppSettings.getBoolean(SettingsKeys.KEY_USE_BLUR, SettingsKeys.DEFAULT_USE_BLUR).toString(),
+                    "more_animations" to AppSettings.getBoolean(SettingsKeys.KEY_MORE_ANIMATIONS, SettingsKeys.DEFAULT_MORE_ANIMATIONS).toString(),
                     "yagodka_font_scale" to AppSettings.getFloat(SettingsKeys.KEY_YAGODKA_FONT_SCALE, SettingsKeys.DEFAULT_YAGODKA_FONT_SCALE).toString(),
                     "yagodka_interface_scale" to AppSettings.getFloat(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE).toString(),
                     "yagodka_animations_enabled" to AppSettings.getBoolean(SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED, SettingsKeys.DEFAULT_YAGODKA_ANIMATIONS_ENABLED).toString(),
@@ -226,6 +234,14 @@ patch(screen,
 '''                        conversationStore.replaceAll(backup.conversations)
                         favoritesStore.replaceAll(backup.favorites)
                         backup.settings["appearance_color_scheme"]?.toIntOrNull()?.let { AppSettings.Appearance.selectedColorScheme = it }
+                        backup.settings["appearance_appearance_dark_mode"]?.toIntOrNull()?.let { AppSettings.put(SettingsKeys.KEY_APPEARANCE_DARK_MODE, it) }
+                        backup.settings["appearance_amoled_theme"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableAmoledDark = it }
+                        backup.settings["appearance_use_dynamic_colors"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableDynamicColors = it }
+                        backup.settings["appearance_language"]?.let { AppSettings.Appearance.appLanguage = it }
+                        backup.settings["appearance_multiline"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableMultiline = it }
+                        backup.settings["use_system_font"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.useSystemFont = it }
+                        backup.settings["use_blur"]?.toBooleanStrictOrNull()?.let { AppSettings.Experimental.useBlur = it }
+                        backup.settings["more_animations"]?.toBooleanStrictOrNull()?.let { AppSettings.Experimental.moreAnimations = it }
                         backup.settings["yagodka_font_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.fontScale = it }
                         backup.settings["yagodka_interface_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.interfaceScale = it }
                         backup.settings["yagodka_animations_enabled"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.animationsEnabled = it }
