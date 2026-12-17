@@ -456,3 +456,93 @@ replace_once(
                 }
 """
 )
+
+
+# --- Yagodka global design system and branded settings ---
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    """    }.let { scheme ->
+        if (useDarkTheme && useAmoledBackground) {
+""",
+    """    }.let { scheme ->
+        val yagodkaScheme = if (useDarkTheme) {
+            scheme.copy(
+                primary = Color(0xFFFF789B),
+                onPrimary = Color(0xFF351522),
+                primaryContainer = Color(0xFF51283D),
+                onPrimaryContainer = Color(0xFFFFD9E3),
+                secondary = Color(0xFFD6A6C5),
+                onSecondary = Color(0xFF2D1A2A),
+                secondaryContainer = Color(0xFF432B43),
+                onSecondaryContainer = Color(0xFFF4D8EC),
+                tertiary = Color(0xFFE7B6A2),
+                onTertiary = Color(0xFF3B2119),
+                background = Color(0xFF100D17),
+                onBackground = Color(0xFFFFF1F5),
+                surface = Color(0xFF17131F),
+                onSurface = Color(0xFFFFF1F5),
+                surfaceVariant = Color(0xFF292130),
+                onSurfaceVariant = Color(0xFFC7B5C9),
+                outline = Color(0xFF776477)
+            )
+        } else scheme
+
+        if (useDarkTheme && useAmoledBackground) {
+"""
+)
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    """            scheme.copy(
+                background = Color.Black,
+                surface = Color.Black
+""",
+    """            yagodkaScheme.copy(
+                background = Color.Black,
+                surface = Color.Black
+"""
+)
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    """        } else {
+            scheme
+        }
+    }
+
+    val typography""",
+    """        } else {
+            yagodkaScheme
+        }
+    }
+
+    val typography"""
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+    """import androidx.compose.material3.Scaffold
+""",
+    """import androidx.compose.material3.Scaffold
+import androidx.compose.ui.graphics.Color
+"""
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+    """                        text = stringResource(id = R.string.title_settings),
+""",
+    """                        text = "Ягодка • Настройки",
+"""
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+    """                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(
+                        alpha = if (themeConfig.enableBlur) 0f else 1f
+                    )
+                ),
+""",
+    """                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF100D17),
+                    titleContentColor = Color(0xFFFFF1F5),
+                    navigationIconContentColor = Color(0xFFFF9DB7)
+                ),
+"""
+)
