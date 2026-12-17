@@ -1337,158 +1337,21 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
-    "        onActionButtonClicked = viewModel::onActionButtonClicked,\n        onVoiceMessageSend = viewModel::sendVoiceMessage,\n"
+    "        onActionButtonClicked = viewModel::onActionButtonClicked,\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
     "import dev.meloda.fast.common.emptyImmutableList\n",
-    "import dev.meloda.fast.common.emptyImmutableList\nimport java.io.File\n"
+    "import dev.meloda.fast.common.emptyImmutableList\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
     "    onActionButtonClicked: () -> Unit = {},\n",
-    "    onActionButtonClicked: () -> Unit = {},\n    onVoiceMessageSend: (File) -> Unit = {},\n"
+    "    onActionButtonClicked: () -> Unit = {},\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
     "                onActionButtonClicked = onActionButtonClicked,\n",
-    "                onActionButtonClicked = onActionButtonClicked,\n                onVoiceMessageSend = onVoiceMessageSend,\n"
+    "                onActionButtonClicked = onActionButtonClicked,\n"
 )
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "import androidx.compose.animation.togetherWith\n",
-    "import androidx.compose.animation.togetherWith\n"
-    "import androidx.activity.compose.rememberLauncherForActivityResult\n"
-    "import androidx.activity.result.contract.ActivityResultContracts\n"
-    "import android.Manifest\nimport android.content.pm.PackageManager\nimport android.media.MediaPlayer\nimport android.widget.Toast\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "import androidx.compose.material3.Text\n",
-    "import androidx.compose.material3.Text\nimport androidx.compose.material3.Button\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "import androidx.compose.runtime.LaunchedEffect\n",
-    "import androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.DisposableEffect\nimport androidx.compose.runtime.mutableIntStateOf\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "import androidx.core.view.HapticFeedbackConstantsCompat\n",
-    "import androidx.core.view.HapticFeedbackConstantsCompat\nimport androidx.core.content.ContextCompat\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "import dev.meloda.fast.ui.theme.LocalThemeConfig\n",
-    "import dev.meloda.fast.ui.theme.LocalThemeConfig\nimport dev.meloda.yagodka.voice.VoiceRecorder\nimport java.io.File\nimport kotlinx.coroutines.delay\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "    modifier: Modifier = Modifier,\n    message: TextFieldValue,\n",
-    "    modifier: Modifier = Modifier,\n    draftKey: String,\n    message: TextFieldValue,\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
-    "                message = screenState.message,\n",
-    "                message = screenState.message,\n                draftKey = screenState.convoId.toString(),\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "    onActionButtonClicked: () -> Unit = {},\n",
-    "    onActionButtonClicked: () -> Unit = {},\n    onVoiceMessageSend: (File) -> Unit = {},\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "                    onValueChange = { newValue ->\n                        localMessage = newValue\n                        onMessageInputChanged(newValue)\n                    },\n",
-    "                    onValueChange = { newValue ->\n                        localMessage = newValue\n                        draftPreferences.edit().putString(draftPreferenceKey, newValue.text).apply()\n                        onMessageInputChanged(newValue)\n                    },\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",
-    "    val theme = LocalThemeConfig.current\n"
-    "    val draftPreferences = remember(context) { context.getSharedPreferences(\"yagodka_message_drafts\", android.content.Context.MODE_PRIVATE) }\n"
-    "    val draftPreferenceKey = \"draft_\" + draftKey\n"
-    "    val restoredDraft = remember(draftKey) { draftPreferences.getString(draftPreferenceKey, \"\").orEmpty() }\n"
-    "    val voiceRecorder = remember { VoiceRecorder() }\n"
-    "    var isVoiceRecording by remember { mutableStateOf(false) }\n"
-    "    var voiceFile by remember { mutableStateOf<File?>(null) }\n"
-    "    var voiceSeconds by remember { mutableIntStateOf(0) }\n"
-    "    var isVoicePlaying by remember { mutableStateOf(false) }\n"
-    "    var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }\n"
-    "    val startVoiceRecording: () -> Unit = {\n"
-    "        val file = File(context.cacheDir, \"voice-notes/voice-\" + System.currentTimeMillis() + \".ogg\")\n"
-    "        try {\n"
-    "            voicePlayer?.release(); voicePlayer = null; voiceFile?.delete(); voiceFile = null\n"
-    "            voiceRecorder.start(file); voiceSeconds = 0; isVoiceRecording = true\n"
-    "        } catch (error: Throwable) {\n"
-    "            Toast.makeText(context, error.message ?: \"Не удалось начать запись\", Toast.LENGTH_LONG).show()\n"
-    "        }\n"
-    "    }\n"
-    "    val voicePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->\n"
-    "        if (granted) startVoiceRecording() else Toast.makeText(context, \"Для записи нужен доступ к микрофону\", Toast.LENGTH_LONG).show()\n"
-    "    }\n"
-    "    fun stopVoiceRecording() {\n"
-    "        try { voiceFile = voiceRecorder.stop() } catch (error: Throwable) {\n"
-    "            Toast.makeText(context, error.message ?: \"Не удалось завершить запись\", Toast.LENGTH_LONG).show()\n"
-    "        }\n"
-    "        isVoiceRecording = false\n"
-    "    }\n"
-    "    fun toggleVoicePlayback() {\n"
-    "        val file = voiceFile ?: return\n"
-    "        if (isVoicePlaying) { voicePlayer?.pause(); isVoicePlaying = false; return }\n"
-    "        try {\n"
-    "            voicePlayer?.release()\n"
-    "            voicePlayer = MediaPlayer().apply {\n"
-    "                setDataSource(file.absolutePath)\n"
-    "                setOnCompletionListener { isVoicePlaying = false; it.release(); voicePlayer = null }\n"
-    "                prepare(); start()\n"
-    "            }\n"
-    "            isVoicePlaying = true\n"
-    "        } catch (error: Throwable) { isVoicePlaying = false; Toast.makeText(context, \"Не удалось воспроизвести запись\", Toast.LENGTH_SHORT).show() }\n"
-    "    }\n"
-    "    LaunchedEffect(isVoiceRecording) { while (isVoiceRecording) { delay(1000); voiceSeconds += 1 } }\n"
-    "    DisposableEffect(Unit) {\n"
-    "        onDispose { if (isVoiceRecording) voiceRecorder.cancel(); runCatching { voicePlayer?.release() }; voiceFile?.delete() }\n"
-    "    }\n"
-    "    var localMessage by retain(draftKey) {\n"
-    "        mutableStateOf(if (message.text.isBlank() && restoredDraft.isNotBlank()) TextFieldValue(restoredDraft) else message)\n"
-    "    }\n"
-    "    LaunchedEffect(draftKey) {\n"
-    "        if (message.text.isBlank() && restoredDraft.isNotBlank()) onMessageInputChanged(TextFieldValue(restoredDraft))\n"
-    "    }\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "    ) {\n        AnimatedVisibility(replyTitle != null) {\n",
-    "    ) {\n"
-    "        AnimatedVisibility(isVoiceRecording || voiceFile != null) {\n"
-    "            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)\n"
-    "                .clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp)).padding(12.dp)) {\n"
-    "                Text(if (isVoiceRecording) \"● Запись голосового  %02d:%02d\".format(voiceSeconds / 60, voiceSeconds % 60) else \"Голосовое готово к отправке\",\n"
-    "                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)\n"
-    "                Spacer(modifier = Modifier.height(8.dp))\n"
-    "                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {\n"
-    "                    if (isVoiceRecording) {\n"
-    "                        Button(onClick = ::stopVoiceRecording) { Text(\"Стоп\") }\n"
-    "                        Button(onClick = { voiceRecorder.cancel(); isVoiceRecording = false; voiceFile = null; voiceSeconds = 0 }) { Text(\"Отмена\") }\n"
-    "                    } else {\n"
-    "                        Button(onClick = ::toggleVoicePlayback) { Text(if (isVoicePlaying) \"Пауза\" else \"Прослушать\") }\n"
-    "                        Button(onClick = { runCatching { voicePlayer?.release() }; voicePlayer = null; isVoicePlaying = false; voiceFile?.delete(); voiceFile = null }) { Text(\"Удалить\") }\n"
-    "                        Button(onClick = {\n"
-    "                            val readyFile = voiceFile ?: return@Button\n"
-    "                            runCatching { voicePlayer?.release() }; voicePlayer = null; isVoicePlaying = false; voiceFile = null\n"
-    "                            onVoiceMessageSend(readyFile)\n"
-    "                        }) { Text(\"Отправить\") }\n"
-    "                    }\n"
-    "                }\n"
-    "            }\n"
-    "        }\n"
-    "        AnimatedVisibility(replyTitle != null) {\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    "                        onClick = {\n                            onActionButtonClicked()\n                            if (AppSettings.General.enableHaptic && actionMode.isRecord()) {\n",
-    "                        onClick = {\n"
-    "                            if (actionMode == ActionMode.RECORD_AUDIO) {\n"
-    "                                if (isVoiceRecording) stopVoiceRecording()\n"
-    "                                else if (voiceFile == null) {\n"
-    "                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startVoiceRecording()\n"
-    "                                    else voicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)\n"
-    "                                }\n"
-    "                            } else {\n"
-    "                                onActionButtonClicked()\n"
-    "                                if (actionMode == ActionMode.SEND) {\n"
-    "                                    localMessage = TextFieldValue()\n"
-    "                                    draftPreferences.edit().remove(draftPreferenceKey).apply()\n"
-    "                                }\n"
-    "                            }\n"
-    "                            if (AppSettings.General.enableHaptic && actionMode.isRecord()) {\n"
-)
+# Keep the upstream composer intact; voice UI wiring will be reintroduced in a dedicated patch.
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     "import dev.meloda.fast.data.State\n",
     "import dev.meloda.fast.data.State\nimport dev.meloda.fast.data.api.files.FilesRepository\n"
