@@ -3438,18 +3438,13 @@ for import_line in profile_imports:
             "import androidx.compose.foundation.layout.fillMaxSize\n" + import_line,
             1
         )
-# The branded profile pass above already adds a color argument to this Text,
-# so locate the name expression and its enclosing Text call independently
-# of optional styling arguments.
-profile_name_anchor = "text = screenState.fullName.orEmpty(),"
-profile_name_start = profile_screen.find(profile_name_anchor)
-if profile_name_start < 0:
-    raise RuntimeError("Could not locate profile name expression")
-profile_text_end = profile_screen.find("\n                )", profile_name_start)
-if profile_text_end < 0:
-    raise RuntimeError("Could not locate profile name Text closing")
-profile_insert_at = profile_text_end + len("\n                )")
-profile_screen = profile_screen[:profile_insert_at] + "\n\n                Card(\n                    modifier = Modifier\n                        .fillMaxWidth()\n                        .padding(horizontal = 24.dp, vertical = 22.dp),\n                    shape = RoundedCornerShape(22.dp),\n                    colors = CardDefaults.cardColors(\n                        containerColor = MaterialTheme.colorScheme.surfaceVariant\n                    )\n                ) {\n                    Column(\n                        modifier = Modifier.padding(18.dp),\n                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)\n                    ) {\n                        Text(\n                            text = \"ИНФОРМАЦИЯ VK\",\n                            color = MaterialTheme.colorScheme.primary,\n                            style = MaterialTheme.typography.labelMedium\n                        )\n                        screenState.userId?.let { id ->\n                            Text(\"ID профиля · $id\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                        screenState.onlineLabel?.let { label ->\n                            Text(\"Статус · $label\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->\n                            Text(\"День рождения · $birthday\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                    }\n                }" + profile_screen[profile_insert_at:]
+# The branded profile pass above adds a distinctive color to the name Text.
+# Insert after that complete Text call using its stable closing anchor.
+profile_name_anchor = "color = Color(0xFFFFF3F7)\\n                )"
+if profile_screen.count(profile_name_anchor) != 1:
+    raise RuntimeError("Could not locate branded profile name anchor")
+profile_insert_at = profile_screen.index(profile_name_anchor) + len(profile_name_anchor)
+profile_screen = profile_screen[:profile_insert_at] + "\\n\\n                Card(\\n                    modifier = Modifier\\n                        .fillMaxWidth()\\n                        .padding(horizontal = 24.dp, vertical = 22.dp),\\n                    shape = RoundedCornerShape(22.dp),\\n                    colors = CardDefaults.cardColors(\\n                        containerColor = MaterialTheme.colorScheme.surfaceVariant\\n                    )\\n                ) {\\n                    Column(\\n                        modifier = Modifier.padding(18.dp),\\n                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)\\n                    ) {\\n                        Text(\\n                            text = \\"ИНФОРМАЦИЯ VK\\",\\n                            color = MaterialTheme.colorScheme.primary,\\n                            style = MaterialTheme.typography.labelMedium\\n                        )\\n                        screenState.userId?.let { id ->\\n                            Text(\\"ID профиля · $id\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                        screenState.onlineLabel?.let { label ->\\n                            Text(\\"Статус · $label\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->\\n                            Text(\\"День рождения · $birthday\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                    }\\n                }" + profile_screen[profile_insert_at:]
 profile_screen_path.write_text(profile_screen, encoding="utf-8")
 print("Yagodka NEXT expanded live VK profile applied.")
 
