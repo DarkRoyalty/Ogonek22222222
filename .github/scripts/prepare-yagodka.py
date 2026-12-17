@@ -871,22 +871,10 @@ replace_once(
     'import androidx.appcompat.app.AppCompatActivity\n'
     'import androidx.biometric.BiometricPrompt\n'
     'import androidx.biometric.BiometricManager\n'
-    'import androidx.compose.foundation.background\n'
     'import androidx.compose.foundation.layout.Arrangement\n'
-    'import androidx.compose.foundation.layout.Column\n'
-    'import androidx.compose.foundation.layout.fillMaxSize\n'
     'import androidx.compose.foundation.layout.padding\n'
     'import androidx.compose.material3.Button\n'
     'import androidx.compose.material3.MaterialTheme\n'
-    'import androidx.compose.material3.Text\n'
-    'import androidx.compose.runtime.LaunchedEffect\n'
-    'import androidx.compose.runtime.getValue\n'
-    'import androidx.compose.runtime.mutableStateOf\n'
-    'import androidx.compose.runtime.remember\n'
-    'import androidx.compose.runtime.setValue\n'
-    'import androidx.compose.ui.Alignment\n'
-    'import androidx.compose.ui.Modifier\n'
-    'import androidx.compose.ui.unit.dp\n'
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
