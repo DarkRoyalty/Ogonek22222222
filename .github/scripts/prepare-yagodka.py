@@ -5285,15 +5285,15 @@ print("Yagodka NEXT Settings Engine: live searchable settings catalog applied.")
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.compose.foundation.layout.fillMaxWidth\\n",
-    "import androidx.compose.foundation.layout.fillMaxWidth\\n"
-    "import androidx.compose.foundation.layout.padding\\n"
+    "import androidx.compose.foundation.layout.fillMaxWidth\n",
+    "import androidx.compose.foundation.layout.fillMaxWidth\n"
+    "import androidx.compose.foundation.layout.padding\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.compose.ui.res.painterResource\\n",
-    "import androidx.compose.ui.res.painterResource\\n"
-    "import androidx.compose.ui.res.stringResource\\n"
+    "import androidx.compose.ui.res.painterResource\n",
+    "import androidx.compose.ui.res.painterResource\n"
+    "import androidx.compose.ui.res.stringResource\n"
 )
 # --- YAGODKA NEXT: responsive navigation shell (phone bottom bar / tablet rail) ---
 replace_once(
