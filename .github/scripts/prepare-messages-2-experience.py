@@ -38,7 +38,7 @@ rep(messages_list,
 list_path = root / messages_list
 list_source = list_path.read_text(encoding="utf-8")
 fade_anchor = "fadeInSpec = null,\\n" + "                                                fadeOutSpec = null"
-if list_source.count("fadeInSpec = null,") != 3:
+if list_source.count("fadeInSpec = null,") != 4:
     raise RuntimeError("MessagesList: expected three existing item animation anchors")
 list_source = list_source.replace("fadeInSpec = null,", "fadeInSpec = tween(180),")
 list_source = list_source.replace("fadeOutSpec = null", "fadeOutSpec = tween(120)")
