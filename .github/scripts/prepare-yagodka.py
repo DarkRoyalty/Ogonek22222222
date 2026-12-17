@@ -1632,3 +1632,199 @@ replace_once(
     "                modifier = Modifier\n                    .fillMaxWidth()\n",
     "                modifier = Modifier\n                    .fillMaxWidth()\n                    .height(68.dp)\n"
 )
+
+
+# --- YAGODKA NEXT / Module 01: adaptive design-system foundation ---
+# This module is generated into the pinned Fast Messenger checkout at build time.
+# It owns shared Yagodka design tokens and window-size classification.
+settings_file = root / "settings.gradle.kts"
+settings_text = settings_file.read_text(encoding="utf-8")
+settings_marker = 'include(":core:logger")\n'
+if 'include(":core:designsystem")' not in settings_text:
+    if settings_text.count(settings_marker) != 1:
+        raise RuntimeError("Could not locate the core module include list")
+    settings_text = settings_text.replace(
+        settings_marker,
+        settings_marker + 'include(":core:designsystem")\n',
+        1
+    )
+    settings_file.write_text(settings_text, encoding="utf-8")
+
+app_gradle_path = root / "app/build.gradle.kts"
+app_gradle_text = app_gradle_path.read_text(encoding="utf-8")
+app_dependency_marker = '    implementation(projects.core.datastore)\n'
+if 'implementation(projects.core.designsystem)' not in app_gradle_text:
+    if app_gradle_text.count(app_dependency_marker) != 1:
+        raise RuntimeError("Could not locate app core dependency list")
+    app_gradle_text = app_gradle_text.replace(
+        app_dependency_marker,
+        app_dependency_marker + '    implementation(projects.core.designsystem)\n',
+        1
+    )
+    app_gradle_path.write_text(app_gradle_text, encoding="utf-8")
+
+design_module = root / "core/designsystem"
+design_module.mkdir(parents=True, exist_ok=True)
+(design_module / "build.gradle.kts").write_text('''plugins {
+    alias(libs.plugins.fast.android.library)
+    alias(libs.plugins.fast.android.library.compose)
+}
+
+android {
+    namespace = "dev.meloda.yagodka.designsystem"
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.bundles.compose)
+}
+''', encoding="utf-8")
+
+design_source = design_module / "src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+design_source.parent.mkdir(parents=True, exist_ok=True)
+design_source.write_text('''package dev.meloda.yagodka.designsystem
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * Breakpoints are based on the app window, not the physical device model.
+ * This keeps the layout correct in split-screen, freeform windows and foldables.
+ */
+enum class YagodkaWindowClass {
+    Compact,
+    Medium,
+    Expanded
+}
+
+object YagodkaPalette {
+    val Accent = Color(0xFFFF789B)
+    val AccentSoft = Color(0xFFFFB0C4)
+    val Muted = Color(0xFFB9AABD)
+    val Surface = Color(0xFF17131F)
+    val RailIndicator = Color(0xFF432B43)
+}
+
+/**
+ * Provides a stable, shared window-size decision to feature and navigation UI.
+ * Compact: phones; Medium: narrow tablets/foldables; Expanded: large windows.
+ */
+@Composable
+fun YagodkaAdaptiveWindow(
+    content: @Composable (YagodkaWindowClass) -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val windowClass = when {
+            maxWidth < 600.dp -> YagodkaWindowClass.Compact
+            maxWidth < 840.dp -> YagodkaWindowClass.Medium
+            else -> YagodkaWindowClass.Expanded
+        }
+        content(windowClass)
+    }
+}
+''', encoding="utf-8")
+
+main_screen_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_screen = root / main_screen_path
+main_text = main_screen.read_text(encoding="utf-8")
+
+def main_replace_once(old_text: str, new_text: str) -> None:
+    global main_text
+    count = main_text.count(old_text)
+    if count != 1:
+        raise RuntimeError(
+            f"Expected exactly one adaptive MainScreen target, found {count}: {old_text[:90]!r}"
+        )
+    main_text = main_text.replace(old_text, new_text, 1)
+
+main_replace_once(
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.layout.Box\n"
+    "import androidx.compose.foundation.layout.Row\n"
+    "import androidx.compose.foundation.layout.fillMaxHeight\n"
+)
+main_replace_once(
+    "import androidx.compose.material3.NavigationBarItem\n",
+    "import androidx.compose.material3.NavigationBarItem\n"
+    "import androidx.compose.material3.NavigationRail\n"
+    "import androidx.compose.material3.NavigationRailItem\n"
+    "import androidx.compose.material3.NavigationRailItemDefaults\n"
+)
+main_replace_once(
+    "import dev.meloda.fast.common.ImmutableList\n",
+    "import dev.meloda.fast.common.ImmutableList\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaAdaptiveWindow\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaPalette\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaWindowClass\n"
+)
+main_replace_once(
+    "    Scaffold(\n        bottomBar = {\n            NavigationBar(\n",
+    "    YagodkaAdaptiveWindow { windowClass ->\n"
+    "        val useNavigationRail = windowClass != YagodkaWindowClass.Compact\n"
+    "        Scaffold(\n"
+    "        bottomBar = {\n"
+    "            if (!useNavigationRail) {\n"
+    "            NavigationBar(\n"
+)
+main_replace_once(
+    "            }\n        }\n    ) { padding ->\n",
+    "            }\n            }\n        }\n    ) { padding ->\n"
+)
+main_replace_once(
+    "        Box(\n            modifier = Modifier\n                .fillMaxSize()\n        ) {\n",
+    "        Row(modifier = Modifier.fillMaxSize()) {\n"
+    "            if (useNavigationRail) {\n"
+    "                NavigationRail(\n"
+    "                    modifier = Modifier.fillMaxHeight(),\n"
+    "                    containerColor = YagodkaPalette.Surface\n"
+    "                ) {\n"
+    "                    navigationItems.forEachIndexed { index, item ->\n"
+    "                        NavigationRailItem(\n"
+    "                            selected = selectedItemIndex == index,\n"
+    "                            onClick = {\n"
+    "                                if (selectedItemIndex != index) {\n"
+    "                                    val currentRoute = navigationItems[selectedItemIndex].route\n"
+    "                                    selectedItemIndex = index\n"
+    "                                    navController.navigate(item.route) {\n"
+    "                                        popUpTo(route = currentRoute) { inclusive = true }\n"
+    "                                    }\n"
+    "                                } else {\n"
+    "                                    tabReselected = tabReselected.toMutableMap().also {\n"
+    "                                        it[navigationItems[index].route] = true\n"
+    "                                    }\n"
+    "                                }\n"
+    "                            },\n"
+    "                            icon = {\n"
+    "                                Icon(\n"
+    "                                    painter = painterResource(\n"
+    "                                        id = if (selectedItemIndex == index) item.selectedIconResId\n"
+    "                                        else item.unselectedIconResId\n"
+    "                                    ),\n"
+    "                                    contentDescription = null\n"
+    "                                )\n"
+    "                            },\n"
+    "                            alwaysShowLabel = false,\n"
+    "                            colors = NavigationRailItemDefaults.colors(\n"
+    "                                selectedIconColor = YagodkaPalette.Accent,\n"
+    "                                unselectedIconColor = YagodkaPalette.Muted,\n"
+    "                                indicatorColor = YagodkaPalette.RailIndicator\n"
+    "                            )\n"
+    "                        )\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n"
+    "            Box(\n"
+    "                modifier = Modifier\n"
+    "                    .weight(1f)\n"
+    "                    .fillMaxSize()\n"
+    "            ) {\n"
+)
+main_replace_once(
+    "            }\n        }\n    }\n}\n",
+    "            }\n        }\n        }\n    }\n    }\n}\n"
+)
+main_screen.write_text(main_text, encoding="utf-8")
