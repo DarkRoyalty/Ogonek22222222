@@ -57,9 +57,7 @@ private fun NoFeelingsRoot() {
             NavItem(ClientSection.HOME, Icons.Default.Home),
             NavItem(ClientSection.FEED, Icons.Default.DynamicFeed),
             NavItem(ClientSection.MESSAGES, Icons.Default.ChatBubbleOutline),
-            NavItem(ClientSection.SERVICES, Icons.Default.Apps),
-            NavItem(ClientSection.PROFILE, Icons.Default.Person),
-            NavItem(ClientSection.SETTINGS, Icons.Default.Tune)
+            NavItem(ClientSection.PROFILE, Icons.Default.Person)
         )
     }
 
@@ -94,16 +92,23 @@ private fun NoFeelingsRoot() {
         topBar = {
             if (activeChat == null) {
                 TopAppBar(
-                    title = { Text(extraPage ?: section.title, style = MaterialTheme.typography.titleLarge) },
+                    title = {
+                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(0.dp)) {
+                            Text(extraPage ?: if (section == ClientSection.HOME) "Ягодка" else section.title, style = MaterialTheme.typography.titleMedium)
+                            if (extraPage == null && section == ClientSection.HOME) {
+                                Text("ТВОЙ VK-КЛИЕНТ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    },
                     navigationIcon = {
                         if (extraPage != null) IconButton(onClick = { extraPage = null }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
                         }
                     },
                     actions = {
-                        if (extraPage == null && section != ClientSection.SETTINGS) {
-                            IconButton(onClick = { navigateToSection(ClientSection.SETTINGS) }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
+                        if (extraPage == null) {
                             IconButton(onClick = { extraPage = "Поиск" }) { Icon(Icons.Default.Search, contentDescription = "Поиск") }
+                            IconButton(onClick = { navigateToSection(ClientSection.SETTINGS) }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -112,14 +117,18 @@ private fun NoFeelingsRoot() {
         },
         bottomBar = {
             if (extraPage == null && activeChat == null) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    windowInsets = NavigationBarDefaults.windowInsets
+                ) {
                     navItems.forEach { item ->
                         NavigationBarItem(
                             modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
                             selected = section == item.section,
                             onClick = { navigateToSection(item.section) },
                             icon = { Icon(item.icon, contentDescription = item.section.title) },
-                            label = { Text(item.section.title, maxLines = 1) }
+                            label = { Text(item.section.title, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }

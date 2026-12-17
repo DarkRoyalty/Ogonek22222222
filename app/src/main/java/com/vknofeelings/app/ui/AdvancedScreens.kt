@@ -344,29 +344,88 @@ fun EditableGuestProfile(preferences: AppPreferences) {
     var name by remember { mutableStateOf(preferences.profileName) }
     var bio by remember { mutableStateOf(preferences.profileBio) }
     var editOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        PageTitle("Профиль", "Локальный профиль этого устройства")
-        Spacer(Modifier.height(8.dp)); NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "N", 92)
-        Text(name, color = NFText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text(bio, color = NFMuted, fontSize = 13.sp)
-        Button(onClick = { editOpen = true }) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Изменить профиль") }
-        Surface(color = NFSurface, shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Гостевой режим", color = NFText, fontWeight = FontWeight.Bold)
-                Text("Имя и описание сохраняются только на этом устройстве. Это не профиль VK.", color = NFMuted, fontSize = 12.sp, lineHeight = 18.sp)
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Surface(color = NFSurface, shape = RoundedCornerShape(22.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("ПРОФИЛЬ", color = NFViolet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = NFSurfaceElevated, shape = RoundedCornerShape(20.dp)) {
+                            Text("ГОСТЬ", color = NFMuted, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                        }
+                    }
+                    NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "Я", 76)
+                    Text(name, color = NFText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(bio.ifBlank { "Добавь короткое описание о себе" }, color = NFMuted, fontSize = 12.sp)
+                    FilledTonalButton(
+                        onClick = { editOpen = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = PaddingValues(vertical = 10.dp)
+                    ) {
+                        Icon(Icons.Default.Edit, null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("Изменить профиль")
+                    }
+                }
             }
         }
+        item { SectionLabel("АККАУНТ") }
+        item {
+            Surface(color = NFSurface, shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.PersonOutline, null, tint = NFViolet, modifier = Modifier.size(19.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Локальный профиль", color = NFText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Имя и описание на этом устройстве", color = NFMuted, fontSize = 11.sp)
+                        }
+                    }
+                    HorizontalDivider(color = NFLine)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CloudOff, null, tint = NFMuted, modifier = Modifier.size(19.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("VK не подключён", color = NFText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Это не данные аккаунта VK", color = NFMuted, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item { SectionLabel("ПЕРСОНАЛИЗАЦИЯ") }
+        item { FeatureRow(Icons.Default.Tune, "Настройки", "Оформление и поведение приложения") { } }
+        item { FeatureRow(Icons.Default.FolderOpen, "Медиа", "Локальные файлы и загрузки") { } }
     }
     if (editOpen) AlertDialog(
-        onDismissRequest = { editOpen = false }, title = { Text("Редактировать профиль") },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
-            OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
-        } },
-        confirmButton = { Button(onClick = {
-            val safeName = name.trim().ifBlank { "No Feelings" }; name = safeName
-            preferences.profileName = safeName; preferences.profileBio = bio.trim(); bio = bio.trim(); editOpen = false
-        }) { Text("Сохранить") } },
+        onDismissRequest = { editOpen = false },
+        title = { Text("Редактировать профиль") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
+                OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                val safeName = name.trim().ifBlank { "Ягодка" }
+                name = safeName
+                bio = bio.trim()
+                preferences.profileName = safeName
+                preferences.profileBio = bio
+                editOpen = false
+            }) { Text("Сохранить") }
+        },
         dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Отмена") } }
     )
 }

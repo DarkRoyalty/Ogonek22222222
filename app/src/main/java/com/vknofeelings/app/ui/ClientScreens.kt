@@ -27,9 +27,9 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
     Box(Modifier.fillMaxSize().background(NFBackground)) {
         Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Box(Modifier.size(86.dp).clip(RoundedCornerShape(28.dp)).background(NFViolet), contentAlignment = Alignment.Center) {
-                Text("NF", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                Text("Я", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
             }
-            Text("NO FEELINGS", color = NFText, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+            Text("ЯГОДКА", color = NFText, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             Text("Твой социальный мир.\nТвои правила.", color = NFMuted, fontSize = 15.sp, lineHeight = 23.sp)
             Spacer(Modifier.height(8.dp))
             Button(onClick = onVkLogin, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
@@ -40,45 +40,91 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
             }
             Text("Авторизация VK пока не подключена. Не вводи пароль на сторонних страницах.", color = NFMuted, fontSize = 11.sp, lineHeight = 16.sp)
         }
-        Text("VK NO FEELINGS · EARLY ACCESS", Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), color = NFMuted, fontSize = 10.sp, letterSpacing = 1.4.sp)
+        Text("VK ЯГОДКА · EARLY ACCESS", Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), color = NFMuted, fontSize = 10.sp, letterSpacing = 1.4.sp)
     }
 }
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         item {
-            Text("VK NO FEELINGS", color = NFViolet, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-            Text("Всё своё.\nБез лишнего.", color = NFText, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Независимый клиент · ранняя версия", color = NFMuted, fontSize = 13.sp)
-        }
-        item {
-            Surface(shape = RoundedCornerShape(24.dp), color = NFSurface) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar("NF", 48); Spacer(Modifier.width(12.dp))
-                        Column { Text("Добро пожаловать", color = NFText, fontWeight = FontWeight.Bold, fontSize = 17.sp); Text("Гостевой режим активен", color = NFMuted, fontSize = 12.sp) }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = NFSurface,
+                shape = RoundedCornerShape(22.dp)
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(NFViolet),
+                        contentAlignment = Alignment.Center
+                    ) { Text("Я", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Всё важное рядом", color = NFText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Ягодка · личное пространство", color = NFMuted, fontSize = 11.sp)
                     }
-                    Text("Интерфейс работает автономно. Реальные публикации и переписки подключим через сервер и разрешённые API.", color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onOpen("Лента") }) { Text("Открыть ленту") }
-                        OutlinedButton(onClick = { onOpen("Сообщения") }) { Text("Сообщения") }
-                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = NFMuted)
                 }
             }
         }
+        item { SectionLabel("БЫСТРЫЙ ДОСТУП") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                QuickAction(Icons.Default.DynamicFeed, "Лента", Modifier.weight(1f)) { onOpen("Лента") }
+                QuickAction(Icons.Default.ChatBubbleOutline, "Сообщения", Modifier.weight(1f)) { onOpen("Сообщения") }
+                QuickAction(Icons.Default.PermMedia, "Медиа", Modifier.weight(1f)) { onOpen("Медиа") }
+            }
+        }
         item { SectionLabel("РАЗДЕЛЫ") }
-        item { FeatureRow(Icons.Default.DynamicFeed, "Лента", "Публикации и обновления") { onOpen("Лента") } }
-        item { FeatureRow(Icons.Default.ChatBubbleOutline, "Сообщения", "Диалоги и переписки") { onOpen("Сообщения") } }
         item { FeatureRow(Icons.Default.Groups, "Сообщества", "Группы и подписки") { onOpen("Сообщества") } }
-        item { FeatureRow(Icons.Default.PermMedia, "Медиа", "Фото, видео и музыка") { onOpen("Медиа") } }
-        item { FeatureRow(Icons.Default.Person, "Профиль", "Личная страница и настройки") { onOpen("Профиль") } }
+        item { FeatureRow(Icons.Default.PhotoLibrary, "Фотографии", "Альбомы и изображения") { onOpen("Фотографии") } }
+        item { FeatureRow(Icons.Default.PlayCircleOutline, "Видео", "Видеотека") { onOpen("Видео") } }
+        item { FeatureRow(Icons.Default.MusicNote, "Музыка", "Музыкальная библиотека") { onOpen("Музыка") } }
+        item {
+            Surface(color = NFSurfaceElevated, shape = RoundedCornerShape(14.dp)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Info, null, tint = NFViolet, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Text("Гостевой режим: данные пока сохраняются локально.", color = NFMuted, fontSize = 11.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = NFSurface,
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            Modifier.padding(vertical = 13.dp, horizontal = 5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Icon(icon, null, tint = NFViolet, modifier = Modifier.size(22.dp))
+            Text(title, color = NFText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
     }
 }
 
 @Composable
 fun FeedScreen(posts: List<FeedPost>) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             PageTitle("Лента", "Публикации и обновления")
             Surface(color = NFSurface, shape = RoundedCornerShape(16.dp)) {
@@ -92,7 +138,7 @@ fun FeedScreen(posts: List<FeedPost>) {
             Surface(color = NFSurface, shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar(post.author.take(1), 42); Spacer(Modifier.width(10.dp))
+                        NFAvatar(post.author.take(1), 38); Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(post.author, color = NFText, fontWeight = FontWeight.Bold)
                             Text("${post.handle} · ${post.time}", color = NFMuted, fontSize = 11.sp)
@@ -115,7 +161,7 @@ fun FeedScreen(posts: List<FeedPost>) {
 
 @Composable
 fun MessagesScreen(chats: List<ChatPreview>) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         item { PageTitle("Сообщения", "Ваши диалоги") }
         item {
             OutlinedTextField(value = "", onValueChange = {}, modifier = Modifier.fillMaxWidth(), enabled = false,
@@ -124,7 +170,7 @@ fun MessagesScreen(chats: List<ChatPreview>) {
         items(chats, key = { it.id }) { chat ->
             Surface(color = NFSurface, shape = RoundedCornerShape(17.dp)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    NFAvatar(chat.title.take(1), 46); Spacer(Modifier.width(12.dp))
+                    NFAvatar(chat.title.take(1), 42); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(chat.title, color = NFText, fontWeight = FontWeight.SemiBold)
                         Text(chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -157,8 +203,8 @@ fun ServicesScreen(onOpen: (String) -> Unit) {
 fun ProfileScreen() {
     Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         PageTitle("Профиль", "Локальный гостевой профиль")
-        Spacer(Modifier.height(10.dp)); NFAvatar("NF", 88)
-        Text("No Feelings", color = NFText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp)); NFAvatar("Я", 88)
+        Text("Ягодка", color = NFText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text("Гостевой профиль · VK не подключён", color = NFMuted, fontSize = 12.sp)
         Surface(color = NFSurface, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
