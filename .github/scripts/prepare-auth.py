@@ -65,11 +65,23 @@ new_profile = """                        val profileState = withTimeoutOrNull(30
                                 screenState.updateValue { copy(isLoading = false) }
                             },
                             error = { error ->
-                                parseError(error)
-                                if (error !is State.Error.OAuthError) {
-                                    setDialog(
+                                logger.error(this::class, "loadUserByIdUseCase(): ERROR: ${error}")
+                                screenState.updateValue { copy(isLoading = false) }
+                                when (error) {
+                                    is State.Error.OAuthError -> parseError(error)
+                                    is State.Error.ApiError -> setDialog(
                                         LoginDialog.Error(
-                                            errorText = "Не удалось загрузить профиль VK. Проверьте подключение и попробуйте ещё раз."
+                                            errorText = "Ошибка VK ${error.errorCode}: ${error.errorMessage}"
+                                        )
+                                    )
+                                    State.Error.ConnectionError -> setDialog(
+                                        LoginDialog.Error(
+                                            errorText = "Нет соединения с VK. Проверьте интернет и повторите вход."
+                                        )
+                                    )
+                                    State.Error.UnknownError, State.Error.InternalError -> setDialog(
+                                        LoginDialog.Error(
+                                            errorText = "VK вернул неизвестную ошибку при загрузке профиля. Попробуйте позже."
                                         )
                                     )
                                 }
