@@ -55,6 +55,13 @@ class YagodkaMusicQueueStore(context: Context) {
         prefs.edit().putString(KEY_QUEUE, json.encodeToString(getAll().filterNot { it.id == id })).apply()
     }
 
+    @Synchronized
+    fun replaceAll(items: List<YagodkaMusicTrack>) {
+        val safe = items.filter { it.title.isNotBlank() && isAllowedUrl(it.url) }
+            .distinctBy { it.url }.take(500)
+        prefs.edit().putString(KEY_QUEUE, json.encodeToString(safe)).apply()
+    }
+
     private fun isAllowedUrl(value: String): Boolean = runCatching {
         val uri = URI(value.trim())
         uri.scheme in setOf("http", "https") && !uri.host.isNullOrBlank()
