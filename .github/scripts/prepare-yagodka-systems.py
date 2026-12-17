@@ -241,13 +241,21 @@ class YagodkaPrivacyCenter(context: Context) {
         get() = preferences.getInt(KEY_LOCK_TIMEOUT, 0).coerceIn(0, 3600)
         set(value) = preferences.edit().putInt(KEY_LOCK_TIMEOUT, value.coerceIn(0, 3600)).apply()
 
-    fun cacheSizeBytes(context: Context): Long =
-        directorySize(context.cacheDir) + (context.externalCacheDir?.let(::directorySize) ?: 0L)
+    fun cacheSizeBytes(context: Context): Long {
+        val cacheBytes = context.cacheDir.listFiles()
+            ?.filterNot { it.name == "voice-notes" }
+            ?.sumOf(::directorySize) ?: 0L
+        val externalBytes = context.externalCacheDir?.let(::directorySize) ?: 0L
+        return cacheBytes + externalBytes
+    }
 
     /** Clears only disposable cache directories; filesDir and account data are untouched. */
     fun clearDisposableCache(context: Context): Long {
         val before = cacheSizeBytes(context)
-        context.cacheDir.listFiles()?.forEach(::deleteRecursivelySafely)
+        // Keep Voice Studio drafts: they are stored in cacheDir/voice-notes.
+        context.cacheDir.listFiles()
+            ?.filterNot { it.name == "voice-notes" }
+            ?.forEach(::deleteRecursivelySafely)
         context.externalCacheDir?.listFiles()?.forEach(::deleteRecursivelySafely)
         return (before - cacheSizeBytes(context)).coerceAtLeast(0L)
     }
