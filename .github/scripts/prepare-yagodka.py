@@ -572,7 +572,7 @@ replace_once(
 # Branded native launch screen shown over the real app while it initializes.
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    "import androidx.compose.runtime.CompositionLocalProvider\\n",
+    "import androidx.compose.runtime.CompositionLocalProvider\n",
     """import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -593,7 +593,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    "import androidx.compose.ui.graphics.Color\\n",
+    "import androidx.compose.ui.graphics.Color\n",
     """import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
