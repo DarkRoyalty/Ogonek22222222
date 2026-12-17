@@ -5211,3 +5211,72 @@ convos_source = convos_source.replace(
 )
 convos_file.write_text(convos_source, encoding="utf-8")
 print("Yagodka crash guard: pinned conversation insertions are clamped to the current list bounds.")
+
+
+# --- Yagodka NEXT Settings Engine: searchable settings catalog ---
+settings_screen = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+replace_once(
+    settings_screen,
+    "import androidx.compose.material3.MaterialTheme\\n",
+    "import androidx.compose.material3.MaterialTheme\\n"
+    "import androidx.compose.material3.OutlinedTextField\\n"
+)
+replace_once(
+    settings_screen,
+    "import androidx.compose.runtime.getValue\\n",
+    "import androidx.compose.runtime.getValue\\n"
+    "import androidx.compose.runtime.mutableStateOf\\n"
+    "import androidx.compose.runtime.setValue\\n"
+)
+replace_once(
+    settings_screen,
+    "    val themeConfig = LocalThemeConfig.current\\n",
+    """    val themeConfig = LocalThemeConfig.current
+    var settingsSearch by remember { mutableStateOf("") }
+    val visibleSettings = remember(screenState.settings, settingsSearch) {
+        val query = settingsSearch.trim()
+        if (query.isBlank()) {
+            screenState.settings
+        } else {
+            screenState.settings.filter { item ->
+                val searchable = when (item) {
+                    is UiItem.Title -> item.title
+                    is UiItem.TitleText -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                    is UiItem.Switch -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                    is UiItem.TextField -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                    is UiItem.List<*> -> listOfNotNull(item.title, item.text, item.key, item.titles.joinToString(" ")).joinToString(" ")
+                }
+                searchable.contains(query, ignoreCase = true)
+            }
+        }
+    }
+"""
+)
+replace_once(
+    settings_screen,
+    """            item {
+                Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+            }
+
+            items(
+                items = screenState.settings,
+""",
+    """            item {
+                Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+                OutlinedTextField(
+                    value = settingsSearch,
+                    onValueChange = { settingsSearch = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    singleLine = true,
+                    placeholder = { Text("Поиск по настройкам") },
+                    shape = MaterialTheme.shapes.large
+                )
+            }
+
+            items(
+                items = visibleSettings,
+"""
+)
+print("Yagodka NEXT Settings Engine: live searchable settings catalog applied.")
