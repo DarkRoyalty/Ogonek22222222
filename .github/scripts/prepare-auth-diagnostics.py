@@ -231,12 +231,12 @@ screen_path.write_text(screen.replace(screen_anchor,screen_replacement,1),encodi
 
 # Add a copyable, privacy-safe diagnostic report to the login progress panel.
 state_source = state_path.read_text(encoding="utf-8")
-state_field = '    val authStageError: String? = null\\n)'
+state_field = '    val authStageError: String? = null\n)'
 if state_source.count(state_field) != 1:
     raise RuntimeError("LoginScreenState.kt: diagnostics report field anchor missing")
 state_path.write_text(state_source.replace(
     state_field,
-    '    val authStageError: String? = null,\\n    val authDiagnosticsReport: String = ""\\n)',
+    '    val authStageError: String? = null,\n    val authDiagnosticsReport: String = ""\n)',
     1
 ), encoding="utf-8")
 
@@ -244,17 +244,17 @@ state_path.write_text(state_source.replace(
 source = path.read_text(encoding="utf-8")
 source = source.replace(
     '        fun authEvent(stage: String, result: String = "ok", detail: String? = null) {',
-    '        val authReportEvents = mutableListOf<String>()\\n        fun authEvent(stage: String, result: String = "ok", detail: String? = null) {',
+    '        val authReportEvents = mutableListOf<String>()\n        fun authEvent(stage: String, result: String = "ok", detail: String? = null) {',
     1
 )
 source = source.replace(
     '            Log.i("YAGODKA_AUTH", "elapsed_ms=" + elapsed + " stage=" + stage + " result=" + result +',
-    '            authReportEvents.add("+" + elapsed + "ms | " + stage + " | " + result + (detail?.let { " | " + it } ?: ""))\\n            Log.i("YAGODKA_AUTH", "elapsed_ms=" + elapsed + " stage=" + stage + " result=" + result +',
+    '            authReportEvents.add("+" + elapsed + "ms | " + stage + " | " + result + (detail?.let { " | " + it } ?: ""))\n            Log.i("YAGODKA_AUTH", "elapsed_ms=" + elapsed + " stage=" + stage + " result=" + result +',
     1
 )
 source = source.replace(
-    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null\\n',
-    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\\n                    authDiagnosticsReport = authReportEvents.joinToString("\\n")\\n',
+    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null\n',
+    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\n                    authDiagnosticsReport = authReportEvents.joinToString("\\n")\n',
     1
 )
 path.write_text(source, encoding="utf-8")
@@ -264,18 +264,18 @@ interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/Access
 interceptor = interceptor_path.read_text(encoding="utf-8")
 if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
     interceptor = interceptor.replace(
-        'import okhttp3.Interceptor\\n',
-        'import android.util.Log\\nimport okhttp3.Interceptor\\n',
+        'import okhttp3.Interceptor\n',
+        'import android.util.Log\nimport okhttp3.Interceptor\n',
         1
     )
     interceptor = interceptor.replace(
         '        val builder = chain.request().url.newBuilder()',
-        '        val originalRequest = chain.request()\\n        val tokenPresent = UserConfig.accessToken.isNotBlank()\\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "host=" + originalRequest.url.host + " path=" + originalRequest.url.encodedPath + " stored_token_present=" + tokenPresent)\\n        val builder = originalRequest.url.newBuilder()',
+        '        val originalRequest = chain.request()\n        val tokenPresent = UserConfig.accessToken.isNotBlank()\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "host=" + originalRequest.url.host + " path=" + originalRequest.url.encodedPath + " stored_token_present=" + tokenPresent)\n        val builder = originalRequest.url.newBuilder()',
         1
     )
     interceptor = interceptor.replace(
         '        return chain.proceed(chain.request().newBuilder().apply { url(builder.build()) }.build())',
-        '        val finalRequest = originalRequest.newBuilder().apply { url(builder.build()) }.build()\\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "request_token_parameter_present=" + (finalRequest.url.queryParameter("access_token")?.isNotBlank() == true))\\n        return chain.proceed(finalRequest)',
+        '        val finalRequest = originalRequest.newBuilder().apply { url(builder.build()) }.build()\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "request_token_parameter_present=" + (finalRequest.url.queryParameter("access_token")?.isNotBlank() == true))\n        return chain.proceed(finalRequest)',
         1
     )
     interceptor_path.write_text(interceptor, encoding="utf-8")
@@ -283,11 +283,11 @@ if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
 # Add a one-tap copy action beside the visible failure details.
 screen = screen_path.read_text(encoding="utf-8")
 screen = screen.replace(
-    'import android.content.Intent\\n',
-    'import android.content.ClipData\\nimport android.content.ClipboardManager\\nimport android.content.Intent\\n',
+    'import android.content.Intent\n',
+    'import android.content.ClipData\nimport android.content.ClipboardManager\nimport android.content.Intent\n',
     1
 )
-button_anchor = '                                color = MaterialTheme.colorScheme.error\\n                            )\\n'
+button_anchor = '                                color = MaterialTheme.colorScheme.error\n                            )\n'
 if screen.count(button_anchor) != 1:
     raise RuntimeError("LoginScreen.kt: error text anchor missing or ambiguous")
 screen = screen.replace(
