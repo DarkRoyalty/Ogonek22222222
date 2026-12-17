@@ -3716,3 +3716,21 @@ if "import androidx.compose.foundation.layout.size\n" not in home_text:
         "import androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.size\n",
         1
     )
+
+
+# Ensure Stories shelf layout imports are present regardless of upstream import ordering.
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+required_home_imports = [
+    "import androidx.compose.foundation.layout.width",
+    "import androidx.compose.foundation.layout.size",
+]
+missing_home_imports = [line for line in required_home_imports if line not in home_text]
+if missing_home_imports:
+    package_end = home_text.find("\\n", home_text.find("package "))
+    if package_end < 0:
+        raise RuntimeError("Could not locate package declaration in YagodkaHomeScreen.kt")
+    insertion = "\\n" + "\\n".join(missing_home_imports)
+    home_text = home_text[:package_end] + insertion + home_text[package_end:]
+    home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT Stories layout imports verified.")
