@@ -4278,3 +4278,109 @@ main_screen_path.write_text(
     encoding="utf-8"
 )
 print("Yagodka NEXT live VK photo and video media shelf applied.")
+
+
+# --- YAGODKA NEXT / Module 13: open media items from the VK shelf ---
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+
+home_text = home_text.replace(
+    'parseHomeMedia(response, "photo")',
+    'parseHomeMedia(response, "photo", ownerId)',
+    1
+)
+home_text = home_text.replace(
+    'parseHomeMedia(response, "video")',
+    'parseHomeMedia(response, "video", ownerId)',
+    1
+)
+
+media_card_anchor = """                        Card(
+                            modifier = Modifier.width(190.dp),
+                            shape = RoundedCornerShape(18.dp),"""
+media_card_replacement = """                        Card(
+                            modifier = Modifier
+                                .width(190.dp)
+                                .clickable {
+                                    if (media.kind == "ФОТО") {
+                                        media.previewUrl?.let(onOpenStory)
+                                    } else {
+                                        context.startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://vk.com/video" + media.ownerId + "_" + media.id)
+                                            )
+                                        )
+                                    }
+                                },
+                            shape = RoundedCornerShape(18.dp),"""
+if home_text.count(media_card_anchor) != 1:
+    raise RuntimeError("Could not locate media card modifier for click actions")
+home_text = home_text.replace(media_card_anchor, media_card_replacement, 1)
+
+media_model_anchor = """private data class HomeMediaItem(
+    val key: String,
+    val title: String,
+    val kind: String,
+    val previewUrl: String?
+)
+
+private fun parseHomeMedia(
+    payload: Map<String, Any?>,
+    type: String
+): List<HomeMediaItem> {"""
+media_model_replacement = """private data class HomeMediaItem(
+    val key: String,
+    val id: Long,
+    val ownerId: Long,
+    val title: String,
+    val kind: String,
+    val previewUrl: String?
+)
+
+private fun parseHomeMedia(
+    payload: Map<String, Any?>,
+    type: String,
+    ownerId: Long
+): List<HomeMediaItem> {"""
+if home_text.count(media_model_anchor) != 1:
+    raise RuntimeError("Could not locate media item model and parser")
+home_text = home_text.replace(media_model_anchor, media_model_replacement, 1)
+
+home_text = home_text.replace(
+    """                HomeMediaItem(
+                    key = "photo_" + id,
+                    title = "Фотография",
+                    kind = "ФОТО",
+                    previewUrl = url
+                )""",
+    """                HomeMediaItem(
+                    key = "photo_" + id,
+                    id = id,
+                    ownerId = ownerId,
+                    title = "Фотография",
+                    kind = "ФОТО",
+                    previewUrl = url
+                )""",
+    1
+)
+home_text = home_text.replace(
+    """                HomeMediaItem(
+                    key = "video_" + id,
+                    title = title,
+                    kind = "ВИДЕО",
+                    previewUrl = preview
+                )""",
+    """                HomeMediaItem(
+                    key = "video_" + id,
+                    id = id,
+                    ownerId = ownerId,
+                    title = title,
+                    kind = "ВИДЕО",
+                    previewUrl = preview
+                )""",
+    1
+)
+
+home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT photo viewer and VK video opening applied.")
