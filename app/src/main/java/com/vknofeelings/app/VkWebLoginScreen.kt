@@ -27,8 +27,9 @@ private fun isVkHost(host: String?): Boolean {
 @Composable
 fun VkWebLoginScreen(onBack: () -> Unit) {
     var canGoBack by remember { mutableStateOf(false) }
-    val webView = remember {
-        WebView(androidx.compose.ui.platform.LocalContext.current).apply {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val webView = remember(context) {
+        WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.javaScriptCanOpenWindowsAutomatically = false
@@ -98,7 +99,7 @@ fun VkWebLoginScreen(onBack: () -> Unit) {
         AndroidView(
             factory = { webView },
             modifier = Modifier.fillMaxSize().padding(padding),
-            update = { canGoBack = it.canGoBack() }
+            update = { }
         )
     }
 }
