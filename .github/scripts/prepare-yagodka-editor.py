@@ -24,6 +24,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -41,6 +42,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +64,7 @@ fun YagodkaEditorScreen() {
     var source by remember { mutableStateOf<Bitmap?>(null) }
     var rotation by remember { mutableStateOf(0f) }
     var filter by remember { mutableStateOf(EditorFilter.Original) }
+    var overlayText by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Выбери фотографию из галереи.") }
     var pendingSave by remember { mutableStateOf<Bitmap?>(null) }
 
@@ -93,12 +96,13 @@ fun YagodkaEditorScreen() {
                 source = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
                 rotation = 0f
                 filter = EditorFilter.Original
+                overlayText = ""
                 status = "Фото загружено. Изменения применяются локально."
             }.onFailure { status = it.message ?: "Не удалось открыть фото." }
         }
     }
 
-    val preview = remember(source, rotation, filter) {
+    val preview = remember(source, rotation, filter, overlayText) {
         source?.let { original ->
             val matrix = Matrix().apply { postRotate(rotation) }
             val rotated = Bitmap.createBitmap(original, 0, 0, original.width, original.height, matrix, true)
@@ -117,7 +121,23 @@ fun YagodkaEditorScreen() {
                     paint.colorFilter = ColorMatrixColorFilter(warm)
                 }
             }
-            Canvas(output).drawBitmap(rotated, 0f, 0f, paint)
+            val canvas = Canvas(output)
+            canvas.drawBitmap(rotated, 0f, 0f, paint)
+            if (overlayText.isNotBlank()) {
+                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    textSize = minOf(output.width, output.height) * 0.065f
+                    textAlign = Paint.Align.CENTER
+                    typeface = Typeface.DEFAULT_BOLD
+                    setShadowLayer(8f, 2f, 2f, Color.BLACK)
+                }
+                val lines = overlayText.take(90).split("\\n").take(3)
+                val lineHeight = textPaint.textSize * 1.2f
+                val firstY = output.height / 2f - (lines.size - 1) * lineHeight / 2f
+                lines.forEachIndexed { index, line ->
+                    canvas.drawText(line.take(40), output.width / 2f, firstY + index * lineHeight, textPaint)
+                }
+            }
             if (rotated !== original) rotated.recycle()
             output
         }
@@ -136,6 +156,13 @@ fun YagodkaEditorScreen() {
         Text("Редактор фото", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text("Оригинальные локальные инструменты: поворот, квадратная обрезка и цветовые фильтры. Исходный файл не изменяется.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onClick = { picker.launch("image/*") }) { Text("Выбрать фото") }
+        OutlinedTextField(
+            value = overlayText,
+            onValueChange = { overlayText = it.take(90) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Текст на фото (до 90 символов)") },
+            maxLines = 3
+        )
         preview?.let { bitmap ->
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Image(
