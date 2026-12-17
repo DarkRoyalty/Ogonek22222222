@@ -1749,7 +1749,7 @@ fun YagodkaHomeScreen(
                         letterSpacing = 1.2.sp
                     )
                     Text(
-                        text = "Продолжай с того,\\nна чём остановился",
+                        text = "Продолжай с того,\nна чём остановился",
                         color = Color(0xFFFFF1F5),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -2085,7 +2085,7 @@ fun YagodkaHomeScreen(
                         letterSpacing = 1.5.sp
                     )
                     Text(
-                        text = "Всё важное —\\nна расстоянии касания",
+                        text = "Всё важное —\nна расстоянии касания",
                         color = Color(0xFFFFF1F5),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -5217,20 +5217,20 @@ print("Yagodka crash guard: pinned conversation insertions are clamped to the cu
 settings_screen = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 replace_once(
     settings_screen,
-    "import androidx.compose.material3.MaterialTheme\\n",
-    "import androidx.compose.material3.MaterialTheme\\n"
-    "import androidx.compose.material3.OutlinedTextField\\n"
+    "import androidx.compose.material3.MaterialTheme\n",
+    "import androidx.compose.material3.MaterialTheme\n"
+    "import androidx.compose.material3.OutlinedTextField\n"
 )
 replace_once(
     settings_screen,
-    "import androidx.compose.runtime.getValue\\n",
-    "import androidx.compose.runtime.getValue\\n"
-    "import androidx.compose.runtime.mutableStateOf\\n"
-    "import androidx.compose.runtime.setValue\\n"
+    "import androidx.compose.runtime.getValue\n",
+    "import androidx.compose.runtime.getValue\n"
+    "import androidx.compose.runtime.mutableStateOf\n"
+    "import androidx.compose.runtime.setValue\n"
 )
 replace_once(
     settings_screen,
-    "    val themeConfig = LocalThemeConfig.current\\n",
+    "    val themeConfig = LocalThemeConfig.current\n",
     """    val themeConfig = LocalThemeConfig.current
     var settingsSearch by remember { mutableStateOf("") }
     val visibleSettings = remember(screenState.settings, settingsSearch) {
