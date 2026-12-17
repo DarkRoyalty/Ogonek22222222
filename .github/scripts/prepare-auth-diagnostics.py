@@ -254,7 +254,7 @@ source = source.replace(
 )
 source = source.replace(
     '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null\n',
-    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\n                    authDiagnosticsReport = authReportEvents.joinToString("\n")\n',
+    '                    authStageError = if (result == "error" || result == "exception" || result == "timeout" || result == "rejected") detail ?: result else null,\n                    authDiagnosticsReport = authReportEvents.joinToString(" / ")\n',
     1
 )
 path.write_text(source, encoding="utf-8")
