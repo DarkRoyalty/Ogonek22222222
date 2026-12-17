@@ -396,7 +396,8 @@ replace_once(
 
                 Text(
                     text = screenState.fullName.orEmpty(),
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color(0xFFFFF3F7)
                 )
 """,
     """                Surface(
