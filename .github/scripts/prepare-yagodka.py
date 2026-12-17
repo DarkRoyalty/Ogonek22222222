@@ -3440,11 +3440,43 @@ for import_line in profile_imports:
         )
 # The branded profile pass above adds a distinctive color to the name Text.
 # Insert after that complete Text call using its stable closing anchor.
-profile_name_anchor = "color = Color(0xFFFFF3F7)\\n                )"
+profile_name_anchor = "color = Color(0xFFFFF3F7)\n                )"
 if profile_screen.count(profile_name_anchor) != 1:
     raise RuntimeError("Could not locate branded profile name anchor")
 profile_insert_at = profile_screen.index(profile_name_anchor) + len(profile_name_anchor)
-profile_screen = profile_screen[:profile_insert_at] + "\\n\\n                Card(\\n                    modifier = Modifier\\n                        .fillMaxWidth()\\n                        .padding(horizontal = 24.dp, vertical = 22.dp),\\n                    shape = RoundedCornerShape(22.dp),\\n                    colors = CardDefaults.cardColors(\\n                        containerColor = MaterialTheme.colorScheme.surfaceVariant\\n                    )\\n                ) {\\n                    Column(\\n                        modifier = Modifier.padding(18.dp),\\n                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)\\n                    ) {\\n                        Text(\\n                            text = \\"ИНФОРМАЦИЯ VK\\",\\n                            color = MaterialTheme.colorScheme.primary,\\n                            style = MaterialTheme.typography.labelMedium\\n                        )\\n                        screenState.userId?.let { id ->\\n                            Text(\\"ID профиля · $id\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                        screenState.onlineLabel?.let { label ->\\n                            Text(\\"Статус · $label\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->\\n                            Text(\\"День рождения · $birthday\\", style = MaterialTheme.typography.bodyMedium)\\n                        }\\n                    }\\n                }" + profile_screen[profile_insert_at:]
+profile_card = """
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 22.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text(
+                            text = "ИНФОРМАЦИЯ VK",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        screenState.userId?.let { id ->
+                            Text("ID профиля · $id", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        screenState.onlineLabel?.let { label ->
+                            Text("Статус · $label", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->
+                            Text("День рождения · $birthday", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+"""
+profile_screen = profile_screen[:profile_insert_at] + profile_card + profile_screen[profile_insert_at:]
 profile_screen_path.write_text(profile_screen, encoding="utf-8")
 print("Yagodka NEXT expanded live VK profile applied.")
 
