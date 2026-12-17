@@ -76,3 +76,90 @@ icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
 </vector>
 ''', encoding="utf-8")
 
+
+
+# --- Yagodka privacy and read-receipt controls ---
+def replace_once(path: str, old_text: str, new_text: str) -> None:
+    file_path = root / path
+    content = file_path.read_text(encoding="utf-8")
+    occurrences = content.count(old_text)
+    if occurrences != 1:
+        raise RuntimeError(
+            f"Expected exactly one patch target in {path}, found {occurrences}: "
+            f"{old_text[:100]!r}"
+        )
+    file_path.write_text(content.replace(old_text, new_text, 1), encoding="utf-8")
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
+    '    const val KEY_GENERAL = "general"\n',
+    '    const val KEY_GENERAL = "general"\n'
+    '    const val KEY_PRIVACY = "privacy"\n'
+    '    const val KEY_PRIVACY_READ_MODE = "privacy_read_mode"\n'
+    '    const val DEFAULT_PRIVACY_READ_MODE = 0\n'
+)
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
+    '    object General {\n',
+    '    object Privacy {\n'
+    '        // 0 = normal, 1 = invisible (never send read receipts), 2 = manual.\n'
+    '        var readMode: Int\n'
+    '            get() = get(SettingsKeys.KEY_PRIVACY_READ_MODE, SettingsKeys.DEFAULT_PRIVACY_READ_MODE)\n'
+    '            set(value) = put(SettingsKeys.KEY_PRIVACY_READ_MODE, value.coerceIn(0, 2))\n'
+    '    }\n\n'
+    '    object General {\n'
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '        val generalTitle = SettingsItem.Title(\n',
+    '        val privacyTitle = SettingsItem.Title(\n'
+    '            key = SettingsKeys.KEY_PRIVACY,\n'
+    '            title = UiText.Simple("Приватность Ягодки")\n'
+    '        )\n'
+    '        val privacyReadMode = SettingsItem.ListItem(\n'
+    '            key = SettingsKeys.KEY_PRIVACY_READ_MODE,\n'
+    '            title = UiText.Simple("Нечиталка сообщений"),\n'
+    '            text = UiText.Simple("Выбери, когда Ягодка отправляет отметку о прочтении."),\n'
+    '            valueClass = Int::class,\n'
+    '            defaultValue = SettingsKeys.DEFAULT_PRIVACY_READ_MODE,\n'
+    '            titles = listOf(\n'
+    '                UiText.Simple("Обычный режим"),\n'
+    '                UiText.Simple("Невидимое чтение"),\n'
+    '                UiText.Simple("Ручное управление")\n'
+    '            ),\n'
+    '            values = listOf(0, 1, 2)\n'
+    '        )\n'
+    '        val privacyList = listOf(privacyTitle, privacyReadMode)\n\n'
+    '        val generalTitle = SettingsItem.Title(\n'
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '            accountList,\n            generalList,\n',
+    '            accountList,\n            privacyList,\n            generalList,\n'
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    'import dev.meloda.fast.datastore.UserSettings\n',
+    'import dev.meloda.fast.datastore.AppSettings\n'
+    'import dev.meloda.fast.datastore.UserSettings\n'
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    '    private fun readConvo(peerId: Long, startMessageId: Long) {\n',
+    '    private fun readConvo(peerId: Long, startMessageId: Long) {\n'
+    '        // In invisible/manual modes opening a conversation must not send a read receipt.\n'
+    '        if (AppSettings.Privacy.readMode != 0) return\n'
+)
+
+replace_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    '    private fun readMessage(message: VkMessage) {\n',
+    '    private fun readMessage(message: VkMessage) {\n'
+    '        // Invisible mode blocks even manual read receipts; manual mode keeps this action available.\n'
+    '        if (AppSettings.Privacy.readMode == 1) return\n'
+)
