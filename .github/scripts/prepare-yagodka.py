@@ -3874,3 +3874,215 @@ home_text = home_text.replace(feed_end_anchor, feed_end_replacement, 1)
 
 home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT VK feed cursor pagination applied.")
+
+
+# --- YAGODKA NEXT / Module 11: actionable discovery and story opening ---
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+
+for import_line in [
+    "import android.content.Intent\\n",
+    "import android.net.Uri\\n",
+    "import androidx.compose.foundation.clickable\\n",
+    "import androidx.compose.ui.platform.LocalContext\\n"
+]:
+    if import_line.strip() not in home_text:
+        package_anchor = "package dev.meloda.yagodka.home\\n"
+        if home_text.count(package_anchor) != 1:
+            raise RuntimeError("Could not locate Home package declaration for intent imports")
+        home_text = home_text.replace(package_anchor, package_anchor + "\\n" + import_line, 1)
+
+signature_anchor = """    onOpenMessages: () -> Unit,
+    onOpenProfile: () -> Unit
+) {"""
+signature_replacement = """    onOpenMessages: () -> Unit,
+    onOpenProfile: () -> Unit,
+    onOpenStory: (String) -> Unit
+) {"""
+if home_text.count(signature_anchor) != 1:
+    raise RuntimeError("Could not locate Home callback signature")
+home_text = home_text.replace(signature_anchor, signature_replacement, 1)
+
+context_anchor = """    var feedItems by remember { mutableStateOf<List<HomeFeedItem>>(emptyList()) }"""
+context_replacement = """    val context = LocalContext.current
+    var feedItems by remember { mutableStateOf<List<HomeFeedItem>>(emptyList()) }"""
+if home_text.count(context_anchor) != 1:
+    raise RuntimeError("Could not locate Home state start for context")
+home_text = home_text.replace(context_anchor, context_replacement, 1)
+
+# Make search result cards open the corresponding VK user or community page.
+search_data_anchor = """private data class HomeSearchResult(
+    val id: Long,
+    val title: String,
+    val subtitle: String
+)"""
+search_data_replacement = """private data class HomeSearchResult(
+    val id: Long,
+    val title: String,
+    val subtitle: String,
+    val isGroup: Boolean
+)"""
+if home_text.count(search_data_anchor) != 1:
+    raise RuntimeError("Could not locate search result model")
+home_text = home_text.replace(search_data_anchor, search_data_replacement, 1)
+home_text = home_text.replace(
+    "HomeSearchResult(id, title, subtitle)",
+    "HomeSearchResult(id, title, subtitle, isGroup)",
+    1
+)
+
+user_card_anchor = """        items(searchUsers, key = { "user_" + it.id }) { result ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),"""
+user_card_replacement = """        items(searchUsers, key = { "user_" + it.id }) { result ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + result.id))
+                        )
+                    },"""
+if home_text.count(user_card_anchor) != 1:
+    raise RuntimeError("Could not locate user search cards")
+home_text = home_text.replace(user_card_anchor, user_card_replacement, 1)
+
+group_card_anchor = """        items(searchGroups, key = { "group_" + it.id }) { result ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),"""
+group_card_replacement = """        items(searchGroups, key = { "group_" + it.id }) { result ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/club" + result.id))
+                        )
+                    },"""
+if home_text.count(group_card_anchor) != 1:
+    raise RuntimeError("Could not locate group search cards")
+home_text = home_text.replace(group_card_anchor, group_card_replacement, 1)
+
+# Add a direct entry to the native VK notifications page.
+notifications_anchor = """        item {
+            Text(
+                text = "УВЕДОМЛЕНИЯ","""
+notifications_replacement = """        item {
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    context.startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://vk.com/feed?section=notifications")
+                        )
+                    )
+                }
+            ) {
+                Text("Открыть все уведомления VK")
+            }
+            Text(
+                text = "УВЕДОМЛЕНИЯ","""
+if home_text.count(notifications_anchor) != 1:
+    raise RuntimeError("Could not locate notifications heading")
+home_text = home_text.replace(notifications_anchor, notifications_replacement, 1)
+
+# Make community cards open their actual VK page.
+community_card_anchor = """        items(myGroups, key = { it.id }) { community ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),"""
+community_card_replacement = """        items(myGroups, key = { it.id }) { community ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/club" + community.id))
+                        )
+                    },"""
+if home_text.count(community_card_anchor) != 1:
+    raise RuntimeError("Could not locate community cards")
+home_text = home_text.replace(community_card_anchor, community_card_replacement, 1)
+
+# Make story avatars open the existing full-screen photo viewer when a photo is available.
+story_model_anchor = """private data class HomeStory(
+    val key: String,
+    val author: String,
+    val avatarUrl: String?,
+    val unseen: Boolean
+)"""
+story_model_replacement = """private data class HomeStory(
+    val key: String,
+    val author: String,
+    val avatarUrl: String?,
+    val photoUrl: String?,
+    val unseen: Boolean
+)"""
+if home_text.count(story_model_anchor) != 1:
+    raise RuntimeError("Could not locate story model")
+home_text = home_text.replace(story_model_anchor, story_model_replacement, 1)
+
+story_append_anchor = """            val unseen = item["has_unseen"] as? Boolean ?: false
+            result.add(
+                HomeStory(
+                    key = ownerId.toString() + "_" + (item["id"] as? String ?: result.size.toString()),
+                    author = author,
+                    avatarUrl = avatar,
+                    unseen = unseen
+                )
+            )"""
+story_append_replacement = """            val unseen = item["has_unseen"] as? Boolean ?: false
+            val firstStory = storyList.firstOrNull() as? Map<*, *>
+            val photo = firstStory?.get("photo") as? Map<*, *>
+            val photoSizes = (photo?.get("sizes") as? List<*>)
+                .orEmpty()
+                .mapNotNull { it as? Map<*, *> }
+            val photoUrl = photoSizes.lastOrNull()?.get("url") as? String
+            result.add(
+                HomeStory(
+                    key = ownerId.toString() + "_" + (item["id"] as? String ?: result.size.toString()),
+                    author = author,
+                    avatarUrl = avatar,
+                    photoUrl = photoUrl,
+                    unseen = unseen
+                )
+            )"""
+if home_text.count(story_append_anchor) != 1:
+    raise RuntimeError("Could not locate story parser append block")
+home_text = home_text.replace(story_append_anchor, story_append_replacement, 1)
+
+story_image_anchor = """                                modifier = Modifier
+                                    .size(62.dp)
+                                    .clip(CircleShape),"""
+story_image_replacement = """                                modifier = Modifier
+                                    .size(62.dp)
+                                    .clip(CircleShape)
+                                    .clickable(enabled = !story.photoUrl.isNullOrBlank()) {
+                                        story.photoUrl?.let(onOpenStory)
+                                    },"""
+if home_text.count(story_image_anchor) != 1:
+    raise RuntimeError("Could not locate story avatar modifier")
+home_text = home_text.replace(story_image_anchor, story_image_replacement, 1)
+
+home_source_path.write_text(home_text, encoding="utf-8")
+
+main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_screen = main_screen_path.read_text(encoding="utf-8")
+home_callback_anchor = """                                onOpenProfile = {
+                                    selectedItemIndex = 3
+                                    navController.navigate(navigationItems[3].route)
+                                }
+                            )"""
+home_callback_replacement = """                                onOpenProfile = {
+                                    selectedItemIndex = 3
+                                    navController.navigate(navigationItems[3].route)
+                                },
+                                onOpenStory = onPhotoClicked
+                            )"""
+if main_screen.count(home_callback_anchor) != 1:
+    raise RuntimeError("Could not locate Home callback binding in MainScreen")
+main_screen_path.write_text(
+    main_screen.replace(home_callback_anchor, home_callback_replacement, 1),
+    encoding="utf-8"
+)
+print("Yagodka NEXT actionable search, communities, notifications and story opening applied.")
