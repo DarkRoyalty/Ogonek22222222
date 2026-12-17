@@ -2386,7 +2386,6 @@ replace_once(
     convos_screen_path,
     "import androidx.compose.ui.unit.dp\n",
     "import androidx.compose.ui.unit.dp\n"
-    "import androidx.compose.foundation.shape.RoundedCornerShape\n"
 )
 replace_once(
     convos_screen_path,
