@@ -4391,9 +4391,9 @@ print("Yagodka NEXT photo viewer and VK video opening applied.")
 
 replace_once(
     "core/designsystem/build.gradle.kts",
-    '    implementation(libs.compose.ui)\\n',
-    '    implementation(libs.compose.ui)\\n'
-    '    implementation(libs.compose.material3)\\n'
+    '    implementation(libs.compose.ui)\n',
+    '    implementation(libs.compose.ui)\n'
+    '    implementation(libs.compose.material3)\n'
 )
 
 design_source = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
@@ -4409,10 +4409,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/**
- * Breakpoints are based on the app window, not the physical device model.
- * This keeps the layout correct in split-screen, freeform windows and foldables.
- */
 enum class YagodkaWindowClass {
     Compact,
     Medium,
@@ -4428,7 +4424,7 @@ object YagodkaPalette {
 }
 
 /**
- * Central palette resolver. Preset IDs are persisted by AppSettings:
+ * Preset IDs are persisted by AppSettings:
  * 0 Strawberry, 1 VK Blue, 2 Graphite, 3 Minimal, 4 AMOLED.
  */
 object YagodkaThemePresets {
@@ -4546,10 +4542,6 @@ object YagodkaThemePresets {
     )
 }
 
-/**
- * Provides a stable, shared window-size decision to feature and navigation UI.
- * Compact: phones; Medium: narrow tablets/foldables; Expanded: large windows.
- */
 @Composable
 fun YagodkaAdaptiveWindow(
     content: @Composable (YagodkaWindowClass) -> Unit
@@ -4567,134 +4559,135 @@ fun YagodkaAdaptiveWindow(
 
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
-    "    object Appearance {\\n",
-    "    object Appearance {\\n"
-    "        var selectedColorScheme: Int\\n"
-    "            get() = get(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME)\\n"
-    "            set(value) = put(SettingsKeys.KEY_COLOR_SCHEME, value.coerceIn(0, 4))\\n\\n"
+    """    object Appearance {
+""",
+    """    object Appearance {
+        var selectedColorScheme: Int
+            get() = get(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME)
+            set(value) = put(SettingsKeys.KEY_COLOR_SCHEME, value.coerceIn(0, 4))
+
+"""
 )
 
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    val enableDynamicColors: StateFlow<Boolean>\\n",
-    "    val enableDynamicColors: StateFlow<Boolean>\\n"
-    "    val selectedColorScheme: StateFlow<Int>\\n"
+    "    val enableDynamicColors: StateFlow<Boolean>\n",
+    "    val enableDynamicColors: StateFlow<Boolean>\n    val selectedColorScheme: StateFlow<Int>\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    fun onEnableDynamicColorsChanged(enable: Boolean)\\n",
-    "    fun onEnableDynamicColorsChanged(enable: Boolean)\\n"
-    "    fun onSelectedColorSchemeChanged(preset: Int)\\n"
+    "    fun onEnableDynamicColorsChanged(enable: Boolean)\n",
+    "    fun onEnableDynamicColorsChanged(enable: Boolean)\n    fun onSelectedColorSchemeChanged(preset: Int)\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\\n",
-    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\\n"
-    "    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\\n"
+    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\n",
+    "    override val enableDynamicColors = MutableStateFlow(AppSettings.Appearance.enableDynamicColors)\n    override val selectedColorScheme = MutableStateFlow(AppSettings.Appearance.selectedColorScheme)\n"
 )
 replace_once(
     "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
-    "    override fun onEnableDynamicColorsChanged(enable: Boolean) {\\n"
-    "        enableDynamicColors.value = enable\\n"
-    "    }\\n",
-    "    override fun onEnableDynamicColorsChanged(enable: Boolean) {\\n"
-    "        enableDynamicColors.value = enable\\n"
-    "    }\\n\\n"
-    "    override fun onSelectedColorSchemeChanged(preset: Int) {\\n"
-    "        selectedColorScheme.value = preset.coerceIn(0, 4)\\n"
-    "    }\\n"
+    """    override fun onEnableDynamicColorsChanged(enable: Boolean) {
+        enableDynamicColors.value = enable
+    }
+""",
+    """    override fun onEnableDynamicColorsChanged(enable: Boolean) {
+        enableDynamicColors.value = enable
+    }
+
+    override fun onSelectedColorSchemeChanged(preset: Int) {
+        selectedColorScheme.value = preset.coerceIn(0, 4)
+    }
+"""
 )
 
 replace_once(
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-    "            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {\\n"
-    "                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS\\n"
-    "                userSettings.onEnableDynamicColorsChanged(isUsing)\\n"
-    "            }\\n",
-    "            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {\\n"
-    "                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS\\n"
-    "                userSettings.onEnableDynamicColorsChanged(isUsing)\\n"
-    "            }\\n\\n"
-    "            SettingsKeys.KEY_COLOR_SCHEME -> {\\n"
-    "                val preset = newValue as? Int ?: SettingsKeys.DEFAULT_COLOR_SCHEME\\n"
-    "                userSettings.onSelectedColorSchemeChanged(preset)\\n"
-    "            }\\n"
+    """            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {
+                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS
+                userSettings.onEnableDynamicColorsChanged(isUsing)
+            }
+""",
+    """            SettingsKeys.KEY_USE_DYNAMIC_COLORS -> {
+                val isUsing = newValue as? Boolean ?: SettingsKeys.DEFAULT_VALUE_USE_DYNAMIC_COLORS
+                userSettings.onEnableDynamicColorsChanged(isUsing)
+            }
+
+            SettingsKeys.KEY_COLOR_SCHEME -> {
+                val preset = newValue as? Int ?: SettingsKeys.DEFAULT_COLOR_SCHEME
+                userSettings.onSelectedColorSchemeChanged(preset)
+            }
+"""
 )
 replace_once(
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-    "        val appearanceTitle = SettingsItem.Title(\\n"
-    "            key = SettingsKeys.KEY_APPEARANCE,\\n"
-    "            title = UiText.Resource(R.string.settings_appearance_title)\\n"
-    "        )\\n",
-    "        val appearanceTitle = SettingsItem.Title(\\n"
-    "            key = SettingsKeys.KEY_APPEARANCE,\\n"
-    "            title = UiText.Resource(R.string.settings_appearance_title)\\n"
-    "        )\\n"
-    "        val appearanceColorScheme = SettingsItem.ListItem(\\n"
-    "            key = SettingsKeys.KEY_COLOR_SCHEME,\\n"
-    "            title = UiText.Simple(\\"Цветовая тема\\"),\\n"
-    "            valueClass = Int::class,\\n"
-    "            defaultValue = SettingsKeys.DEFAULT_COLOR_SCHEME,\\n"
-    "            titles = listOf(\\n"
-    "                UiText.Simple(\\"Ягодка\\"),\\n"
-    "                UiText.Simple(\\"Классическая VK\\"),\\n"
-    "                UiText.Simple(\\"Графитовая\\"),\\n"
-    "                UiText.Simple(\\"Минималистичная\\"),\\n"
-    "                UiText.Simple(\\"AMOLED\\" )\\n"
-    "            ),\\n"
-    "            values = listOf(0, 1, 2, 3, 4)\\n"
-    "        )\\n"
+    """        val appearanceTitle = SettingsItem.Title(
+            key = SettingsKeys.KEY_APPEARANCE,
+            title = UiText.Resource(R.string.settings_appearance_title)
+        )
+""",
+    """        val appearanceTitle = SettingsItem.Title(
+            key = SettingsKeys.KEY_APPEARANCE,
+            title = UiText.Resource(R.string.settings_appearance_title)
+        )
+        val appearanceColorScheme = SettingsItem.ListItem(
+            key = SettingsKeys.KEY_COLOR_SCHEME,
+            title = UiText.Simple("Цветовая тема"),
+            valueClass = Int::class,
+            defaultValue = SettingsKeys.DEFAULT_COLOR_SCHEME,
+            titles = listOf(
+                UiText.Simple("Ягодка"),
+                UiText.Simple("Классическая VK"),
+                UiText.Simple("Графитовая"),
+                UiText.Simple("Минималистичная"),
+                UiText.Simple("AMOLED")
+            ),
+            values = listOf(0, 1, 2, 3, 4)
+        )
+"""
 )
 replace_once(
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-    "        val appearanceList = listOf(\\n"
-    "            appearanceTitle,\\n",
-    "        val appearanceList = listOf(\\n"
-    "            appearanceTitle,\\n"
-    "            appearanceColorScheme,\\n"
+    """        val appearanceList = listOf(
+            appearanceTitle,
+""",
+    """        val appearanceList = listOf(
+            appearanceTitle,
+            appearanceColorScheme,
+"""
 )
 
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\\n",
-    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\\n"
-    "    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\\n"
+    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\n",
+    "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()\n    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "        dynamicColors,\\n"
-    "        amoledDark,\\n",
-    "        dynamicColors,\\n"
-    "        selectedColorScheme,\\n"
-    "        amoledDark,\\n"
+    "        dynamicColors,\n        amoledDark,\n",
+    "        dynamicColors,\n        selectedColorScheme,\n        amoledDark,\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "                selectedColorScheme = 0,\\n",
-    "                selectedColorScheme = selectedColorScheme,\\n"
+    "                selectedColorScheme = 0,\n",
+    "                selectedColorScheme = selectedColorScheme,\n"
 )
 
 replace_once(
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
-    "import dev.meloda.fast.ui.model.ThemeConfig\\n",
-    "import dev.meloda.fast.ui.model.ThemeConfig\\n"
-    "import dev.meloda.yagodka.designsystem.YagodkaThemePresets\\n"
+    "import dev.meloda.fast.ui.model.ThemeConfig\n",
+    "import dev.meloda.fast.ui.model.ThemeConfig\nimport dev.meloda.yagodka.designsystem.YagodkaThemePresets\n"
 )
 replace_once(
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
-    "        else -> {\\n"
-    "            // TODO: 03/07/2024, Danil Nikolaev: add color picker to settings\\n"
-    "            when (selectedColorScheme) {\\n"
-    "                1 -> if (useDarkTheme) darkColorScheme() else lightColorScheme()\\n"
-    "                else -> if (useDarkTheme) ClassicColorScheme.darkScheme else ClassicColorScheme.lightScheme\\n"
-    "            }\\n"
-    "        }\\n",
-    "        else -> YagodkaThemePresets.resolve(selectedColorScheme, useDarkTheme)\\n"
+    """        else -> {
+            // TODO: 03/07/2024, Danil Nikolaev: add color picker to settings
+            when (selectedColorScheme) {
+                1 -> if (useDarkTheme) darkColorScheme() else lightColorScheme()
+                else -> if (useDarkTheme) ClassicColorScheme.darkScheme else ClassicColorScheme.lightScheme
+            }
+        }
+""",
+    "        else -> YagodkaThemePresets.resolve(selectedColorScheme, useDarkTheme)\n"
 )
 
 print("Yagodka NEXT Theme Engine presets and persistent color-theme selection applied.")
-
-
-
-
-
