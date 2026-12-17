@@ -3696,10 +3696,10 @@ print("Yagodka NEXT VK Stories shelf applied.")
 
 
 # Stories shelf uses explicit size modifiers.
-if "import androidx.compose.ui.unit.width\n" not in home_text:
+if "import androidx.compose.foundation.layout.width\n" not in home_text:
     home_text = home_text.replace(
         "import androidx.compose.ui.unit.dp\n",
-        "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.width\n",
+        "import androidx.compose.ui.unit.dp\nimport androidx.compose.foundation.layout.width\n",
         1
     )
 if "import androidx.compose.foundation.layout.size\n" not in home_text:
