@@ -142,7 +142,7 @@ rep(p, "    override fun sendVoiceMessage(file: File) {\n",
                     if (isPhoto) photosRepository.uploadMessagePhoto(peerId, temp!!)
                     else filesRepository.uploadDocumentMessage(peerId, temp!!)
                 }
-                messagesUseCase.sendMessage(peerId, Random.nextInt().toLong(), null, null, listOf(attachment), null)
+                messagesUseCase.sendMessage(peerId, Random.nextInt(1, Int.MAX_VALUE).toLong(), null, null, listOf(attachment), null)
                     .listenValue(viewModelScope) { state ->
                         state.processState(any = {}, error = {
                             Toast.makeText(applicationContext, "VK не смог отправить вложение", Toast.LENGTH_LONG).show()
@@ -157,6 +157,21 @@ rep(p, "    override fun sendVoiceMessage(file: File) {\n",
     }
 
     override fun sendVoiceMessage(file: File) {
+""")
+
+# Wire uploaded attachments into messages.send (the upstream request model left this TODO disabled).
+p = "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt"
+rep(p,
+    """            // TODO: 05/05/2024, Danil Nikolaev: add attachments
+//            attachments?.let {
+//                this["attachment"] = it.joinToString() { attachment ->
+//                    attachment.asString(true)
+//                }
+//            }
+""",
+    """            attachments?.takeIf { it.isNotEmpty() }?.let { items ->
+                this["attachment"] = items.joinToString(",") { attachment -> attachment.toString() }
+            }
 """)
 
 # Extend the serializer so photo/document objects become valid VK attachment keys.
