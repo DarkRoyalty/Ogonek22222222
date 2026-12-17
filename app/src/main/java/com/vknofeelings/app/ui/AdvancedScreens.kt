@@ -1,6 +1,9 @@
 package com.vknofeelings.app.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.VideoView
@@ -30,6 +33,7 @@ import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.FeedPost
 import com.vknofeelings.app.data.LocalDataStore
 import com.vknofeelings.app.data.LocalMessage
+import com.vknofeelings.app.data.LocalNotifier
 
 @Composable
 fun InteractiveFeedScreen(store: LocalDataStore) {
@@ -122,6 +126,10 @@ fun InteractiveMessagesScreen(chats: List<ChatPreview>, onOpenChat: (ChatPreview
 fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, onBack: () -> Unit) {
     var messages by remember(chat.id) { mutableStateOf(store.getMessages(chat.id)) }
     var draft by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) LocalNotifier.showMessage(context, chat.title, "Локальное сообщение сохранено")
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(NFSurface).padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад") }
@@ -145,7 +153,13 @@ fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, onBack: () -> Unit
                 placeholder = { Text("Сообщение") }, maxLines = 4, shape = RoundedCornerShape(22.dp))
             Spacer(Modifier.width(7.dp))
             FilledIconButton(enabled = draft.isNotBlank(), onClick = {
-                store.addMessage(chat.id, draft.trim(), true); messages = store.getMessages(chat.id); draft = ""
+                val sentText = draft.trim()
+                store.addMessage(chat.id, sentText, true); messages = store.getMessages(chat.id); draft = ""
+                if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    LocalNotifier.showMessage(context, chat.title, sentText)
+                }
             }) { Icon(Icons.Default.Send, "Сохранить сообщение") }
         }
     }
