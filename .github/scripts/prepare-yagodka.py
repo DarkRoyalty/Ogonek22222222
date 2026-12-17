@@ -2085,7 +2085,7 @@ fun YagodkaHomeScreen(
                         letterSpacing = 1.5.sp
                     )
                     Text(
-                        text = "Всё важное —\nна расстоянии касания",
+                        text = "Всё важное —\\nна расстоянии касания",
                         color = Color(0xFFFFF1F5),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
