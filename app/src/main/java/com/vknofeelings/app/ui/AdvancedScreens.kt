@@ -344,18 +344,10 @@ fun EditableGuestProfile(preferences: AppPreferences) {
     var name by remember { mutableStateOf(preferences.profileName) }
     var bio by remember { mutableStateOf(preferences.profileBio) }
     var editOpen by remember { mutableStateOf(false) }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Surface(color = NFSurface, shape = RoundedCornerShape(22.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("ПРОФИЛЬ", color = NFViolet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                         Spacer(Modifier.weight(1f))
@@ -366,12 +358,7 @@ fun EditableGuestProfile(preferences: AppPreferences) {
                     NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "Я", 76)
                     Text(name, color = NFText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(bio.ifBlank { "Добавь короткое описание о себе" }, color = NFMuted, fontSize = 12.sp)
-                    FilledTonalButton(
-                        onClick = { editOpen = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(13.dp),
-                        contentPadding = PaddingValues(vertical = 10.dp)
-                    ) {
+                    FilledTonalButton(onClick = { editOpen = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
                         Icon(Icons.Default.Edit, null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(7.dp))
                         Text("Изменить профиль")
@@ -403,29 +390,22 @@ fun EditableGuestProfile(preferences: AppPreferences) {
                 }
             }
         }
-        item { SectionLabel("ПЕРСОНАЛИЗАЦИЯ") }
-        item { FeatureRow(Icons.Default.Tune, "Настройки", "Оформление и поведение приложения") { } }
-        item { FeatureRow(Icons.Default.FolderOpen, "Медиа", "Локальные файлы и загрузки") { } }
     }
     if (editOpen) AlertDialog(
         onDismissRequest = { editOpen = false },
         title = { Text("Редактировать профиль") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
-                OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val safeName = name.trim().ifBlank { "Ягодка" }
-                name = safeName
-                bio = bio.trim()
-                preferences.profileName = safeName
-                preferences.profileBio = bio
-                editOpen = false
-            }) { Text("Сохранить") }
-        },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
+            OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
+        } },
+        confirmButton = { Button(onClick = {
+            val safeName = name.trim().ifBlank { "Ягодка" }
+            name = safeName
+            bio = bio.trim()
+            preferences.profileName = safeName
+            preferences.profileBio = bio
+            editOpen = false
+        }) { Text("Сохранить") } },
         dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Отмена") } }
     )
 }

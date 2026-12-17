@@ -46,25 +46,13 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = NFSurface,
-                shape = RoundedCornerShape(22.dp)
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(NFViolet),
-                        contentAlignment = Alignment.Center
-                    ) { Text("Я", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black) }
+            Surface(Modifier.fillMaxWidth(), color = NFSurface, shape = RoundedCornerShape(22.dp)) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(NFViolet), contentAlignment = Alignment.Center) {
+                        Text("Я", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("Всё важное рядом", color = NFText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -100,22 +88,9 @@ fun HomeScreen(onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun QuickAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        color = NFSurface,
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            Modifier.padding(vertical = 13.dp, horizontal = 5.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
+private fun QuickAction(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(modifier = modifier.clickable(onClick = onClick), color = NFSurface, shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(vertical = 13.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Icon(icon, null, tint = NFViolet, modifier = Modifier.size(22.dp))
             Text(title, color = NFText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }

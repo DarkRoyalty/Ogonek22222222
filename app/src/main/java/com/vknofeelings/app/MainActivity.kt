@@ -93,7 +93,7 @@ private fun NoFeelingsRoot() {
             if (activeChat == null) {
                 TopAppBar(
                     title = {
-                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(0.dp)) {
+                        Column {
                             Text(extraPage ?: if (section == ClientSection.HOME) "Ягодка" else section.title, style = MaterialTheme.typography.titleMedium)
                             if (extraPage == null && section == ClientSection.HOME) {
                                 Text("ТВОЙ VK-КЛИЕНТ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,11 +117,7 @@ private fun NoFeelingsRoot() {
         },
         bottomBar = {
             if (extraPage == null && activeChat == null) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
-                    windowInsets = NavigationBarDefaults.windowInsets
-                ) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                     navItems.forEach { item ->
                         NavigationBarItem(
                             modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
