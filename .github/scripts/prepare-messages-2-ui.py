@@ -112,6 +112,9 @@ rep(reply,
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 rep(reply,
+    "import androidx.compose.foundation.layout.Column\n",
+    "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Box\n")
+rep(reply,
     "import androidx.compose.foundation.layout.heightIn\n",
     "import androidx.compose.foundation.layout.heightIn\nimport androidx.compose.foundation.layout.width\n")
 rep(reply,
