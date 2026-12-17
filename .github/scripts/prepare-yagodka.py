@@ -1676,7 +1676,9 @@ android {
 
 dependencies {
     implementation(platform(libs.compose.bom))
-    implementation(libs.bundles.compose)
+    implementation("androidx.compose.foundation:foundation")
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
 }
 ''', encoding="utf-8")
 
