@@ -4899,3 +4899,263 @@ replace_once(
 )
 
 print("Yagodka NEXT Module 16: tab destination state preservation applied.")
+
+
+
+# --- YAGODKA NEXT / Module 17: Animation Engine ---
+# Persist transition mode, duration and master switch; apply them to root and tab navigation.
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
+    '    const val DEFAULT_YAGODKA_INTERFACE_SCALE = 1.0f\n',
+    '    const val DEFAULT_YAGODKA_INTERFACE_SCALE = 1.0f\n'
+    '    const val KEY_YAGODKA_ANIMATIONS_ENABLED = "yagodka_animations_enabled"\n'
+    '    const val DEFAULT_YAGODKA_ANIMATIONS_ENABLED = true\n'
+    '    const val KEY_YAGODKA_ANIMATION_STYLE = "yagodka_animation_style"\n'
+    '    const val DEFAULT_YAGODKA_ANIMATION_STYLE = 3\n'
+    '    const val KEY_YAGODKA_ANIMATION_DURATION = "yagodka_animation_duration"\n'
+    '    const val DEFAULT_YAGODKA_ANIMATION_DURATION = 200\n'
+)
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
+    """        var interfaceScale: Float
+            get() = get(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE)
+            set(value) = put(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, value.coerceIn(0.95f, 1.05f))
+
+""",
+    """        var interfaceScale: Float
+            get() = get(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE)
+            set(value) = put(SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE, value.coerceIn(0.95f, 1.05f))
+
+        var animationsEnabled: Boolean
+            get() = get(SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED, SettingsKeys.DEFAULT_YAGODKA_ANIMATIONS_ENABLED)
+            set(value) = put(SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED, value)
+
+        var animationStyle: Int
+            get() = get(SettingsKeys.KEY_YAGODKA_ANIMATION_STYLE, SettingsKeys.DEFAULT_YAGODKA_ANIMATION_STYLE)
+            set(value) = put(SettingsKeys.KEY_YAGODKA_ANIMATION_STYLE, value.coerceIn(0, 3))
+
+        var animationDuration: Int
+            get() = get(SettingsKeys.KEY_YAGODKA_ANIMATION_DURATION, SettingsKeys.DEFAULT_YAGODKA_ANIMATION_DURATION)
+            set(value) = put(SettingsKeys.KEY_YAGODKA_ANIMATION_DURATION, value.coerceIn(100, 400))
+
+"""
+)
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    val yagodkaInterfaceScale: StateFlow<Float>\n",
+    "    val yagodkaInterfaceScale: StateFlow<Float>\n"
+    "    val yagodkaAnimationsEnabled: StateFlow<Boolean>\n"
+    "    val yagodkaAnimationStyle: StateFlow<Int>\n"
+    "    val yagodkaAnimationDuration: StateFlow<Int>\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    fun onYagodkaInterfaceScaleChanged(scale: Float)\n",
+    "    fun onYagodkaInterfaceScaleChanged(scale: Float)\n"
+    "    fun onYagodkaAnimationsEnabledChanged(enabled: Boolean)\n"
+    "    fun onYagodkaAnimationStyleChanged(style: Int)\n"
+    "    fun onYagodkaAnimationDurationChanged(duration: Int)\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    "    override val yagodkaInterfaceScale = MutableStateFlow(AppSettings.Appearance.interfaceScale)\n",
+    "    override val yagodkaInterfaceScale = MutableStateFlow(AppSettings.Appearance.interfaceScale)\n"
+    "    override val yagodkaAnimationsEnabled = MutableStateFlow(AppSettings.Appearance.animationsEnabled)\n"
+    "    override val yagodkaAnimationStyle = MutableStateFlow(AppSettings.Appearance.animationStyle)\n"
+    "    override val yagodkaAnimationDuration = MutableStateFlow(AppSettings.Appearance.animationDuration)\n"
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt",
+    """    override fun onYagodkaInterfaceScaleChanged(scale: Float) {
+        yagodkaInterfaceScale.value = scale.coerceIn(0.95f, 1.05f)
+    }
+""",
+    """    override fun onYagodkaInterfaceScaleChanged(scale: Float) {
+        yagodkaInterfaceScale.value = scale.coerceIn(0.95f, 1.05f)
+    }
+
+    override fun onYagodkaAnimationsEnabledChanged(enabled: Boolean) {
+        yagodkaAnimationsEnabled.value = enabled
+    }
+
+    override fun onYagodkaAnimationStyleChanged(style: Int) {
+        yagodkaAnimationStyle.value = style.coerceIn(0, 3)
+    }
+
+    override fun onYagodkaAnimationDurationChanged(duration: Int) {
+        yagodkaAnimationDuration.value = duration.coerceIn(100, 400)
+    }
+"""
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    """            SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE -> {
+                val scale = newValue as? Float ?: SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE
+                userSettings.onYagodkaInterfaceScaleChanged(scale)
+            }
+""",
+    """            SettingsKeys.KEY_YAGODKA_INTERFACE_SCALE -> {
+                val scale = newValue as? Float ?: SettingsKeys.DEFAULT_YAGODKA_INTERFACE_SCALE
+                userSettings.onYagodkaInterfaceScaleChanged(scale)
+            }
+
+            SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED -> {
+                val enabled = newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_ANIMATIONS_ENABLED
+                userSettings.onYagodkaAnimationsEnabledChanged(enabled)
+            }
+
+            SettingsKeys.KEY_YAGODKA_ANIMATION_STYLE -> {
+                val style = newValue as? Int ?: SettingsKeys.DEFAULT_YAGODKA_ANIMATION_STYLE
+                userSettings.onYagodkaAnimationStyleChanged(style)
+            }
+
+            SettingsKeys.KEY_YAGODKA_ANIMATION_DURATION -> {
+                val duration = newValue as? Int ?: SettingsKeys.DEFAULT_YAGODKA_ANIMATION_DURATION
+                userSettings.onYagodkaAnimationDurationChanged(duration)
+            }
+"""
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    """        val appearanceLanguage = SettingsItem.TitleText(
+""",
+    """        val yagodkaAnimationTitle = SettingsItem.Title(
+            key = "yagodka_animation_engine",
+            title = UiText.Simple("Анимация интерфейса")
+        )
+        val yagodkaAnimationsEnabled = SettingsItem.Switch(
+            key = SettingsKeys.KEY_YAGODKA_ANIMATIONS_ENABLED,
+            defaultValue = SettingsKeys.DEFAULT_YAGODKA_ANIMATIONS_ENABLED,
+            title = UiText.Simple("Включить анимации"),
+            text = UiText.Simple("Можно полностью отключить переходы для более спокойного интерфейса")
+        )
+        val yagodkaAnimationStyle = SettingsItem.ListItem(
+            key = SettingsKeys.KEY_YAGODKA_ANIMATION_STYLE,
+            title = UiText.Simple("Стиль переходов"),
+            text = UiText.Simple("Выбери визуальный эффект при открытии экранов"),
+            valueClass = Int::class,
+            defaultValue = SettingsKeys.DEFAULT_YAGODKA_ANIMATION_STYLE,
+            titles = listOf(
+                UiText.Simple("Плавное появление"),
+                UiText.Simple("Сдвиг"),
+                UiText.Simple("Масштабирование"),
+                UiText.Simple("Плавный сдвиг")
+            ),
+            values = listOf(0, 1, 2, 3)
+        )
+        val yagodkaAnimationDuration = SettingsItem.ListItem(
+            key = SettingsKeys.KEY_YAGODKA_ANIMATION_DURATION,
+            title = UiText.Simple("Скорость анимации"),
+            text = UiText.Simple("Настраивает продолжительность переходов"),
+            valueClass = Int::class,
+            defaultValue = SettingsKeys.DEFAULT_YAGODKA_ANIMATION_DURATION,
+            titles = listOf(
+                UiText.Simple("Быстро"),
+                UiText.Simple("Стандартно"),
+                UiText.Simple("Медленно")
+            ),
+            values = listOf(120, 200, 320)
+        )
+        val appearanceLanguage = SettingsItem.TitleText(
+"""
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    """            appearanceInterfaceScale,
+            appearanceMultiline,
+""",
+    """            appearanceInterfaceScale,
+            yagodkaAnimationTitle,
+            yagodkaAnimationsEnabled,
+            yagodkaAnimationStyle,
+            yagodkaAnimationDuration,
+            appearanceMultiline,
+"""
+)
+
+# A single transition policy is shared by the app shell and the main tab host.
+animation_file = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaTransitions.kt"
+animation_file.write_text("""package dev.meloda.fast.presentation
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
+
+internal fun yagodkaEnterTransition(
+    enabled: Boolean,
+    style: Int,
+    duration: Int
+): EnterTransition {
+    if (!enabled) return EnterTransition.None
+    val spec = tween<Float>(durationMillis = duration.coerceIn(100, 400))
+    return when (style) {
+        1 -> slideInHorizontally(animationSpec = tween(duration)) { it / 5 }
+        2 -> scaleIn(initialScale = 0.96f, animationSpec = spec) + fadeIn(animationSpec = spec)
+        3 -> slideInHorizontally(animationSpec = tween(duration)) { it / 8 } + fadeIn(animationSpec = spec)
+        else -> fadeIn(animationSpec = spec)
+    }
+}
+
+internal fun yagodkaExitTransition(
+    enabled: Boolean,
+    style: Int,
+    duration: Int
+): ExitTransition {
+    if (!enabled) return ExitTransition.None
+    val spec = tween<Float>(durationMillis = duration.coerceIn(100, 400))
+    return when (style) {
+        1 -> slideOutHorizontally(animationSpec = tween(duration)) { -it / 5 }
+        2 -> scaleOut(targetScale = 0.98f, animationSpec = spec) + fadeOut(animationSpec = spec)
+        3 -> slideOutHorizontally(animationSpec = tween(duration)) { -it / 8 } + fadeOut(animationSpec = spec)
+        else -> fadeOut(animationSpec = spec)
+    }
+}
+""", encoding="utf-8")
+print("Yagodka NEXT Module 17: shared transition engine source created.")
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "    val enableAnimations by userSettings.enableAnimations.collectAsStateWithLifecycle()\n",
+    "    val enableAnimations by userSettings.enableAnimations.collectAsStateWithLifecycle()\n"
+    "    val yagodkaAnimationsEnabled by userSettings.yagodkaAnimationsEnabled.collectAsStateWithLifecycle()\n"
+    "    val yagodkaAnimationStyle by userSettings.yagodkaAnimationStyle.collectAsStateWithLifecycle()\n"
+    "    val yagodkaAnimationDuration by userSettings.yagodkaAnimationDuration.collectAsStateWithLifecycle()\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "                    enterTransition = { fadeIn(animationSpec = tween(200)) },\n                    exitTransition = { fadeOut(animationSpec = tween(200)) }\n",
+    "                    enterTransition = { yagodkaEnterTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) },\n"
+    "                    exitTransition = { yagodkaExitTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) }\n"
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "    val theme = LocalThemeConfig.current\n",
+    "    val theme = LocalThemeConfig.current\n"
+    "    val userSettings: dev.meloda.fast.datastore.UserSettings = org.koin.compose.koinInject()\n"
+    "    val yagodkaAnimationsEnabled by userSettings.yagodkaAnimationsEnabled.collectAsStateWithLifecycle()\n"
+    "    val yagodkaAnimationStyle by userSettings.yagodkaAnimationStyle.collectAsStateWithLifecycle()\n"
+    "    val yagodkaAnimationDuration by userSettings.yagodkaAnimationDuration.collectAsStateWithLifecycle()\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """                    enterTransition = { fadeIn(animationSpec = tween(200)) },
+                    exitTransition = { fadeOut(animationSpec = tween(200)) }
+""",
+    """                    enterTransition = { yagodkaEnterTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) },
+                    exitTransition = { yagodkaExitTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) }
+"""
+)
+
+print("Yagodka NEXT Module 17: persistent animation controls connected to root and tab navigation.")
