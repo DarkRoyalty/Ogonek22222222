@@ -187,4 +187,74 @@ patch(screen, '''                }) { Text("Очистить кэш") }
                     )
                 }
 ''')
+patch(screen, '''import androidx.compose.runtime.mutableStateOf
+''', '''import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+''')
+patch(screen, '''    var localLockEnabled by remember { mutableStateOf(privacyCenter.localLockEnabled) }
+''', '''    var localLockEnabled by remember { mutableStateOf(privacyCenter.localLockEnabled) }
+    var notificationPreviewMode by remember { mutableIntStateOf(privacyCenter.notificationPreviewMode) }
+''')
+patch(screen, '''                    )
+                }
+''', '''                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Предпросмотр уведомлений", fontWeight = FontWeight.SemiBold)
+                    Text("Применяется к локальным уведомлениям приложения.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(onClick = {
+                            privacyCenter.notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_FULL
+                            notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_FULL
+                            status = "В уведомлениях показывается полный текст."
+                        }) { Text(if (notificationPreviewMode == 0) "✓ Полный" else "Полный") }
+                        OutlinedButton(onClick = {
+                            privacyCenter.notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_SENDER_ONLY
+                            notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_SENDER_ONLY
+                            status = "В уведомлениях остаётся только отправитель."
+                        }) { Text(if (notificationPreviewMode == 1) "✓ Отправитель" else "Отправитель") }
+                        OutlinedButton(onClick = {
+                            privacyCenter.notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_HIDDEN
+                            notificationPreviewMode = YagodkaPrivacyCenter.PREVIEW_HIDDEN
+                            status = "Содержимое уведомлений скрыто."
+                        }) { Text(if (notificationPreviewMode == 2) "✓ Скрыть" else "Скрыть") }
+                    }
+                }
+''')
+
+notifications = "app/src/main/kotlin/dev/meloda/fast/util/NotificationsUtils.kt"
+patch(notifications,
+'''import dev.meloda.fast.common.AppConstants
+''',
+'''import dev.meloda.fast.common.AppConstants
+import dev.meloda.fast.yagodka.privacy.YagodkaPrivacyCenter
+''')
+patch(notifications,
+'''        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_fast_logo)
+            .setContentTitle(title)
+''',
+'''        val previewMode = YagodkaPrivacyCenter(context).notificationPreviewMode
+        val safeTitle = if (previewMode == YagodkaPrivacyCenter.PREVIEW_HIDDEN) "Новое уведомление" else title
+        val safeContent = if (previewMode == YagodkaPrivacyCenter.PREVIEW_FULL) contentText else null
+        val safeBigText = if (previewMode == YagodkaPrivacyCenter.PREVIEW_FULL) bigText else null
+
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_fast_logo)
+            .setContentTitle(safeTitle)
+''')
+patch(notifications, '''        if (contentText != null) {
+            builder.setContentText(contentText)
+        }
+''', '''        if (safeContent != null) {
+            builder.setContentText(safeContent)
+        }
+''')
+patch(notifications, '''        if (bigText != null) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+        }
+''', '''        if (safeBigText != null) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(safeBigText))
+        }
+''')
 print("Yagodka biometric app lock and privacy controls installed.")
