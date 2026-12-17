@@ -4876,7 +4876,7 @@ print("Yagodka NEXT Module 15: persisted global font scaling and interface densi
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     "import androidx.navigation.compose.NavHost\n",
-    "import androidx.navigation.NavGraph.Companion.findStartDestination\\n"
+    "import androidx.navigation.NavGraph.Companion.findStartDestination\n"
     "import androidx.navigation.compose.NavHost\\n"
 )
 
