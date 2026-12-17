@@ -3,6 +3,7 @@ package com.vknofeelings.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,13 @@ private fun NoFeelingsRoot() {
     var entered by remember { mutableStateOf(false) }
     var showVkWebLogin by remember { mutableStateOf(false) }
     var section by remember { mutableStateOf(ClientSection.HOME) }
+    val sectionHistory = remember { mutableStateListOf<ClientSection>() }
+    val navigateToSection: (ClientSection) -> Unit = { target ->
+        if (target != section) {
+            sectionHistory.add(section)
+            section = target
+        }
+    }
     var extraPage by remember { mutableStateOf<String?>(null) }
     var activeChat by remember { mutableStateOf<ChatPreview?>(null) }
     val context = LocalContext.current
@@ -53,6 +61,18 @@ private fun NoFeelingsRoot() {
             NavItem(ClientSection.PROFILE, Icons.Default.Person),
             NavItem(ClientSection.SETTINGS, Icons.Default.Tune)
         )
+    }
+
+    BackHandler(
+        enabled = entered && !showVkWebLogin &&
+            (activeChat != null || extraPage != null || sectionHistory.isNotEmpty() || section != ClientSection.HOME)
+    ) {
+        when {
+            activeChat != null -> activeChat = null
+            extraPage != null -> extraPage = null
+            sectionHistory.isNotEmpty() -> section = sectionHistory.removeAt(sectionHistory.lastIndex)
+            section != ClientSection.HOME -> section = ClientSection.HOME
+        }
     }
 
     if (showVkWebLogin) {
@@ -82,7 +102,7 @@ private fun NoFeelingsRoot() {
                     },
                     actions = {
                         if (extraPage == null && section != ClientSection.SETTINGS) {
-                            IconButton(onClick = { section = ClientSection.SETTINGS }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
+                            IconButton(onClick = { navigateToSection(ClientSection.SETTINGS) }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
                             IconButton(onClick = { extraPage = "Поиск" }) { Icon(Icons.Default.Search, contentDescription = "Поиск") }
                         }
                     },
@@ -97,7 +117,7 @@ private fun NoFeelingsRoot() {
                         NavigationBarItem(
                             modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
                             selected = section == item.section,
-                            onClick = { section = item.section },
+                            onClick = { navigateToSection(item.section) },
                             icon = { Icon(item.icon, contentDescription = item.section.title) },
                             label = { Text(item.section.title, maxLines = 1) }
                         )
@@ -114,9 +134,9 @@ private fun NoFeelingsRoot() {
                 else -> when (section) {
                     ClientSection.HOME -> HomeScreen { target ->
                         when (target) {
-                            "Лента" -> section = ClientSection.FEED
-                            "Сообщения" -> section = ClientSection.MESSAGES
-                            "Профиль" -> section = ClientSection.PROFILE
+                            "Лента" -> navigateToSection(ClientSection.FEED)
+                            "Сообщения" -> navigateToSection(ClientSection.MESSAGES)
+                            "Профиль" -> navigateToSection(ClientSection.PROFILE)
                             else -> extraPage = target
                         }
                     }
