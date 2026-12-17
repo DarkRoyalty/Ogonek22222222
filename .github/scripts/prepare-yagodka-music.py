@@ -271,7 +271,7 @@ private fun YagodkaMusicCenterScreen() {
                         listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
                             OutlinedButton(onClick = {
                                 playbackSpeed = speed
-                                runCatching { player.value?.playbackParams = player.value?.playbackParams?.setSpeed(speed) }
+                                runCatching { player.value?.let { it.playbackParams = it.playbackParams.setSpeed(speed) } }
                             }) { Text(if (playbackSpeed == speed) "✓" + speed.toString() + "x" else speed.toString() + "x") }
                         }
                     }
