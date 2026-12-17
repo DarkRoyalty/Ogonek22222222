@@ -163,3 +163,101 @@ replace_once(
     '        // Invisible mode blocks even manual read receipts; manual mode keeps this action available.\n'
     '        if (AppSettings.Privacy.readMode == 1) return\n'
 )
+
+
+// --- Yagodka dark plum / strawberry interface pass ---
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.material3.NavigationBarItem\n",
+    "import androidx.compose.material3.NavigationBarItem\n"
+    "import androidx.compose.material3.NavigationBarItemDefaults\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                containerColor = if (theme.enableBlur) Color.Transparent\n                else NavigationBarDefaults.containerColor\n",
+    "                containerColor = if (theme.enableBlur) Color(0xCC17131F)\n                else Color(0xFF17131F)\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                        alwaysShowLabel = false\n",
+    "                        alwaysShowLabel = false,\n"
+    "                        colors = NavigationBarItemDefaults.colors(\n"
+    "                            selectedIconColor = Color(0xFFFF789B),\n"
+    "                            unselectedIconColor = Color(0xFFB9AABD),\n"
+    "                            indicatorColor = Color(0xFF432B43)\n"
+    "                        )\n"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    "                        Text(\n"
+    "                            text = stringResource(\n"
+    "                                id = when {\n"
+    "                                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network\n"
+    "                                    screenState.isLoading -> R.string.title_loading\n"
+    "                                    isArchive -> R.string.title_archive\n"
+    "                                    else -> R.string.title_convos\n"
+    "                                }\n"
+    "                            ),\n"
+    "                            maxLines = 1,\n"
+    "                            overflow = TextOverflow.Ellipsis,\n"
+    "                            style = MaterialTheme.typography.headlineSmall\n"
+    "                        )\n",
+    "                        Column {\n"
+    "                            Text(\n"
+    "                                text = if (isArchive) stringResource(R.string.title_archive) else \"Ягодка\",\n"
+    "                                maxLines = 1,\n"
+    "                                overflow = TextOverflow.Ellipsis,\n"
+    "                                style = MaterialTheme.typography.titleLarge,\n"
+    "                                color = MaterialTheme.colorScheme.onSurface\n"
+    "                            )\n"
+    "                            Text(\n"
+    "                                text = when {\n"
+    "                                    networkState == NetworkState.DISCONNECTED -> stringResource(R.string.title_no_network)\n"
+    "                                    screenState.isLoading -> stringResource(R.string.title_loading)\n"
+    "                                    isArchive -> \"Сохранённые диалоги\"\n"
+    "                                    else -> \"Сообщения и беседы\"\n"
+    "                                },\n"
+    "                                style = MaterialTheme.typography.labelMedium,\n"
+    "                                color = MaterialTheme.colorScheme.onSurfaceVariant\n"
+    "                            )\n"
+    "                        }\n"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    "                    colors = TopAppBarDefaults.topAppBarColors(\n"
+    "                        containerColor = toolbarContainerColor.copy(\n"
+    "                            alpha = if (currentTheme.enableBlur) toolbarColorAlpha else 1f\n"
+    "                        )\n"
+    "                    ),\n",
+    "                    colors = TopAppBarDefaults.topAppBarColors(\n"
+    "                        containerColor = Color(0xFF1B1521),\n"
+    "                        titleContentColor = Color(0xFFFFF3F7),\n"
+    "                        navigationIconContentColor = Color(0xFFFFB0C4),\n"
+    "                        actionIconContentColor = Color(0xFFFFB0C4)\n"
+    "                    ),\n"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    "import androidx.compose.ui.unit.DpOffset\n",
+    "import androidx.compose.ui.graphics.Color\n"
+    "import androidx.compose.ui.unit.DpOffset\n"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                Spacer(modifier = Modifier.statusBarsPadding())\n"
+    "                Spacer(modifier = Modifier.height(24.dp))\n",
+    "                Spacer(modifier = Modifier.statusBarsPadding())\n"
+    "                Spacer(modifier = Modifier.height(18.dp))\n"
+    "                Text(\n"
+    "                    text = \"ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ\",\n"
+    "                    style = MaterialTheme.typography.labelLarge,\n"
+    "                    color = Color(0xFFFF789B)\n"
+    "                )\n"
+    "                Spacer(modifier = Modifier.height(24.dp))\n"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                    style = MaterialTheme.typography.headlineLarge\n",
+    "                    style = MaterialTheme.typography.headlineLarge,\n"
+    "                    color = Color(0xFFFFF3F7)\n"
+)
