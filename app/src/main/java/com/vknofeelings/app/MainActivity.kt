@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import com.vknofeelings.app.data.AppPreferences
 import com.vknofeelings.app.data.ChatPreview
@@ -88,6 +89,7 @@ private fun NoFeelingsRoot() {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     navItems.forEach { item ->
                         NavigationBarItem(
+                            modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
                             selected = section == item.section,
                             onClick = { section = item.section },
                             icon = { Icon(item.icon, contentDescription = item.section.title) },
