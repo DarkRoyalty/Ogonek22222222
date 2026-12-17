@@ -2479,13 +2479,13 @@ replace_once(
 )
 replace_once(
     convos_screen_path,
-    "    val networkState = LocalNetworkState.current\n\n    var searchQuery by remember { mutableStateOf(\"") }\n",
+    "    val networkState = LocalNetworkState.current\\n    Scaffold(",
     """    val networkState = LocalNetworkState.current
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("all") }
     val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter) {
         buildImmutableList {
-            screenState.convos.values
+            screenState.convos
                 .filter { convo ->
                     val matchesSearch = searchQuery.isBlank() ||
                         convo.title.contains(searchQuery, ignoreCase = true) ||
