@@ -5285,42 +5285,42 @@ print("Yagodka NEXT Settings Engine: live searchable settings catalog applied.")
 # --- YAGODKA NEXT: responsive navigation shell (phone bottom bar / tablet rail) ---
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.compose.foundation.layout.Box\\n",
-    "import androidx.compose.foundation.layout.Box\\n"
-    "import androidx.compose.foundation.layout.fillMaxHeight\\n"
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.layout.Box\n"
+    "import androidx.compose.foundation.layout.fillMaxHeight\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.compose.material3.NavigationBarItem\\n",
-    "import androidx.compose.material3.NavigationBarItem\\n"
-    "import androidx.compose.material3.NavigationRail\\n"
-    "import androidx.compose.material3.NavigationRailItem\\n"
-    "import androidx.compose.material3.Text\\n"
+    "import androidx.compose.material3.NavigationBarItem\n",
+    "import androidx.compose.material3.NavigationBarItem\n"
+    "import androidx.compose.material3.NavigationRail\n"
+    "import androidx.compose.material3.NavigationRailItem\n"
+    "import androidx.compose.material3.Text\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import androidx.compose.ui.Modifier\\n",
-    "import androidx.compose.ui.Alignment\\n"
-    "import androidx.compose.ui.Modifier\\n"
+    "import androidx.compose.ui.Modifier\n",
+    "import androidx.compose.ui.Alignment\n"
+    "import androidx.compose.ui.Modifier\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import dev.meloda.fast.ui.theme.LocalBottomPadding\\n",
-    "import dev.meloda.fast.ui.common.LocalSizeConfig\\n"
-    "import dev.meloda.fast.ui.model.DeviceSize\\n"
-    "import dev.meloda.fast.ui.theme.LocalBottomPadding\\n"
+    "import dev.meloda.fast.ui.theme.LocalBottomPadding\n",
+    "import dev.meloda.fast.ui.common.LocalSizeConfig\n"
+    "import dev.meloda.fast.ui.model.DeviceSize\n"
+    "import dev.meloda.fast.ui.theme.LocalBottomPadding\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "    val theme = LocalThemeConfig.current\\n",
-    "    val theme = LocalThemeConfig.current\\n"
-    "    val windowWidthClass = LocalSizeConfig.current.widthSize\\n"
-    "    val isWideLayout = windowWidthClass == DeviceSize.Medium || windowWidthClass == DeviceSize.Expanded\\n"
+    "    val theme = LocalThemeConfig.current\n",
+    "    val theme = LocalThemeConfig.current\n"
+    "    val windowWidthClass = LocalSizeConfig.current.widthSize\n"
+    "    val isWideLayout = windowWidthClass == DeviceSize.Medium || windowWidthClass == DeviceSize.Expanded\n"
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "        bottomBar = {\\n            NavigationBar(",
-    "        bottomBar = {\\n            if (!isWideLayout) NavigationBar("
+    "        bottomBar = {\n            NavigationBar(",
+    "        bottomBar = {\n            if (!isWideLayout) NavigationBar("
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
