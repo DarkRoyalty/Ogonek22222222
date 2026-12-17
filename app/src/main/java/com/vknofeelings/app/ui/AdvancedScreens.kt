@@ -123,12 +123,12 @@ fun InteractiveMessagesScreen(chats: List<ChatPreview>, onOpenChat: (ChatPreview
 }
 
 @Composable
-fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, onBack: () -> Unit) {
+fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, preferences: AppPreferences, onBack: () -> Unit) {
     var messages by remember(chat.id) { mutableStateOf(store.getMessages(chat.id)) }
     var draft by remember { mutableStateOf("") }
     val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) LocalNotifier.showMessage(context, chat.title, "Локальное сообщение сохранено")
+        if (granted) LocalNotifier.showMessage(context, chat.title, "Локальное сообщение сохранено", preferences.quietNotifications, preferences.showMessagePreviews)
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(NFSurface).padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -158,7 +158,7 @@ fun LocalChatScreen(chat: ChatPreview, store: LocalDataStore, onBack: () -> Unit
                 if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    LocalNotifier.showMessage(context, chat.title, sentText)
+                    LocalNotifier.showMessage(context, chat.title, sentText, preferences.quietNotifications, preferences.showMessagePreviews)
                 }
             }) { Icon(Icons.Default.Send, "Сохранить сообщение") }
         }
