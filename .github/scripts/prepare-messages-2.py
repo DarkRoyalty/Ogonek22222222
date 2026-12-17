@@ -211,7 +211,7 @@ rep(screen,
 # 4. Ensure search closes cleanly on back without interfering with selection/edit back handling.
 rep(screen,
     """    BackHandler(
-        enabled = !searchVisible && (selectedMessages.isNotEmpty() || screenState.editCmId != null),
+        enabled = selectedMessages.isNotEmpty() || screenState.editCmId != null,
         onBack = onClose
     )
 """,
