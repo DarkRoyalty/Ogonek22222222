@@ -1,23 +1,17 @@
 package dev.meloda.yagodka.voice
 
 import android.media.MediaRecorder
-import android.media.audiofx.AcousticEchoCanceler
-import android.media.audiofx.AutomaticGainControl
-import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import dev.meloda.fast.datastore.AppSettings
 import java.io.File
 
 /**
  * Records mono Ogg/Opus voice notes and optionally attaches Android's
- * hardware/OS audio effects. Effect availability and quality vary by device.
+ * audio capture using Android MediaRecorder.
  */
 class VoiceRecorder {
     private var recorder: MediaRecorder? = null
     private var outputFile: File? = null
-    private var noiseSuppressor: NoiseSuppressor? = null
-    private var echoCanceler: AcousticEchoCanceler? = null
-    private var automaticGainControl: AutomaticGainControl? = null
 
     val isRecording: Boolean
         get() = recorder != null
@@ -54,10 +48,8 @@ class VoiceRecorder {
 
             recorder = activeRecorder
             outputFile = file
-            attachAudioEffects(activeRecorder.getAudioSessionId())
             return file
         } catch (error: Throwable) {
-            releaseAudioEffects()
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
             recorder = null
@@ -65,39 +57,6 @@ class VoiceRecorder {
             file.delete()
             throw error
         }
-    }
-
-    private fun attachAudioEffects(audioSessionId: Int) {
-        releaseAudioEffects()
-        if (audioSessionId <= 0) return
-
-        if (AppSettings.Voice.noiseSuppression && NoiseSuppressor.isAvailable()) {
-            noiseSuppressor = runCatching {
-                NoiseSuppressor.create(audioSessionId)?.apply { enabled = true }
-            }.getOrNull()
-        }
-        if (AppSettings.Voice.echoCancellation && AcousticEchoCanceler.isAvailable()) {
-            echoCanceler = runCatching {
-                AcousticEchoCanceler.create(audioSessionId)?.apply { enabled = true }
-            }.getOrNull()
-        }
-        if (AppSettings.Voice.automaticGainControl && AutomaticGainControl.isAvailable()) {
-            automaticGainControl = runCatching {
-                AutomaticGainControl.create(audioSessionId)?.apply { enabled = true }
-            }.getOrNull()
-        }
-    }
-
-    private fun releaseAudioEffects() {
-        runCatching { noiseSuppressor?.enabled = false }
-        runCatching { echoCanceler?.enabled = false }
-        runCatching { automaticGainControl?.enabled = false }
-        runCatching { noiseSuppressor?.release() }
-        runCatching { echoCanceler?.release() }
-        runCatching { automaticGainControl?.release() }
-        noiseSuppressor = null
-        echoCanceler = null
-        automaticGainControl = null
     }
 
     @Synchronized
@@ -127,7 +86,6 @@ class VoiceRecorder {
             file.delete()
             throw IllegalStateException("Recording could not be finalized.", error)
         } finally {
-            releaseAudioEffects()
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
         }
@@ -144,7 +102,6 @@ class VoiceRecorder {
             runCatching { activeRecorder.reset() }
             runCatching { activeRecorder.release() }
         }
-        releaseAudioEffects()
         file?.delete()
     }
 }
