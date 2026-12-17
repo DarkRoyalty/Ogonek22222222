@@ -1108,6 +1108,21 @@ if not feature_source.is_dir():
     raise RuntimeError(f"Missing Yagodka Voice Studio source directory: {feature_source}")
 shutil.copytree(feature_source, feature_target, dirs_exist_ok=True)
 
+# Ensure the encoder dependency is applied to the generated vendor module itself.
+# The source module is copied into the upstream build tree immediately above.
+voice_gradle = feature_target / "build.gradle.kts"
+voice_gradle_text = voice_gradle.read_text(encoding="utf-8")
+concentus_dependency = '    implementation("io.github.jaredmdobson:concentus:1.0.2")'
+if concentus_dependency not in voice_gradle_text:
+    if "dependencies {\n" not in voice_gradle_text:
+        raise RuntimeError("Voice Studio Gradle dependencies block was not found")
+    voice_gradle_text = voice_gradle_text.replace(
+        "dependencies {\n",
+        "dependencies {\n" + concentus_dependency + "\n",
+        1
+    )
+    voice_gradle.write_text(voice_gradle_text, encoding="utf-8")
+
 settings_file = root / "settings.gradle.kts"
 settings_text = settings_file.read_text(encoding="utf-8")
 voice_module_include = 'include(":feature:voice-studio")'
