@@ -4419,7 +4419,7 @@ if main_screen.count(theme_anchor) != 1:
 main_screen = main_screen.replace(theme_anchor, theme_replacement, 1)
 
 bottom_anchor = "bottomBar = {"
-bottom_replacement = "bottomBar = {\\n            if (!useNavigationRail) {"
+bottom_replacement = "bottomBar = {\n            if (!useNavigationRail) {"
 if main_screen.count(bottom_anchor) != 1:
     raise RuntimeError("Could not locate bottom navigation for adaptive layout")
 main_screen = main_screen.replace(bottom_anchor, bottom_replacement, 1)
