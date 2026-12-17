@@ -3727,10 +3727,10 @@ required_home_imports = [
 ]
 missing_home_imports = [line for line in required_home_imports if line not in home_text]
 if missing_home_imports:
-    package_end = home_text.find("\\n", home_text.find("package "))
-    if package_end < 0:
+    package_line_end = home_text.find("\n", home_text.find("package "))
+    if package_line_end < 0:
         raise RuntimeError("Could not locate package declaration in YagodkaHomeScreen.kt")
-    insertion = "\\n" + "\\n".join(missing_home_imports)
-    home_text = home_text[:package_end] + insertion + home_text[package_end:]
+    insertion = "\n" + "\n".join(missing_home_imports)
+    home_text = home_text[:package_line_end] + insertion + home_text[package_line_end:]
     home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT Stories layout imports verified.")
