@@ -1016,3 +1016,39 @@ replace_once(
     """                if (convosSnapshot.size > 4 && snapshotPinnedCount < 5 && !convo.isPinned()) {
 """
 )
+
+
+# --- Yagodka performance pass v1 ---
+# Avoid downloading every avatar in a page before the user scrolls to it.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    """                    val imagesToPreload =
+                        response.mapNotNull { it.extractAvatar().extractUrl() }
+
+                    imagesToPreload.forEach { url ->
+                        imageLoader.enqueue(
+                            ImageRequest.Builder(applicationContext)
+                                .data(url)
+                                .build()
+                        )
+                    }
+
+""",
+    ""
+)
+
+# Give LazyColumn a stable content type so Compose can reuse row compositions.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt",
+    """        items(
+            items = convos.values,
+            key = UiConvo::id,
+        ) { convo ->
+""",
+    """        items(
+            items = convos.values,
+            key = UiConvo::id,
+            contentType = { "conversation" }
+        ) { convo ->
+"""
+)
