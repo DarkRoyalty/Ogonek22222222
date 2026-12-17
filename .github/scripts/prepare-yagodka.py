@@ -1529,3 +1529,95 @@ replace_once(
     "import java.io.File\nimport java.io.FileOutputStream\nimport java.io.File\n",
     "import java.io.File\nimport java.io.FileOutputStream\n"
 )
+
+
+# --- Yagodka Messages 2.0: fast local conversation search ---
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """    val networkState = LocalNetworkState.current
+
+    Scaffold(""",
+    """    val networkState = LocalNetworkState.current
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredConvos = remember(screenState.convos, searchQuery) {
+        buildImmutableList {
+            screenState.convos.values
+                .filter { convo ->
+                    searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true)
+                }
+                .forEach { add(it) }
+        }
+    }
+
+    Scaffold("""
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                AnimatedVisibility(!showHorizontalProgressBar) {
+                    HorizontalDivider()
+                }
+""",
+    """                AnimatedVisibility(!showHorizontalProgressBar) {
+                    HorizontalDivider()
+                }
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    singleLine = true,
+                    placeholder = {
+                        Text(
+                            text = "Поиск по диалогам и сообщениям",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    shape = RoundedCornerShape(18.dp)
+                )
+"""
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """import androidx.compose.material3.MaterialTheme
+""",
+    """import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+"""
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                    ConvosList(
+                        convos = screenState.convos,
+""",
+    """                    ConvosList(
+                        convos = filteredConvos,
+"""
+)
+
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                    if (screenState.convos.isEmpty()) {
+                        NoItemsView(
+                            buttonText = stringResource(R.string.action_refresh),
+                            onButtonClick = { handleIntent(ConvoIntent.Refresh) }
+                        )
+                    }
+""",
+    """                    if (filteredConvos.isEmpty()) {
+                        NoItemsView(
+                            buttonText = if (searchQuery.isBlank()) stringResource(R.string.action_refresh) else "Очистить поиск",
+                            onButtonClick = {
+                                if (searchQuery.isNotBlank()) searchQuery = ""
+                                else handleIntent(ConvoIntent.Refresh)
+                            }
+                        )
+                    }
+"""
+)
