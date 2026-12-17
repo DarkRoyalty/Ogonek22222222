@@ -1481,3 +1481,9 @@ replace_once(
     '    <uses-permission android:name="android.permission.INTERNET" />\n'
     '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
 )
+
+replace_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "import java.io.File\nimport java.io.FileOutputStream\nimport java.io.File\n",
+    "import java.io.File\nimport java.io.FileOutputStream\n"
+)
