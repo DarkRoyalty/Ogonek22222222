@@ -172,7 +172,7 @@ start = request_source.index(marker)
 end = request_source.index("\n        }", start)
 request_source = request_source[:start] + """attachments?.let {
                 this["attachment"] = it.joinToString() { attachment ->
-                    attachment.asString(true)
+                    attachment.toString()
                 }
             }""" + request_source[end:]
 request_file.write_text(request_source, encoding="utf-8")
