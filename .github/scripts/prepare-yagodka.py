@@ -3438,43 +3438,15 @@ for import_line in profile_imports:
             "import androidx.compose.foundation.layout.fillMaxSize\n" + import_line,
             1
         )
-profile_name_anchor = """                    text = screenState.fullName.orEmpty(),
-                    style = MaterialTheme.typography.headlineLarge
-                )"""
-profile_name_replacement = profile_name_anchor + """
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 22.dp),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)
-                    ) {
-                        Text(
-                            text = "ИНФОРМАЦИЯ VK",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                        screenState.userId?.let { id ->
-                            Text("ID профиля · $id", style = MaterialTheme.typography.bodyMedium)
-                        }
-                        screenState.onlineLabel?.let { label ->
-                            Text("Статус · $label", style = MaterialTheme.typography.bodyMedium)
-                        }
-                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->
-                            Text("День рождения · $birthday", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }"""
-if profile_screen.count(profile_name_anchor) != 1:
+import re
+profile_name_pattern = re.compile(
+    r'Text\\(\\s*text = screenState\\.fullName\\.orEmpty\\(\\),\\s*'
+    r'style = MaterialTheme\\.typography\\.headlineLarge\\s*\\)'
+)
+profile_name_match = profile_name_pattern.search(profile_screen)
+if profile_name_match is None:
     raise RuntimeError("Could not locate profile name UI anchor")
-profile_screen = profile_screen.replace(profile_name_anchor, profile_name_replacement, 1)
+profile_screen = profile_screen[:profile_name_match.end()] + "\n\n                Card(\n                    modifier = Modifier\n                        .fillMaxWidth()\n                        .padding(horizontal = 24.dp, vertical = 22.dp),\n                    shape = RoundedCornerShape(22.dp),\n                    colors = CardDefaults.cardColors(\n                        containerColor = MaterialTheme.colorScheme.surfaceVariant\n                    )\n                ) {\n                    Column(\n                        modifier = Modifier.padding(18.dp),\n                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp)\n                    ) {\n                        Text(\n                            text = \"ИНФОРМАЦИЯ VK\",\n                            color = MaterialTheme.colorScheme.primary,\n                            style = MaterialTheme.typography.labelMedium\n                        )\n                        screenState.userId?.let { id ->\n                            Text(\"ID профиля · $id\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                        screenState.onlineLabel?.let { label ->\n                            Text(\"Статус · $label\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->\n                            Text(\"День рождения · $birthday\", style = MaterialTheme.typography.bodyMedium)\n                        }\n                    }\n                }" + profile_screen[profile_name_match.end():]
 profile_screen_path.write_text(profile_screen, encoding="utf-8")
 print("Yagodka NEXT expanded live VK profile applied.")
 
