@@ -3440,8 +3440,8 @@ for import_line in profile_imports:
         )
 import re
 profile_name_pattern = re.compile(
-    r'Text\\(\\s*text = screenState\\.fullName\\.orEmpty\\(\\),\\s*'
-    r'style = MaterialTheme\\.typography\\.headlineLarge\\s*\\)'
+    r'Text\(\s*text = screenState\.fullName\.orEmpty\(\),\s*'
+    r'style = MaterialTheme\.typography\.headlineLarge\s*\)'
 )
 profile_name_match = profile_name_pattern.search(profile_screen)
 if profile_name_match is None:
