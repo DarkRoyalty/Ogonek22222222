@@ -55,6 +55,11 @@ class ClientScreensTest {
         composeRule.onNodeWithText("О чём хотите рассказать?").performTextInput("Тестовая локальная публикация")
         composeRule.onNodeWithText("Сохранить").performClick()
         composeRule.onNodeWithText("Тестовая локальная публикация").assertExists()
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitForIdle()
+        enterGuestMode()
+        composeRule.onNodeWithTag("nav_feed").performClick()
+        composeRule.onNodeWithText("Тестовая локальная публикация").assertExists()
     }
 
     @Test
