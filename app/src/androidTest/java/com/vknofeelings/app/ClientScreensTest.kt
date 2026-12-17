@@ -43,7 +43,7 @@ class ClientScreensTest {
     @Test
     fun guestCanCreateAndPersistLocalPostDuringAppSession() {
         enterGuestMode()
-        composeRule.onNodeWithText("Лента").performClick()
+        composeRule.onNodeWithTag("nav_feed").performClick()
         composeRule.onNodeWithContentDescription("Создать запись").performClick()
         composeRule.onNodeWithText("О чём хотите рассказать?").performTextInput("Тестовая локальная публикация")
         composeRule.onNodeWithText("Сохранить").performClick()
@@ -53,7 +53,7 @@ class ClientScreensTest {
     @Test
     fun guestCanOpenLocalConversation() {
         enterGuestMode()
-        composeRule.onNodeWithText("Сообщения").performClick()
+        composeRule.onNodeWithTag("nav_messages").performClick()
         composeRule.onNodeWithText("Избранное").performClick()
         composeRule.onNodeWithText("локальная переписка").assertExists()
     }
