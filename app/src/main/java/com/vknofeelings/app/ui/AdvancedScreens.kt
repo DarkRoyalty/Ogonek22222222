@@ -252,7 +252,7 @@ fun MediaHubScreen(title: String, onOpen: (String) -> Unit, store: LocalDataStor
                 }
                 OutlinedButton(onClick = { files = db.getFiles() }) { Icon(Icons.Default.Refresh, null); Text("Обновить") }
             }
-            Text("Файлы доступны офлайн, пока исходный документ не удалён из хранилища устройства.", color = NFMuted, fontSize = 11.sp)
+            Text("Сохраняется доступ к выбранному файлу; доступность зависит от исходного хранилища.", color = NFMuted, fontSize = 11.sp)
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(files, key = { it.id }) { file ->
                     Surface(color = NFSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
