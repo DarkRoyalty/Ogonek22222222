@@ -1,5 +1,6 @@
 plugins {
-    alias(libs.plugins.fast.android.library)
+    alias(libs.plugins.fast.android.feature)
+    alias(libs.plugins.fast.android.library.compose)
 }
 
 android {

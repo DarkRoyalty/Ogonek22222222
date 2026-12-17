@@ -1120,7 +1120,7 @@ if voice_module_include not in settings_text:
 replace_once(
     "app/build.gradle.kts",
     "dependencies {\n",
-    "dependencies {\n    implementation(projects.feature.voice.studio)\n"
+    "dependencies {\n    implementation(project(\":feature:voice-studio\"))\n"
 )
 
 replace_once(
