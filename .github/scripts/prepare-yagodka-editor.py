@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -65,6 +66,8 @@ fun YagodkaEditorScreen() {
     var rotation by remember { mutableStateOf(0f) }
     var filter by remember { mutableStateOf(EditorFilter.Original) }
     var overlayText by remember { mutableStateOf("") }
+    val draftDirectory = remember { File(context.filesDir, "yagodka-story-drafts").apply { mkdirs() } }
+    var draftsCount by remember { mutableIntStateOf(draftDirectory.listFiles()?.count { it.extension == "jpg" } ?: 0) }
     var status by remember { mutableStateOf("Выбери фотографию из галереи.") }
     var pendingSave by remember { mutableStateOf<Bitmap?>(null) }
 
@@ -190,6 +193,18 @@ fun YagodkaEditorScreen() {
                 OutlinedButton(onClick = { filter = EditorFilter.Warm }) { Text("Тёплый") }
             }
             Button(onClick = ::saveImage) { Text("Сохранить копию") }
+            OutlinedButton(onClick = {
+                runCatching {
+                    val draftFile = File(draftDirectory, "story-" + System.currentTimeMillis() + ".jpg")
+                    FileOutputStream(draftFile).use { output ->
+                        if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, output)) error("Не удалось сохранить черновик.")
+                    }
+                    File(draftDirectory, draftFile.nameWithoutExtension + ".txt").writeText(overlayText)
+                    draftsCount = draftDirectory.listFiles()?.count { it.extension == "jpg" } ?: 0
+                    status = "Черновик истории сохранён локально. Отправка в VK появится при подключении поддерживаемого API."
+                }.onFailure { status = it.message ?: "Не удалось сохранить черновик истории." }
+            }) { Text("Сохранить черновик истории") }
+            Text("Локальных черновиков историй: " + draftsCount, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
