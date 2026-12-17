@@ -54,7 +54,7 @@ class VoiceRecorder {
 
             recorder = activeRecorder
             outputFile = file
-            attachAudioEffects(activeRecorder.audioSessionId)
+            attachAudioEffects(activeRecorder.getAudioSessionId())
             return file
         } catch (error: Throwable) {
             releaseAudioEffects()
