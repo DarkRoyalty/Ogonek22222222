@@ -1487,3 +1487,148 @@ replace_once(
     "import java.io.File\nimport java.io.FileOutputStream\nimport java.io.File\n",
     "import java.io.File\nimport java.io.FileOutputStream\n"
 )
+
+
+# --- Compact Yagodka interface pass for the actual VK client ---
+# Remove the oversized welcome banner from the conversations screen. The branded
+# app bar remains, leaving more room for real conversations on screen.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                if (!isArchive) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                        color = Color(0xFF241827),
+                        shape = RoundedCornerShape(22.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                            Text(
+                                text = "ТВОЁ ПРОСТРАНСТВО",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFF8EAC)
+                            )
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(
+                                text = "Всё важное — рядом",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFFFFF1F5)
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = "Личные сообщения, беседы и новые знакомства",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFC7B5C9)
+                            )
+                        }
+                    }
+                }
+""",
+    ""
+)
+
+# Conversation rows: denser spacing and avatars without shrinking touch targets.
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt",
+    "Spacer(modifier = Modifier.height(8.dp))",
+    "Spacer(modifier = Modifier.height(4.dp))"
+)
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.height(8.dp))",
+    "Spacer(modifier = Modifier.height(4.dp))"
+)
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.width(16.dp))",
+    "Spacer(modifier = Modifier.width(12.dp))"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Box(modifier = Modifier.size(56.dp))",
+    "Box(modifier = Modifier.size(48.dp))"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "targetValue = if (convo.isExpanded) 10.dp else 34.dp",
+    "targetValue = if (convo.isExpanded) 10.dp else 26.dp"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "topStart = 34.dp,",
+    "topStart = 26.dp,"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),",
+    "style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "style = MaterialTheme.typography.bodyLarge,",
+    "style = MaterialTheme.typography.bodyMedium,"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.width(24.dp))",
+    "Spacer(modifier = Modifier.width(12.dp))"
+)
+
+# Profile: keep the real VK avatar/name, but reduce the oversized hero card.
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                Spacer(modifier = Modifier.height(18.dp))\n                Text(\n                    text = \"ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ\",",
+    "                Spacer(modifier = Modifier.height(8.dp))\n                Text(\n                    text = \"ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ\","
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                Spacer(modifier = Modifier.height(24.dp))\n\n                Surface(",
+    "                Spacer(modifier = Modifier.height(12.dp))\n\n                Surface("
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    ".padding(horizontal = 18.dp),\n                    color = Color(0xFF241827),\n                    shape = RoundedCornerShape(28.dp)",
+    ".padding(horizontal = 14.dp),\n                    color = Color(0xFF241827),\n                    shape = RoundedCornerShape(22.dp)"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),",
+    "modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    ".size(112.dp)",
+    ".size(88.dp)"
+)
+replace_all(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "Spacer(modifier = Modifier.height(18.dp))",
+    "Spacer(modifier = Modifier.height(10.dp))"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                title = {},",
+    "                title = { Text(\"Профиль\", style = MaterialTheme.typography.titleMedium) },"
+)
+
+# Settings rows: reduce vertical whitespace while preserving readable text and controls.
+for settings_item_path in (
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/item/ListItem.kt",
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/item/SwitchItem.kt"
+):
+    replace_once(settings_item_path, ".heightIn(min = 56.dp)", ".heightIn(min = 52.dp)")
+    replace_all(settings_item_path, "Spacer(modifier = Modifier.height(14.dp))", "Spacer(modifier = Modifier.height(10.dp))")
+    replace_all(settings_item_path, "Spacer(modifier = Modifier.width(16.dp))", "Spacer(modifier = Modifier.width(12.dp))")
+    replace_once(settings_item_path, "style = MaterialTheme.typography.headlineSmall,", "style = MaterialTheme.typography.titleMedium,")
+
+# Slightly shorten the bottom navigation bar; keep a comfortable tap area.
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.foundation.layout.fillMaxWidth\n",
+    "import androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.height\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                modifier = Modifier\n                    .fillMaxWidth()\n",
+    "                modifier = Modifier\n                    .fillMaxWidth()\n                    .height(68.dp)\n"
+)

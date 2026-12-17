@@ -22,7 +22,7 @@ class ClientScreensTest {
     @Test
     fun mainNavigationOpensEveryPrimaryScreen() {
         enterGuestMode()
-        composeRule.onNodeWithText("Всё важное рядом").assertExists()
+        composeRule.onNodeWithText("Всё своё.\nБез лишнего.").assertExists()
 
         composeRule.onNodeWithTag("nav_feed").performClick()
         composeRule.onNodeWithText("Публикации сохраняются на устройстве").assertExists()
@@ -30,8 +30,7 @@ class ClientScreensTest {
         composeRule.onNodeWithTag("nav_messages").performClick()
         composeRule.onNodeWithText("Локальная история переписок").assertExists()
 
-        composeRule.onNodeWithTag("nav_home").performClick()
-        composeRule.onNodeWithText("Медиа").performClick()
+        composeRule.onNodeWithTag("nav_services").performClick()
         composeRule.onNodeWithText("Медиа").assertExists()
         composeRule.onNodeWithText("Добавить файл").assertExists()
         composeRule.onNodeWithContentDescription("Поиск").performClick()
@@ -39,12 +38,12 @@ class ClientScreensTest {
         composeRule.onNodeWithContentDescription("Назад").performClick()
 
         composeRule.onNodeWithTag("nav_profile").performClick()
-        composeRule.onNodeWithText("Локальный профиль").assertExists()
+        composeRule.onNodeWithText("Локальный профиль этого устройства").assertExists()
         composeRule.onNodeWithText("Изменить профиль").performClick()
         composeRule.onNodeWithText("Редактировать профиль").assertExists()
         composeRule.onNodeWithText("Отмена").performClick()
 
-        composeRule.onNodeWithContentDescription("Настройки").performClick()
+        composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithText("Параметры сохраняются на устройстве").assertExists()
     }
 
