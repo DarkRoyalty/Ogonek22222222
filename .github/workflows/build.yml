@@ -97,6 +97,9 @@ jobs:
       - name: Apply VK Messages 2.0 reactions API contract
         run: python3 .github/scripts/prepare-messages-2-reactions-api.py vendor/fast-messenger
 
+      - name: Wire VK reaction repository and domain operations
+        run: python3 .github/scripts/prepare-messages-2-reactions-data.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
