@@ -247,7 +247,7 @@ patch_feature(
 patch_feature(
     convo_item,
     "    val hapticFeedback = LocalHapticFeedback.current\n",
-    "    val hapticFeedback = LocalHapticFeedback.current\n    val localMeta = remember(convo.id) { loadYagodkaLocalConvoMetadata(LocalContext.current, convo.id) }\n"
+    "    val hapticFeedback = LocalHapticFeedback.current\n    val localContext = LocalContext.current\n    val localMeta = remember(convo.id) { loadYagodkaLocalConvoMetadata(localContext, convo.id) }\n"
 )
 patch_feature(
     convo_item,
