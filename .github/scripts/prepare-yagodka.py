@@ -153,7 +153,7 @@ replace_once(
     '    private fun readConvo(peerId: Long, startMessageId: Long) {\n',
     '    private fun readConvo(peerId: Long, startMessageId: Long) {\n'
     '        // In invisible/manual modes opening a conversation must not send a read receipt.\n'
-    '        if (AppSettings.Privacy.readMode != 0) return\n'
+    '        if (AppSettings.Privacy.readMode == 1) return\n'
 )
 
 replace_once(
