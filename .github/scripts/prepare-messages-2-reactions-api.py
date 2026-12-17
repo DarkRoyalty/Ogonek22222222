@@ -29,7 +29,7 @@ replace_once(
     service,
     'import dev.meloda.fast.model.api.responses.MessagesSendResponse\n',
     'import dev.meloda.fast.model.api.responses.MessagesSendResponse\n'
-    'import dev.meloda.fast.model.api.responses.MessagesGetMessagesReactionsResponse\n'
+    'import dev.meloda.fast.model.api.responses.MessagesGetMessagesReactionsResponse\nimport dev.meloda.fast.model.api.responses.MessagesGetReactedPeersResponse\n'
 )
 replace_once(
     service,
@@ -86,6 +86,19 @@ data class MessageReactionCounter(
     @Json(name = "reaction_id") val reactionId: Int,
     @Json(name = "count") val count: Int,
     @Json(name = "user_ids") val userIds: List<Long> = emptyList()
+)
+
+@JsonClass(generateAdapter = true)
+data class MessagesGetReactedPeersResponse(
+    @Json(name = "count") val count: Int = 0,
+    @Json(name = "reactions") val reactions: List<MessageReactedPeer> = emptyList(),
+    @Json(name = "counters") val counters: List<MessageReactionCounter> = emptyList()
+)
+
+@JsonClass(generateAdapter = true)
+data class MessageReactedPeer(
+    @Json(name = "user_id") val userId: Long,
+    @Json(name = "reaction_id") val reactionId: Int
 )
 ''', encoding="utf-8")
 
