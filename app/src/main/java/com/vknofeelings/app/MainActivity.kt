@@ -17,6 +17,7 @@ import com.vknofeelings.app.data.AppPreferences
 import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.ClientSection
 import com.vknofeelings.app.data.DemoNoFeelingsRepository
+import com.vknofeelings.app.data.LocalDataStore
 import com.vknofeelings.app.ui.*
 
 private data class NavItem(val section: ClientSection, val icon: ImageVector)
@@ -37,6 +38,7 @@ private fun NoFeelingsRoot() {
     var activeChat by remember { mutableStateOf<ChatPreview?>(null) }
     val context = LocalContext.current
     val preferences = remember(context) { AppPreferences(context) }
+    val store = remember(context) { LocalDataStore(context) }
     val repository = remember { DemoNoFeelingsRepository() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -54,11 +56,7 @@ private fun NoFeelingsRoot() {
     if (!entered) {
         LoginScreen(
             onContinue = { entered = true },
-            onVkLogin = {
-                scope.launch {
-                    snackbar.showSnackbar("Вход через VK будет добавлен после подключения официальной авторизации.")
-                }
-            }
+            onVkLogin = { scope.launch { snackbar.showSnackbar("Вход через VK будет добавлен после подключения официальной авторизации.") } }
         )
         SnackbarHost(hostState = snackbar)
         return
@@ -71,17 +69,14 @@ private fun NoFeelingsRoot() {
                 TopAppBar(
                     title = { Text(extraPage ?: section.title, style = MaterialTheme.typography.titleLarge) },
                     navigationIcon = {
-                        if (extraPage != null) {
-                            IconButton(onClick = { extraPage = null }) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
-                            }
+                        if (extraPage != null) IconButton(onClick = { extraPage = null }) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
                         }
                     },
                     actions = {
                         if (extraPage == null && section != ClientSection.SETTINGS) {
-                            IconButton(onClick = { section = ClientSection.SETTINGS }) {
-                                Icon(Icons.Default.Settings, contentDescription = "Настройки")
-                            }
+                            IconButton(onClick = { section = ClientSection.SETTINGS }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
+                            IconButton(onClick = { extraPage = "Поиск" }) { Icon(Icons.Default.Search, contentDescription = "Поиск") }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -106,8 +101,8 @@ private fun NoFeelingsRoot() {
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when {
-                activeChat != null -> LocalChatScreen(activeChat!!) { activeChat = null }
-                extraPage != null -> MediaHubScreen(extraPage!!) { extraPage = it }
+                activeChat != null -> LocalChatScreen(activeChat!!, store) { activeChat = null }
+                extraPage != null -> MediaHubScreen(extraPage!!, { extraPage = it }, store)
                 else -> when (section) {
                     ClientSection.HOME -> HomeScreen { target ->
                         when (target) {
@@ -117,9 +112,9 @@ private fun NoFeelingsRoot() {
                             else -> extraPage = target
                         }
                     }
-                    ClientSection.FEED -> InteractiveFeedScreen(repository.getFeed())
-                    ClientSection.MESSAGES -> InteractiveMessagesScreen(repository.getChats()) { activeChat = it }
-                    ClientSection.SERVICES -> MediaHubScreen("Сервисы") { extraPage = it }
+                    ClientSection.FEED -> InteractiveFeedScreen(store)
+                    ClientSection.MESSAGES -> InteractiveMessagesScreen(repository.getChats(), { activeChat = it }, store)
+                    ClientSection.SERVICES -> MediaHubScreen("Медиа", { extraPage = it }, store)
                     ClientSection.PROFILE -> EditableGuestProfile(preferences)
                     ClientSection.SETTINGS -> PreferencesScreen(preferences)
                 }
