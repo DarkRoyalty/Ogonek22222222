@@ -75,6 +75,11 @@ messages_list = read("feature/messageshistory/src/main/kotlin/dev/meloda/fast/me
 if "MessageDateSeparator" not in messages_list or "Instant.ofEpochSecond" not in messages_list or "fadeInSpec = tween(180)" not in messages_list:
     missing.append("Messages 2.0 calendar date separators missing")
 
+reaction_patch = read(".github/scripts/prepare-messages-2-reactions-api.py")
+for endpoint in ["messages.getMessagesReactions", "messages.sendReaction", "messages.deleteReaction", "messages.getReactedPeers"]:
+    if endpoint not in reaction_patch:
+        missing.append(f"Messages 2.0 reaction API patch missing endpoint: {endpoint}")
+
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
