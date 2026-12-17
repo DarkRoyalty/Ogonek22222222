@@ -1058,7 +1058,8 @@ replace_once(
 # Read the mutable conversation backing list only through a synchronized snapshot.
 replace_once(
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
-    "    private val pinnedConvosCount get() = convos.count(VkConvo::isPinned)\\n",
+    """    private val pinnedConvosCount get() = convos.count(VkConvo::isPinned)
+""",
     "    private val pinnedConvosCount get() = snapshotConvos().count(VkConvo::isPinned)\\n"
 )
 replace_once(
