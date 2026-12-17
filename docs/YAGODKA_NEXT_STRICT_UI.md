@@ -92,7 +92,7 @@ CI-проверка подтверждает наличие ключевых м�
 
 - **Поиск внутри диалога** — отдельное поле в верхней панели, фильтрация уже загруженных сообщений по тексту и имени отправителя, счётчик совпадений, понятное пустое состояние и закрытие поиска системной кнопкой «Назад». Поиск не выдаёт загруженную часть истории за полный серверный архив.
 - **Локальные черновики** — автоматическое сохранение текста отдельно для каждого аккаунта VK и peer ID на устройстве; восстановление при повторном открытии беседы; удаление локального черновика после очистки/отправки сообщения. Редактируемые существующие сообщения не записываются как новые черновики.
-- **Вложения** — существующий системный выбор фото и документов, VK upload/send flow и Voice Studio в композере сохраняются. Ошибки загрузки/отправки должны сообщаться, а не маскироваться успешным состоянием.
+- **Вложения** — Voice Studio остаётся подключённой к композеру. Полноценный системный выбор фото/документов, очередь вложений и VK upload/send flow ещё не подключены; пустой upstream-обработчик не считается готовой функцией.
 - **Поиск диалогов** — общий список сохраняет поиск по имени и последнему загруженному сообщению, шесть фильтров, локальные псевдонимы/метки и локальный архив.
 - **Безопасность данных** — черновики не экспортируются в VK, не отправляются автоматически и не попадают в резервные копии настроек; хранятся локально по ID беседы.
 
@@ -113,7 +113,7 @@ CI-проверка подтверждает наличие ключевых м�
 - **Анимации списка** — для строк сообщений включены короткие fade-in/fade-out переходы поверх существующего animateItem; новый проход не меняет порядок сообщений и пагинацию.
 - **Меню действий** — используется существующий диалог `MessageDialog.MessageOptions`, вызываемый нажатием на сообщение; доступность отдельных пунктов по-прежнему определяется логикой ViewModel и VK.
 - **Вложения** — текущий обработчик `onAttachmentButtonClicked` в upstream ViewModel пустой. Поэтому панель выбора/загрузки не объявляется готовой и требует отдельной реализации Android picker → VK upload → messages.send.
-- **Реакции** — в закреплённой модели `VkMessage` и найденном API-слое нет готового поля/операции реакций. Визуальные фиктивные реакции не добавляются; интеграция требует отдельного подтверждённого VK API-контракта и модели состояния.
+- **Реакции** — добавлен отдельный подтверждённый VK API-контракт и его вызовы через `MessagesRepository` / `MessagesUseCase`. Загрузка состояния в строки сообщений, отображение счётчиков, выбор реакции и синхронизация UI ещё не подключены.
 
 
 
@@ -121,7 +121,8 @@ CI-проверка подтверждает наличие ключевых м�
 
 - The upstream patch adds typed service contracts for VK `messages.getMessagesReactions`, `messages.sendReaction`, `messages.deleteReaction`, and `messages.getReactedPeers`.
 - Reaction counters carry reaction ID, count, and user IDs; reacted-peer results carry user ID and reaction ID. VK remains the source of truth.
-- This is the API contract layer only. Repository/use-case wiring, loading reaction state into message rows, picker UI, upload orchestration, pending attachment previews, and send-with-attachments integration are not yet complete.
+- The API contract is wired through `MessagesRepository` and `MessagesUseCase`, including fetch counters, send, delete, and reacted-peer lookup. Loading state into message rows, rendering reaction chips, the reaction picker, and post-operation UI synchronization remain to be implemented.
+- The Android attachment picker, pending-file queue/previews, progress/error state, photo/document upload orchestration, and `messages.send` attachment integration remain to be implemented.
 - Existing upload foundations are `PhotosRepository` (`photos.getMessagesUploadServer` → upload → `photos.saveMessagesPhoto`) and `FilesRepository` (`docs.getMessagesUploadServer` → upload → `docs.save`). Video needs its dedicated VK video upload flow and is not treated as a generic document.
 - No mock reactions or fake upload-success states are introduced.
 
