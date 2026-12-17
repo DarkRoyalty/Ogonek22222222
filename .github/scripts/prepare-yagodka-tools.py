@@ -158,6 +158,15 @@ object YagodkaQrCode {
             }
         }
     }
+
+    fun decode(bitmap: android.graphics.Bitmap): String {
+        require(bitmap.width > 0 && bitmap.height > 0)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val source = com.google.zxing.RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+        val binary = com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(source))
+        return com.google.zxing.MultiFormatReader().decode(binary).text
+    }
 }
 
 class YagodkaConversationStore(context: Context) {
@@ -192,6 +201,7 @@ patch(screen,
 ''',
 '''import android.content.Intent
 import android.net.Uri
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.material3.Button
 ''')
@@ -220,6 +230,7 @@ patch(screen,
     var favoriteCollection by remember { mutableStateOf("Избранное") }
     var favoriteNote by remember { mutableStateOf("") }
     var qrText by remember { mutableStateOf("") }
+    var qrScanResult by remember { mutableStateOf<String?>(null) }
     val privacyCenter''')
 patch(screen,
 '''                conversations = conversationStore.getAll()
@@ -336,7 +347,30 @@ card = '''        item {
                     )
                 }
                 qrResult?.exceptionOrNull()?.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Text("QR-код генерируется локально. Сканирование камерой добавим отдельным этапом с системным разрешением.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val qrImagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                    if (uri == null) {
+                        qrScanResult = "Выбор изображения отменён."
+                    } else {
+                        runCatching {
+                            context.contentResolver.openInputStream(uri)?.use { stream ->
+                                BitmapFactory.decodeStream(stream)?.let(YagodkaQrCode::decode)
+                                    ?: error("Не удалось прочитать изображение.")
+                            } ?: error("Файл недоступен.")
+                        }.onSuccess { qrScanResult = it }
+                            .onFailure { qrScanResult = "QR-код не найден или изображение не читается." }
+                    }
+                }
+                OutlinedButton(onClick = { qrImagePicker.launch("image/*") }) { Text("Считать QR с изображения") }
+                qrScanResult?.let { scanned ->
+                    Text("Результат: " + scanned, style = MaterialTheme.typography.bodySmall)
+                    val scannedUri = runCatching { Uri.parse(scanned) }.getOrNull()
+                    if (scannedUri?.scheme in listOf("http", "https") && !scannedUri.host.isNullOrBlank()) {
+                        OutlinedButton(onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, scannedUri))
+                        }) { Text("Открыть ссылку") }
+                    }
+                }
+                Text("QR-код генерируется и считывается локально из изображения. Камерный сканер добавим отдельно с системным разрешением.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
