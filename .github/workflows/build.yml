@@ -48,6 +48,9 @@ jobs:
       - name: Install Yagodka local conversation organizer
         run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
 
+      - name: Install Yagodka favorites and QR tools
+        run: python3 .github/scripts/prepare-yagodka-tools.py vendor/fast-messenger
+
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
