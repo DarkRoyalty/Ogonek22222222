@@ -4390,17 +4390,17 @@ print("Yagodka NEXT photo viewer and VK video opening applied.")
 main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 main_screen = main_screen_path.read_text(encoding="utf-8")
 
-main_import_anchor = "import androidx.compose.foundation.layout.Box\\n"
+main_import_anchor = "import androidx.compose.foundation.layout.Box\n"
 main_imports = [
-    "import androidx.compose.foundation.layout.Row\\n",
-    "import androidx.compose.foundation.layout.fillMaxHeight\\n",
-    "import androidx.compose.foundation.layout.weight\\n",
-    "import androidx.compose.material3.NavigationRail\\n",
-    "import androidx.compose.material3.NavigationRailItem\\n",
-    "import androidx.compose.material3.Text\\n",
-    "import androidx.compose.ui.res.stringResource\\n",
-    "import dev.meloda.fast.ui.common.LocalSizeConfig\\n",
-    "import dev.meloda.fast.ui.model.DeviceSize\\n"
+    "import androidx.compose.foundation.layout.Row\n",
+    "import androidx.compose.foundation.layout.fillMaxHeight\n",
+    "import androidx.compose.foundation.layout.weight\n",
+    "import androidx.compose.material3.NavigationRail\n",
+    "import androidx.compose.material3.NavigationRailItem\n",
+    "import androidx.compose.material3.Text\n",
+    "import androidx.compose.ui.res.stringResource\n",
+    "import dev.meloda.fast.ui.common.LocalSizeConfig\n",
+    "import dev.meloda.fast.ui.model.DeviceSize\n"
 ]
 if main_screen.count(main_import_anchor) != 1:
     raise RuntimeError("Could not locate MainScreen import anchor for adaptive navigation")
