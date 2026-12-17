@@ -1177,7 +1177,7 @@ replace_once(
     '        val generalTitle = SettingsItem.Title(\n',
     '        val voiceStudioTitle = SettingsItem.Title(\n'
     '            key = SettingsKeys.KEY_VOICE_STUDIO,\n'
-    '            title = UiText.Simple("Voice Studio • Голосовые")\n'
+    '            title = UiText.Simple("Voice Center • Голосовые")\n'
     '        )\n'
     '        val voiceProfiles = SettingsItem.ListItem(\n'
     '            key = SettingsKeys.KEY_VOICE_PROFILE,\n'
