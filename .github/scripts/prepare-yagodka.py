@@ -3478,3 +3478,218 @@ if profile_screen.count(profile_name_anchor) != 1:
 profile_screen = profile_screen.replace(profile_name_anchor, profile_name_replacement, 1)
 profile_screen_path.write_text(profile_screen, encoding="utf-8")
 print("Yagodka NEXT expanded live VK profile applied.")
+
+
+# --- YAGODKA NEXT / Module 09: VK Stories shelf ---
+# stories.get is a documented user-token method; we only render active feed items.
+stories_service_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt"
+stories_service = stories_service_path.read_text(encoding="utf-8")
+if "suspend fun getStories(" not in stories_service:
+    stories_service = stories_service.replace(
+        """    @FormUrlEncoded
+    @POST("notifications.get")""",
+        """    @FormUrlEncoded
+    @POST("stories.get")
+    suspend fun getStories(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("notifications.get")""",
+        1
+    )
+stories_service_path.write_text(stories_service, encoding="utf-8")
+
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+for import_line in [
+    "import androidx.compose.foundation.lazy.LazyRow\n",
+    "import androidx.compose.foundation.shape.CircleShape\n",
+    "import androidx.compose.ui.draw.clip\n",
+    "import androidx.compose.ui.layout.ContentScale\n",
+    "import androidx.compose.ui.unit.dp\n",
+    "import coil.compose.AsyncImage\n"
+]:
+    if import_line.strip() not in home_text:
+        home_text = home_text.replace(
+            "import androidx.compose.foundation.lazy.LazyColumn\n",
+            "import androidx.compose.foundation.lazy.LazyColumn\n" + import_line,
+            1
+        )
+if "implementation(libs.coil.compose)" not in home_gradle:
+    home_gradle = home_gradle.replace(
+        "    implementation(libs.compose.material3)\n",
+        "    implementation(libs.compose.material3)\n    implementation(libs.coil.compose)\n",
+        1
+    )
+home_gradle_path.write_text(home_gradle, encoding="utf-8")
+
+stories_state_anchor = """    var notificationItems by remember { mutableStateOf<List<HomeNotification>>(emptyList()) }
+    var notificationError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(searchKey) {"""
+stories_state_replacement = """    var notificationItems by remember { mutableStateOf<List<HomeNotification>>(emptyList()) }
+    var notificationError by remember { mutableStateOf<String?>(null) }
+    var storyItems by remember { mutableStateOf<List<HomeStory>>(emptyList()) }
+    var storiesError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(searchKey) {"""
+if home_text.count(stories_state_anchor) != 1:
+    raise RuntimeError("Could not locate stories state insertion point")
+home_text = home_text.replace(stories_state_anchor, stories_state_replacement, 1)
+
+stories_load_anchor = """        notificationItems = notificationsAttempt.getOrDefault(emptyList())
+        notificationError = notificationsAttempt.exceptionOrNull()?.message
+
+        feedError = feedAttempt.exceptionOrNull()?.message"""
+stories_load_replacement = """        notificationItems = notificationsAttempt.getOrDefault(emptyList())
+        notificationError = notificationsAttempt.exceptionOrNull()?.message
+
+        val storiesAttempt = runCatching {
+            val response = newsfeedService.getStories(
+                mapOf(
+                    "extended" to "1",
+                    "fields" to "photo_50,screen_name"
+                )
+            ).successOrElse { failure ->
+                throw IllegalStateException(failure.toString())
+            }.requireResponse()
+            parseHomeStories(response)
+        }
+        storyItems = storiesAttempt.getOrDefault(emptyList())
+        storiesError = storiesAttempt.exceptionOrNull()?.message
+
+        feedError = feedAttempt.exceptionOrNull()?.message"""
+if home_text.count(stories_load_anchor) != 1:
+    raise RuntimeError("Could not locate stories load insertion point")
+home_text = home_text.replace(stories_load_anchor, stories_load_replacement, 1)
+
+stories_ui_anchor = """        item {
+            Text(
+                text = "ПОИСК VK","""
+stories_ui_replacement = """        item {
+            Text(
+                text = "ИСТОРИИ",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+            if (storyItems.isNotEmpty()) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(storyItems, key = { it.key }) { story ->
+                        Column(
+                            modifier = Modifier.width(78.dp),
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            AsyncImage(
+                                model = story.avatarUrl,
+                                contentDescription = story.author,
+                                modifier = Modifier
+                                    .size(62.dp)
+                                    .clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            Text(
+                                text = story.author,
+                                maxLines = 1,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                            Text(
+                                text = if (story.unseen) "Новые" else "Просмотрено",
+                                color = if (story.unseen) YagodkaAccent else YagodkaMuted,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
+            } else if (storiesError != null) {
+                Text(
+                    text = "Истории VK недоступны: " + storiesError.orEmpty(),
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            } else if (!feedLoading) {
+                Text(
+                    text = "Сейчас нет доступных историй.",
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        item {
+            Text(
+                text = "ПОИСК VK","""
+if home_text.count(stories_ui_anchor) != 1:
+    raise RuntimeError("Could not locate stories UI insertion point")
+home_text = home_text.replace(stories_ui_anchor, stories_ui_replacement, 1)
+
+stories_helpers = """
+
+private data class HomeStory(
+    val key: String,
+    val author: String,
+    val avatarUrl: String?,
+    val unseen: Boolean
+)
+
+private fun parseHomeStories(payload: Map<String, Any?>): List<HomeStory> {
+    val profileData = (payload["profiles"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+    val groupData = (payload["groups"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+
+    val profiles = profileData.mapNotNull { item ->
+        val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+        val name = listOfNotNull(
+            item["first_name"] as? String,
+            item["last_name"] as? String
+        ).joinToString(" ").ifBlank { "Пользователь VK" }
+        id to (name to (item["photo_50"] as? String))
+    }.toMap()
+
+    val groups = groupData.mapNotNull { item ->
+        val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+        (id * -1L) to ((item["name"] as? String ?: "Сообщество VK") to (item["photo_50"] as? String))
+    }.toMap()
+
+    val result = mutableListOf<HomeStory>()
+    fun appendFeedItem(item: Map<*, *>) {
+        val ownerId = (item["owner_id"] as? Number)?.toLong()
+        val storyList = (item["stories"] as? List<*>).orEmpty()
+        if (ownerId != null && storyList.isNotEmpty()) {
+            val authorData = if (ownerId < 0) groups[ownerId] else profiles[ownerId]
+            val author = authorData?.first ?: "VK"
+            val avatar = authorData?.second
+            val unseen = item["has_unseen"] as? Boolean ?: false
+            result.add(
+                HomeStory(
+                    key = ownerId.toString() + "_" + (item["id"] as? String ?: result.size.toString()),
+                    author = author,
+                    avatarUrl = avatar,
+                    unseen = unseen
+                )
+            )
+        }
+        (item["grouped"] as? List<*>)
+            .orEmpty()
+            .mapNotNull { it as? Map<*, *> }
+            .forEach(::appendFeedItem)
+    }
+
+    (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .forEach(::appendFeedItem)
+
+    return result.distinctBy { it.key }.take(20)
+}
+"""
+if "private data class HomeStory(" not in home_text:
+    home_text += stories_helpers
+home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT VK Stories shelf applied.")
