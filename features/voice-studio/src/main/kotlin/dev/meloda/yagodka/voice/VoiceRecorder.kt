@@ -119,7 +119,7 @@ class VoiceRecorder {
 
     @Synchronized
     fun stop(): File {
-        check(recording) { "No active voice recording." }
+        check(audioRecord != null) { "No active voice recording." }
         recording = false
         runCatching { audioRecord?.stop() }
         joinCaptureThread()
