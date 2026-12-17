@@ -5281,3 +5281,113 @@ replace_once(
 """
 )
 print("Yagodka NEXT Settings Engine: live searchable settings catalog applied.")
+
+# --- YAGODKA NEXT: responsive navigation shell (phone bottom bar / tablet rail) ---
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.foundation.layout.Box\\n",
+    "import androidx.compose.foundation.layout.Box\\n"
+    "import androidx.compose.foundation.layout.fillMaxHeight\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.material3.NavigationBarItem\\n",
+    "import androidx.compose.material3.NavigationBarItem\\n"
+    "import androidx.compose.material3.NavigationRail\\n"
+    "import androidx.compose.material3.NavigationRailItem\\n"
+    "import androidx.compose.material3.Text\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.ui.Modifier\\n",
+    "import androidx.compose.ui.Alignment\\n"
+    "import androidx.compose.ui.Modifier\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.ui.theme.LocalBottomPadding\\n",
+    "import dev.meloda.fast.ui.common.LocalSizeConfig\\n"
+    "import dev.meloda.fast.ui.model.DeviceSize\\n"
+    "import dev.meloda.fast.ui.theme.LocalBottomPadding\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "    val theme = LocalThemeConfig.current\\n",
+    "    val theme = LocalThemeConfig.current\\n"
+    "    val windowWidthClass = LocalSizeConfig.current.widthSize\\n"
+    "    val isWideLayout = windowWidthClass == DeviceSize.Medium || windowWidthClass == DeviceSize.Expanded\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "        bottomBar = {\\n            NavigationBar(",
+    "        bottomBar = {\\n            if (!isWideLayout) NavigationBar("
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """        Box(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            CompositionLocalProvider(
+""",
+    """        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (isWideLayout) {
+                NavigationRail(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxHeight(),
+                    containerColor = Color(0xFF17131F),
+                    contentColor = Color(0xFFFFB0C4)
+                ) {
+                    navigationItems.forEachIndexed { index, item ->
+                        NavigationRailItem(
+                            selected = selectedItemIndex == index,
+                            onClick = {
+                                if (selectedItemIndex != index) {
+                                    selectedItemIndex = index
+                                    navController.navigate(item.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                } else {
+                                    tabReselected = tabReselected.toMutableMap().also {
+                                        it[item.route] = true
+                                    }
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(
+                                        id = if (selectedItemIndex == index) item.selectedIconResId
+                                        else item.unselectedIconResId
+                                    ),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(stringResource(item.titleResId)) },
+                            alwaysShowLabel = false
+                        )
+                    }
+                }
+            }
+            CompositionLocalProvider(
+"""
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """                NavHost(
+                    navController = navController,
+""",
+    """                NavHost(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(if (isWideLayout) Modifier.padding(start = 80.dp) else Modifier),
+                    navController = navController,
+"""
+)
+print("Yagodka NEXT adaptive navigation: compact bottom bar and medium/expanded side rail applied.")
