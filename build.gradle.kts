@@ -5,14 +5,16 @@ plugins {
     id("vkid.manifest.placeholders") version "1.1.0" apply true
 }
 
-val vkidClientId = providers.environmentVariable("VKID_CLIENT_ID")
-    .orElse(providers.gradleProperty("VKIDClientID"))
-    .orElse("54943948")
-    .get()
-val vkidClientSecret = providers.environmentVariable("VKID_CLIENT_SECRET")
-    .orElse(providers.gradleProperty("VKIDClientSecret"))
-    .orElse("")
-    .get()
+// Resolve nullable Gradle providers explicitly to non-null strings.
+val vkidClientId: String =
+    providers.environmentVariable("VKID_CLIENT_ID").orNull
+        ?: providers.gradleProperty("VKIDClientID").orNull
+        ?: "54943948"
+
+val vkidClientSecret: String =
+    providers.environmentVariable("VKID_CLIENT_SECRET").orNull
+        ?: providers.gradleProperty("VKIDClientSecret").orNull
+        ?: ""
 
 vkidManifestPlaceholders {
     init(
