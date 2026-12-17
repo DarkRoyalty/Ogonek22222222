@@ -26,6 +26,8 @@ gate.parent.mkdir(parents=True, exist_ok=True)
 gate.write_text(r'''package dev.meloda.fast.presentation
 
 import android.os.Build
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
@@ -55,10 +57,16 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.meloda.fast.yagodka.privacy.YagodkaPrivacyCenter
 
+private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
+    is FragmentActivity -> this
+    is ContextWrapper -> baseContext.findFragmentActivity()
+    else -> null
+}
+
 @Composable
 fun YagodkaPrivacyGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val activity = context as? FragmentActivity
+    val activity = context.findFragmentActivity()
     val privacy = remember { YagodkaPrivacyCenter(context) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var locked by remember { mutableStateOf(privacy.localLockEnabled) }
