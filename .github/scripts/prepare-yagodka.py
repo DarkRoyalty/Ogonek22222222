@@ -1052,3 +1052,46 @@ replace_once(
         ) { convo ->
 """
 )
+
+
+# --- Yagodka performance pass v2: safe conversation snapshots ---
+# Read the mutable conversation backing list only through a synchronized snapshot.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    "    private val pinnedConvosCount get() = convos.count(VkConvo::isPinned)\\n",
+    "    private val pinnedConvosCount get() = snapshotConvos().count(VkConvo::isPinned)\\n"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    """    private fun replaceConvos(newConvos: List<VkConvo>) {
+        synchronized(convos) {
+            convos.clear()
+            convos.addAll(newConvos)
+        }
+    }
+""",
+    """    private fun replaceConvos(newConvos: List<VkConvo>) {
+        synchronized(convos) {
+            convos.clear()
+            convos.addAll(newConvos)
+        }
+    }
+
+    private fun snapshotConvos(): List<VkConvo> =
+        synchronized(convos) { convos.toList() }
+"""
+)
+
+def replace_all(path: str, old_text: str, new_text: str) -> None:
+    file_path = root / path
+    content = file_path.read_text(encoding="utf-8")
+    occurrences = content.count(old_text)
+    if occurrences == 0:
+        raise RuntimeError(f"Expected at least one patch target in {path}: {old_text[:100]!r}")
+    file_path.write_text(content.replace(old_text, new_text), encoding="utf-8")
+
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    "convos.toMutableList()",
+    "snapshotConvos().toMutableList()"
+)
