@@ -351,22 +351,6 @@ import androidx.compose.foundation.layout.Column
 """
 )
 replace_once(
-    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
-    """                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = toolbarContainerColor.copy(
-                            alpha = if (currentTheme.enableBlur) toolbarColorAlpha else 1f
-                        )
-                    ),
-""",
-    """                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFF100D17),
-                        titleContentColor = Color(0xFFFFF1F5),
-                        navigationIconContentColor = Color(0xFFFF9DB7),
-                        actionIconContentColor = Color(0xFFFF9DB7)
-                    ),
-"""
-)
-replace_once(
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
     """import androidx.compose.foundation.layout.Box
 """,
