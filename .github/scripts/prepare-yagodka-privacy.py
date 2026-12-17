@@ -195,9 +195,23 @@ patch(screen, '''    var localLockEnabled by remember { mutableStateOf(privacyCe
 ''', '''    var localLockEnabled by remember { mutableStateOf(privacyCenter.localLockEnabled) }
     var notificationPreviewMode by remember { mutableIntStateOf(privacyCenter.notificationPreviewMode) }
 ''')
-patch(screen, '''                    )
+patch(screen, '''                    Switch(
+                        checked = localLockEnabled,
+                        onCheckedChange = { enabled ->
+                            privacyCenter.localLockEnabled = enabled
+                            localLockEnabled = enabled
+                            status = if (enabled) "Локальная блокировка включена." else "Локальная блокировка отключена."
+                        }
+                    )
                 }
-''', '''                    )
+''', '''                    Switch(
+                        checked = localLockEnabled,
+                        onCheckedChange = { enabled ->
+                            privacyCenter.localLockEnabled = enabled
+                            localLockEnabled = enabled
+                            status = if (enabled) "Локальная блокировка включена." else "Локальная блокировка отключена."
+                        }
+                    )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Предпросмотр уведомлений", fontWeight = FontWeight.SemiBold)
