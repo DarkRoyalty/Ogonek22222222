@@ -72,7 +72,7 @@ if "peerPresenceLabel" not in messages_screen or "isPeerOnline" not in messages_
     missing.append("Messages 2.0 real peer presence header missing")
 
 messages_list = read("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt")
-if "MessageDateSeparator" not in messages_list or "Instant.ofEpochSecond" not in messages_list:
+if "MessageDateSeparator" not in messages_list or "Instant.ofEpochSecond" not in messages_list or "fadeInSpec = tween(180)" not in messages_list:
     missing.append("Messages 2.0 calendar date separators missing")
 
 if missing:
