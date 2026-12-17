@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Fail the CI build if a required Yagodka NEXT interface area disappears."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def read(relative: str) -> str:
+    path = root / relative
+    if not path.is_file():
+        raise RuntimeError(f"Required interface source is missing: {relative}")
+    return path.read_text(encoding="utf-8")
+
+checks = {
+    "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems"]),
+    "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["YagodkaAdaptiveWindow", "NavigationBar", "NavigationRail", "YagodkaHomeScreen", "YagodkaSystemsScreen"]),
+    "live home feed": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["NewsfeedService", "feedItems", "storyItems", "myGroups"]),
+    "friends screen": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["ТВОЁ ОКРУЖЕНИЕ", "Друзья"]),
+    "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
+    "profile screen": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["ЯГОДКА", "ИНФОРМАЦИЯ VK"]),
+    "searchable settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["settingsSearch", "Поиск по настройкам"]),
+    "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Резервное копирование", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
+    "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
+}
+missing = []
+for label, (relative, anchors) in checks.items():
+    source = read(relative)
+    absent = [anchor for anchor in anchors if anchor not in source]
+    if absent:
+        missing.append(f"{label} ({relative}): {', '.join(absent)}")
+
+for relative in [
+    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceRecorder.kt",
+    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/OggOpusWriter.kt",
+    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/PcmAudioProcessor.kt",
+]:
+    if not (root / relative).is_file():
+        missing.append(f"Voice Studio engine file missing: {relative}")
+
+theme = read("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt")
+if "maxWidth < 600.dp" not in theme or "maxWidth < 840.dp" not in theme:
+    missing.append("adaptive breakpoints must remain 600dp / 840dp")
+
+if missing:
+    raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
+
+print("YAGODKA NEXT strict UI verification passed: navigation, live home, friends, conversations, profile, settings, systems hub, themes, adaptive layout and Voice Studio foundations are present.")
