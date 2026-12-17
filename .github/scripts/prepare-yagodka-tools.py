@@ -194,7 +194,6 @@ patch(screen,
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 ''')
 patch(screen,
 '''import androidx.compose.ui.Modifier
@@ -221,7 +220,6 @@ patch(screen,
     var favoriteCollection by remember { mutableStateOf("Избранное") }
     var favoriteNote by remember { mutableStateOf("") }
     var qrText by remember { mutableStateOf("") }
-    var qrError by remember { mutableStateOf<String?>(null) }
     val privacyCenter''')
 patch(screen,
 '''                conversations = conversationStore.getAll()
@@ -322,24 +320,22 @@ card = '''        item {
                 }
                 OutlinedTextField(
                     value = qrText,
-                    onValueChange = { qrText = it.take(2048); qrError = null },
+                    onValueChange = { qrText = it.take(2048) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Текст или ссылка для QR") },
                     minLines = 2
                 )
-                val qrBitmap = remember(qrText) {
+                val qrResult = remember(qrText) {
                     if (qrText.isBlank()) null else runCatching { YagodkaQrCode.create(qrText) }
-                        .onFailure { qrError = it.message }
-                        .getOrNull()
                 }
-                qrBitmap?.let { bitmap ->
+                qrResult?.getOrNull()?.let { bitmap ->
                     Image(
                         bitmap = bitmap.asImageBitmap(),
                         contentDescription = "Созданный QR-код",
                         modifier = Modifier.fillMaxWidth().padding(12.dp)
                     )
                 }
-                qrError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                qrResult?.exceptionOrNull()?.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Text("QR-код генерируется локально. Сканирование камерой добавим отдельным этапом с системным разрешением.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
