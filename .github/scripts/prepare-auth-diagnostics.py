@@ -114,8 +114,19 @@ rep("""                        if (profileState == null) {
                             screenState.updateValue""")
 old_error_line = '                                logger.error(this::class, "loadUserByIdUseCase(): ERROR: $' + '{error}")'
 rep(old_error_line, """                                val safeDetail = when (error) {
-                                    is State.Error.ApiError -> "vk_code=" + error.errorCode
-                                    else -> "type=" + error::class.simpleName
+                                    is State.Error.ApiError -> {
+                                        val vkMessage = error.errorMessage
+                                            .replace('\\n', ' ')
+                                            .replace('\\r', ' ')
+                                            .take(180)
+                                        "vk_error=" + error.errorCode.name + "(" + error.errorCode.code + ")" +
+                                            "; vk_message=" + vkMessage +
+                                            "; " + VkAuthRequestDiagnostics.summary()
+                                    }
+                                    State.Error.ConnectionError -> "network_error; " + VkAuthRequestDiagnostics.summary()
+                                    State.Error.UnknownError -> "unknown_api_error; " + VkAuthRequestDiagnostics.summary()
+                                    State.Error.InternalError -> "internal_error; " + VkAuthRequestDiagnostics.summary()
+                                    else -> "type=" + error::class.simpleName + "; " + VkAuthRequestDiagnostics.summary()
                                 }
                                 authEvent("profile_request", "error", safeDetail)
                                 logger.error(this::class, "loadUserByIdUseCase(): ERROR: " + error::class.simpleName)""")
@@ -338,3 +349,95 @@ screen = screen.replace(
     1
 )
 screen_path.write_text(screen, encoding="utf-8")
+
+
+# Capture request metadata for users.get only. Never store or log credential values.
+interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
+interceptor_source = """package dev.meloda.fast.data
+
+import android.os.SystemClock
+import okhttp3.Interceptor
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+
+object VkAuthRequestDiagnostics {
+    @Volatile private var host: String = "not_recorded"
+    @Volatile private var path: String = "not_recorded"
+    @Volatile private var method: String = "not_recorded"
+    @Volatile private var tokenParameterPresent: Boolean = false
+    @Volatile private var tokenInjected: Boolean = false
+    @Volatile private var httpStatus: Int = -1
+    @Volatile private var elapsedMs: Long = -1
+    @Volatile private var transportError: String = "none"
+
+    fun recordRequest(request: Request, injected: Boolean) {
+        host = request.url.host
+        path = request.url.encodedPath
+        method = request.method
+        tokenParameterPresent = request.url.queryParameter("access_token")?.isNotBlank() == true
+        tokenInjected = injected
+        httpStatus = -1
+        elapsedMs = -1
+        transportError = "none"
+    }
+
+    fun recordResponse(status: Int, elapsed: Long) {
+        httpStatus = status
+        elapsedMs = elapsed
+    }
+
+    fun recordFailure(type: String, elapsed: Long) {
+        transportError = type.take(60)
+        elapsedMs = elapsed
+    }
+
+    fun summary(): String =
+        "request_host=" + host +
+            "; request_path=" + path +
+            "; request_method=" + method +
+            "; token_parameter_present=" + tokenParameterPresent +
+            "; token_injected=" + tokenInjected +
+            "; http_status=" + httpStatus +
+            "; request_elapsed_ms=" + elapsedMs +
+            "; transport_error=" + transportError
+}
+
+class AccessTokenInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val original = chain.request()
+        val isProfileRequest = original.url.encodedPath.endsWith("/users.get")
+        val builder = original.url.newBuilder()
+        val hadToken = original.url.queryParameter("access_token") != null
+        val storedTokenPresent = UserConfig.accessToken.isNotBlank()
+
+        if (!hadToken && storedTokenPresent) {
+            builder.addQueryParameter("access_token", UserConfig.accessToken)
+        }
+
+        val request = original.newBuilder().url(builder.build()).build()
+        if (!isProfileRequest) return chain.proceed(request)
+
+        VkAuthRequestDiagnostics.recordRequest(
+            request = request,
+            injected = !hadToken && storedTokenPresent
+        )
+        val startedAt = SystemClock.elapsedRealtime()
+        return try {
+            chain.proceed(request).also { response ->
+                VkAuthRequestDiagnostics.recordResponse(
+                    response.code,
+                    SystemClock.elapsedRealtime() - startedAt
+                )
+            }
+        } catch (error: IOException) {
+            VkAuthRequestDiagnostics.recordFailure(
+                error::class.simpleName ?: "IOException",
+                SystemClock.elapsedRealtime() - startedAt
+            )
+            throw error
+        }
+    }
+}
+"""
+interceptor_path.write_text(interceptor_source, encoding="utf-8")
