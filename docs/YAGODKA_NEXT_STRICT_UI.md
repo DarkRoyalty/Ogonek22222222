@@ -113,7 +113,7 @@ CI-проверка подтверждает наличие ключевых м�
 - **Анимации списка** — для строк сообщений включены короткие fade-in/fade-out переходы поверх существующего animateItem; новый проход не меняет порядок сообщений и пагинацию.
 - **Меню действий** — используется существующий диалог `MessageDialog.MessageOptions`, вызываемый нажатием на сообщение; доступность отдельных пунктов по-прежнему определяется логикой ViewModel и VK.
 - **Вложения** — текущий обработчик `onAttachmentButtonClicked` в upstream ViewModel пустой. Поэтому панель выбора/загрузки не объявляется готовой и требует отдельной реализации Android picker → VK upload → messages.send.
-- **Реакции** — добавлен отдельный подтверждённый VK API-контракт и его вызовы через `MessagesRepository` / `MessagesUseCase`. Загрузка состояния в строки сообщений, отображение счётчиков, выбор реакции и синхронизация UI ещё не подключены.
+- **Реакции** — каталог `messages.getReactionsAssets` и счётчики `messages.getMessagesReactions` подключены к UI-модели. Под сообщениями предусмотрены чипы счётчиков, выделение собственной реакции, меню доступных VK reaction IDs, отправка/снятие реакции и повторная загрузка состояния после ответа API. Это реализация на уровне исходного кода; фактическое поведение ещё требует сборки и проверки на VK-аккаунте.
 
 
 
@@ -121,10 +121,10 @@ CI-проверка подтверждает наличие ключевых м�
 
 - The upstream patch adds typed service contracts for VK `messages.getMessagesReactions`, `messages.sendReaction`, `messages.deleteReaction`, and `messages.getReactedPeers`.
 - Reaction counters carry reaction ID, count, and user IDs; reacted-peer results carry user ID and reaction ID. VK remains the source of truth.
-- The API contract is wired through `MessagesRepository` and `MessagesUseCase`, including fetch counters, send, delete, and reacted-peer lookup. Loading state into message rows, rendering reaction chips, the reaction picker, and post-operation UI synchronization remain to be implemented.
+- The API contract is wired through `MessagesRepository` and `MessagesUseCase`, including fetch counters, send, delete, and reacted-peer lookup. The UI patch now maps per-message counters, derives the current user's selected state from VK user IDs, renders reaction chips and a picker from VK's enabled reaction catalog, and refreshes counters after a successful send/remove operation.
 - The Android attachment picker, pending-file queue/previews, progress/error state, photo/document upload orchestration, and `messages.send` attachment integration remain to be implemented.
 - Existing upload foundations are `PhotosRepository` (`photos.getMessagesUploadServer` → upload → `photos.saveMessagesPhoto`) and `FilesRepository` (`docs.getMessagesUploadServer` → upload → `docs.save`). Video needs its dedicated VK video upload flow and is not treated as a generic document.
 - VK reaction assets are now retrieved through `messages.getReactionsAssets`, including base/override assets and the account-enabled `reaction_ids`; the contract is wired through service, repository and domain layers. This is the source for the future picker and reaction rendering, not a hardcoded emoji map.
-- Reaction chip rendering, picker interactions and post-action counter refresh remain UI work. System file picking, pending attachment queue, photo/document upload + `messages.send`, and the dedicated video upload/send flow are still pending.
+- Reaction chip rendering, picker interactions and post-action counter refresh are now represented in the source patch; they remain unverified until the user authorizes a build and VK account test. System file picking, pending attachment queue, photo/document upload + `messages.send`, and the dedicated video upload/send flow are still pending.
 - No mock reactions or fake upload-success states are introduced.
 
