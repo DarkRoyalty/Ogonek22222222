@@ -2186,3 +2186,403 @@ replace_once(
     "            }\n        }\n        }\n    }\n    }\n}\n",
     "            }\n        }\n        }\n    }\n    }\n}\n"
 )
+
+
+# --- YAGODKA NEXT / Module 03: Home 2.0 + Messages 2.0 ---
+# Keep all changes in this generator so the pinned upstream checkout is reproducible.
+
+# Replace the first Home screen with a richer, account-aware start dashboard.
+home_source.write_text('''package dev.meloda.yagodka.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val YagodkaAccent = Color(0xFFFF789B)
+private val YagodkaMuted = Color(0xFFB9AABD)
+private val YagodkaPanel = Color(0xFF241B29)
+
+@Composable
+fun YagodkaHomeScreen(
+    accountName: String?,
+    onOpenFriends: () -> Unit,
+    onOpenMessages: () -> Unit,
+    onOpenProfile: () -> Unit
+) {
+    val displayName = accountName
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?: "Гость"
+    val isConnected = displayName != "Гость"
+    val firstName = displayName.substringBefore(" ")
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "YAGODKA NEXT",
+                    color = YagodkaAccent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.2.sp
+                )
+                Text(
+                    text = if (isConnected) "С возвращением, $firstName" else "Твоя новая Ягодка",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Общение, контент и настройки — в одном пространстве.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = YagodkaMuted
+                )
+            }
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = YagodkaPanel,
+                shape = RoundedCornerShape(26.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "ТВОЁ ПРОСТРАНСТВО",
+                        color = YagodkaAccent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+                    Text(
+                        text = "Всё важное —\\nна расстоянии касания",
+                        color = Color(0xFFFFF1F5),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 31.sp
+                    )
+                    Text(
+                        text = "Быстро переходи к диалогам, друзьям и своей странице. Главная использует данные аккаунта и не показывает выдуманную активность.",
+                        color = Color(0xFFD0C0D1),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = onOpenMessages) { Text("Сообщения") }
+                        OutlinedButton(onClick = onOpenFriends) { Text("Друзья") }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(17.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "ТВОЙ АККАУНТ",
+                        color = YagodkaAccent,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.4.sp
+                    )
+                    Text(
+                        text = displayName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (isConnected) "Аккаунт VK подключён" else "Гостевой режим · подключи VK, чтобы работать со своими данными",
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(onClick = onOpenProfile) {
+                        Text("Открыть профиль")
+                    }
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "БЫСТРЫЙ ДОСТУП",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeActionCard(
+                    modifier = Modifier.weight(1f),
+                    marker = "01",
+                    title = "Диалоги",
+                    description = "Личные сообщения и беседы",
+                    onClick = onOpenMessages
+                )
+                HomeActionCard(
+                    modifier = Modifier.weight(1f),
+                    marker = "02",
+                    title = "Друзья",
+                    description = "Контакты и список друзей",
+                    onClick = onOpenFriends
+                )
+            }
+        }
+
+        item {
+            HomeActionCard(
+                modifier = Modifier.fillMaxWidth(),
+                marker = "03",
+                title = "Моя страница",
+                description = "Профиль, информация и настройки аккаунта",
+                onClick = onOpenProfile
+            )
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text(
+                        text = "YAGODKA NEXT",
+                        color = YagodkaAccent,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        text = "Главная будет расширяться виджетами, быстрыми действиями и персональными настройками. Каждый блок подключается к существующим экранам и реальным данным.",
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeActionCard(
+    modifier: Modifier,
+    marker: String,
+    title: String,
+    description: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier,
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text(
+                text = marker,
+                color = YagodkaAccent,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = YagodkaMuted
+            )
+        }
+    }
+}
+''', encoding="utf-8")
+
+# Messages: live search across loaded conversations plus server-backed filters.
+convos_screen_path = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
+
+replace_once(
+    convos_screen_path,
+    "import androidx.compose.foundation.layout.Column\n",
+    "import androidx.compose.foundation.horizontalScroll\n"
+    "import androidx.compose.foundation.layout.Arrangement\n"
+    "import androidx.compose.foundation.layout.Column\n"
+)
+replace_once(
+    convos_screen_path,
+    "import androidx.compose.foundation.layout.padding\n",
+    "import androidx.compose.foundation.layout.padding\n"
+    "import androidx.compose.foundation.rememberScrollState\n"
+)
+replace_once(
+    convos_screen_path,
+    "import androidx.compose.material3.HorizontalDivider\n",
+    "import androidx.compose.material3.FilterChip\n"
+    "import androidx.compose.material3.HorizontalDivider\n"
+    "import androidx.compose.material3.OutlinedTextField\n"
+)
+replace_once(
+    convos_screen_path,
+    "import androidx.compose.ui.unit.dp\n",
+    "import androidx.compose.ui.unit.dp\n"
+    "import androidx.compose.foundation.shape.RoundedCornerShape\n"
+)
+replace_once(
+    convos_screen_path,
+    "    val networkState = LocalNetworkState.current\n\n    Scaffold(",
+    """    val networkState = LocalNetworkState.current
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf("all") }
+    val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter) {
+        buildImmutableList {
+            screenState.convos.values
+                .filter { convo ->
+                    val matchesSearch = searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true)
+                    val matchesFilter = when (selectedFilter) {
+                        "unread" -> convo.isUnread
+                        "pinned" -> convo.isPinned
+                        "people" -> convo.peerType.isUser()
+                        "groups" -> convo.peerType.isGroup()
+                        "chats" -> convo.peerType.isChat()
+                        else -> true
+                    }
+                    matchesSearch && matchesFilter
+                }
+                .forEach { add(it) }
+        }
+    }
+
+    Scaffold("""
+)
+replace_once(
+    convos_screen_path,
+    """                AnimatedVisibility(!showHorizontalProgressBar) {
+                    HorizontalDivider()
+                }
+""",
+    """                AnimatedVisibility(!showHorizontalProgressBar) {
+                    HorizontalDivider()
+                }
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    singleLine = true,
+                    placeholder = {
+                        Text(
+                            text = "Поиск по диалогам и сообщениям",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    shape = RoundedCornerShape(18.dp)
+                )
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        "all" to "Все",
+                        "unread" to "Непрочитанные",
+                        "pinned" to "Закреплённые",
+                        "people" to "Люди",
+                        "groups" to "Сообщества",
+                        "chats" to "Беседы"
+                    ).forEach { (key, label) ->
+                        FilterChip(
+                            selected = selectedFilter == key,
+                            onClick = { selectedFilter = key },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+"""
+)
+replace_once(
+    convos_screen_path,
+    "                        convos = screenState.convos,\n",
+    "                        convos = filteredConvos,\n"
+)
+replace_once(
+    convos_screen_path,
+    """                    if (screenState.convos.isEmpty()) {
+                        NoItemsView(
+                            buttonText = stringResource(R.string.action_refresh),
+                            onButtonClick = { handleIntent(ConvoIntent.Refresh) }
+                        )
+                    }
+""",
+    """                    if (filteredConvos.isEmpty()) {
+                        NoItemsView(
+                            buttonText = if (searchQuery.isBlank() && selectedFilter == "all") {
+                                stringResource(R.string.action_refresh)
+                            } else {
+                                "Сбросить фильтры"
+                            },
+                            onButtonClick = {
+                                if (searchQuery.isNotBlank() || selectedFilter != "all") {
+                                    searchQuery = ""
+                                    selectedFilter = "all"
+                                } else {
+                                    handleIntent(ConvoIntent.Refresh)
+                                }
+                            }
+                        )
+                    }
+"""
+)
+
