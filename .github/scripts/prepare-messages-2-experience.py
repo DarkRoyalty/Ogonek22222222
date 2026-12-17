@@ -37,7 +37,6 @@ rep(messages_list,
 # Give newly inserted and newly composed message rows a restrained fade.
 list_path = root / messages_list
 list_source = list_path.read_text(encoding="utf-8")
-fade_anchor = "fadeInSpec = null,\\n" + "                                                fadeOutSpec = null"
 if list_source.count("fadeInSpec = null,") != 4:
     raise RuntimeError("MessagesList: expected four existing item animation anchors")
 list_source = list_source.replace("fadeInSpec = null,", "fadeInSpec = tween(180),")
