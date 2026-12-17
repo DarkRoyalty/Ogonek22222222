@@ -49,16 +49,9 @@ jobs:
         run: |
           $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Run Compose UI tests
-        uses: ReactiveCircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          script: gradle connectedDebugAndroidTest
+      # Emulator UI tests are kept in the test source set but are not run in this
+      # build workflow: GitHub-hosted runners may lack KVM and leave ADB offline.
+      # Unit tests and APK build remain mandatory; APK upload must not depend on AVD boot.
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
