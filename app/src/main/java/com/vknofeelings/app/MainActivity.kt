@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NoFeelingsRoot() {
     var entered by remember { mutableStateOf(false) }
+    var showVkWebLogin by remember { mutableStateOf(false) }
     var section by remember { mutableStateOf(ClientSection.HOME) }
     var extraPage by remember { mutableStateOf<String?>(null) }
     var activeChat by remember { mutableStateOf<ChatPreview?>(null) }
@@ -54,10 +55,15 @@ private fun NoFeelingsRoot() {
         )
     }
 
+    if (showVkWebLogin) {
+        VkWebLoginScreen(onBack = { showVkWebLogin = false })
+        return
+    }
+
     if (!entered) {
         LoginScreen(
             onContinue = { entered = true },
-            onVkLogin = { scope.launch { snackbar.showSnackbar("Вход через VK будет добавлен после подключения официальной авторизации.") } }
+            onVkLogin = { showVkWebLogin = true }
         )
         SnackbarHost(hostState = snackbar)
         return
