@@ -64,6 +64,70 @@ class YagodkaMusicQueueStore(context: Context) {
 }
 ''', encoding="utf-8")
 
+data = root / "app/src/main/kotlin/dev/meloda/fast/yagodka/data/YagodkaLocalData.kt"
+data_source = data.read_text(encoding="utf-8")
+if "import dev.meloda.fast.yagodka.media.YagodkaMusicTrack" not in data_source:
+    data_source = data_source.replace("package dev.meloda.fast.yagodka.data\n", "package dev.meloda.fast.yagodka.data\n\nimport dev.meloda.fast.yagodka.media.YagodkaMusicTrack\n", 1)
+data.write_text(data_source, encoding="utf-8")
+patch("app/src/main/kotlin/dev/meloda/fast/yagodka/data/YagodkaLocalData.kt",
+'''    val favorites: List<FavoriteLink> = emptyList()
+''',
+'''    val favorites: List<FavoriteLink> = emptyList(),
+    val musicQueue: List<YagodkaMusicTrack> = emptyList()
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/yagodka/data/YagodkaLocalData.kt",
+'''        favorites: List<FavoriteLink> = emptyList()
+''',
+'''        favorites: List<FavoriteLink> = emptyList(),
+        musicQueue: List<YagodkaMusicTrack> = emptyList()
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/yagodka/data/YagodkaLocalData.kt",
+'''        favorites = favorites.distinctBy { it.url }
+''',
+'''        favorites = favorites.distinctBy { it.url },
+        musicQueue = musicQueue.distinctBy { it.url }
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/yagodka/data/YagodkaLocalData.kt",
+'''                decoded.favorites.any { favorite ->
+                    favorite.title.isBlank() || !isSafeWebUrl(favorite.url)
+                } ->
+                    BackupValidation.Invalid("Backup contains an invalid favorite link")
+''',
+'''                decoded.favorites.any { favorite ->
+                    favorite.title.isBlank() || !isSafeWebUrl(favorite.url)
+                } ->
+                    BackupValidation.Invalid("Backup contains an invalid favorite link")
+                decoded.musicQueue.any { track ->
+                    track.title.isBlank() || !isSafeWebUrl(track.url)
+                } ->
+                    BackupValidation.Invalid("Backup contains an invalid music queue item")
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
+''',
+'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
+import dev.meloda.fast.yagodka.media.YagodkaMusicQueueStore
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+'''    val favoritesStore = remember { YagodkaFavoritesStore(context) }
+''',
+'''    val favoritesStore = remember { YagodkaFavoritesStore(context) }
+    val musicQueueStore = remember { YagodkaMusicQueueStore(context) }
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+'''                conversations = conversationStore.getAll()
+''',
+'''                conversations = conversationStore.getAll(),
+                musicQueue = musicQueueStore.getAll()
+''')
+patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+'''                        favoritesStore.replaceAll(backup.favorites)
+                        favorites = favoritesStore.getAll()
+''',
+'''                        favoritesStore.replaceAll(backup.favorites)
+                        musicQueueStore.replaceAll(backup.musicQueue)
+                        favorites = favoritesStore.getAll()
+''')
 screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 patch(screen, '''import android.content.Intent
 ''', '''import android.content.Intent
