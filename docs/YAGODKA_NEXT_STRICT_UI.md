@@ -115,3 +115,13 @@ CI-проверка подтверждает наличие ключевых м�
 - **Вложения** — текущий обработчик `onAttachmentButtonClicked` в upstream ViewModel пустой. Поэтому панель выбора/загрузки не объявляется готовой и требует отдельной реализации Android picker → VK upload → messages.send.
 - **Реакции** — в закреплённой модели `VkMessage` и найденном API-слое нет готового поля/операции реакций. Визуальные фиктивные реакции не добавляются; интеграция требует отдельного подтверждённого VK API-контракта и модели состояния.
 
+
+
+### Messages 2.0 — VK reactions and attachment upload foundation
+
+- The upstream patch adds typed service contracts for VK `messages.getMessagesReactions`, `messages.sendReaction`, `messages.deleteReaction`, and `messages.getReactedPeers`.
+- Reaction counters carry reaction ID, count, and user IDs; reacted-peer results carry user ID and reaction ID. VK remains the source of truth.
+- This is the API contract layer only. Repository/use-case wiring, loading reaction state into message rows, picker UI, upload orchestration, pending attachment previews, and send-with-attachments integration are not yet complete.
+- Existing upload foundations are `PhotosRepository` (`photos.getMessagesUploadServer` → upload → `photos.saveMessagesPhoto`) and `FilesRepository` (`docs.getMessagesUploadServer` → upload → `docs.save`). Video needs its dedicated VK video upload flow and is not treated as a generic document.
+- No mock reactions or fake upload-success states are introduced.
+
