@@ -3438,8 +3438,7 @@ for import_line in profile_imports:
             "import androidx.compose.foundation.layout.fillMaxSize\n" + import_line,
             1
         )
-profile_name_anchor = """                Text(
-                    text = screenState.fullName.orEmpty(),
+profile_name_anchor = """                    text = screenState.fullName.orEmpty(),
                     style = MaterialTheme.typography.headlineLarge
                 )"""
 profile_name_replacement = profile_name_anchor + """
