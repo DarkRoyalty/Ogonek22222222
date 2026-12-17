@@ -78,6 +78,7 @@ if "MessageDateSeparator" not in messages_list or "Instant.ofEpochSecond" not in
 reaction_patch = read(".github/scripts/prepare-messages-2-reactions-api.py")
 reaction_data_patch = read(".github/scripts/prepare-messages-2-reactions-data.py")
 reaction_assets_patch = read(".github/scripts/prepare-messages-2-reactions-assets.py")
+reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
 for anchor in ["getMessagesReactions", "sendReaction", "deleteReaction", "getReactedPeers", "mapToState"]:
     if anchor not in reaction_data_patch:
         missing.append(f"Messages 2.0 reaction repository/domain wiring missing: {anchor}")
@@ -88,6 +89,10 @@ for endpoint in ["messages.getMessagesReactions", "messages.sendReaction", "mess
 for anchor in ["messages.getReactionsAssets", "reaction_ids", "small_animation", "getReactionsAssets"]:
     if anchor not in reaction_assets_patch:
         missing.append(f"Messages 2.0 VK reaction asset catalog wiring missing: {anchor}")
+
+for anchor in ["onReactionSelected", "getMessagesReactions", "selectedByMe", "DropdownMenu", "refreshMessageReactions", "availableReactions", "sendReaction", "deleteReaction"]:
+    if anchor not in reaction_ui_patch:
+        missing.append(f"Messages 2.0 reaction UI/synchronization missing: {anchor}")
 
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
