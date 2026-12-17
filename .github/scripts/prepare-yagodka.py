@@ -3811,44 +3811,10 @@ home_text = home_text.replace(
     1
 )
 
-feed_end_anchor = """        items(feedItems, key = { it.key }) { post ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(17.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text(
-                        text = post.author,
-                        color = YagodkaAccent,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text(
-                        text = post.text.ifBlank { "Публикация с вложениями" },
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = "♡ " + post.likes + "     Комментарии " + post.comments + "     Репосты " + post.reposts,
-                        color = YagodkaMuted,
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-            }
-        }
-
-        item {
+feed_end_anchor = """        item {
             Text(
                 text = "МОИ СООБЩЕСТВА","""
-feed_end_replacement = feed_end_anchor.replace(
-    '\n\n        item {\n            Text(\n                text = "МОИ СООБЩЕСТВА",',
-    '''
-        if (canLoadMore || loadingMore) {
+feed_end_replacement = """        if (canLoadMore || loadingMore) {
             item {
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
@@ -3866,10 +3832,9 @@ feed_end_replacement = feed_end_anchor.replace(
 
         item {
             Text(
-                text = "МОИ СООБЩЕСТВА",'''
-)
+                text = "МОИ СООБЩЕСТВА","""
 if home_text.count(feed_end_anchor) != 1:
-    raise RuntimeError("Could not locate feed list end for pagination control")
+    raise RuntimeError("Could not locate community heading for pagination control")
 home_text = home_text.replace(feed_end_anchor, feed_end_replacement, 1)
 
 home_source_path.write_text(home_text, encoding="utf-8")
