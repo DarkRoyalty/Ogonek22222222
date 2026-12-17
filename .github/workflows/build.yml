@@ -39,6 +39,16 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Verify Voice Studio Opus compile dependency
+        working-directory: vendor/fast-messenger
+        run: |
+          echo "=== Voice Studio Gradle file ==="
+          cat feature/voice-studio/build.gradle.kts
+          echo "=== Voice Studio compile classpath ==="
+          ./gradlew --no-daemon :feature:voice-studio:dependencies --configuration debugCompileClasspath
+          echo "=== Resolved Concentus artifacts ==="
+          find "$HOME/.gradle/caches/modules-2/files-2.1/io.github.jaredmdobson/concentus" -type f -name '*.jar' -print -exec jar tf {} \; | grep -E 'concentus|OpusEncoder' || true
+
       - name: Run unit tests
         working-directory: vendor/fast-messenger
         run: ./gradlew --no-daemon :app:testDebugUnitTest
