@@ -58,6 +58,9 @@ jobs:
       - name: Install Yagodka original photo editor
         run: python3 .github/scripts/prepare-yagodka-editor.py vendor/fast-messenger
 
+      - name: Install Yagodka biometric privacy gate
+        run: python3 .github/scripts/prepare-yagodka-privacy.py vendor/fast-messenger
+
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
