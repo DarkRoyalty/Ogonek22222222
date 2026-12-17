@@ -11,7 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import com.vknofeelings.app.data.AppPreferences
+import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.ClientSection
 import com.vknofeelings.app.data.DemoNoFeelingsRepository
 import com.vknofeelings.app.ui.*
@@ -31,6 +34,9 @@ private fun NoFeelingsRoot() {
     var entered by remember { mutableStateOf(false) }
     var section by remember { mutableStateOf(ClientSection.HOME) }
     var extraPage by remember { mutableStateOf<String?>(null) }
+    var activeChat by remember { mutableStateOf<ChatPreview?>(null) }
+    val context = LocalContext.current
+    val preferences = remember(context) { AppPreferences(context) }
     val repository = remember { DemoNoFeelingsRepository() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -61,34 +67,29 @@ private fun NoFeelingsRoot() {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        extraPage ?: section.title,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    if (extraPage != null) {
-                        IconButton(onClick = { extraPage = null }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+            if (activeChat == null) {
+                TopAppBar(
+                    title = { Text(extraPage ?: section.title, style = MaterialTheme.typography.titleLarge) },
+                    navigationIcon = {
+                        if (extraPage != null) {
+                            IconButton(onClick = { extraPage = null }) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                            }
                         }
-                    }
-                },
-                actions = {
-                    if (extraPage == null && section != ClientSection.SETTINGS) {
-                        IconButton(onClick = { section = ClientSection.SETTINGS }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                    },
+                    actions = {
+                        if (extraPage == null && section != ClientSection.SETTINGS) {
+                            IconButton(onClick = { section = ClientSection.SETTINGS }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                            }
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                 )
-            )
+            }
         },
         bottomBar = {
-            if (extraPage == null) {
+            if (extraPage == null && activeChat == null) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     navItems.forEach { item ->
                         NavigationBarItem(
@@ -104,24 +105,23 @@ private fun NoFeelingsRoot() {
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            if (extraPage != null) {
-                PlaceholderScreen(extraPage!!)
-            } else {
-                when (section) {
+            when {
+                activeChat != null -> LocalChatScreen(activeChat!!) { activeChat = null }
+                extraPage != null -> MediaHubScreen(extraPage!!) { extraPage = it }
+                else -> when (section) {
                     ClientSection.HOME -> HomeScreen { target ->
-                        val destination = when (target) {
-                            "Лента" -> ClientSection.FEED
-                            "Сообщения" -> ClientSection.MESSAGES
-                            "Профиль" -> ClientSection.PROFILE
-                            else -> null
+                        when (target) {
+                            "Лента" -> section = ClientSection.FEED
+                            "Сообщения" -> section = ClientSection.MESSAGES
+                            "Профиль" -> section = ClientSection.PROFILE
+                            else -> extraPage = target
                         }
-                        if (destination != null) section = destination else extraPage = target
                     }
-                    ClientSection.FEED -> FeedScreen(repository.getFeed())
-                    ClientSection.MESSAGES -> MessagesScreen(repository.getChats())
-                    ClientSection.SERVICES -> ServicesScreen { extraPage = it }
+                    ClientSection.FEED -> InteractiveFeedScreen(repository.getFeed())
+                    ClientSection.MESSAGES -> InteractiveMessagesScreen(repository.getChats()) { activeChat = it }
+                    ClientSection.SERVICES -> MediaHubScreen("Сервисы") { extraPage = it }
                     ClientSection.PROFILE -> ProfileScreen()
-                    ClientSection.SETTINGS -> SettingsScreen()
+                    ClientSection.SETTINGS -> PreferencesScreen(preferences)
                 }
             }
         }
