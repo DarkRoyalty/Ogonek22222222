@@ -2479,7 +2479,7 @@ replace_once(
 )
 replace_once(
     convos_screen_path,
-    "    val networkState = LocalNetworkState.current\\n    Scaffold(",
+    "    val networkState = LocalNetworkState.current\n    Scaffold(",
     """    val networkState = LocalNetworkState.current
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("all") }
