@@ -91,6 +91,9 @@ jobs:
       - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
 
+      - name: Apply Messages 2.0 presence header and date separators
+        run: python3 .github/scripts/prepare-messages-2-experience.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
