@@ -1204,3 +1204,21 @@ replace_once(
     '            }\n'
     '            SettingsKeys.KEY_USE_CONTACT_NAMES -> {\n'
 )
+
+
+# --- VK conversation IDs are 64-bit values, not Kotlin Ints ---
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkConvoData.kt",
+    '@Json(name = "admin_ids") val adminIds: List<Int> = emptyList(),',
+    '@Json(name = "admin_ids") val adminIds: List<Long> = emptyList(),'
+)
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkConvoData.kt",
+    '@Json(name = "active_ids") val activeIds: List<Int> = emptyList(),',
+    '@Json(name = "active_ids") val activeIds: List<Long> = emptyList(),'
+)
+replace_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkConvoData.kt",
+    '@Json(name = "list") val list: List<Int>,',
+    '@Json(name = "list") val list: List<Long>,'
+)
