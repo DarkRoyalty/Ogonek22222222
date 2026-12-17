@@ -4051,3 +4051,230 @@ main_screen_path.write_text(
     encoding="utf-8"
 )
 print("Yagodka NEXT actionable search, communities, notifications and story opening applied.")
+
+
+# --- YAGODKA NEXT / Module 12: live VK media shelf ---
+# Load the signed-in user's own photo and video library; surface permission errors
+# without replacing unavailable content with demo items.
+service_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt"
+service_text = service_path.read_text(encoding="utf-8")
+service_anchor = """    @FormUrlEncoded
+    @POST("stories.get")"""
+service_replacement = """    @FormUrlEncoded
+    @POST("photos.getAll")
+    suspend fun getMyPhotos(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("video.get")
+    suspend fun getMyVideos(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("stories.get")"""
+if service_text.count(service_anchor) != 1:
+    raise RuntimeError("Could not locate NewsfeedService media method insertion point")
+service_path.write_text(service_text.replace(service_anchor, service_replacement, 1), encoding="utf-8")
+
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+
+home_signature_anchor = """    newsfeedService: NewsfeedService,
+    accountName: String?,"""
+home_signature_replacement = """    newsfeedService: NewsfeedService,
+    accountName: String?,
+    accountId: Long?,"""
+if home_text.count(home_signature_anchor) != 1:
+    raise RuntimeError("Could not locate Home account arguments for media")
+home_text = home_text.replace(home_signature_anchor, home_signature_replacement, 1)
+
+media_state_anchor = """    var storyItems by remember { mutableStateOf<List<HomeStory>>(emptyList()) }
+    var storiesError by remember { mutableStateOf<String?>(null) }"""
+media_state_replacement = """    var storyItems by remember { mutableStateOf<List<HomeStory>>(emptyList()) }
+    var storiesError by remember { mutableStateOf<String?>(null) }
+    var mediaItems by remember { mutableStateOf<List<HomeMediaItem>>(emptyList()) }
+    var mediaLoading by remember { mutableStateOf(false) }
+    var mediaError by remember { mutableStateOf<String?>(null) }"""
+if home_text.count(media_state_anchor) != 1:
+    raise RuntimeError("Could not locate Home stories state for media")
+home_text = home_text.replace(media_state_anchor, media_state_replacement, 1)
+
+pagination_effect_anchor = """    LaunchedEffect(newsfeedService, paginationKey) {"""
+media_effect = """    LaunchedEffect(newsfeedService, accountId) {
+        val ownerId = accountId
+        if (ownerId != null) {
+            mediaLoading = true
+            mediaError = null
+            val photosAttempt = runCatching {
+                val response = newsfeedService.getMyPhotos(
+                    mapOf(
+                        "owner_id" to ownerId.toString(),
+                        "count" to "12",
+                        "extended" to "1"
+                    )
+                ).successOrElse { failure ->
+                    throw IllegalStateException(failure.toString())
+                }.requireResponse()
+                parseHomeMedia(response, "photo")
+            }
+            val videosAttempt = runCatching {
+                val response = newsfeedService.getMyVideos(
+                    mapOf(
+                        "owner_id" to ownerId.toString(),
+                        "count" to "8"
+                    )
+                ).successOrElse { failure ->
+                    throw IllegalStateException(failure.toString())
+                }.requireResponse()
+                parseHomeMedia(response, "video")
+            }
+            mediaItems = (photosAttempt.getOrDefault(emptyList()) + videosAttempt.getOrDefault(emptyList()))
+                .distinctBy { it.key }
+            mediaError = photosAttempt.exceptionOrNull()?.message
+                ?: videosAttempt.exceptionOrNull()?.message
+            mediaLoading = false
+        }
+    }
+
+"""
+if home_text.count(pagination_effect_anchor) != 1:
+    raise RuntimeError("Could not locate pagination effect for media loader")
+home_text = home_text.replace(pagination_effect_anchor, media_effect + pagination_effect_anchor, 1)
+
+media_ui_anchor = """        item {
+            Text(
+                text = "ПОИСК VK","""
+media_ui = """        item {
+            Text(
+                text = "МЕДИА VK",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+            when {
+                mediaLoading -> CircularProgressIndicator()
+                mediaItems.isEmpty() && mediaError != null -> Text(
+                    text = "Медиатека недоступна: " + mediaError.orEmpty(),
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                mediaItems.isEmpty() -> Text(
+                    text = "В медиатеке пока нет доступных фотографий и видео.",
+                    color = YagodkaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(mediaItems, key = { it.key }) { media ->
+                        Card(
+                            modifier = Modifier.width(190.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                if (!media.previewUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = media.previewUrl,
+                                        contentDescription = media.title,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(112.dp),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = media.kind,
+                                        color = YagodkaAccent,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    Text(
+                                        text = media.title,
+                                        maxLines = 2,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "ПОИСК VK","""
+if home_text.count(media_ui_anchor) != 1:
+    raise RuntimeError("Could not locate VK search heading for media shelf")
+home_text = home_text.replace(media_ui_anchor, media_ui, 1)
+
+media_helpers = """
+
+private data class HomeMediaItem(
+    val key: String,
+    val title: String,
+    val kind: String,
+    val previewUrl: String?
+)
+
+private fun parseHomeMedia(
+    payload: Map<String, Any?>,
+    type: String
+): List<HomeMediaItem> {
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { item ->
+            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            if (type == "photo") {
+                val sizes = (item["sizes"] as? List<*>)
+                    .orEmpty()
+                    .mapNotNull { it as? Map<*, *> }
+                val url = sizes.lastOrNull()?.get("url") as? String
+                HomeMediaItem(
+                    key = "photo_" + id,
+                    title = "Фотография",
+                    kind = "ФОТО",
+                    previewUrl = url
+                )
+            } else {
+                val title = item["title"] as? String ?: "Видео VK"
+                val preview = (item["photo_800"] as? String)
+                    ?: (item["photo_640"] as? String)
+                    ?: (item["photo_320"] as? String)
+                HomeMediaItem(
+                    key = "video_" + id,
+                    title = title,
+                    kind = "ВИДЕО",
+                    previewUrl = preview
+                )
+            }
+        }
+        .take(20)
+}
+"""
+if "private data class HomeMediaItem(" not in home_text:
+    home_text += media_helpers
+
+home_source_path.write_text(home_text, encoding="utf-8")
+
+main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_screen = main_screen_path.read_text(encoding="utf-8")
+account_name_anchor = """                                accountName = LocalUser.current?.fullName,"""
+account_name_replacement = """                                accountName = LocalUser.current?.fullName,
+                                accountId = LocalUser.current?.id,"""
+if main_screen.count(account_name_anchor) != 1:
+    raise RuntimeError("Could not locate Home account binding in MainScreen")
+main_screen_path.write_text(
+    main_screen.replace(account_name_anchor, account_name_replacement, 1),
+    encoding="utf-8"
+)
+print("Yagodka NEXT live VK photo and video media shelf applied.")
