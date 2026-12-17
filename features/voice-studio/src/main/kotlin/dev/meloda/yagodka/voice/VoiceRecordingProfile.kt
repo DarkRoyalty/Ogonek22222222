@@ -1,14 +1,20 @@
 package dev.meloda.yagodka.voice
 
 /**
- * Voice-note capture presets. No equalizer or artificial ambience is applied.
+ * Capture presets for VK voice notes. No equalizer or artificial ambience is applied.
+ * Speech processing is delegated to the Android audio source and varies by device.
  */
 enum class VoiceRecordingProfile(
+    val id: Int,
     val sampleRateHz: Int,
-    val bitRateBps: Int,
-    val noiseSuppression: Boolean
+    val usesSpeechAudioSource: Boolean
 ) {
-    ORIGINAL(48_000, 64_000, false),
-    CLEAN(48_000, 64_000, true),
-    STUDIO(48_000, 96_000, true)
+    ORIGINAL(0, 48_000, false),
+    CLEAN(1, 48_000, true),
+    STUDIO(2, 48_000, true);
+
+    companion object {
+        fun fromId(id: Int): VoiceRecordingProfile =
+            entries.firstOrNull { it.id == id } ?: CLEAN
+    }
 }

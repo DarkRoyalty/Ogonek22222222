@@ -1129,3 +1129,78 @@ replace_once(
     '    <uses-permission android:name="android.permission.INTERNET" />\n'
     '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
 )
+
+
+# --- Voice Studio: persistent capture profile and quality controls ---
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
+    '    const val KEY_GENERAL = "general"\n',
+    '    const val KEY_VOICE_STUDIO = "voice_studio"\n'
+    '    const val KEY_VOICE_PROFILE = "voice_profile"\n'
+    '    const val DEFAULT_VOICE_PROFILE = 1\n'
+    '    const val KEY_VOICE_BITRATE = "voice_bitrate_kbps"\n'
+    '    const val DEFAULT_VOICE_BITRATE = 96\n'
+    '    const val KEY_GENERAL = "general"\n'
+)
+
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
+    '    object General {\n',
+    '    object Voice {\n'
+    '        var profileId: Int\n'
+    '            get() = get(SettingsKeys.KEY_VOICE_PROFILE, SettingsKeys.DEFAULT_VOICE_PROFILE)\n'
+    '            set(value) = put(SettingsKeys.KEY_VOICE_PROFILE, value.coerceIn(0, 2))\n'
+    '        var bitrateKbps: Int\n'
+    '            get() = get(SettingsKeys.KEY_VOICE_BITRATE, SettingsKeys.DEFAULT_VOICE_BITRATE)\n'
+    '            set(value) = put(SettingsKeys.KEY_VOICE_BITRATE, value.coerceIn(48, 128))\n'
+    '    }\n\n'
+    '    object General {\n'
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '        val generalTitle = SettingsItem.Title(\n',
+    '        val voiceStudioTitle = SettingsItem.Title(\n'
+    '            key = SettingsKeys.KEY_VOICE_STUDIO,\n'
+    '            title = UiText.Simple("Voice Studio • Голосовые")\n'
+    '        )\n'
+    '        val voiceProfiles = SettingsItem.ListItem(\n'
+    '            key = SettingsKeys.KEY_VOICE_PROFILE,\n'
+    '            title = UiText.Simple("Профиль записи"),\n'
+    '            text = UiText.Simple("Original — исходный звук; Clean — обработка речи средствами устройства; Studio — профиль с повышенным качеством кодирования."),\n'
+    '            valueClass = Int::class,\n'
+    '            defaultValue = SettingsKeys.DEFAULT_VOICE_PROFILE,\n'
+    '            titles = listOf(UiText.Simple("Original"), UiText.Simple("Clean"), UiText.Simple("Studio")),\n'
+    '            values = listOf(0, 1, 2)\n'
+    '        )\n'
+    '        val voiceBitrate = SettingsItem.ListItem(\n'
+    '            key = SettingsKeys.KEY_VOICE_BITRATE,\n'
+    '            title = UiText.Simple("Качество Opus"),\n'
+    '            text = UiText.Simple("Выше битрейт — больше размер файла. Частота дискретизации остаётся 48 кГц."),\n'
+    '            valueClass = Int::class,\n'
+    '            defaultValue = SettingsKeys.DEFAULT_VOICE_BITRATE,\n'
+    '            titles = listOf(UiText.Simple("48 кбит/с"), UiText.Simple("64 кбит/с"), UiText.Simple("96 кбит/с"), UiText.Simple("128 кбит/с")),\n'
+    '            values = listOf(48, 64, 96, 128)\n'
+    '        )\n'
+    '        val voiceStudioList = listOf(voiceStudioTitle, voiceProfiles, voiceBitrate)\n\n'
+    '        val generalTitle = SettingsItem.Title(\n'
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '            generalList,\n            appearanceList,\n',
+    '            voiceStudioList,\n            generalList,\n            appearanceList,\n'
+)
+
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '        when (key) {\n            SettingsKeys.KEY_USE_CONTACT_NAMES -> {\n',
+    '        when (key) {\n'
+    '            SettingsKeys.KEY_VOICE_PROFILE -> {\n'
+    '                AppSettings.Voice.profileId = newValue as? Int ?: SettingsKeys.DEFAULT_VOICE_PROFILE\n'
+    '            }\n'
+    '            SettingsKeys.KEY_VOICE_BITRATE -> {\n'
+    '                AppSettings.Voice.bitrateKbps = newValue as? Int ?: SettingsKeys.DEFAULT_VOICE_BITRATE\n'
+    '            }\n'
+    '            SettingsKeys.KEY_USE_CONTACT_NAMES -> {\n'
+)
