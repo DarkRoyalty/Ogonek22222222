@@ -2516,3 +2516,107 @@ replace_once(
 """
 )
 
+
+
+# --- YAGODKA NEXT / Module 05: typography and Friends screen finish ---
+# Keep the selected system-font preference, but make the branded font hierarchy
+# consistent across all Material 3 components.
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    """    val view = LocalView.current
+""",
+    """    val yagodkaTypography = typography.copy(
+        displayLarge = typography.displayLarge.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            letterSpacing = (-0.5).sp
+        ),
+        headlineLarge = typography.headlineLarge.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            letterSpacing = (-0.25).sp
+        ),
+        headlineMedium = typography.headlineMedium.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+        ),
+        titleLarge = typography.titleLarge.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+        ),
+        titleMedium = typography.titleMedium.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+        ),
+        labelLarge = typography.labelLarge.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            letterSpacing = 0.15.sp
+        )
+    )
+
+    val view = LocalView.current
+"""
+)
+replace_once(
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
+    """        typography = typography,
+""",
+    """        typography = yagodkaTypography,
+"""
+)
+
+# A clear, branded header gives the Friends destination its own hierarchy.
+friends_list_path = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+replace_once(
+    friends_list_path,
+    """import androidx.compose.material3.CircularProgressIndicator
+""",
+    """import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+"""
+)
+replace_once(
+    friends_list_path,
+    """import androidx.compose.ui.res.painterResource
+""",
+    """import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
+"""
+)
+replace_once(
+    friends_list_path,
+    """        item {
+            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+""",
+    """        item {
+            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    text = "ТВОЁ ОКРУЖЕНИЕ",
+                    color = Color(0xFFFF789B),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.8.sp
+                )
+                Text(
+                    text = "Друзья",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Люди, с которыми ты на связи",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+"""
+)
+
+print("Yagodka NEXT typography and Friends screen finish applied.")
