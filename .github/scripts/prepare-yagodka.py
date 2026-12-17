@@ -1487,7 +1487,7 @@ dependencies {
 
 design_source = design_module / "src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
 design_source.parent.mkdir(parents=True, exist_ok=True)
-design_source.write_text('''package dev.meloda.yagodka.designsystem
+design_source.write_text('''package dev.meloda.fast.ui.theme
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -4396,7 +4396,7 @@ replace_once(
     '    implementation(libs.compose.material3)\n'
 )
 
-design_source = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+design_source = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt"
 design_source.write_text('''package dev.meloda.yagodka.designsystem
 
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -4672,11 +4672,6 @@ replace_once(
     "                selectedColorScheme = selectedColorScheme,\n"
 )
 
-replace_once(
-    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
-    "import dev.meloda.fast.ui.model.ThemeConfig\n",
-    "import dev.meloda.fast.ui.model.ThemeConfig\nimport dev.meloda.yagodka.designsystem.YagodkaThemePresets\n"
-)
 replace_once(
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt",
     """        else -> {
