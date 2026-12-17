@@ -1,6 +1,6 @@
 package dev.meloda.yagodka.voice
 
-import org.concentus.OpusEncoder
+import io.github.jaredmdobson.concentus.OpusEncoder
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
