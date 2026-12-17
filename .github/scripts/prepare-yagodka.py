@@ -1487,3 +1487,702 @@ replace_once(
     "import java.io.File\nimport java.io.FileOutputStream\nimport java.io.File\n",
     "import java.io.File\nimport java.io.FileOutputStream\n"
 )
+
+
+# --- Compact Yagodka interface pass for the actual VK client ---
+# Remove the oversized welcome banner from the conversations screen. The branded
+# app bar remains, leaving more room for real conversations on screen.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    """                if (!isArchive) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                        color = Color(0xFF241827),
+                        shape = RoundedCornerShape(22.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                            Text(
+                                text = "ТВОЁ ПРОСТРАНСТВО",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFF8EAC)
+                            )
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(
+                                text = "Всё важное — рядом",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFFFFF1F5)
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = "Личные сообщения, беседы и новые знакомства",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFC7B5C9)
+                            )
+                        }
+                    }
+                }
+""",
+    ""
+)
+
+# Conversation rows: denser spacing and avatars without shrinking touch targets.
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt",
+    "Spacer(modifier = Modifier.height(8.dp))",
+    "Spacer(modifier = Modifier.height(4.dp))"
+)
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.height(8.dp))",
+    "Spacer(modifier = Modifier.height(4.dp))"
+)
+replace_all(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.width(16.dp))",
+    "Spacer(modifier = Modifier.width(12.dp))"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Box(modifier = Modifier.size(56.dp))",
+    "Box(modifier = Modifier.size(48.dp))"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "targetValue = if (convo.isExpanded) 10.dp else 34.dp",
+    "targetValue = if (convo.isExpanded) 10.dp else 26.dp"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "topStart = 34.dp,",
+    "topStart = 26.dp,"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),",
+    "style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "style = MaterialTheme.typography.bodyLarge,",
+    "style = MaterialTheme.typography.bodyMedium,"
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "Spacer(modifier = Modifier.width(24.dp))",
+    "Spacer(modifier = Modifier.width(12.dp))"
+)
+
+# Profile: keep the real VK avatar/name, but reduce the oversized hero card.
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                Spacer(modifier = Modifier.height(18.dp))\n                Text(\n                    text = \"ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ\",",
+    "                Spacer(modifier = Modifier.height(8.dp))\n                Text(\n                    text = \"ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ\","
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                Spacer(modifier = Modifier.height(24.dp))\n\n                Surface(",
+    "                Spacer(modifier = Modifier.height(12.dp))\n\n                Surface("
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    ".padding(horizontal = 18.dp),\n                    color = Color(0xFF241827),\n                    shape = RoundedCornerShape(28.dp)",
+    ".padding(horizontal = 14.dp),\n                    color = Color(0xFF241827),\n                    shape = RoundedCornerShape(22.dp)"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),",
+    "modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    ".size(112.dp)",
+    ".size(88.dp)"
+)
+replace_all(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "Spacer(modifier = Modifier.height(18.dp))",
+    "Spacer(modifier = Modifier.height(10.dp))"
+)
+replace_once(
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "                title = {},",
+    "                title = { Text(\"Профиль\", style = MaterialTheme.typography.titleMedium) },"
+)
+
+# Settings rows: reduce vertical whitespace while preserving readable text and controls.
+for settings_item_path in (
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/item/ListItem.kt",
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/item/SwitchItem.kt"
+):
+    replace_once(settings_item_path, ".heightIn(min = 56.dp)", ".heightIn(min = 52.dp)")
+    replace_all(settings_item_path, "Spacer(modifier = Modifier.height(14.dp))", "Spacer(modifier = Modifier.height(10.dp))")
+    replace_all(settings_item_path, "Spacer(modifier = Modifier.width(16.dp))", "Spacer(modifier = Modifier.width(12.dp))")
+    replace_once(settings_item_path, "style = MaterialTheme.typography.headlineSmall,", "style = MaterialTheme.typography.titleMedium,")
+
+# Slightly shorten the bottom navigation bar; keep a comfortable tap area.
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.compose.foundation.layout.fillMaxWidth\n",
+    "import androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.height\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                modifier = Modifier\n                    .fillMaxWidth()\n",
+    "                modifier = Modifier\n                    .fillMaxWidth()\n                    .height(68.dp)\n"
+)
+
+
+# --- YAGODKA NEXT / Module 01: adaptive design-system foundation ---
+# This module is generated into the pinned Fast Messenger checkout at build time.
+# It owns shared Yagodka design tokens and window-size classification.
+settings_file = root / "settings.gradle.kts"
+settings_text = settings_file.read_text(encoding="utf-8")
+settings_marker = 'include(":core:logger")\n'
+if 'include(":core:designsystem")' not in settings_text:
+    if settings_text.count(settings_marker) != 1:
+        raise RuntimeError("Could not locate the core module include list")
+    settings_text = settings_text.replace(
+        settings_marker,
+        settings_marker + 'include(":core:designsystem")\n',
+        1
+    )
+    settings_file.write_text(settings_text, encoding="utf-8")
+
+app_gradle_path = root / "app/build.gradle.kts"
+app_gradle_text = app_gradle_path.read_text(encoding="utf-8")
+app_dependency_marker = '    implementation(projects.core.datastore)\n'
+if 'implementation(projects.core.designsystem)' not in app_gradle_text:
+    if app_gradle_text.count(app_dependency_marker) != 1:
+        raise RuntimeError("Could not locate app core dependency list")
+    app_gradle_text = app_gradle_text.replace(
+        app_dependency_marker,
+        app_dependency_marker + '    implementation(projects.core.designsystem)\n',
+        1
+    )
+    app_gradle_path.write_text(app_gradle_text, encoding="utf-8")
+
+design_module = root / "core/designsystem"
+design_module.mkdir(parents=True, exist_ok=True)
+(design_module / "build.gradle.kts").write_text('''plugins {
+    alias(libs.plugins.fast.android.library)
+    alias(libs.plugins.fast.android.library.compose)
+}
+
+android {
+    namespace = "dev.meloda.yagodka.designsystem"
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation("androidx.compose.foundation:foundation")
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+}
+''', encoding="utf-8")
+
+design_source = design_module / "src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+design_source.parent.mkdir(parents=True, exist_ok=True)
+design_source.write_text('''package dev.meloda.yagodka.designsystem
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * Breakpoints are based on the app window, not the physical device model.
+ * This keeps the layout correct in split-screen, freeform windows and foldables.
+ */
+enum class YagodkaWindowClass {
+    Compact,
+    Medium,
+    Expanded
+}
+
+object YagodkaPalette {
+    val Accent = Color(0xFFFF789B)
+    val AccentSoft = Color(0xFFFFB0C4)
+    val Muted = Color(0xFFB9AABD)
+    val Surface = Color(0xFF17131F)
+    val RailIndicator = Color(0xFF432B43)
+}
+
+/**
+ * Provides a stable, shared window-size decision to feature and navigation UI.
+ * Compact: phones; Medium: narrow tablets/foldables; Expanded: large windows.
+ */
+@Composable
+fun YagodkaAdaptiveWindow(
+    content: @Composable (YagodkaWindowClass) -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val windowClass = when {
+            maxWidth < 600.dp -> YagodkaWindowClass.Compact
+            maxWidth < 840.dp -> YagodkaWindowClass.Medium
+            else -> YagodkaWindowClass.Expanded
+        }
+        content(windowClass)
+    }
+}
+''', encoding="utf-8")
+
+main_screen_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_screen = root / main_screen_path
+main_text = main_screen.read_text(encoding="utf-8")
+
+def main_replace_once(old_text: str, new_text: str) -> None:
+    global main_text
+    count = main_text.count(old_text)
+    if count != 1:
+        raise RuntimeError(
+            f"Expected exactly one adaptive MainScreen target, found {count}: {old_text[:90]!r}"
+        )
+    main_text = main_text.replace(old_text, new_text, 1)
+
+main_replace_once(
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.layout.Box\n"
+    "import androidx.compose.foundation.layout.Row\n"
+    "import androidx.compose.foundation.layout.fillMaxHeight\n"
+)
+main_replace_once(
+    "import androidx.compose.material3.NavigationBarItem\n",
+    "import androidx.compose.material3.NavigationBarItem\n"
+    "import androidx.compose.material3.NavigationRail\n"
+    "import androidx.compose.material3.NavigationRailItem\n"
+    "import androidx.compose.material3.NavigationRailItemDefaults\n"
+)
+main_replace_once(
+    "import dev.meloda.fast.common.ImmutableList\n",
+    "import dev.meloda.fast.common.ImmutableList\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaAdaptiveWindow\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaPalette\n"
+    "import dev.meloda.yagodka.designsystem.YagodkaWindowClass\n"
+)
+main_replace_once(
+    "    Scaffold(\n        bottomBar = {\n            NavigationBar(\n",
+    "    YagodkaAdaptiveWindow { windowClass ->\n"
+    "        val useNavigationRail = windowClass != YagodkaWindowClass.Compact\n"
+    "        Scaffold(\n"
+    "        bottomBar = {\n"
+    "            if (!useNavigationRail) {\n"
+    "            NavigationBar(\n"
+)
+main_replace_once(
+    "            }\n        }\n    ) { padding ->\n",
+    "            }\n            }\n        }\n    ) { padding ->\n"
+)
+main_replace_once(
+    "        Box(\n            modifier = Modifier\n                .fillMaxSize()\n        ) {\n",
+    "        Row(modifier = Modifier.fillMaxSize()) {\n"
+    "            if (useNavigationRail) {\n"
+    "                NavigationRail(\n"
+    "                    modifier = Modifier.fillMaxHeight(),\n"
+    "                    containerColor = YagodkaPalette.Surface\n"
+    "                ) {\n"
+    "                    navigationItems.forEachIndexed { index, item ->\n"
+    "                        NavigationRailItem(\n"
+    "                            selected = selectedItemIndex == index,\n"
+    "                            onClick = {\n"
+    "                                if (selectedItemIndex != index) {\n"
+    "                                    val currentRoute = navigationItems[selectedItemIndex].route\n"
+    "                                    selectedItemIndex = index\n"
+    "                                    navController.navigate(item.route) {\n"
+    "                                        popUpTo(route = currentRoute) { inclusive = true }\n"
+    "                                    }\n"
+    "                                } else {\n"
+    "                                    tabReselected = tabReselected.toMutableMap().also {\n"
+    "                                        it[navigationItems[index].route] = true\n"
+    "                                    }\n"
+    "                                }\n"
+    "                            },\n"
+    "                            icon = {\n"
+    "                                Icon(\n"
+    "                                    painter = painterResource(\n"
+    "                                        id = if (selectedItemIndex == index) item.selectedIconResId\n"
+    "                                        else item.unselectedIconResId\n"
+    "                                    ),\n"
+    "                                    contentDescription = null\n"
+    "                                )\n"
+    "                            },\n"
+    "                            alwaysShowLabel = false,\n"
+    "                            colors = NavigationRailItemDefaults.colors(\n"
+    "                                selectedIconColor = YagodkaPalette.Accent,\n"
+    "                                unselectedIconColor = YagodkaPalette.Muted,\n"
+    "                                indicatorColor = YagodkaPalette.RailIndicator\n"
+    "                            )\n"
+    "                        )\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n"
+    "            Box(\n"
+    "                modifier = Modifier\n"
+    "                    .weight(1f)\n"
+    "                    .fillMaxSize()\n"
+    "            ) {\n"
+)
+main_replace_once(
+    "            }\n        }\n    }\n}\n",
+    "            }\n        }\n        }\n    }\n    }\n}\n"
+)
+main_screen.write_text(main_text, encoding="utf-8")
+
+
+# --- YAGODKA NEXT / Module 02: Home destination and navigation entry ---
+# The Home feature is generated into the pinned source tree at build time.
+# It uses only existing VK account data and links to already implemented screens.
+const_home_module = root / "feature/home"
+const_home_module.mkdir(parents=True, exist_ok=True)
+(const_home_module / "build.gradle.kts").write_text('''plugins {
+    alias(libs.plugins.fast.android.library)
+    alias(libs.plugins.fast.android.library.compose)
+}
+
+android {
+    namespace = "dev.meloda.yagodka.home"
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation("androidx.compose.foundation:foundation")
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+}
+''', encoding="utf-8")
+
+home_source = const_home_module / "src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_source.parent.mkdir(parents=True, exist_ok=True)
+home_source.write_text('''package dev.meloda.yagodka.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val YagodkaAccent = Color(0xFFFF789B)
+private val YagodkaMuted = Color(0xFFB9AABD)
+
+@Composable
+fun YagodkaHomeScreen(
+    accountName: String?,
+    onOpenFriends: () -> Unit,
+    onOpenMessages: () -> Unit,
+    onOpenProfile: () -> Unit
+) {
+    val greetingName = accountName
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.substringBefore(" ")
+        ?: "снова"
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "ЯГОДКА",
+                    color = YagodkaAccent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.4.sp
+                )
+                Text(
+                    text = "Привет, $greetingName!",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Твоё пространство для общения и всего важного.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = YagodkaMuted
+                )
+            }
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF2A1D2B),
+                shape = RoundedCornerShape(26.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "ТВОЙ VK — В ОДНОМ МЕСТЕ",
+                        color = YagodkaAccent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        text = "Продолжай с того,\\nна чём остановился",
+                        color = Color(0xFFFFF1F5),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 30.sp
+                    )
+                    Text(
+                        text = "Быстрые переходы к друзьям, сообщениям и личной странице. Здесь не показываются выдуманные уведомления или события.",
+                        color = Color(0xFFD0C0D1),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = onOpenMessages) {
+                            Text("Сообщения")
+                        }
+                        OutlinedButton(onClick = onOpenFriends) {
+                            Text("Друзья")
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "БЫСТРЫЙ ДОСТУП",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+        }
+
+        item {
+            HomeShortcut(
+                title = "Сообщения",
+                description = "Личные диалоги и беседы VK",
+                marker = "01",
+                onClick = onOpenMessages
+            )
+        }
+        item {
+            HomeShortcut(
+                title = "Друзья",
+                description = "Список друзей и их доступность",
+                marker = "02",
+                onClick = onOpenFriends
+            )
+        }
+        item {
+            HomeShortcut(
+                title = "Мой профиль",
+                description = "Личная страница и настройки аккаунта",
+                marker = "03",
+                onClick = onOpenProfile
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Разделы открывают существующие экраны клиента и используют данные подключённого аккаунта.",
+                color = YagodkaMuted,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeShortcut(
+    title: String,
+    description: String,
+    marker: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 15.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = marker,
+                color = YagodkaAccent,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = YagodkaMuted
+                )
+            }
+        }
+    }
+}
+''', encoding="utf-8")
+
+settings_file = root / "settings.gradle.kts"
+settings_text = settings_file.read_text(encoding="utf-8")
+if 'include(":feature:home")' not in settings_text:
+    marker = 'include(":feature:friends")\n'
+    if settings_text.count(marker) != 1:
+        raise RuntimeError("Could not locate feature module include list")
+    settings_file.write_text(
+        settings_text.replace(marker, marker + 'include(":feature:home")\n', 1),
+        encoding="utf-8"
+    )
+
+app_gradle_path = root / "app/build.gradle.kts"
+app_gradle_text = app_gradle_path.read_text(encoding="utf-8")
+if 'implementation(projects.feature.home)' not in app_gradle_text:
+    marker = '    implementation(projects.feature.friends)\n'
+    if app_gradle_text.count(marker) != 1:
+        raise RuntimeError("Could not locate app feature dependency list")
+    app_gradle_path.write_text(
+        app_gradle_text.replace(marker, marker + '    implementation(projects.feature.home)\n', 1),
+        encoding="utf-8"
+    )
+
+replace_once(
+    "core/ui/src/main/res/values/strings.xml",
+    '    <string name="title_convos">Conversations</string>\n',
+    '    <string name="title_home">Главная</string>\n'
+    '    <string name="title_convos">Conversations</string>\n'
+)
+
+home_icon_dir = root / "core/ui/src/main/res/drawable"
+home_icon_dir.mkdir(parents=True, exist_ok=True)
+for icon_name in ("ic_home_round_24.xml", "ic_home_fill_round_24.xml"):
+    (home_icon_dir / icon_name).write_text('''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,3 2.5,11h2v9h6v-6h3v6h6v-9h2L12,3z" />
+</vector>
+''', encoding="utf-8")
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "import dev.meloda.fast.profile.navigation.Profile\n",
+    "import dev.meloda.fast.profile.navigation.Profile\n"
+    "import dev.meloda.yagodka.home.YagodkaHomeScreen\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "@Serializable\nobject MainGraph\n",
+    "@Serializable\nobject YagodkaHome\n\n"
+    "@Serializable\nobject MainGraph\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "    val navigationItems = ImmutableList.of(\n",
+    "    val navigationItems = ImmutableList.of(\n"
+    "        BottomNavigationItem(\n"
+    "            titleResId = R.string.title_home,\n"
+    "            selectedIconResId = R.drawable.ic_home_fill_round_24,\n"
+    "            unselectedIconResId = R.drawable.ic_home_round_24,\n"
+    "            route = YagodkaHome,\n"
+    "        ),\n"
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.navigation.compose.NavHost\n",
+    "import androidx.navigation.compose.NavHost\n"
+    "import androidx.navigation.compose.composable\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.profile.navigation.profileScreen\n",
+    "import dev.meloda.fast.profile.navigation.Profile\n"
+    "import dev.meloda.fast.profile.navigation.profileScreen\n"
+    "import dev.meloda.yagodka.home.YagodkaHomeScreen\n"
+    "import dev.meloda.fast.navigation.YagodkaHome\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "        mutableIntStateOf(1)\n",
+    "        mutableIntStateOf(0)\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "    BackHandler(enabled = selectedItemIndex != 1) {\n",
+    "    BackHandler(enabled = selectedItemIndex != 0) {\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "        selectedItemIndex = 1\n",
+    "        selectedItemIndex = 0\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                    ) {\n                        friendsScreen(\n",
+    "                    ) {\n"
+    "                        composable<YagodkaHome> {\n"
+    "                            YagodkaHomeScreen(\n"
+    "                                accountName = LocalUser.current?.fullName,\n"
+    "                                onOpenFriends = {\n"
+    "                                    selectedItemIndex = 1\n"
+    "                                    navController.navigate(navigationItems[1].route)\n"
+    "                                },\n"
+    "                                onOpenMessages = {\n"
+    "                                    selectedItemIndex = 2\n"
+    "                                    navController.navigate(navigationItems[2].route)\n"
+    "                                },\n"
+    "                                onOpenProfile = {\n"
+    "                                    selectedItemIndex = 3\n"
+    "                                    navController.navigate(navigationItems[3].route)\n"
+    "                                }\n"
+    "                            )\n"
+    "                        }\n"
+    "                        friendsScreen(\n"
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "            }\n        }\n        }\n    }\n    }\n}\n",
+    "            }\n        }\n        }\n    }\n    }\n}\n"
+)
