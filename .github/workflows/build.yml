@@ -3,7 +3,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/yagodka-audio-engine]
   pull_request:
     branches: [main]
   workflow_dispatch:
