@@ -1946,7 +1946,7 @@ fun YagodkaHomeScreen(
                         letterSpacing = 1.2.sp
                     )
                     Text(
-                        text = "Продолжай с того,\nна чём остановился",
+                        text = "Продолжай с того,\\nна чём остановился",
                         color = Color(0xFFFFF1F5),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
