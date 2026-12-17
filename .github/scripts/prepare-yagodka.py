@@ -2519,6 +2519,20 @@ replace_once(
 
 
 # --- YAGODKA NEXT / Module 05: typography and Friends screen finish ---
+# AppTheme typography uses TextUnit.sp; ensure the import exists before applying it.
+app_theme_path = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt"
+app_theme_source = app_theme_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.unit.sp" not in app_theme_source:
+    package_line = "package dev.meloda.fast.ui.theme\n"
+    if package_line not in app_theme_source:
+        raise RuntimeError("Could not locate AppTheme.kt package declaration")
+    app_theme_source = app_theme_source.replace(
+        package_line,
+        package_line + "\nimport androidx.compose.ui.unit.sp\n",
+        1
+    )
+    app_theme_path.write_text(app_theme_source, encoding="utf-8")
+
 # Keep the selected system-font preference, but make the branded font hierarchy
 # consistent across all Material 3 components.
 replace_once(
