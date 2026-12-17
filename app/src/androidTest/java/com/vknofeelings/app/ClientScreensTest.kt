@@ -35,6 +35,7 @@ class ClientScreensTest {
         composeRule.onNodeWithText("Добавить файл").assertExists()
         composeRule.onNodeWithContentDescription("Поиск").performClick()
         composeRule.onNodeWithText("По локальным публикациям и файлам").assertExists()
+        composeRule.onNodeWithContentDescription("Назад").performClick()
 
         composeRule.onNodeWithTag("nav_profile").performClick()
         composeRule.onNodeWithText("Локальный профиль этого устройства").assertExists()
