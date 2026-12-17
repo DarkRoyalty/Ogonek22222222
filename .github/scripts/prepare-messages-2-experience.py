@@ -26,11 +26,24 @@ rep(mapper, '        date = extractDate(),\n', '        date = extractDate(),\n 
 # carry different local calendar dates.
 messages_list = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
 rep(messages_list,
+    "import androidx.compose.animation.animateColorAsState\n",
+    "import androidx.compose.animation.animateColorAsState\nimport androidx.compose.animation.core.tween\n")
+rep(messages_list,
     "import androidx.compose.foundation.lazy.items\n",
     "import androidx.compose.foundation.lazy.items\nimport androidx.compose.foundation.lazy.itemsIndexed\n")
 rep(messages_list,
     "import androidx.compose.foundation.layout.Column\n",
     "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\n")
+# Give newly inserted and newly composed message rows a restrained fade.
+list_path = root / messages_list
+list_source = list_path.read_text(encoding="utf-8")
+fade_anchor = "fadeInSpec = null,\\n" + "                                                fadeOutSpec = null"
+if list_source.count("fadeInSpec = null,") != 3:
+    raise RuntimeError("MessagesList: expected three existing item animation anchors")
+list_source = list_source.replace("fadeInSpec = null,", "fadeInSpec = tween(180),")
+list_source = list_source.replace("fadeOutSpec = null", "fadeOutSpec = tween(120)")
+list_path.write_text(list_source, encoding="utf-8")
+
 rep(messages_list,
     "import androidx.compose.foundation.layout.padding\n",
     "import androidx.compose.foundation.layout.padding\n")
