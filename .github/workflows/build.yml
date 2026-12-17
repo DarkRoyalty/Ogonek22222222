@@ -36,9 +36,6 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
-        env:
-          VKID_CLIENT_ID: ${{ secrets.VKID_CLIENT_ID }}
-          VKID_CLIENT_SECRET: ${{ secrets.VKID_CLIENT_SECRET }}
         run: gradle assembleDebug
 
       - name: Get SHA-1 fingerprint
