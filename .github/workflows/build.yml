@@ -48,6 +48,9 @@ jobs:
       - name: Apply Yagodka NEXT visual refresh and voice diagnostics
         run: python3 .github/scripts/prepare-ui-refresh.py vendor/fast-messenger
 
+      - name: Apply Yagodka NEXT Message Engine
+        run: python3 .github/scripts/prepare-message-engine.py vendor/fast-messenger
+
       - name: Fix VK sign-in flow and localize two-factor screen
         run: python3 .github/scripts/prepare-auth.py vendor/fast-messenger
 
