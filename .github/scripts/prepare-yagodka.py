@@ -4392,12 +4392,12 @@ print("Yagodka NEXT photo viewer and VK video opening applied.")
 main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 main_screen = main_screen_path.read_text(encoding="utf-8")
 
-layout_import_anchor = "import androidx.compose.foundation.layout.Box\\n"
+layout_import_anchor = "import androidx.compose.foundation.layout.Box\n"
 layout_imports = [
-    "import androidx.compose.foundation.layout.BoxWithConstraints\\n",
-    "import androidx.compose.foundation.layout.Row\\n",
-    "import androidx.compose.foundation.layout.fillMaxHeight\\n",
-    "import androidx.compose.foundation.layout.weight\\n",
+    "import androidx.compose.foundation.layout.BoxWithConstraints\n",
+    "import androidx.compose.foundation.layout.Row\n",
+    "import androidx.compose.foundation.layout.fillMaxHeight\n",
+    "import androidx.compose.foundation.layout.weight\n",
 ]
 if main_screen.count(layout_import_anchor) != 1:
     raise RuntimeError("Could not locate MainScreen layout import anchor")
@@ -4405,10 +4405,10 @@ for line in layout_imports:
     if line.strip() not in main_screen:
         main_screen = main_screen.replace(layout_import_anchor, layout_import_anchor + line, 1)
 
-rail_import_anchor = "import androidx.compose.material3.NavigationBarItem\\n"
+rail_import_anchor = "import androidx.compose.material3.NavigationBarItem\n"
 rail_imports = [
-    "import androidx.compose.material3.NavigationRail\\n",
-    "import androidx.compose.material3.NavigationRailItem\\n",
+    "import androidx.compose.material3.NavigationRail\n",
+    "import androidx.compose.material3.NavigationRailItem\n",
 ]
 if main_screen.count(rail_import_anchor) != 1:
     raise RuntimeError("Could not locate MainScreen navigation imports")
@@ -4498,9 +4498,9 @@ if main_screen.count(content_anchor) != 1:
     raise RuntimeError("Could not locate MainScreen content container")
 main_screen = main_screen.replace(content_anchor, content_replacement, 1)
 
-if not main_screen.endswith("\\n}\\n"):
+if not main_screen.endswith("\n}\n"):
     raise RuntimeError("Unexpected MainScreen ending while adding adaptive container")
-main_screen = main_screen[:-3] + "    }\\n}\\n"
+main_screen = main_screen[:-3] + "    }\n}\n"
 
 main_screen_path.write_text(main_screen, encoding="utf-8")
 print("Yagodka NEXT width-adaptive navigation rail applied.")
