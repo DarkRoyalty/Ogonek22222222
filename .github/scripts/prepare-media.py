@@ -77,7 +77,7 @@ p = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/pre
 rep(p, "import androidx.activity.compose.BackHandler\n",
     "import android.net.Uri\nimport androidx.activity.compose.BackHandler\nimport androidx.activity.compose.rememberLauncherForActivityResult\nimport androidx.activity.result.contract.ActivityResultContracts\n")
 rep(p, "import androidx.compose.material3.ExperimentalMaterial3Api\n",
-    "import androidx.compose.material3.AlertDialog\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.TextButton\n")
+    "import androidx.compose.material3.AlertDialog\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.TextButton\nimport androidx.compose.material3.Text\n")
 rep(p, "    onAttachmentButtonClicked: () -> Unit = {},\n",
     "    onAttachmentButtonClicked: () -> Unit = {},\n    onMediaPicked: (Uri, Boolean) -> Unit = { _, _ -> },\n")
 rep(p, "    val hazeState = remember { HazeState(true) }\n",
