@@ -21,7 +21,7 @@ checks = {
     "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
     "profile screen": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["screenState.fullName", "screenState.avatarUrl"]),
     "searchable settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["settingsSearch", "Поиск по настройкам"]),
-    "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Резервное копирование", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
+    "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Резервное копирование", "AppSettings.Appearance.selectedColorScheme", "backup.settings", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "YagodkaQrCode::decode", "Считать QR с изображения", "favoritesStore.replaceAll"]),
     "music center": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["YagodkaMusicCenterScreen", "YagodkaMusicQueueStore", "MediaPlayer", "Добавить в очередь", "СЕЙЧАС В ПЛЕЕРЕ"]),
