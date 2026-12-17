@@ -978,3 +978,41 @@ replace_once(
             }
 """
 )
+
+
+# --- Prevent ConcurrentModificationException while syncing conversations ---
+# All writes to the backing list and the UI snapshot are guarded by the same monitor.
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    """    private fun replaceConvos(newConvos: List<VkConvo>) {
+        convos.clear()
+        convos.addAll(newConvos)
+    }
+""",
+    """    private fun replaceConvos(newConvos: List<VkConvo>) {
+        synchronized(convos) {
+            convos.clear()
+            convos.addAll(newConvos)
+        }
+    }
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    """    private fun syncUiConvos(): List<UiConvo> {
+        val newUiConvos = convos.map { convo ->
+""",
+    """    private fun syncUiConvos(): List<UiConvo> {
+        // Snapshot under the same lock used by replaceConvos().
+        val convosSnapshot = synchronized(convos) { convos.toList() }
+        val snapshotPinnedCount = convosSnapshot.count(VkConvo::isPinned)
+        val newUiConvos = convosSnapshot.map { convo ->
+"""
+)
+replace_once(
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+    """                if (convos.size > 4 && pinnedConvosCount < 5 && !convo.isPinned()) {
+""",
+    """                if (convosSnapshot.size > 4 && snapshotPinnedCount < 5 && !convo.isPinned()) {
+"""
+)
