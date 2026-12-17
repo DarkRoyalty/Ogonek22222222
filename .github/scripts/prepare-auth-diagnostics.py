@@ -288,25 +288,40 @@ if "import android.content.ClipData\n" not in screen:
         "import android.content.ClipData\nimport android.content.ClipboardManager\nimport android.content.Intent\n",
         1
     )
-button_anchor = """                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
+# Add a one-tap copy action below the password field; this screen has no inline API-error Text.
+if "import android.content.ClipData\\n" not in screen:
+    screen = screen.replace(
+        "import android.content.Intent\\n",
+        "import android.content.ClipData\\nimport android.content.ClipboardManager\\nimport android.content.Intent\\n",
+        1
+    )
+button_anchor = """                    AnimatedVisibility(
+                        visible = screenState.passwordError,
+                        label = "Password error visibility"
+                    ) {
+                        TextFieldErrorText(text = stringResource(id = R.string.error_empty_field))
+                    }
 """
 if screen.count(button_anchor) != 1:
-    raise RuntimeError("LoginScreen.kt: authentication error text anchor missing or ambiguous")
+    raise RuntimeError("LoginScreen.kt: password field anchor missing or ambiguous")
 screen = screen.replace(
     button_anchor,
-    button_anchor + """                            TextButton(onClick = {
-                                val clipboard = context.getSystemService(ClipboardManager::class.java)
-                                clipboard?.setPrimaryClip(
-                                    ClipData.newPlainText(
-                                        "YAGODKA auth diagnostics",
-                                        screenState.authDiagnosticsReport
-                                    )
+    button_anchor + """                    AnimatedVisibility(
+                        visible = screenState.authDiagnosticsReport.isNotBlank(),
+                        label = "Authentication diagnostics copy visibility"
+                    ) {
+                        TextButton(onClick = {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            clipboard?.setPrimaryClip(
+                                ClipData.newPlainText(
+                                    "YAGODKA auth diagnostics",
+                                    screenState.authDiagnosticsReport
                                 )
-                            }) {
-                                Text("Скопировать диагностику")
-                            }
+                            )
+                        }) {
+                            Text("Скопировать диагностику входа")
+                        }
+                    }
 """,
     1
 )
