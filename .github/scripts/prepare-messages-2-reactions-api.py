@@ -57,7 +57,7 @@ replace_once(
     @POST(MessagesUrls.GET_REACTED_PEERS)
     suspend fun getReactedPeers(
         @FieldMap params: Map<String, String>
-    ): ApiResult<ApiResponse<MessagesGetMessagesReactionsResponse>, RestApiError>
+    ): ApiResult<ApiResponse<MessagesGetReactedPeersResponse>, RestApiError>
 }
 '''
 )
