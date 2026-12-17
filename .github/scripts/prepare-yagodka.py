@@ -5186,7 +5186,7 @@ replace_once(
 print("Yagodka NEXT Module 17: persistent animation controls connected to root and tab navigation.")
 
 
-// --- Yagodka crash guard: pinned conversation insertion ---
+# --- Yagodka crash guard: pinned conversation insertion ---
 convos_file = root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt"
 convos_source = convos_file.read_text(encoding="utf-8")
 old_pinned_convo = "newConvos.add(pinnedConvosCount, convo)"
