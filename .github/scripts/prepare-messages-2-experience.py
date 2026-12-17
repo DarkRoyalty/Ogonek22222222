@@ -96,7 +96,7 @@ rep(messages_list,
 
 # Add a date chip implementation at file end. It uses device-local calendar
 # dates and never alters the underlying message ordering.
-with messages_list_path if False else open(root / messages_list, "a", encoding="utf-8") as stream:
+with open(root / messages_list, "a", encoding="utf-8") as stream:
     stream.write("""
 
 @Composable
@@ -152,7 +152,7 @@ rep(screen,
         OnlineStatus.Recently -> "Был(а) недавно"
         OnlineStatus.LastWeek -> "Был(а) на этой неделе"
         OnlineStatus.LastMonth -> "Был(а) в этом месяце"
-        OnlineStatus.Offline -> peerUser.lastSeenStatus ?: "Не в сети"
+        OnlineStatus.Offline -> peerUser?.lastSeenStatus ?: "Не в сети"
         null -> null
     }
 """)
