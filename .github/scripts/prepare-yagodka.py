@@ -5391,3 +5391,278 @@ replace_once(
 """
 )
 print("Yagodka NEXT adaptive navigation: compact bottom bar and medium/expanded side rail applied.")
+
+# --- YAGODKA NEXT: Home hub with real navigation shortcuts ---
+home_source = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaHomeScreen.kt"
+home_source.write_text("""package dev.meloda.fast.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import dev.meloda.fast.ui.theme.LocalUser
+
+@Composable
+internal fun YagodkaHomeScreen(
+    onFriendsClick: () -> Unit,
+    onMessagesClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+    val user = LocalUser.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Text(
+            text = "ЯГОДКА",
+            style = MaterialTheme.typography.labelLarge,
+            color = Color(0xFFFF8EAC)
+        )
+        Text(
+            text = "Твоё пространство",
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = "Всё важное — рядом",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF4A2038), Color(0xFF241622))
+                        )
+                    )
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                AsyncImage(
+                    model = user?.photo100,
+                    contentDescription = "Аватар профиля",
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("Добро пожаловать", color = Color(0xFFFFDCE7), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Твои друзья, сообщения и профиль VK собраны в одном приложении.",
+                        color = Color(0xFFF3DDE7),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+        Text(
+            text = "Быстрый доступ",
+            style = MaterialTheme.typography.titleLarge
+        )
+        HomeShortcutCard(
+            title = "Сообщения и беседы",
+            subtitle = "Открой диалоги и продолжи общение",
+            action = "Перейти к сообщениям",
+            onClick = onMessagesClick
+        )
+        HomeShortcutCard(
+            title = "Друзья",
+            subtitle = "Список друзей и их доступность",
+            action = "Открыть друзей",
+            onClick = onFriendsClick
+        )
+        HomeShortcutCard(
+            title = "Мой профиль",
+            subtitle = "Твоя страница и настройки приложения",
+            action = "Открыть профиль",
+            onClick = onProfileClick
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Text(
+                text = "Данные и действия загружаются из подключённого аккаунта VK.",
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeShortcutCard(
+    title: String,
+    subtitle: String,
+    action: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onClick) {
+                Text(action)
+            }
+        }
+    }
+}
+""", encoding="utf-8")
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaHomeScreen.kt",
+    "import androidx.compose.foundation.layout.Arrangement\\n",
+    "import androidx.compose.foundation.background\\n"
+    "import androidx.compose.foundation.layout.Arrangement\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaHomeScreen.kt",
+    "import androidx.compose.foundation.layout.fillMaxWidth\\n",
+    "import androidx.compose.foundation.layout.fillMaxWidth\\n"
+    "import androidx.compose.ui.draw.clip\\n"
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "import dev.meloda.fast.presentation.MainScreen\\n",
+    "import dev.meloda.fast.presentation.MainScreen\\n"
+    "import dev.meloda.fast.presentation.YagodkaHomeScreen\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "import dev.meloda.fast.ui.R\\n",
+    "import dev.meloda.fast.ui.R\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "@Serializable\\nobject Main\\n",
+    "@Serializable\\nobject Main\\n\\n@Serializable\\nobject YagodkaHome\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "    val navigationItems = ImmutableList.of(\\n",
+    "    val navigationItems = ImmutableList.of(\\n"
+    "        BottomNavigationItem(\\n"
+    "            titleResId = R.string.title_home,\\n"
+    "            selectedIconResId = R.drawable.ic_yagodka_home,\\n"
+    "            unselectedIconResId = R.drawable.ic_yagodka_home,\\n"
+    "            route = YagodkaHome,\\n"
+    "        ),\\n"
+)
+replace_once(
+    "core/ui/src/main/res/values/strings.xml",
+    "</resources>",
+    "    <string name=\\"title_home\\">Главная</string>\\n</resources>"
+)
+
+home_icon = root / "app/src/main/res/drawable/ic_yagodka_home.xml"
+home_icon.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M3,10.8L12,3l9,7.8v9.1c0,0.6 -0.4,1.1 -1.1,1.1h-5.1v-6.2H9.2V21H4.1C3.5,21 3,20.5 3,19.9z" />
+</vector>
+""", encoding="utf-8")
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import androidx.navigation.compose.NavHost\\n",
+    "import androidx.navigation.compose.NavHost\\n"
+    "import androidx.navigation.compose.composable\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.navigation.MainGraph\\n",
+    "import dev.meloda.fast.navigation.MainGraph\\n"
+    "import dev.meloda.fast.navigation.YagodkaHome\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "        mutableIntStateOf(1)\\n",
+    "        mutableIntStateOf(0)\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "    BackHandler(enabled = selectedItemIndex != 1) {\\n",
+    "    BackHandler(enabled = selectedItemIndex != 0) {\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "        selectedItemIndex = 1\\n",
+    "        selectedItemIndex = 0\\n"
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "                    ) {\\n                        friendsScreen(\\n",
+    """                    ) {
+                        composable<YagodkaHome> {
+                            YagodkaHomeScreen(
+                                onFriendsClick = {
+                                    selectedItemIndex = 1
+                                    navController.navigate(navigationItems[1].route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                onMessagesClick = {
+                                    selectedItemIndex = 2
+                                    navController.navigate(navigationItems[2].route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                onProfileClick = {
+                                    selectedItemIndex = navigationItems.lastIndex
+                                    navController.navigate(navigationItems.last().route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            )
+                        }
+                        friendsScreen(
+"""
+)
+
+print("Yagodka NEXT Home Hub: real shortcuts connected to Friends, Conversations and Profile.")
