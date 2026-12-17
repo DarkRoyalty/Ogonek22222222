@@ -212,4 +212,99 @@ class YagodkaBackupCodecTest {
 '''
 )
 
+
+write(
+    "app/src/main/kotlin/dev/meloda/fast/yagodka/privacy/YagodkaPrivacyCenter.kt",
+    r'''package dev.meloda.fast.yagodka.privacy
+
+import android.content.Context
+
+/**
+ * Device-local privacy preferences. These settings do not alter VK server privacy
+ * or guarantee that a read receipt can be suppressed outside supported app flows.
+ */
+class YagodkaPrivacyCenter(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences(
+        "yagodka_privacy_center",
+        Context.MODE_PRIVATE
+    )
+
+    var notificationPreviewMode: Int
+        get() = preferences.getInt(KEY_PREVIEW, PREVIEW_FULL).coerceIn(PREVIEW_FULL, PREVIEW_HIDDEN)
+        set(value) = preferences.edit().putInt(KEY_PREVIEW, value.coerceIn(PREVIEW_FULL, PREVIEW_HIDDEN)).apply()
+
+    var localLockEnabled: Boolean
+        get() = preferences.getBoolean(KEY_LOCK_ENABLED, false)
+        set(value) = preferences.edit().putBoolean(KEY_LOCK_ENABLED, value).apply()
+
+    var lockTimeoutSeconds: Int
+        get() = preferences.getInt(KEY_LOCK_TIMEOUT, 0).coerceIn(0, 3600)
+        set(value) = preferences.edit().putInt(KEY_LOCK_TIMEOUT, value.coerceIn(0, 3600)).apply()
+
+    fun cacheSizeBytes(context: Context): Long =
+        directorySize(context.cacheDir) + (context.externalCacheDir?.let(::directorySize) ?: 0L)
+
+    /** Clears only disposable cache directories; filesDir and account data are untouched. */
+    fun clearDisposableCache(context: Context): Long {
+        val before = cacheSizeBytes(context)
+        context.cacheDir.listFiles()?.forEach(::deleteRecursivelySafely)
+        context.externalCacheDir?.listFiles()?.forEach(::deleteRecursivelySafely)
+        return (before - cacheSizeBytes(context)).coerceAtLeast(0L)
+    }
+
+    private fun directorySize(file: java.io.File): Long {
+        if (!file.exists()) return 0L
+        if (file.isFile) return file.length()
+        return file.listFiles()?.sumOf(::directorySize) ?: 0L
+    }
+
+    private fun deleteRecursivelySafely(file: java.io.File) {
+        if (file.isDirectory) file.listFiles()?.forEach(::deleteRecursivelySafely)
+        runCatching { file.delete() }
+    }
+
+    companion object {
+        const val PREVIEW_FULL = 0
+        const val PREVIEW_SENDER_ONLY = 1
+        const val PREVIEW_HIDDEN = 2
+        private const val KEY_PREVIEW = "notification_preview_mode"
+        private const val KEY_LOCK_ENABLED = "local_lock_enabled"
+        private const val KEY_LOCK_TIMEOUT = "local_lock_timeout_seconds"
+    }
+}
+'''
+)
+
+write(
+    "app/src/main/kotlin/dev/meloda/fast/yagodka/media/MediaHubModels.kt",
+    r'''package dev.meloda.fast.yagodka.media
+
+/** Media Hub categories backed by the app's existing VK repositories and viewers. */
+enum class MediaHubSection {
+    Photos,
+    Videos,
+    Music,
+    Documents
+}
+
+sealed interface MediaPlaybackState {
+    data object Idle : MediaPlaybackState
+    data class Loading(val itemId: String) : MediaPlaybackState
+    data class Playing(val itemId: String, val positionMs: Long, val durationMs: Long) : MediaPlaybackState
+    data class Paused(val itemId: String, val positionMs: Long, val durationMs: Long) : MediaPlaybackState
+    data class Failed(val itemId: String, val message: String) : MediaPlaybackState
+}
+
+/** Stable identifiers are supplied by VK objects; no media is fabricated locally. */
+data class MediaHubItem(
+    val id: String,
+    val title: String,
+    val subtitle: String?,
+    val section: MediaHubSection,
+    val sourceUri: String?,
+    val isPlayable: Boolean
+)
+'''
+)
+
 print("Yagodka NEXT local-data foundation installed: persistent conversation metadata and validated, secret-safe backup codec.")
