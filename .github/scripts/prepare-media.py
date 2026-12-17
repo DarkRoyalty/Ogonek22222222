@@ -169,7 +169,7 @@ marker = "// TODO: 05/05/2024, Danil Nikolaev: add attachments"
 if request_source.count(marker) != 1:
     raise RuntimeError(f"{p}: expected one attachment TODO marker")
 start = request_source.index(marker)
-end = request_source.index("\\n        }", start)
+end = request_source.index("\n        }", start)
 request_source = request_source[:start] + """attachments?.let {
                 this["attachment"] = it.joinToString() { attachment ->
                     attachment.asString(true)
