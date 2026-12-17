@@ -5184,3 +5184,30 @@ replace_once(
 )
 
 print("Yagodka NEXT Module 17: persistent animation controls connected to root and tab navigation.")
+
+
+// --- Yagodka crash guard: pinned conversation insertion ---
+convos_file = root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt"
+convos_source = convos_file.read_text(encoding="utf-8")
+old_pinned_convo = "newConvos.add(pinnedConvosCount, convo)"
+if convos_source.count(old_pinned_convo) != 2:
+    raise RuntimeError(
+        "Expected two pinned conversation insertion sites, found "
+        f"{convos_source.count(old_pinned_convo)}"
+    )
+convos_source = convos_source.replace(
+    old_pinned_convo,
+    "newConvos.add(pinnedConvosCount.coerceIn(0, newConvos.size), convo)"
+)
+old_pinned_update = "newConvos.add(pinnedConvosCount, newConvo)"
+if convos_source.count(old_pinned_update) != 1:
+    raise RuntimeError(
+        "Expected one pinned conversation update site, found "
+        f"{convos_source.count(old_pinned_update)}"
+    )
+convos_source = convos_source.replace(
+    old_pinned_update,
+    "newConvos.add(pinnedConvosCount.coerceIn(0, newConvos.size), newConvo)"
+)
+convos_file.write_text(convos_source, encoding="utf-8")
+print("Yagodka crash guard: pinned conversation insertions are clamped to the current list bounds.")
