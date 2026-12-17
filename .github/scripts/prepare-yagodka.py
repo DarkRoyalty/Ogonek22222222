@@ -3734,3 +3734,143 @@ if missing_home_imports:
     home_text = home_text[:package_line_end] + insertion + home_text[package_line_end:]
     home_source_path.write_text(home_text, encoding="utf-8")
 print("Yagodka NEXT Stories layout imports verified.")
+
+
+# --- YAGODKA NEXT / Module 10: VK feed cursor pagination ---
+# Keep the initial feed request lightweight and continue with VK's next_from cursor.
+home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_text = home_source_path.read_text(encoding="utf-8")
+
+pagination_state_anchor = """    var feedError by remember { mutableStateOf<String?>(null) }
+    var refreshKey by remember { mutableIntStateOf(0) }"""
+pagination_state_replacement = """    var feedError by remember { mutableStateOf<String?>(null) }
+    var feedCursor by remember { mutableStateOf<String?>(null) }
+    var paginationKey by remember { mutableIntStateOf(0) }
+    var loadingMore by remember { mutableStateOf(false) }
+    var canLoadMore by remember { mutableStateOf(false) }
+    var refreshKey by remember { mutableIntStateOf(0) }"""
+if home_text.count(pagination_state_anchor) != 1:
+    raise RuntimeError("Could not locate feed state for cursor pagination")
+home_text = home_text.replace(pagination_state_anchor, pagination_state_replacement, 1)
+
+initial_feed_anchor = """            parseHomeFeed(response)
+        }
+        feedItems = feedAttempt.getOrDefault(emptyList())"""
+initial_feed_replacement = """            parseHomeFeed(response) to (response["next_from"] as? String)
+        }
+        feedItems = feedAttempt.getOrNull()?.first.orEmpty()
+        feedCursor = feedAttempt.getOrNull()?.second
+        canLoadMore = !feedCursor.isNullOrBlank()"""
+if home_text.count(initial_feed_anchor) != 1:
+    raise RuntimeError("Could not locate initial feed response mapping")
+home_text = home_text.replace(initial_feed_anchor, initial_feed_replacement, 1)
+
+refresh_anchor = """        feedLoading = false
+    }
+
+    LazyColumn("""
+refresh_replacement = """        feedLoading = false
+    }
+
+    LaunchedEffect(newsfeedService, paginationKey) {
+        val cursor = feedCursor
+        if (paginationKey > 0 && !cursor.isNullOrBlank() && !loadingMore) {
+            loadingMore = true
+            val pageAttempt = runCatching {
+                val response = newsfeedService.getNewsfeed(
+                    mapOf(
+                        "count" to "15",
+                        "filters" to "post",
+                        "fields" to "photo_100,screen_name",
+                        "start_from" to cursor
+                    )
+                ).successOrElse { failure ->
+                    throw IllegalStateException(failure.toString())
+                }.requireResponse()
+                parseHomeFeed(response) to (response["next_from"] as? String)
+            }
+            pageAttempt.getOrNull()?.let { (page, nextCursor) ->
+                feedItems = (feedItems + page).distinctBy { it.key }
+                feedCursor = nextCursor
+                canLoadMore = !nextCursor.isNullOrBlank() && page.isNotEmpty()
+            }
+            pageAttempt.exceptionOrNull()?.message?.let { feedError = it }
+            loadingMore = false
+        }
+    }
+
+    LazyColumn("""
+if home_text.count(refresh_anchor) != 1:
+    raise RuntimeError("Could not locate feed load completion anchor")
+home_text = home_text.replace(refresh_anchor, refresh_replacement, 1)
+
+# Reset pagination whenever the user explicitly refreshes the feed.
+home_text = home_text.replace(
+    'OutlinedButton(onClick = { refreshKey++ }) {',
+    'OutlinedButton(onClick = { feedCursor = null; canLoadMore = false; paginationKey = 0; refreshKey++ }) {',
+    1
+)
+
+feed_end_anchor = """        items(feedItems, key = { it.key }) { post ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(17.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text(
+                        text = post.author,
+                        color = YagodkaAccent,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = post.text.ifBlank { "Публикация с вложениями" },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "♡ " + post.likes + "     Комментарии " + post.comments + "     Репосты " + post.reposts,
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА","""
+feed_end_replacement = feed_end_anchor.replace(
+    '\n\n        item {\n            Text(\n                text = "МОИ СООБЩЕСТВА",',
+    '''
+        if (canLoadMore || loadingMore) {
+            item {
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { paginationKey++ },
+                    enabled = canLoadMore && !loadingMore
+                ) {
+                    if (loadingMore) {
+                        CircularProgressIndicator()
+                    } else {
+                        Text("Загрузить ещё публикации")
+                    }
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА",'''
+)
+if home_text.count(feed_end_anchor) != 1:
+    raise RuntimeError("Could not locate feed list end for pagination control")
+home_text = home_text.replace(feed_end_anchor, feed_end_replacement, 1)
+
+home_source_path.write_text(home_text, encoding="utf-8")
+print("Yagodka NEXT VK feed cursor pagination applied.")
