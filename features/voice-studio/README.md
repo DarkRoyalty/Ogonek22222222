@@ -1,25 +1,22 @@
-# Yagodka Voice Studio
+# Yagodka Voice Center
 
-This module owns voice-note capture and audio-processing policy. It is kept in the
-top-level repository and staged into the pinned Fast Messenger checkout as
-`feature:voice-studio` during the build.
+Voice Center owns the in-chat voice-note capture pipeline and its persistent recording controls.
 
-## Current foundation
+## Capture
 
-- Android platform Ogg/Opus capture (Android 10+).
-- Mono capture at 48 kHz with profile-based bitrate.
+- Android platform Ogg/Opus encoding (Android 10+).
+- Mono capture at 48 kHz.
 - Original, Clean, and Studio capture profiles.
-- Optional platform NoiseSuppressor when the device exposes it.
-- Pause/resume, stop/finalize, and cancel operations.
-- No equalizer, artificial reverb, or fake studio effects.
+- Configurable Opus bitrate: 48 / 64 / 96 / 128 kbit/s.
+- Runtime microphone permission, recording timer, preview, re-record and send.
+- VK upload-server request, multipart upload, docs.save mapping and messages.send attachment serialization.
 
-## Next integration steps
+## Device audio processing
 
-- Runtime microphone permission and recording controls in the conversation composer.
-- Recording timer, waveform/level meter, preview, and re-record flow.
-- VK upload-server request, multipart upload, docs.save response mapping, and
-  messages.send attachment serialization.
-- Device testing across different microphones and Android versions.
+- Optional platform NoiseSuppressor.
+- Optional AcousticEchoCanceler.
+- Optional AutomaticGainControl.
+- Effects are attached to the active recorder audio session and released when recording stops or is cancelled.
+- Availability and processing quality depend on the Android device and its audio implementation. Unsupported effects are skipped safely.
 
-Platform noise suppression is hardware/OS dependent. This module does not claim
-to reconstruct clipped audio or make every microphone sound identical.
+The app does not claim to reconstruct clipped audio, emulate a studio microphone, or make different microphones sound identical. The controls use only platform processing exposed by the device.
