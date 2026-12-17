@@ -3881,16 +3881,16 @@ home_source_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/
 home_text = home_source_path.read_text(encoding="utf-8")
 
 for import_line in [
-    "import android.content.Intent\\n",
-    "import android.net.Uri\\n",
-    "import androidx.compose.foundation.clickable\\n",
-    "import androidx.compose.ui.platform.LocalContext\\n"
+    "import android.content.Intent\n",
+    "import android.net.Uri\n",
+    "import androidx.compose.foundation.clickable\n",
+    "import androidx.compose.ui.platform.LocalContext\n"
 ]:
     if import_line.strip() not in home_text:
-        package_anchor = "package dev.meloda.yagodka.home\\n"
+        package_anchor = "package dev.meloda.yagodka.home\n"
         if home_text.count(package_anchor) != 1:
             raise RuntimeError("Could not locate Home package declaration for intent imports")
-        home_text = home_text.replace(package_anchor, package_anchor + "\\n" + import_line, 1)
+        home_text = home_text.replace(package_anchor, package_anchor + "\n" + import_line, 1)
 
 signature_anchor = """    onOpenMessages: () -> Unit,
     onOpenProfile: () -> Unit
