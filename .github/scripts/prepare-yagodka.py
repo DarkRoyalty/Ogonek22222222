@@ -802,3 +802,157 @@ replace_once(
             )
 """
 )
+
+
+# --- Yagodka secure local unlock (device PIN or biometrics) ---
+# Existing account restoration is already handled by MainViewModel.loadAccounts():
+# it restores the saved account from the local database and opens Main automatically.
+# This patch adds an optional system-backed app lock; it never stores a VK password/PIN.
+replace_once(
+    "gradle/libs.versions.toml",
+    'preference-ktx = "1.2.1"\n',
+    'preference-ktx = "1.2.1"\nbiometric = "1.1.0"\n'
+)
+replace_once(
+    "gradle/libs.versions.toml",
+    'preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference-ktx" }\n',
+    'preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference-ktx" }\n'
+    'androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }\n'
+)
+replace_once(
+    "app/build.gradle.kts",
+    '    implementation(libs.preference.ktx)\n',
+    '    implementation(libs.preference.ktx)\n'
+    '    implementation(libs.androidx.biometric)\n'
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
+    '    const val KEY_GENERAL = "general"\n',
+    '    const val KEY_SECURITY = "security"\n'
+    '    const val KEY_SECURITY_APP_LOCK = "security_app_lock"\n'
+    '    const val DEFAULT_SECURITY_APP_LOCK = false\n'
+    '    const val KEY_GENERAL = "general"\n'
+)
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
+    '    object General {\n',
+    '    object Security {\n'
+    '        var appLockEnabled: Boolean\n'
+    '            get() = get(SettingsKeys.KEY_SECURITY_APP_LOCK, SettingsKeys.DEFAULT_SECURITY_APP_LOCK)\n'
+    '            set(value) = put(SettingsKeys.KEY_SECURITY_APP_LOCK, value)\n'
+    '    }\n\n'
+    '    object General {\n'
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '        val privacyTitle = SettingsItem.Title(\n',
+    '        val securityTitle = SettingsItem.Title(\n'
+    '            key = SettingsKeys.KEY_SECURITY,\n'
+    '            title = UiText.Simple("Защита Ягодки")\n'
+    '        )\n'
+    '        val securityAppLock = SettingsItem.Switch(\n'
+    '            key = SettingsKeys.KEY_SECURITY_APP_LOCK,\n'
+    '            defaultValue = SettingsKeys.DEFAULT_SECURITY_APP_LOCK,\n'
+    '            title = UiText.Simple("Блокировка приложения"),\n'
+    '            text = UiText.Simple("При запуске запросить PIN-код устройства или биометрию.")\n'
+    '        )\n'
+    '        val securityList = listOf(securityTitle, securityAppLock)\n\n'
+    '        val privacyTitle = SettingsItem.Title(\n'
+)
+replace_once(
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
+    '            accountList,\n            privacyList,\n',
+    '            accountList,\n            securityList,\n            privacyList,\n'
+)
+
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    'import androidx.appcompat.app.AppCompatActivity\n',
+    'import androidx.appcompat.app.AppCompatActivity\n'
+    'import androidx.biometric.BiometricPrompt\n'
+    'import androidx.biometric.BiometricManager\n'
+    'import androidx.compose.foundation.background\n'
+    'import androidx.compose.foundation.layout.Arrangement\n'
+    'import androidx.compose.foundation.layout.Column\n'
+    'import androidx.compose.foundation.layout.fillMaxSize\n'
+    'import androidx.compose.foundation.layout.padding\n'
+    'import androidx.compose.material3.Button\n'
+    'import androidx.compose.material3.MaterialTheme\n'
+    'import androidx.compose.material3.Text\n'
+    'import androidx.compose.runtime.LaunchedEffect\n'
+    'import androidx.compose.runtime.getValue\n'
+    'import androidx.compose.runtime.mutableStateOf\n'
+    'import androidx.compose.runtime.remember\n'
+    'import androidx.compose.runtime.setValue\n'
+    'import androidx.compose.ui.Alignment\n'
+    'import androidx.compose.ui.Modifier\n'
+    'import androidx.compose.ui.unit.dp\n'
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    '            CompositionLocalProvider(LocalLogger provides logger) {\n                RootScreen(\n',
+    '            CompositionLocalProvider(LocalLogger provides logger) {\n'
+    '                var appUnlocked by remember { mutableStateOf(!AppSettings.Security.appLockEnabled) }\n'
+    '                var unlockError by remember { mutableStateOf(false) }\n'
+    '                fun requestAppUnlock() {\n'
+    '                    val prompt = BiometricPrompt(\n'
+    '                        this@MainActivity,\n'
+    '                        ContextCompat.getMainExecutor(this@MainActivity),\n'
+    '                        object : BiometricPrompt.AuthenticationCallback() {\n'
+    '                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {\n'
+    '                                appUnlocked = true\n'
+    '                                unlockError = false\n'
+    '                            }\n'
+    '                            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {\n'
+    '                                unlockError = true\n'
+    '                            }\n'
+    '                        }\n'
+    '                    )\n'
+    '                    val promptInfo = BiometricPrompt.PromptInfo.Builder()\n'
+    '                        .setTitle("Разблокировать Ягодку")\n'
+    '                        .setSubtitle("Подтверди, что это ты")\n'
+    '                        .setAllowedAuthenticators(\n'
+    '                            BiometricManager.Authenticators.BIOMETRIC_STRONG or\n'
+    '                                BiometricManager.Authenticators.DEVICE_CREDENTIAL\n'
+    '                        )\n'
+    '                        .build()\n'
+    '                    try {\n'
+    '                        prompt.authenticate(promptInfo)\n'
+    '                    } catch (_: Exception) {\n'
+    '                        unlockError = true\n'
+    '                    }\n'
+    '                }\n'
+    '                LaunchedEffect(Unit) {\n'
+    '                    if (!appUnlocked) requestAppUnlock()\n'
+    '                }\n'
+    '                if (appUnlocked) {\n'
+    '                    RootScreen(\n'
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+    '                    toggleOnlineService = ::toggleOnlineService\n'
+    '                )\n'
+    '            }\n',
+    '                    toggleOnlineService = ::toggleOnlineService\n'
+    '                    )\n'
+    '                } else {\n'
+    '                    Column(\n'
+    '                        modifier = Modifier.fillMaxSize().background(Color(0xFF100D17)).padding(28.dp),\n'
+    '                        verticalArrangement = Arrangement.Center,\n'
+    '                        horizontalAlignment = Alignment.CenterHorizontally\n'
+    '                    ) {\n'
+    '                        Text("🍓", style = MaterialTheme.typography.displayLarge)\n'
+    '                        Text("Ягодка", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFF9DB7))\n'
+    '                        Text("Приложение защищено", color = Color(0xFFFFF1F5), modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))\n'
+    '                        Button(onClick = { requestAppUnlock() }) { Text("Разблокировать") }\n'
+    '                        if (unlockError) {\n'
+    '                            Text("Не удалось подтвердить личность. Проверь блокировку экрана устройства.", color = Color(0xFFFFB4C7), modifier = Modifier.padding(top = 14.dp))\n'
+    '                            Button(onClick = {\n'
+    '                                AppSettings.Security.appLockEnabled = false\n'
+    '                                appUnlocked = true\n'
+    '                            }, modifier = Modifier.padding(top = 8.dp)) { Text("Отключить блокировку") }\n'
+    '                        }\n'
+    '                    }\n'
+    '                }\n'
+    '            }\n'
+)
