@@ -124,5 +124,7 @@ CI-проверка подтверждает наличие ключевых м�
 - The API contract is wired through `MessagesRepository` and `MessagesUseCase`, including fetch counters, send, delete, and reacted-peer lookup. Loading state into message rows, rendering reaction chips, the reaction picker, and post-operation UI synchronization remain to be implemented.
 - The Android attachment picker, pending-file queue/previews, progress/error state, photo/document upload orchestration, and `messages.send` attachment integration remain to be implemented.
 - Existing upload foundations are `PhotosRepository` (`photos.getMessagesUploadServer` → upload → `photos.saveMessagesPhoto`) and `FilesRepository` (`docs.getMessagesUploadServer` → upload → `docs.save`). Video needs its dedicated VK video upload flow and is not treated as a generic document.
+- VK reaction assets are now retrieved through `messages.getReactionsAssets`, including base/override assets and the account-enabled `reaction_ids`; the contract is wired through service, repository and domain layers. This is the source for the future picker and reaction rendering, not a hardcoded emoji map.
+- Reaction chip rendering, picker interactions and post-action counter refresh remain UI work. System file picking, pending attachment queue, photo/document upload + `messages.send`, and the dedicated video upload/send flow are still pending.
 - No mock reactions or fake upload-success states are introduced.
 
