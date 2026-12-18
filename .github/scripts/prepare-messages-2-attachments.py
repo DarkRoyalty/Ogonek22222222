@@ -358,6 +358,8 @@ patch(inputBar, "import androidx.compose.material3.Icon\n",
 """import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 """)
 patch(inputBar, "import dev.meloda.fast.messageshistory.model.ActionMode\n",
 """import dev.meloda.fast.messageshistory.model.ActionMode
@@ -395,6 +397,21 @@ patch(inputBar,
                                 modifier = Modifier.padding(start = 10.dp, end = 3.dp, top = 5.dp, bottom = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                if (item.mimeType.startsWith("image/")) {
+                                    AsyncImage(
+                                        model = item.file,
+                                        contentDescription = item.name,
+                                        modifier = Modifier.size(42.dp).clip(RoundedCornerShape(9.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        if (item.mimeType.startsWith("video/")) "ВИДЕО" else "ФАЙЛ",
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
                                 Column(modifier = Modifier.padding(horizontal = 6.dp)) {
                                     Text(item.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                                     Text(
