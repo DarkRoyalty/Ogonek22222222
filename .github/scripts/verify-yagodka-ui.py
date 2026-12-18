@@ -42,7 +42,7 @@ checks = {
     "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFF963D65", "0xFFF0A9C6", "0xFFFFF8FB", "0xFF171117", "surfaceContainerHighest"]),
     "Messages 2.0 photo/document picker": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["rememberLauncherForActivityResult", "GetContent()", "OpenDocument()", "showMediaPicker", "Добавить вложение", "Фото", "Документ", "onMediaPicked"]),
     "Messages 2.0 attachment route": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt", ["onMediaPicked = viewModel::sendMediaAttachment"]),
-    "Messages 2.0 attachment upload handler": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryViewModelImpl.kt", ["sendMediaAttachment(uri: Uri, isPhoto: Boolean)", "uploadMessagePhoto", "uploadDocumentMessage", "messagesUseCase.sendMessage"]),
+    "Messages 2.0 attachment upload handler": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["sendMediaAttachment(uri: Uri, isPhoto: Boolean)", "uploadMessagePhoto", "uploadDocumentMessage", "messagesUseCase.sendMessage"]),
 }
 missing = []
 for label, (relative, anchors) in checks.items():
