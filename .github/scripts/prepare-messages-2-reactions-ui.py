@@ -7,8 +7,10 @@ def patch(rel, old, new):
     p = root / rel
     s = p.read_text(encoding="utf-8")
     n = s.count(old)
-    if n != 1:
-        raise RuntimeError(f"{rel}: expected one anchor, found {n}: {old[:120]!r}")
+    # MessagesList has one identical attachment callback in incoming and outgoing branches.
+    expected = 2 if rel.endswith("/MessagesList.kt") and old.startswith("                                message = item,") else 1
+    if n != expected:
+        raise RuntimeError(f"{rel}: expected {expected} anchor(s), found {n}: {old[:120]!r}")
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
 
 ui = "core/ui/src/main/kotlin/dev/meloda/fast/ui/model/vk/MessageUiItem.kt"
