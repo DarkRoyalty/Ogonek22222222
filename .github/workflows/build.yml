@@ -96,8 +96,7 @@ jobs:
       - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
 
-      - name: Apply Messages 2.0 presence header and date separators
-        run: python3 .github/scripts/prepare-messages-2-experience.py vendor/fast-messenger
+      # Defer the experimental date-separator/presence patch until its Compose list API is made compiler-compatible.
 
       - name: Apply VK Messages 2.0 reactions API contract
         run: python3 .github/scripts/prepare-messages-2-reactions-api.py vendor/fast-messenger
