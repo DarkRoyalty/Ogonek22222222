@@ -152,7 +152,7 @@ body = old_block.replace(
 body = body.replace("attachments = null,", "attachments = attachments,")
 body = body.replace(
     "success = { response ->",
-    "success = { response ->\n                    pendingAttachments.setValue { emptyList() }",
+    "success = { response ->\n                    pendingAttachments.value.forEach { it.file.delete() }\n                    pendingAttachments.setValue { emptyList() }",
     1
 )
 wrapper = """    private fun sendMessage() {
