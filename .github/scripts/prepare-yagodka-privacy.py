@@ -144,7 +144,8 @@ fun YagodkaPrivacyGate(content: @Composable () -> Unit) {
 
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
 patch(main,
-'''                    RootScreen(
+'''                Box(modifier = Modifier.fillMaxSize()) {
+                    RootScreen(
                         toggleLongPollService = { enable, inBackground ->
                             toggleLongPollService(
                                 enable = enable,
@@ -154,8 +155,13 @@ patch(main,
                         },
                         toggleOnlineService = ::toggleOnlineService
                     )
+                    if (showYagodkaSplash) {
+                        YagodkaSplash()
+                    }
+                }
 ''',
-'''                    YagodkaPrivacyGate {
+'''                Box(modifier = Modifier.fillMaxSize()) {
+                    YagodkaPrivacyGate {
                         RootScreen(
                             toggleLongPollService = { enable, inBackground ->
                                 toggleLongPollService(
@@ -167,6 +173,10 @@ patch(main,
                             toggleOnlineService = ::toggleOnlineService
                         )
                     }
+                    if (showYagodkaSplash) {
+                        YagodkaSplash()
+                    }
+                }
 ''')
 
 
