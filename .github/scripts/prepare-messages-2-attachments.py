@@ -144,10 +144,12 @@ if source.count(start) != 1 or source.count(end) != 1:
 a = source.index(start)
 b = source.index(end, a)
 old_block = source[a:b]
-body_start = old_block.index("        lastMessageText =")
-body = old_block[body_start:]
-body = body.replace("attachments = null,", "attachments = attachments,", 1)
-body = body.replace("private fun sendMessage() {", "private fun sendMessageWithAttachments(attachments: List<VkAttachment>?) {", 1)
+body = old_block.replace(
+    "private fun sendMessage() {",
+    "private fun sendMessageWithAttachments(attachments: List<VkAttachment>?) {",
+    1
+)
+body = body.replace("attachments = null,", "attachments = attachments,")
 wrapper = """    private fun sendMessage() {
         if (isUploadingAttachments.value) return
         val pending = pendingAttachments.value.toList()
