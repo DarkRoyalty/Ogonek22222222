@@ -80,15 +80,5 @@ patch(
 '''                        if (restoreMusicQueueSelected) musicQueueStore.replaceAll(backup.musicQueue)
 '''
 )
-patch(
-'''                        }) { Text("Подтвердить восстановление") }
-''',
-'''                        }) { Text("Восстановить выбранное") }
-                        OutlinedButton(onClick = {
-                            pendingBackup = null
-                            status = "Восстановление отменено. Текущие данные не изменены."
-                        }) { Text("Отмена") }
-'''
-)
 path.write_text(source, encoding="utf-8")
 print("Yagodka Backup Engine selective restore controls installed.")
