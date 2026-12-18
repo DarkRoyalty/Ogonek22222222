@@ -150,6 +150,11 @@ body = old_block.replace(
     1
 )
 body = body.replace("attachments = null,", "attachments = attachments,")
+body = body.replace(
+    "success = { response ->",
+    "success = { response ->\n                    pendingAttachments.setValue { emptyList() }",
+    1
+)
 wrapper = """    private fun sendMessage() {
         if (isUploadingAttachments.value) return
         val pending = pendingAttachments.value.toList()
@@ -159,7 +164,6 @@ wrapper = """    private fun sendMessage() {
             try {
                 val uploaded = pending.map { uploadPendingAttachment(it) }
                 sendMessageWithAttachments(uploaded)
-                pendingAttachments.setValue { emptyList() }
             } catch (error: Exception) {
                 Toast.makeText(
                     applicationContext,
