@@ -165,7 +165,7 @@ internal fun loadYagodkaLocalConvoMetadata(context: Context, peerId: Long): Yago
 
 internal fun isYagodkaLocallyArchived(context: Context, peerId: Long): Boolean =
     loadYagodkaLocalConvoMetadata(context, peerId)?.locallyArchived == true
-'''
+''', encoding="utf-8")
 
 def patch_feature(relative: str, old: str, new: str) -> None:
     target = root / relative
