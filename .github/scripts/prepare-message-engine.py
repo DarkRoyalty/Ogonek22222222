@@ -10,11 +10,12 @@ source = path.read_text(encoding="utf-8")
 required = {
     "local conversation search": "var searchQuery by remember",
     "derived filtered conversations": "val filteredConvos = remember",
-    "unread filter": '"unread" -> convo.isUnread',
-    "pinned filter": '"pinned" -> convo.isPinned',
-    "people filter": '"people" -> convo.peerType.isUser()',
-    "community filter": '"groups" -> convo.peerType.isGroup()',
-    "chat filter": '"chats" -> convo.peerType.isChat()',
+    # Standard filters exclude locally archived conversations.
+    "unread filter": '"unread" -> localMeta?.locallyArchived != true && convo.isUnread',
+    "pinned filter": '"pinned" -> localMeta?.locallyArchived != true && convo.isPinned',
+    "people filter": '"people" -> localMeta?.locallyArchived != true && convo.peerType.isUser()',
+    "community filter": '"groups" -> localMeta?.locallyArchived != true && convo.peerType.isGroup()',
+    "chat filter": '"chats" -> localMeta?.locallyArchived != true && convo.peerType.isChat()',
     "filtered list binding": "convos = filteredConvos,",
     "empty filtered state": "if (filteredConvos.isEmpty()) {",
 }
