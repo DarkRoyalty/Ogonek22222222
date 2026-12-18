@@ -18,34 +18,18 @@ rep(bubble,
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 rep(bubble,
-    """                        .clip(
-                            RoundedCornerShape(
-                                topStart = if (replyTitle == null) 24.dp else 0.dp,
-                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
-                                bottomStart = if (attachments != null) 0.dp else 24.dp,
-                                bottomEnd = if (attachments != null) 0.dp else 24.dp
-                            )
-                        )
-                        .background(colors.container)
+    """                        .background(colors.container)
 """,
-    """                        .clip(
-                            RoundedCornerShape(
-                                topStart = if (replyTitle == null) 22.dp else 0.dp,
-                                topEnd = if (replyTitle == null) 22.dp else 0.dp,
-                                bottomStart = if (attachments != null) 9.dp else 22.dp,
-                                bottomEnd = if (attachments != null) 9.dp else 22.dp
-                            )
-                        )
-                        .background(colors.container)
+    """                        .background(colors.container)
                         .then(
                             if (isOut) Modifier else Modifier.border(
                                 width = 0.7.dp,
                                 color = colors.content.copy(alpha = if (theme.darkMode) 0.12f else 0.08f),
                                 shape = RoundedCornerShape(
-                                    topStart = if (replyTitle == null) 22.dp else 0.dp,
-                                    topEnd = if (replyTitle == null) 22.dp else 0.dp,
-                                    bottomStart = if (attachments != null) 9.dp else 22.dp,
-                                    bottomEnd = if (attachments != null) 9.dp else 22.dp
+                                    topStart = if (replyTitle == null) 24.dp else 0.dp,
+                                    topEnd = if (replyTitle == null) 24.dp else 0.dp,
+                                    bottomStart = if (attachments != null) 0.dp else 24.dp,
+                                    bottomEnd = if (attachments != null) 0.dp else 24.dp
                                 )
                             )
                         )
