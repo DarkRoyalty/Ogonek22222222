@@ -49,16 +49,12 @@ patch(
 # Serialize VK attachment IDs in messages.send.
 patch(
     "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
-    """            // TODO: 05/05/2024, Danil Nikolaev: add attachments
-//            attachments?.let {
-//                this["attachment"] = it.joinToString() { attachment ->
-//                    attachment.asString(true)
-//                }
-//            }
+    """            formatData?.let {
 """,
     """            attachments?.takeIf { it.isNotEmpty() }?.let { values ->
-                this["attachment"] = values.joinToString(separator = ",") { it.toString() }
+                this["attachment"] = values.joinToString(separator = ",") { it.asString(true) }
             }
+            formatData?.let {
 """
 )
 
