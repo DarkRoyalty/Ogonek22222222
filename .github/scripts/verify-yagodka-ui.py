@@ -6,11 +6,11 @@ import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
 def read(relative: str) -> str:
-    path = root / relative
-    if not path.is_file():
+    # Repository-level CI scripts live beside the submodule, not inside it.
+    candidate = Path(relative) if relative.startswith(".github/") else root / relative
+    if not candidate.is_file():
         raise RuntimeError(f"Required interface source is missing: {relative}")
-    return path.read_text(encoding="utf-8")
-
+    return candidate.read_text(encoding="utf-8")
 checks = {
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub"]),
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["YagodkaAdaptiveWindow", "NavigationBar", "NavigationRail", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen"]),
