@@ -122,9 +122,11 @@ patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
     val musicQueueStore = remember { YagodkaMusicQueueStore(context) }
 ''')
 patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
-'''                favorites = favoritesStore.getAll()
+'''                conversations = conversationStore.getAll(),
+                favorites = favoritesStore.getAll()
 ''',
-'''                favorites = favoritesStore.getAll(),
+'''                conversations = conversationStore.getAll(),
+                favorites = favoritesStore.getAll(),
                 musicQueue = musicQueueStore.getAll()
 ''')
 patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
