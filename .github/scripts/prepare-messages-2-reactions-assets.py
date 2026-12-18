@@ -76,22 +76,9 @@ patch(repo_file,
     "import dev.meloda.fast.model.api.responses.MessagesGetReadPeersResponse\n"
     "import dev.meloda.fast.model.api.responses.MessagesGetReactionsAssetsResponse\n")
 patch(repo_file,
-    """    suspend fun getReactedPeers(
-        peerId: Long,
-        cmId: Long,
-        reactionId: Int?
-    ): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>
-}""",
-    """    suspend fun getReactedPeers(
-        peerId: Long,
-        cmId: Long,
-        reactionId: Int?
-    ): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>
-
-    suspend fun getReactionsAssets(
-        clientVersion: Int?
-    ): ApiResult<MessagesGetReactionsAssetsResponse, RestApiErrorDomain>
-}""")
+    "    suspend fun getReactedPeers(peerId: Long, cmId: Long, reactionId: Int?): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>\\n",
+    "    suspend fun getReactedPeers(peerId: Long, cmId: Long, reactionId: Int?): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>\\n"
+    "    suspend fun getReactionsAssets(clientVersion: Int?): ApiResult<MessagesGetReactionsAssetsResponse, RestApiErrorDomain>\\n")
 
 impl_file = "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt"
 patch(impl_file,
