@@ -34,7 +34,7 @@ rep(topbar,
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
 rep(container,
     "import androidx.compose.foundation.layout.Column\n",
-    "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.weight\n")
+    "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.padding\n")
 rep(container,
     "import androidx.compose.material3.LinearProgressIndicator\n",
     "import androidx.compose.material3.LinearProgressIndicator\nimport androidx.compose.material3.OutlinedTextField\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n")
