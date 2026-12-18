@@ -34,36 +34,19 @@ rep(bubble,
                             )
                         )
 """)
-rep(bubble,
-    """private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
-    return if (isOut) {
-        val containerColor = MaterialTheme.colorScheme.primaryContainer
-
-        MessageBubbleColors(
-            container = containerColor,
-            content = MaterialTheme.colorScheme.onPrimaryContainer,
-            replyContainer = containerColor,
-            replyInnerContainer = MaterialTheme.colorScheme.background.copy(
-                if (isSystemInDarkTheme()) 0.3f else 0.45f
-            ),
-            replyTitle = MaterialTheme.colorScheme.primary,
-            replyText = MaterialTheme.colorScheme.onBackground
-        )
-    } else {
-        val containerColor = MaterialTheme.colorScheme.surfaceContainer
-
-        MessageBubbleColors(
-            container = containerColor,
-            content = MaterialTheme.colorScheme.onSurface,
-            replyContainer = containerColor,
-            replyInnerContainer = MaterialTheme.colorScheme.surfaceColorAtElevation(20.dp),
-            replyTitle = MaterialTheme.colorScheme.primary,
-            replyText = MaterialTheme.colorScheme.onBackground
-        )
-    }
-}
-""",
-    """private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
+# Replace the complete color function by its stable declaration boundary.
+bubble_path = root / bubble
+bubble_source = bubble_path.read_text(encoding="utf-8")
+function_start = bubble_source.find("@Composable\nprivate fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {")
+if function_start < 0:
+    function_start = bubble_source.find("private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {")
+if function_start < 0:
+    raise RuntimeError(f"{bubble}: messageBubbleColors declaration not found")
+preview_start = bubble_source.find("@FastPreview", function_start)
+if preview_start < 0:
+    raise RuntimeError(f"{bubble}: @FastPreview boundary after messageBubbleColors not found")
+new_function = """@Composable
+private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
     val dark = LocalThemeConfig.current.darkMode
     return if (isOut) {
         val outgoing = if (dark) Color(0xFF71334F) else Color(0xFFF4D8E3)
@@ -89,7 +72,10 @@ rep(bubble,
         )
     }
 }
-""")
+
+"""
+bubble_path.write_text(bubble_source[:function_start] + new_function + bubble_source[preview_start:], encoding="utf-8")
+
 
 reply = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/ReplyContainer.kt"
 rep(reply,
