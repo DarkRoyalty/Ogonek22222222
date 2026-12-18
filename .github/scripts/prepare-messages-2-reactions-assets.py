@@ -76,11 +76,7 @@ patch(repo_file,
     "import dev.meloda.fast.model.api.responses.MessagesGetReadPeersResponse\n"
     "import dev.meloda.fast.model.api.responses.MessagesGetReactionsAssetsResponse\n")
 patch(repo_file,
-    """    suspend fun getReactedPeers(
-        peerId: Long,
-        cmId: Long,
-        reactionId: Int?
-    ): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>
+    """    suspend fun getReactedPeers(peerId: Long, cmId: Long, reactionId: Int?): ApiResult<MessagesGetReactedPeersResponse, RestApiErrorDomain>
 
     suspend fun getReactionsAssets(
         clientVersion: Int?
