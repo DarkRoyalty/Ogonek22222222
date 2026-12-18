@@ -40,6 +40,8 @@ checks = {
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
     "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFF963D65", "0xFFF0A9C6", "0xFFFFF8FB", "0xFF171117", "surfaceContainerHighest"]),
+    "Messages 2.0 attachment queue and upload state": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt", ["pendingAttachments", "isUploadingAttachments", "onPendingAttachmentRemoved", "Загружаем вложения в VK"]),
+    "Messages 2.0 Android system picker": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt", ["OpenMultipleDocuments", "copyPickedAttachment", "onAttachmentsPicked"]),
 }
 missing = []
 for label, (relative, anchors) in checks.items():
@@ -80,6 +82,7 @@ reaction_patch = read(".github/scripts/prepare-messages-2-reactions-api.py")
 reaction_data_patch = read(".github/scripts/prepare-messages-2-reactions-data.py")
 reaction_assets_patch = read(".github/scripts/prepare-messages-2-reactions-assets.py")
 reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
+attachment_patch = read(".github/scripts/prepare-messages-2-attachments.py")
 for anchor in ["getMessagesReactions", "sendReaction", "deleteReaction", "getReactedPeers", "mapToState"]:
     if anchor not in reaction_data_patch:
         missing.append(f"Messages 2.0 reaction repository/domain wiring missing: {anchor}")
@@ -94,6 +97,22 @@ for anchor in ["messages.getReactionsAssets", "reaction_ids", "small_animation",
 for anchor in ["onReactionSelected", "getMessagesReactions", "selectedByMe", "DropdownMenu", "refreshMessageReactions", "availableReactions", "sendReaction", "deleteReaction"]:
     if anchor not in reaction_ui_patch:
         missing.append(f"Messages 2.0 reaction UI/synchronization missing: {anchor}")
+
+for anchor in [
+    "OpenMultipleDocuments",
+    "getMessagesUploadServer",
+    "photosRepository.uploadPhoto",
+    "saveMessagePhoto",
+    "videosRepository.save",
+    "videosRepository.upload",
+    "filesRepository.uploadFile",
+    "saveMessageFile",
+    "sendMessageWithAttachments",
+    "attachments = attachments",
+    "onPendingAttachmentRemoved"
+]:
+    if anchor not in attachment_patch:
+        missing.append(f"Messages 2.0 attachment upload pipeline missing: {anchor}")
 
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
