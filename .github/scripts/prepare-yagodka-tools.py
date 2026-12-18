@@ -197,13 +197,6 @@ if dependency not in g:
 
 screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
 patch(screen,
-'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
-''',
-'''import dev.meloda.fast.yagodka.data.YagodkaQrCode
-import dev.meloda.fast.datastore.AppSettings
-import dev.meloda.fast.datastore.SettingsKeys
-''')
-patch(screen,
 '''                settings = emptyMap(),
 ''',
 '''                settings = mapOf(
