@@ -52,7 +52,7 @@ patch(
     """            formatData?.let {
 """,
     """            attachments?.takeIf { it.isNotEmpty() }?.let { values ->
-                this["attachment"] = values.joinToString(separator = ",") { it.asString(true) }
+                this["attachment"] = values.joinToString(separator = ",") { it.toString() }
             }
             formatData?.let {
 """
