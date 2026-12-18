@@ -164,10 +164,10 @@ for index in range(open_paren, len(main_source)):
             break
 if call_end is None:
     raise RuntimeError(f"{main}: unterminated RootScreen invocation")
-line_start = main_source.rfind("\\n", 0, call_start) + 1
+line_start = main_source.rfind("\n", 0, call_start) + 1
 indent = main_source[line_start:call_start]
 if "YagodkaPrivacyGate" not in main_source[max(0, line_start - 160):call_start]:
-    wrapped = indent + "YagodkaPrivacyGate {\\n" + main_source[call_start:call_end] + "\\n" + indent + "}"
+    wrapped = indent + "YagodkaPrivacyGate {\n" + main_source[call_start:call_end] + "\n" + indent + "}"
     main_source = main_source[:line_start] + wrapped + main_source[call_end:]
     main_path.write_text(main_source, encoding="utf-8")
 
