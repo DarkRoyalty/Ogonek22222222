@@ -115,14 +115,17 @@ rep(reply,
             .border(0.7.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), shape)
             .padding(horizontal = 12.dp, vertical = 4.dp),
 """)
-rep(reply,
-    """        Icon(
-            painter = painterResource(R.drawable.ic_reply_round_24),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
-        )
-""",
-    """        Surface(
+# Replace the leading reply icon using stable composable boundaries.
+reply_path = root / reply
+reply_source = reply_path.read_text(encoding="utf-8")
+row_start = reply_source.find("    Row(")
+column_start = reply_source.find("        Column(", row_start)
+if row_start < 0 or column_start < 0:
+    raise RuntimeError(f"{reply}: reply row/column boundaries not found")
+icon_start = reply_source.find("        Icon(", row_start, column_start)
+if icon_start < 0:
+    raise RuntimeError(f"{reply}: leading reply icon not found")
+icon_block = """        Surface(
             modifier = Modifier.size(30.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
@@ -136,7 +139,10 @@ rep(reply,
                 )
             }
         }
-""")
+
+"""
+reply_path.write_text(reply_source[:icon_start] + icon_block + reply_source[column_start:], encoding="utf-8")
+
 rep(reply,
     """                style = MaterialTheme.typography.labelLarge,
 """,
