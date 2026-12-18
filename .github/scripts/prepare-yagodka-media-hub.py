@@ -13,6 +13,13 @@ def patch(relative: str, old: str, new: str) -> None:
         raise RuntimeError(f"{relative}: expected one anchor, found {count}: {old[:100]!r}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
+build_gradle = root / "app/build.gradle.kts"
+build_source = build_gradle.read_text(encoding="utf-8")
+if "implementation(libs.eithernet)" not in build_source:
+    if build_source.count("dependencies {") != 1:
+        raise RuntimeError("app/build.gradle.kts: dependencies block anchor not found uniquely")
+    build_gradle.write_text(build_source.replace("dependencies {", "dependencies {\n    implementation(libs.eithernet)", 1), encoding="utf-8")
+
 strings = root / "core/ui/src/main/res/values/strings.xml"
 src = strings.read_text(encoding="utf-8")
 if 'name="title_yagodka_media"' not in src:
@@ -89,11 +96,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
@@ -103,6 +114,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
