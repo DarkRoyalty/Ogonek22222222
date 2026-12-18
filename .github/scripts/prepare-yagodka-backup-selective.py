@@ -14,6 +14,13 @@ def patch(old: str, new: str) -> None:
     source = source.replace(old, new, 1)
 
 patch(
+'''import androidx.compose.material3.CardDefaults
+''',
+'''import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+'''
+)
+patch(
 '''    var favorites by remember { mutableStateOf(favoritesStore.getAll()) }
 ''',
 '''    var favorites by remember { mutableStateOf(favoritesStore.getAll()) }
@@ -71,20 +78,6 @@ patch(
 '''                        musicQueueStore.replaceAll(backup.musicQueue)
 ''',
 '''                        if (restoreMusicQueueSelected) musicQueueStore.replaceAll(backup.musicQueue)
-'''
-)
-patch(
-'''                        backup.settings["appearance_color_scheme"]?.toIntOrNull()?.let { AppSettings.Appearance.selectedColorScheme = it }
-''',
-'''                        if (restoreSettingsSelected) {
-                            backup.settings["appearance_color_scheme"]?.toIntOrNull()?.let { AppSettings.Appearance.selectedColorScheme = it }
-'''
-)
-patch(
-'''                        backup.settings["yagodka_privacy_lock_timeout"]?.toIntOrNull()?.let { privacyCenter.lockTimeoutSeconds = it }
-''',
-'''                            backup.settings["yagodka_privacy_lock_timeout"]?.toIntOrNull()?.let { privacyCenter.lockTimeoutSeconds = it }
-                        }
 '''
 )
 patch(
