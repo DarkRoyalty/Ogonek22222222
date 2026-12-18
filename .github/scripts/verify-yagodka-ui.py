@@ -109,7 +109,11 @@ for anchor in [
     "saveMessageFile",
     "sendMessageWithAttachments",
     "attachments = attachments",
-    "onPendingAttachmentRemoved"
+    "onPendingAttachmentRemoved",
+    "AsyncImage",
+    "pendingAttachments.value.forEach { it.file.delete() }",
+    "saveMessagePhoto",
+    "saveMessageFile"
 ]:
     if anchor not in attachment_patch:
         missing.append(f"Messages 2.0 attachment upload pipeline missing: {anchor}")
@@ -117,4 +121,4 @@ for anchor in [
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT strict UI verification passed: navigation, live home, friends, conversations, profile, settings, systems hub, themes, adaptive layout and Voice Studio foundations are present.")
+print("YAGODKA NEXT strict UI verification passed: adaptive navigation, unified themes, profile/settings/media/systems screens, Messages 2.0 reactions and photo/document/video attachment pipeline are present.")
