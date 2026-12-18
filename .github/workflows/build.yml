@@ -2,7 +2,9 @@ name: Build Yagodka VK Client
 # Rebuild after the profile patch compatibility fix.
 
 on:
-  # Builds are intentionally manual during the implementation phase.
+  push:
+    branches:
+      - feature/yagodka-audio-engine
   workflow_dispatch:
 
 permissions:
