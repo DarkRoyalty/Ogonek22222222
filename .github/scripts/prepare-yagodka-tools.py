@@ -312,7 +312,7 @@ card = '''        item {
                 Button(onClick = {
                     val normalized = favoriteUrl.trim()
                     val parsed = runCatching { Uri.parse(normalized) }.getOrNull()
-                    if (favoriteTitle.isBlank() || parsed?.scheme !in listOf("http", "https") || parsed.host.isNullOrBlank()) {
+                    if (favoriteTitle.isBlank() || parsed?.scheme !in listOf("http", "https") || parsed?.host.isNullOrBlank()) {
                         status = "Укажи название и корректную ссылку http или https."
                     } else {
                         favoritesStore.upsert(
@@ -390,7 +390,7 @@ card = '''        item {
                 qrScanResult?.let { scanned ->
                     Text("Результат: " + scanned, style = MaterialTheme.typography.bodySmall)
                     val scannedUri = runCatching { Uri.parse(scanned) }.getOrNull()
-                    if (scannedUri?.scheme in listOf("http", "https") && !scannedUri.host.isNullOrBlank()) {
+                    if (scannedUri?.scheme in listOf("http", "https") && !scannedUri?.host.isNullOrBlank()) {
                         OutlinedButton(onClick = {
                             context.startActivity(Intent(Intent.ACTION_VIEW, scannedUri))
                         }) { Text("Открыть ссылку") }
