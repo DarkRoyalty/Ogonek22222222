@@ -109,6 +109,9 @@ jobs:
       - name: Apply VK reaction chips, picker and live counter sync
         run: python3 .github/scripts/prepare-messages-2-reactions-ui.py vendor/fast-messenger
 
+      - name: Install Android picker and VK message attachment uploads
+        run: python3 .github/scripts/prepare-messages-2-attachments.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
