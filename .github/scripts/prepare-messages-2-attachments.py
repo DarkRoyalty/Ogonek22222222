@@ -115,7 +115,9 @@ patch(vm,
         if (combined.size > 10) {
             Toast.makeText(applicationContext, "В одном сообщении можно отправить не более 10 вложений.", Toast.LENGTH_LONG).show()
         }
-        pendingAttachments.setValue { combined.take(10) }
+        val retained = combined.take(10)
+        combined.drop(10).forEach { it.file.delete() }
+        pendingAttachments.setValue { retained }
         screenState.setValue { old -> old.copy(actionMode = ActionMode.SEND) }
     }
 
