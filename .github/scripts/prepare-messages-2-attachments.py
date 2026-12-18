@@ -111,9 +111,11 @@ patch(vm,
     override fun onAttachmentsPicked(items: List<PendingMessageAttachment>) {
         val accepted = items.filter { it.file.isFile && it.file.exists() && it.file.length() > 0L }
         if (accepted.isEmpty()) return
-        pendingAttachments.update { current ->
-            (current + accepted).distinctBy { it.file.absolutePath }
+        val combined = (pendingAttachments.value + accepted).distinctBy { it.file.absolutePath }
+        if (combined.size > 10) {
+            Toast.makeText(applicationContext, "В одном сообщении можно отправить не более 10 вложений.", Toast.LENGTH_LONG).show()
         }
+        pendingAttachments.setValue { combined.take(10) }
         screenState.setValue { old -> old.copy(actionMode = ActionMode.SEND) }
     }
 
