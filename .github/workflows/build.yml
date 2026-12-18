@@ -3,9 +3,8 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches:
+      - feature/yagodka-audio-engine
   workflow_dispatch:
 
 permissions:
@@ -39,6 +38,94 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Install Yagodka NEXT local-data and backup foundations
+        run: python3 .github/scripts/prepare-yagodka-systems.py vendor/fast-messenger
+
+      - name: Install Yagodka NEXT Systems Hub screens
+        run: python3 .github/scripts/prepare-yagodka-hub.py vendor/fast-messenger
+
+      - name: Install dedicated VK Media Hub screen
+        run: python3 .github/scripts/prepare-yagodka-media-hub.py vendor/fast-messenger
+
+
+      - name: Install Yagodka local conversation organizer
+        run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
+
+      - name: Install Yagodka favorites and QR tools
+        run: python3 .github/scripts/prepare-yagodka-tools.py vendor/fast-messenger
+
+      - name: Install Yagodka Music Center and local playback queue
+        run: python3 .github/scripts/prepare-yagodka-music.py vendor/fast-messenger
+
+      - name: Install Yagodka original photo editor
+        run: python3 .github/scripts/prepare-yagodka-editor.py vendor/fast-messenger
+
+      - name: Install Yagodka biometric privacy gate
+        run: python3 .github/scripts/prepare-yagodka-privacy.py vendor/fast-messenger
+
+      - name: Install selective backup restore controls
+        run: python3 .github/scripts/prepare-yagodka-backup-selective.py vendor/fast-messenger
+
+      - name: Apply Yagodka Media 2.0
+        run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
+
+      - name: Connect Voice Studio to the message composer
+        run: python3 .github/scripts/prepare-voice-ui.py vendor/fast-messenger
+
+      - name: Apply Yagodka NEXT visual refresh and voice diagnostics
+        run: python3 .github/scripts/prepare-ui-refresh.py vendor/fast-messenger
+
+      - name: Apply Yagodka NEXT Message Engine
+        run: python3 .github/scripts/prepare-message-engine.py vendor/fast-messenger
+
+      - name: Fix VK sign-in flow and localize two-factor screen
+        run: python3 .github/scripts/prepare-auth.py vendor/fast-messenger
+
+      - name: Add privacy-safe VK authentication diagnostics
+        run: python3 .github/scripts/prepare-auth-diagnostics.py vendor/fast-messenger
+
+      - name: Apply complete Yagodka NEXT strict screen composition
+        run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
+
+      - name: Apply unified YAGODKA NEXT berry and plum visual system
+        run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
+
+      - name: Apply Yagodka Messages 2.0 search and drafts
+        run: python3 .github/scripts/prepare-messages-2.py vendor/fast-messenger
+
+      - name: Apply Yagodka Messages 2.0 visual interface
+        run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
+
+      # Defer the experimental date-separator/presence patch until its Compose list API is made compiler-compatible.
+
+      - name: Apply VK Messages 2.0 reactions API contract
+        run: python3 .github/scripts/prepare-messages-2-reactions-api.py vendor/fast-messenger
+
+      - name: Wire VK reaction repository and domain operations
+        run: python3 .github/scripts/prepare-messages-2-reactions-data.py vendor/fast-messenger
+
+      - name: Load VK reaction asset catalog contract
+        run: python3 .github/scripts/prepare-messages-2-reactions-assets.py vendor/fast-messenger
+
+      - name: Apply VK reaction chips, picker and live counter sync
+        run: python3 .github/scripts/prepare-messages-2-reactions-ui.py vendor/fast-messenger
+
+      # Photo and document sending are already installed by prepare-media.py.
+      # Do not run the legacy second attachment installer: it duplicates repositories and ViewModel methods.
+
+      - name: Verify strict Yagodka NEXT interface template
+        run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
+
+      - name: Verify Voice Studio Opus compile dependency
+        working-directory: vendor/fast-messenger
+        run: |
+          echo "=== Voice Studio Gradle file ==="
+          cat feature/voice-studio/build.gradle.kts
+          echo "=== Voice Studio compile classpath ==="
+          ./gradlew --no-daemon :feature:voice-studio:dependencies --configuration debugCompileClasspath
+          echo "=== Resolved Concentus artifacts ==="
+          find "$HOME/.gradle/caches/modules-2/files-2.1/io.github.jaredmdobson/concentus" -type f -name '*.jar' -print -exec jar tf {} \; | grep -E 'concentus|OpusEncoder' || true
+
       - name: Run unit tests
         working-directory: vendor/fast-messenger
         run: ./gradlew --no-daemon :app:testDebugUnitTest
@@ -53,6 +140,14 @@ jobs:
           APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
           test -n "$APK"
           $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs "$APK"
+
+      - name: Report APK size and contents
+        working-directory: vendor/fast-messenger
+        run: |
+          APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          echo "APK_BYTES=$(stat -c%s "$APK")"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -n 5
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" list "$APK" | grep -E 'lib/|assets/|classes[0-9]*\.dex' | head -n 80 || true
 
       - name: Upload Yagodka APK
         uses: actions/upload-artifact@v4
