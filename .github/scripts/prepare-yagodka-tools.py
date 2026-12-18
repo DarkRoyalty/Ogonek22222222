@@ -219,38 +219,7 @@ patch(screen,
                     "yagodka_privacy_lock_timeout" to privacyCenter.lockTimeoutSeconds.toString()
                 ),
 ''')
-patch(screen,
-'''                        conversationStore.replaceAll(backup.conversations)
-                        favoritesStore.replaceAll(backup.favorites)
-                        favorites = favoritesStore.getAll()
-''',
-'''                        conversationStore.replaceAll(backup.conversations)
-                        favoritesStore.replaceAll(backup.favorites)
-                        backup.settings["appearance_color_scheme"]?.toIntOrNull()?.let { AppSettings.Appearance.selectedColorScheme = it }
-                        backup.settings["appearance_appearance_dark_mode"]?.toIntOrNull()?.let { AppSettings.put(SettingsKeys.KEY_APPEARANCE_DARK_MODE, it) }
-                        backup.settings["appearance_amoled_theme"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableAmoledDark = it }
-                        backup.settings["appearance_use_dynamic_colors"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableDynamicColors = it }
-                        backup.settings["appearance_language"]?.let { AppSettings.Appearance.appLanguage = it }
-                        backup.settings["appearance_multiline"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.enableMultiline = it }
-                        backup.settings["use_system_font"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.useSystemFont = it }
-                        backup.settings["use_blur"]?.toBooleanStrictOrNull()?.let { AppSettings.Experimental.useBlur = it }
-                        backup.settings["more_animations"]?.toBooleanStrictOrNull()?.let { AppSettings.Experimental.moreAnimations = it }
-                        backup.settings["yagodka_font_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.fontScale = it }
-                        backup.settings["yagodka_interface_scale"]?.toFloatOrNull()?.let { AppSettings.Appearance.interfaceScale = it }
-                        backup.settings["yagodka_animations_enabled"]?.toBooleanStrictOrNull()?.let { AppSettings.Appearance.animationsEnabled = it }
-                        backup.settings["yagodka_animation_style"]?.toIntOrNull()?.let { AppSettings.Appearance.animationStyle = it }
-                        backup.settings["yagodka_animation_duration"]?.toIntOrNull()?.let { AppSettings.Appearance.animationDuration = it }
-                        backup.settings["yagodka_privacy_notification_preview"]?.toIntOrNull()?.let {
-                            privacyCenter.notificationPreviewMode = it
-                            notificationPreviewMode = it
-                        }
-                        backup.settings["yagodka_privacy_lock_enabled"]?.toBooleanStrictOrNull()?.let {
-                            privacyCenter.localLockEnabled = it
-                            localLockEnabled = it
-                        }
-                        backup.settings["yagodka_privacy_lock_timeout"]?.toIntOrNull()?.let { privacyCenter.lockTimeoutSeconds = it }
-                        favorites = favoritesStore.getAll()
-''')
+
 patch(screen,
 '''import androidx.compose.material3.Button
 ''',
