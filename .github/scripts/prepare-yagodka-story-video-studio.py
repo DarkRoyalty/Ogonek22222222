@@ -322,13 +322,16 @@ media_source, tab_count = re.subn(
 )
 if tab_count != 1:
     raise RuntimeError("Media Hub tab list anchor not found exactly once")
-# The editor installer may leave either an implicit Documents fallback or an
-# explicit index 3 route. Normalize the complete route block without relying
-# on fragile whitespace or exact wording from earlier installers.
+# Preserve the real Music Center route installed earlier in the workflow.
+# Normalize only the following Documents/Editor fallback and append Story/Video.
 media_lines = media_source.splitlines()
-music_index = next((i for i, line in enumerate(media_lines) if '2 -> MediaUnavailable("Музыка"' in line), -1)
+music_index = next(
+    (i for i, line in enumerate(media_lines)
+     if line.lstrip().startswith("2 -> ") and "YagodkaMusicCenterScreen()" in line),
+    -1
+)
 if music_index < 0:
-    raise RuntimeError("Media Hub music route anchor not found")
+    raise RuntimeError("Media Hub Music Center route anchor not found")
 route_end = next(
     (i for i in range(music_index + 1, len(media_lines))
      if media_lines[i].lstrip().startswith("else ->")),
@@ -337,8 +340,9 @@ route_end = next(
 if route_end < 0:
     raise RuntimeError("Media Hub fallback route anchor not found")
 indent = media_lines[music_index][:len(media_lines[music_index]) - len(media_lines[music_index].lstrip())]
+music_route = media_lines[music_index].strip()
 media_lines[music_index:route_end + 1] = [
-    indent + '2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")',
+    indent + music_route,
     indent + '3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")',
     indent + '4 -> YagodkaEditorScreen()',
     indent + '5 -> YagodkaStoryStudioScreen()',
