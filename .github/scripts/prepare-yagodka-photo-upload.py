@@ -218,9 +218,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 """)
 patch(route,
-    "import androidx.compose.runtime.getValue\n",
-    "import androidx.compose.runtime.getValue\n")
-patch(route,
     "    val showKeyboard by viewModel.showKeyboard.collectAsStateWithLifecycle()\n",
     """    val showKeyboard by viewModel.showKeyboard.collectAsStateWithLifecycle()
     var showAttachmentOptions by remember { mutableStateOf(false) }
@@ -275,14 +272,6 @@ patch(route,
         screenState = screenState,
 """)
 
-# Keep the optimistic message model consistent with the attachment sent to messages.send.
-patch(view_model,
-    """            attachments = attachments,
-            replyMessage = when {
-""",
-    """            attachments = attachments,
-            replyMessage = when {
-""")
 
 print("YAGODKA attachments connected: photo and document pickers, VK upload/save endpoints, and messages.send.")
 print("A 50 MiB in-memory upload limit is applied. Build/device verification is intentionally not run.")
