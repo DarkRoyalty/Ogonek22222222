@@ -124,7 +124,11 @@ rep(p, "    private val filesRepository: FilesRepository,\n",
     "    private val filesRepository: FilesRepository,\n    private val photosRepository: PhotosRepository,\n")
 rep(p, "import java.io.File\n", "import android.net.Uri\nimport java.io.File\n")
 rep(p, "    override fun onAttachmentButtonClicked() {\n",
-    """    override fun sendMediaAttachment(uri: Uri, isPhoto: Boolean) {
+    """    override fun onAttachmentButtonClicked() {
+        // The Android picker is opened by the conversation screen.
+    }
+
+    override fun sendMediaAttachment(uri: Uri, isPhoto: Boolean) {
         val peerId = screenState.value.convoId
         viewModelScope.launch {
             var temp: File? = null
@@ -156,7 +160,6 @@ rep(p, "    override fun onAttachmentButtonClicked() {\n",
         }
     }
 
-    override fun sendVoiceMessage(file: File) {
 """)
 
 # Wire uploaded attachments into messages.send (the upstream request model left this TODO disabled).
