@@ -192,7 +192,7 @@ class YagodkaBackupCodecTest {
             )
         )
 
-        assertEquals(setOf("appearance_color_scheme"), backup.settings.keys)
+        assertEquals("Unexpected exported settings: ${backup.settings}", setOf("appearance_color_scheme"), backup.settings.keys)
         val decoded = YagodkaBackupCodec.validateAndDecode(YagodkaBackupCodec.encode(backup))
         assertTrue("Backup round-trip decode failed: $decoded", decoded is BackupValidation.Valid)
         assertEquals(backup, (decoded as BackupValidation.Valid).backup)
