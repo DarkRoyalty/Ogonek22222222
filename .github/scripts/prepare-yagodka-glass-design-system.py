@@ -64,13 +64,13 @@ presets = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemeP
 if presets.exists():
     source = presets.read_text(encoding="utf-8")
     source = re.sub(
-        r"(surface\\s*=\\s*)Color\\(0xFF([0-9A-Fa-f]{6})\\)",
-        r"\\1Color(0xE6\\2)",
+        r"(surface\s*=\s*)Color\(0xFF([0-9A-Fa-f]{6})\)",
+        r"\1Color(0xE6\2)",
         source
     )
     source = re.sub(
-        r"(surfaceVariant\\s*=\\s*)Color\\(0xFF([0-9A-Fa-f]{6})\\)",
-        r"\\1Color(0xCC\\2)",
+        r"(surfaceVariant\s*=\s*)Color\(0xFF([0-9A-Fa-f]{6})\)",
+        r"\1Color(0xCC\2)",
         source
     )
     source = source.replace("surface = Color.White", "surface = Color(0xE6FFFFFF)")
