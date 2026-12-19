@@ -302,21 +302,14 @@ for imp in [
 ]:
     if imp.strip() not in friends_text:
         friends_text = friends_text.replace("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.layout.Column\n" + imp, 1)
-anchor = '''        item {
-            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        items(
-'''
-replacement = '''        item {
-            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        item {
+# Insert the friends summary before the first friend item using a structural
+# match. Upstream spacing and optional header copy can vary between revisions.
+import re
+friends_text, inserted = re.subn(
+    r'(LazyColumn\\(.*?\\)\\s*\\{\\s*item\\s*\\{.*?\\}\\s*)items\\(',
+    r'''\\1item {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
@@ -325,18 +318,30 @@ replacement = '''        item {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(uiFriends.toList().size.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                        Text("ДРУЗЕЙ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            uiFriends.toList().size.toString(),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                        Text(
+                            "ДРУЗЕЙ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
         }
 
-        items(
-'''
-if friends_text.count(anchor) != 1:
-    raise RuntimeError("Friends list start anchor missing or ambiguous")
+        items(''',
+    friends_text,
+    count=1,
+    flags=re.DOTALL
+)
+if inserted != 1:
+    raise RuntimeError("Could not locate the first friends LazyColumn item structurally")
+friends_path.write_text(friends_text, encoding="utf-8")
 friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
 friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
 
