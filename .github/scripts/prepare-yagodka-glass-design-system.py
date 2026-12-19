@@ -183,19 +183,19 @@ if main.exists():
     source = main.read_text(encoding="utf-8")
     if "import androidx.lifecycle.compose.collectAsStateWithLifecycle" not in source:
         source = source.replace(
-            "import androidx.compose.runtime.Composable\\n",
-            "import androidx.compose.runtime.Composable\\n"
-            "import androidx.lifecycle.compose.collectAsStateWithLifecycle\\n"
-            "import dev.meloda.fast.datastore.UserSettings\\n"
-            "import org.koin.compose.koinInject\\n"
+            "import androidx.compose.runtime.Composable\n",
+            "import androidx.compose.runtime.Composable\n"
+            "import androidx.lifecycle.compose.collectAsStateWithLifecycle\n"
+            "import dev.meloda.fast.datastore.UserSettings\n"
+            "import org.koin.compose.koinInject\n"
         )
     source = source.replace(
-        "    val theme = LocalThemeConfig.current\\n",
-        "    val theme = LocalThemeConfig.current\\n"
-        "    val userSettings: UserSettings = koinInject()\\n"
-        "    val yagodkaAnimationsEnabled by userSettings.yagodkaAnimationsEnabled.collectAsStateWithLifecycle()\\n"
-        "    val yagodkaAnimationStyle by userSettings.yagodkaAnimationStyle.collectAsStateWithLifecycle()\\n"
-        "    val yagodkaAnimationDuration by userSettings.yagodkaAnimationDuration.collectAsStateWithLifecycle()\\n"
+        "    val theme = LocalThemeConfig.current\n",
+        "    val theme = LocalThemeConfig.current\n"
+        "    val userSettings: UserSettings = koinInject()\n"
+        "    val yagodkaAnimationsEnabled by userSettings.yagodkaAnimationsEnabled.collectAsStateWithLifecycle()\n"
+        "    val yagodkaAnimationStyle by userSettings.yagodkaAnimationStyle.collectAsStateWithLifecycle()\n"
+        "    val yagodkaAnimationDuration by userSettings.yagodkaAnimationDuration.collectAsStateWithLifecycle()\n"
     )
     source = source.replace(
         "enterTransition = { fadeIn(animationSpec = tween(200)) },",
@@ -216,12 +216,12 @@ if login.exists():
     source = login.read_text(encoding="utf-8")
     if "import androidx.compose.foundation.BorderStroke" not in source:
         source = source.replace(
-            "import androidx.compose.foundation.background\\n",
-            "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.BorderStroke\\n"
+            "import androidx.compose.foundation.background\n",
+            "import androidx.compose.foundation.background\nimport androidx.compose.foundation.BorderStroke\n"
         )
     source = source.replace(
-        "color = MaterialTheme.colorScheme.surface,\\n                    tonalElevation = 5.dp",
-        "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),\\n                    tonalElevation = 1.dp,\\n                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f))"
+        "color = MaterialTheme.colorScheme.surface,\n                    tonalElevation = 5.dp",
+        "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),\n                    tonalElevation = 1.dp,\n                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f))"
     )
     source = source.replace(
         ".background(MaterialTheme.colorScheme.surface, RoundedCornerShape(26.dp))",
