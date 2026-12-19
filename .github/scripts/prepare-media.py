@@ -123,7 +123,7 @@ rep(p, "import dev.meloda.fast.data.api.files.FilesRepository\n",
 rep(p, "    private val filesRepository: FilesRepository,\n",
     "    private val filesRepository: FilesRepository,\n    private val photosRepository: PhotosRepository,\n")
 rep(p, "import java.io.File\n", "import android.net.Uri\nimport java.io.File\n")
-rep(p, "    override fun onAttachmentButtonClicked() {\n",
+rep(p, "    override fun onAttachmentButtonClicked() {\n\n    }\n",
     """    override fun onAttachmentButtonClicked() {
         // The Android picker is opened by the conversation screen.
     }
