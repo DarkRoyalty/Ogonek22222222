@@ -308,6 +308,8 @@ settings_items = (
 for relative in settings_items:
     path = root / relative
     source = path.read_text(encoding="utf-8")
+    if relative.endswith("SwitchItem.kt"):
+        source = ensure_import(path, "import androidx.compose.foundation.layout.fillMaxWidth")
     source = source.replace("style = MaterialTheme.typography.headlineSmall,", "style = MaterialTheme.typography.titleMedium,")
     source = source.replace("style = MaterialTheme.typography.bodyMedium,", "style = MaterialTheme.typography.bodySmall,")
     source = source.replace("overflow = TextOverflow.Ellipsis,", "overflow = TextOverflow.Ellipsis,\n                        softWrap = true,")
