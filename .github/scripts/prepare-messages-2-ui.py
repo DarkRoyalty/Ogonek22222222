@@ -50,7 +50,7 @@ if preview_start < 0:
     raise RuntimeError(f"{bubble}: @FastPreview boundary after messageBubbleColors not found")
 new_function = """@Composable
 private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
-    val dark = LocalThemeConfig.current.darkMode
+    val dark = true // YAGODKA NEXT 2.0 enforces the dark brand palette.
     return if (isOut) {
         val outgoing = if (dark) YagodkaDesignTokens.Violet.copy(alpha = 0.24f) else Color(0xFFF0E4FF)
         val outgoingReply = if (dark) YagodkaDesignTokens.PlumSurface else Color(0xFFE4D5F5)
