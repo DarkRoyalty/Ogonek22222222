@@ -179,7 +179,7 @@ class YagodkaBackupCodecTest {
             createdAt = "2026-12-18T00:00:00Z",
             appVersion = "test",
             settings = mapOf(
-                "yagodka_color_scheme" to "2",
+                "appearance_color_scheme" to "2",
                 "access_token" to "must-not-export"
             ),
             conversations = listOf(
@@ -192,7 +192,7 @@ class YagodkaBackupCodecTest {
             )
         )
 
-        assertEquals(setOf("yagodka_color_scheme"), backup.settings.keys)
+        assertEquals(setOf("appearance_color_scheme"), backup.settings.keys)
         val decoded = YagodkaBackupCodec.validateAndDecode(YagodkaBackupCodec.encode(backup))
         assertTrue(decoded is BackupValidation.Valid)
         assertEquals(backup, (decoded as BackupValidation.Valid).backup)
