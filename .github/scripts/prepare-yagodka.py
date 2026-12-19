@@ -39,7 +39,8 @@ source = replace_gradle_block(
     '''    buildTypes {
         // Use the standard per-run Android debug key for Debug.
         named("debug") {
-            // Keep the stable Yagodka application ID.
+            // A separate ID lets Debug and signed Release coexist on one device.
+            applicationIdSuffix = ".debug"
         }
         named("release") {
             // Keep Release functionally equivalent to Debug; only signing differs.
@@ -73,7 +74,7 @@ if debug_strings.exists():
     debug_text = debug_strings.read_text(encoding="utf-8")
     debug_text = debug_text.replace(
         '<string name="app_name" translatable="false">Fast Debug</string>',
-        '<string name="app_name" translatable="false">Ягодка</string>'
+        '<string name="app_name" translatable="false">Ягодка Debug</string>'
     )
     debug_strings.write_text(debug_text, encoding="utf-8")
 
