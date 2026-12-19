@@ -66,11 +66,11 @@ patch(vm, "    private var editMessage: VkMessage? = null\n",
 """)
 patch(vm, "        loadConvo()\n        loadMessagesHistory()\n",
 "        loadConvo()\n        loadMessagesHistory()\n        loadReactionAssets()\n")
-import re
-vm_source = (root / vm).read_text(encoding="utf-8")
-vm_source, attachment_matches = re.subn(
-    r"    override fun onAttachmentButtonClicked\(\)\s*\{.*?^    \}",
-    """    override fun onAttachmentButtonClicked() {
+patch(vm, """    override fun onAttachmentButtonClicked() {
+
+    }
+""",
+"""    override fun onAttachmentButtonClicked() {
 
     }
 
@@ -86,15 +86,8 @@ vm_source, attachment_matches = re.subn(
                 success = { refreshMessageReactions() }
             )
         }
-    }""",
-    vm_source,
-    count=1,
-    flags=re.DOTALL | re.MULTILINE
-)
-if attachment_matches != 1:
-    raise RuntimeError(f"{vm}: expected one attachment callback function, found {attachment_matches}")
-(root / vm).write_text(vm_source, encoding="utf-8")
-
+    }
+""")
 patch(vm, "                    this.messages.emit(fullMessages)\n                    syncUiMessages()\n                    canPaginate.setValue { itemsCountSufficient }\n",
 """                    this.messages.emit(fullMessages)
                     syncUiMessages()
