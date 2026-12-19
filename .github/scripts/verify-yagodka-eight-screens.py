@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Guard the eight approved YAGODKA NEXT reference screens against accidental removal."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+screens = {
+    "01 Home": (
+        "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
+        ("YAGODKA NEXT", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "onOpenMessages", "onOpenProfile"),
+    ),
+    "02 Messages list": (
+        "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+        ("searchQuery", "filteredConvos", "pinned", "unread", "ConvoItem"),
+    ),
+    "03 Conversation": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+        ("messageSearchQuery", "filteredUiMessages", "draftRestorePending", "MessagesList"),
+    ),
+    "04 Profile": (
+        "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+        ("YOUR SPACE", "screenState.avatarUrl", "screenState.fullName", "ЛИЧНОЕ ПРОСТРАНСТВО"),
+    ),
+    "05 Feed": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
+        ("getFeed", "feedFilter", "nextFeedCursor", "Лента"),
+    ),
+    "06 Voice recorder": (
+        "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
+        ("VoiceRecorder", "Начать запись", "Завершить", "Слушать", "Экспорт"),
+    ),
+    "07 Settings": (
+        "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+        ("settingsSearch", "Поиск по настройкам", "ПЕРСОНАЛИЗАЦИЯ"),
+    ),
+    "08 Communities": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
+        ("getCommunities", "communityFilter", "Подписаться", "Отписаться", "service.joinCommunity"),
+    ),
+}
+
+missing = []
+for name, (relative, anchors) in screens.items():
+    path = root / relative
+    if not path.is_file():
+        missing.append(f"{name}: missing source {relative}")
+        continue
+    source = path.read_text(encoding="utf-8")
+    absent = [anchor for anchor in anchors if anchor not in source]
+    if absent:
+        missing.append(f"{name}: missing required UI/behavior anchors: {', '.join(absent)}")
+
+if missing:
+    raise RuntimeError("Eight-screen reference verification failed:\n- " + "\n- ".join(missing))
+
+print("YAGODKA NEXT eight-screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings and Communities.")
