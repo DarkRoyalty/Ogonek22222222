@@ -374,31 +374,25 @@ patch(
 '''
 )
 
-# 4. Media Hub: a clearer catalog header and honest category states.
-media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
-patch(
-    media,
-'''                Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("Твоя медиатека", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-''',
-'''                Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("ТВОЯ БИБЛИОТЕКА", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                Text("Медиатека", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Фото, видео, музыка и инструменты творчества.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-''',
-)
+# 4. Media Hub already uses the canonical shared header; later media polish adds its hero panel.
 
-# 5. Systems Hub: visually group the utility destination without changing its actions.
+# 5. Systems Hub: keep the canonical shared header and clarify its purpose.
 hub = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
 patch(
     hub,
-'''                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+'''
+            YagodkaPageHeader(
+                eyebrow = "YAGODKA NEXT  /  CONTROL",
+                title = "Инструменты",
+                description = "Медиатека, защита данных и обслуживание приложения."
+            )
 ''',
-'''                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Text("Центр управления", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Резервные копии, приватность, избранное, QR и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+'''
+            YagodkaPageHeader(
+                eyebrow = "YAGODKA NEXT  /  CONTROL",
+                title = "Центр управления",
+                description = "Резервные копии, приватность, избранное, QR и обслуживание приложения."
+            )
 '''
 )
 
