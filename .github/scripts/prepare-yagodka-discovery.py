@@ -20,6 +20,8 @@ def write(relative, content):
 service = r'''package dev.meloda.fast.network.service.yagodka
 import dev.meloda.fast.common.AppConstants
 import dev.meloda.fast.network.ApiResponse
+import dev.meloda.fast.ui.components.YagodkaGlassCard
+import dev.meloda.fast.ui.components.YagodkaPageHeader
 import dev.meloda.fast.network.RestApiError
 import com.slack.eithernet.ApiResult
 import retrofit2.http.FieldMap
@@ -490,21 +492,18 @@ fun YagodkaDiscoveryScreen() {
 
     LaunchedEffect(service) { load(0) }
     Column(Modifier.fillMaxSize()) {
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
+        YagodkaGlassCard(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("YAGODKA NEXT  /  VK", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                    Text("Обзор VK", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                    Text("Лента, сообщества, уведомления и поиск.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.weight(1f)) {
+                    YagodkaPageHeader(
+                        eyebrow = "YAGODKA NEXT  /  VK",
+                        title = "Обзор VK",
+                        description = "Лента, сообщества, уведомления и поиск."
+                    )
                 }
                 TextButton(
                     onClick = {
