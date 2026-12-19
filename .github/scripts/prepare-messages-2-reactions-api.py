@@ -94,7 +94,9 @@ data class MessageReactionCounter(
 data class MessagesGetReactedPeersResponse(
     @Json(name = "count") val count: Int = 0,
     @Json(name = "reactions") val reactions: List<MessageReactedPeer> = emptyList(),
-    @Json(name = "counters") val counters: List<MessageReactionCounter> = emptyList()
+    @Json(name = "counters") val counters: List<MessageReactionCounter> = emptyList(),
+    @Json(name = "profiles") val profiles: List<VkUserData> = emptyList(),
+    @Json(name = "groups") val groups: List<VkGroupData> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)
