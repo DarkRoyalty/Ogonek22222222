@@ -287,6 +287,17 @@ fun VoiceStudioPanel() {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(timeLabel(position), style = MaterialTheme.typography.labelSmall)
                                 Text(timeLabel(duration), style = MaterialTheme.typography.labelSmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = {
+                                    val next = (position - 10_000).coerceAtLeast(0)
+                                    player?.seekTo(next); position = next
+                                }) { Text("−10 сек") }
+                                OutlinedButton(onClick = {
+                                    val next = (position + 10_000).coerceAtMost(duration)
+                                    player?.seekTo(next); position = next
+                                }) { Text("+10 сек") }
+                                OutlinedButton(onClick = { stopPlayer(); status = "Плеер остановлен." }) { Text("Стоп") }
+                            }
                             }
                             Text("Обрезка фрагмента", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                             RangeSlider(
