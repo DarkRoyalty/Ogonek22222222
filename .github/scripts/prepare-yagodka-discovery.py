@@ -1,0 +1,846 @@
+#!/usr/bin/env python3
+"""Install the YAGODKA NEXT VK discovery hub."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def replace_once(relative, old, new):
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    if source.count(old) != 1:
+        raise RuntimeError(f"{relative}: integration anchor missing or ambiguous")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+def write(relative, content):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+service = r'''package dev.meloda.fast.network.service.yagodka
+import dev.meloda.fast.common.AppConstants
+import dev.meloda.fast.network.ApiResponse
+import dev.meloda.fast.network.RestApiError
+import com.slack.eithernet.ApiResult
+import retrofit2.http.FieldMap
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+
+interface YagodkaDiscoveryService {
+    @FormUrlEncoded
+    @POST("API_URL/newsfeed.get")
+    suspend fun getFeed(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.get")
+    suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.getById")
+    suspend fun getCommunityById(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.join")
+    suspend fun joinCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.leave")
+    suspend fun leaveCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.search")
+    suspend fun searchCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/users.search")
+    suspend fun searchPeople(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/newsfeed.search")
+    suspend fun searchPosts(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/messages.search")
+    suspend fun searchMessages(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/photos.search")
+    suspend fun searchPhotos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/video.search")
+    suspend fun searchVideos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/likes.add")
+    suspend fun addLike(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/likes.delete")
+    suspend fun deleteLike(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/notifications.get")
+    suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/friends.getSuggestions")
+    suspend fun getFriendSuggestions(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/friends.add")
+    suspend fun addFriend(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Int>, RestApiError>
+}
+'''.replace("API_URL", chr(36) + "{AppConstants.URL_API}")
+
+write("core/network/src/main/kotlin/dev/meloda/fast/network/service/yagodka/YagodkaDiscoveryService.kt", service)
+network = root / "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
+source = network.read_text(encoding="utf-8")
+if "YagodkaDiscoveryService" not in source:
+    a = "import dev.meloda.fast.network.service.videos.VideosService\n"
+    if source.count(a) != 1: raise RuntimeError("NetworkModule import anchor missing")
+    source = source.replace(a, a + "import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService\n", 1)
+    a = "    single { service(FriendsService::class.java) }\n"
+    if source.count(a) != 1: raise RuntimeError("NetworkModule registration anchor missing")
+    source = source.replace(a, a + "    single { service(YagodkaDiscoveryService::class.java) }\n", 1)
+    network.write_text(source, encoding="utf-8")
+
+strings = root / "core/ui/src/main/res/values/strings.xml"
+source = strings.read_text(encoding="utf-8")
+if 'name="title_yagodka_discovery"' not in source:
+    strings.write_text(source.replace("</resources>", '    <string name="title_yagodka_discovery">Обзор</string>\n</resources>', 1), encoding="utf-8")
+icons = root / "core/ui/src/main/res/drawable"
+icons.mkdir(parents=True, exist_ok=True)
+(icons / "ic_yagodka_discovery_24.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+<path android:fillColor="#FF000000" android:pathData="M12,3a9,9 0,1 0,0 18a9,9 0,0 0,0 -18M11,7h2v6h-2zM11,15h2v2h-2z"/>
+</vector>
+''', encoding="utf-8")
+
+replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "@Serializable\nobject MainGraph\n\n@Serializable\nobject Main",
+    "@Serializable\nobject MainGraph\n\n@Serializable\nobject YagodkaDiscoveryHub\n\n@Serializable\nobject Main")
+replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+'''            route = Profile,
+        ),
+''',
+'''            route = Profile,
+        ),
+        BottomNavigationItem(
+            titleResId = R.string.title_yagodka_discovery,
+            selectedIconResId = R.drawable.ic_yagodka_discovery_24,
+            unselectedIconResId = R.drawable.ic_yagodka_discovery_24,
+            route = YagodkaDiscoveryHub,
+        ),
+''')
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.profile.navigation.Profile\n")
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "if (index == navigationItems.size - 1) {",
+    "if (item.route == Profile) {")
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+'''                        profileScreen(
+                            activity = activity,
+                            onSettingsButtonClicked = onSettingsButtonClicked,
+                            onPhotoClicked = onPhotoClicked
+                        )
+''',
+'''                        profileScreen(
+                            activity = activity,
+                            onSettingsButtonClicked = onSettingsButtonClicked,
+                            onPhotoClicked = onPhotoClicked
+                        )
+                        composable<YagodkaDiscoveryHub> {
+                            YagodkaDiscoveryScreen()
+                        }
+''')
+
+screen = r'''package dev.meloda.fast.presentation
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Tab
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.slack.eithernet.successOrElse
+import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+
+private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
+    val attachments = post["attachments"] as? List<*> ?: return emptyList()
+    return attachments.mapNotNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@mapNotNull null
+        when {
+            attachment["photo"] is Map<*, *> -> {
+                val photo = attachment["photo"] as Map<*, *>
+                discoverySizesUrl(photo["sizes"])
+            }
+            attachment["video"] is Map<*, *> -> {
+                val video = attachment["video"] as Map<*, *>
+                discoveryVideoImageUrl(video["image"])
+            }
+            else -> null
+        }
+    }.distinct().take(8)
+}
+
+private fun discoveryAttachmentSummary(post: Map<*, *>): List<String> {
+    val attachments = post["attachments"] as? List<*> ?: return emptyList()
+    return attachments.mapNotNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@mapNotNull null
+        when {
+            attachment["video"] is Map<*, *> -> {
+                val video = attachment["video"] as Map<*, *>
+                "Видео: " + ((video["title"] as? String)?.takeIf { it.isNotBlank() } ?: "открыть публикацию")
+            }
+            attachment["audio"] is Map<*, *> -> {
+                val audio = attachment["audio"] as Map<*, *>
+                "Аудио: " + listOfNotNull(audio["artist"] as? String, audio["title"] as? String).joinToString(" — ").ifBlank { "вложение" }
+            }
+            attachment["doc"] is Map<*, *> -> {
+                val doc = attachment["doc"] as Map<*, *>
+                "Документ: " + ((doc["title"] as? String)?.takeIf { it.isNotBlank() } ?: "вложение")
+            }
+            attachment["link"] is Map<*, *> -> {
+                val link = attachment["link"] as Map<*, *>
+                "Ссылка: " + ((link["title"] as? String)?.takeIf { it.isNotBlank() } ?: (link["url"] as? String).orEmpty())
+            }
+            attachment["poll"] is Map<*, *> -> "Опрос VK"
+            attachment["market"] is Map<*, *> -> "Товар сообщества"
+            attachment["photo"] is Map<*, *> -> "Фотография"
+            else -> null
+        }
+    }.distinct()
+}
+
+private fun discoveryPhotoUrl(post: Map<*, *>): String? {
+    val attachments = post["attachments"] as? List<*> ?: return null
+    return attachments.firstNotNullOfOrNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@firstNotNullOfOrNull null
+        val photo = attachment["photo"] as? Map<*, *> ?: return@firstNotNullOfOrNull null
+        discoverySizesUrl(photo["sizes"])
+    }
+}
+
+private fun discoverySizesUrl(rawSizes: Any?): String? {
+    val sizes = rawSizes as? List<*> ?: return null
+    return sizes.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }.lastOrNull()
+}
+
+private fun discoveryVideoImageUrl(rawImages: Any?): String? {
+    val images = rawImages as? List<*> ?: return null
+    return images.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }.lastOrNull()
+}
+
+private data class DiscoveryRow(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val detail: String = "",
+    val url: String? = null,
+    val imageUrl: String? = null,
+    val imageUrls: List<String> = emptyList(),
+    val attachmentLabels: List<String> = emptyList(),
+    val postOwnerId: Long? = null,
+    val postId: Long? = null,
+    val isLiked: Boolean = false,
+    val likesCount: Int? = null,
+    val communityId: Long? = null,
+    val isMember: Boolean = false,
+    val isAdmin: Boolean = false
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun YagodkaDiscoveryScreen() {
+    val context = LocalContext.current
+    val service = koinInject<YagodkaDiscoveryService>()
+    val scope = rememberCoroutineScope()
+    var tab by remember { mutableIntStateOf(0) }
+    var feedFilter by remember { mutableStateOf("post,photo,video") }
+    var communityFilter by remember { mutableStateOf("all") }
+    var query by remember { mutableStateOf("") }
+    var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busyLikeKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var busyCommunityIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var selectedCommunityId by remember { mutableStateOf<Long?>(null) }
+    var communityDetails by remember { mutableStateOf<Map<String, Any?>?>(null) }
+    var communityDetailsLoading by remember { mutableStateOf(false) }
+    var communityDetailsError by remember { mutableStateOf<String?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
+    var nextFeedCursor by remember { mutableStateOf<String?>(null) }
+    var communitiesOffset by remember { mutableIntStateOf(0) }
+    var canLoadMore by remember { mutableStateOf(false) }
+    var requestId by remember { mutableIntStateOf(0) }
+
+    fun load(target: Int = tab, term: String = query, append: Boolean = false) {
+        val currentRequest = ++requestId
+        scope.launch {
+            if (append) loadingMore = true else loading = true
+            error = null
+            if (!append) canLoadMore = false
+            try {
+                val pageRows = when (target) {
+                    0 -> {
+                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter)
+                        if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
+                        val data = service.getFeed(feedParams)
+                            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        nextFeedCursor = data["next_from"] as? String
+                        canLoadMore = !nextFeedCursor.isNullOrBlank()
+                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val post = item["post"] as? Map<*, *> ?: item
+                            val text = (post["text"] as? String).orEmpty()
+                            val source = ((item["source_id"] ?: post["source_id"]) as? Number)?.toLong()
+                            DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
+                                text.ifBlank { "Публикация VK" }.take(180),
+                                source?.let { "Источник VK · $it" } ?: "Публикация VK",
+                                buildString {
+                                    val likes = (post["likes"] as? Map<*, *>)?.get("count") as? Number
+                                    val comments = (post["comments"] as? Map<*, *>)?.get("count") as? Number
+                                    val reposts = (post["reposts"] as? Map<*, *>)?.get("count") as? Number
+                                    if (likes != null) append("♡ ").append(likes.toInt()).append("   ")
+                                    if (comments != null) append("Комментарии: ").append(comments.toInt()).append("   ")
+                                    if (reposts != null) append("Репосты: ").append(reposts.toInt())
+                                },
+                                source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") },
+                                discoveryPhotoUrl(post),
+                                imageUrls = discoveryAttachmentPhotos(post),
+                                attachmentLabels = discoveryAttachmentSummary(post),
+                                postOwnerId = source,
+                                postId = ((post["post_id"] ?: post["id"]) as? Number)?.toLong(),
+                                isLiked = ((post["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
+                                likesCount = ((post["likes"] as? Map<*, *>)?.get("count") as? Number)?.toInt())
+                        }
+                    }
+                    1 -> {
+                        val offset = if (append) communitiesOffset else 0
+                        val data = service.getCommunities(mapOf(
+                            "extended" to "1", "count" to "50", "offset" to offset.toString(),
+                            "fields" to "photo_100,activity"
+                        )).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        val communityItems = (data["items"] as? List<*>).orEmpty()
+                        communitiesOffset = offset + communityItems.size
+                        canLoadMore = communityItems.size == 50
+                        communityItems.mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
+                                "https://vk.com/club$id",
+                                item["photo_100"] as? String,
+                                communityId = id,
+                                isMember = ((item["is_member"] as? Number)?.toInt() == 1),
+                                isAdmin = ((item["is_admin"] as? Number)?.toInt() == 1))
+                        }
+                    }
+                    2 -> {
+                        val data = service.getNotifications(mapOf("count" to "30"))
+                            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        (data["items"] as? List<*>).orEmpty().mapIndexedNotNull { index, raw ->
+                            val item = raw as? Map<*, *> ?: return@mapIndexedNotNull null
+                            DiscoveryRow("notification_" + (item["date"] ?: index),
+                                (item["title"] as? String) ?: (item["type"] as? String) ?: "Уведомление VK",
+                                (item["text"] as? String).orEmpty().ifBlank { "Событие аккаунта VK" })
+                        }
+                    }
+                    else -> {
+                        val q = term.trim()
+                        require(q.length >= 2) { "Введите минимум два символа для поиска." }
+                        val failedSources = mutableListOf<String>()
+                        val peopleResponse = runCatching {
+                            service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "люди" }.getOrNull()
+                        val people = (peopleResponse?.get("items") as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
+                        val groups = runCatching {
+                            service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "сообщества" }.getOrNull()
+                        val posts = runCatching {
+                            service.searchPosts(mapOf("q" to q, "count" to "20"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "публикации" }.getOrNull()
+                        val peopleRows = people.mapNotNull { item ->
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            val name = listOfNotNull(item["first_name"] as? String, item["last_name"] as? String).joinToString(" ")
+                            DiscoveryRow(
+                                key = "person_$id",
+                                title = name.ifBlank { "Пользователь VK" },
+                                subtitle = "Человек · VK",
+                                detail = if ((item["online"] as? Number)?.toInt() == 1) "Сейчас онлайн" else "",
+                                url = "https://vk.com/id$id",
+                                imageUrl = item["photo_100"] as? String
+                            )
+                        }
+                        val groupRows = (groups?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            DiscoveryRow(
+                                key = "search_group_$id",
+                                title = (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                subtitle = "Сообщество · VK",
+                                detail = (item["activity"] as? String).orEmpty(),
+                                url = "https://vk.com/club$id",
+                                imageUrl = item["photo_100"] as? String,
+                                communityId = id,
+                                isMember = ((item["is_member"] as? Number)?.toInt() == 1)
+                            )
+                        }
+                        val postRows = (posts?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val postId = item["id"] ?: item["post_id"]
+                            DiscoveryRow(
+                                key = "post_" + (postId ?: item.hashCode()),
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Публикация VK" }.take(180),
+                                subtitle = "Публикация · VK",
+                                detail = (item["date"] as? Number)?.toLong()?.let { "Дата публикации · $it" }.orEmpty(),
+                                url = if (ownerId != null && postId != null) "https://vk.com/wall" + ownerId + "_" + postId else null,
+                                postOwnerId = ownerId,
+                                postId = (postId as? Number)?.toLong(),
+                                isLiked = ((item["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
+                                likesCount = ((item["likes"] as? Map<*, *>)?.get("count") as? Number)?.toInt()
+                            )
+                        }
+                        val messageResponse = runCatching {
+                            service.searchMessages(mapOf("q" to q, "count" to "20", "preview_length" to "120", "extended" to "1"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "сообщения" }.getOrNull()
+                        val photoResponse = runCatching {
+                            service.searchPhotos(mapOf("q" to q, "count" to "20", "sort" to "0"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "фотографии" }.getOrNull()
+                        val videoResponse = runCatching {
+                            service.searchVideos(mapOf("q" to q, "count" to "20", "sort" to "2", "adult" to "0", "extended" to "1"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.onFailure { failedSources += "видео" }.getOrNull()
+                        val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val peerId = (item["peer_id"] as? Number)?.toLong()
+                            val messageId = item["id"] ?: item["conversation_message_id"] ?: item.hashCode()
+                            DiscoveryRow(
+                                key = "message_$messageId",
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Сообщение без текста" }.take(180),
+                                subtitle = "Сообщение · VK",
+                                detail = peerId?.let { "Беседа · $it" }.orEmpty(),
+                                url = peerId?.let { "https://vk.com/im?sel=$it" }
+                            )
+                        }
+                        val photoRows = (photoResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val photoId = item["id"]
+                            DiscoveryRow(
+                                key = "photo_" + (photoId ?: item.hashCode()),
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Фотография VK" }.take(140),
+                                subtitle = "Фотография · VK",
+                                url = if (ownerId != null && photoId != null) "https://vk.com/photo" + ownerId + "_" + photoId else null,
+                                imageUrl = discoverySizesUrl(item["sizes"])
+                            )
+                        }
+                        val videoRows = (videoResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val videoId = item["id"]
+                            DiscoveryRow(
+                                key = "video_" + (videoId ?: item.hashCode()),
+                                title = (item["title"] as? String).orEmpty().ifBlank { "Видео VK" }.take(140),
+                                subtitle = "Видео · VK",
+                                detail = (item["description"] as? String).orEmpty().take(120),
+                                url = if (ownerId != null && videoId != null) "https://vk.com/video" + ownerId + "_" + videoId else null,
+                                imageUrl = discoveryVideoImageUrl(item["image"])
+                            )
+                        }
+                        if (failedSources.isNotEmpty()) {
+                            error = "Часть источников поиска недоступна: " + failedSources.joinToString()
+                        }
+                        peopleRows + groupRows + postRows + messageRows + photoRows + videoRows
+                    }
+                }
+                if (currentRequest != requestId) return@launch
+                rows = if (append) rows + pageRows else pageRows
+                loaded = true
+            } catch (failure: Throwable) {
+                if (currentRequest == requestId) {
+                    error = failure.message ?: "Не удалось загрузить данные VK."
+                    if (!loaded && !append) rows = emptyList()
+                }
+            } finally {
+                if (currentRequest == requestId) {
+                    loading = false
+                    loadingMore = false
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(service) { load(0) }
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Обзор VK", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Лента, сообщества, уведомления и общий поиск.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(
+                onClick = {
+                    loaded = false
+                    rows = emptyList()
+                    nextFeedCursor = null
+                    communitiesOffset = 0
+                    load()
+                },
+                enabled = !loading && (tab != 3 || query.trim().length >= 2)
+            ) { Text("Обновить") }
+        }
+        PrimaryTabRow(selectedTabIndex = tab) {
+            listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
+                Tab(selected = tab == index, onClick = {
+                    tab = index
+                    requestId++
+                    loading = false
+                    loadingMore = false
+                    rows = emptyList()
+                    error = null
+                    loaded = false
+                    canLoadMore = false
+                    nextFeedCursor = null
+                    communitiesOffset = 0
+                    if (index != 3) load(index)
+                }, text = { Text(label, maxLines = 1) })
+            }
+        }
+        if (tab == 0) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "Все" to "post,photo,video",
+                    "Посты" to "post",
+                    "Фото" to "photo",
+                    "Видео" to "video"
+                ).forEach { (label, value) ->
+                    FilterChip(
+                        selected = feedFilter == value,
+                        onClick = {
+                            if (feedFilter != value) {
+                                feedFilter = value
+                                rows = emptyList()
+                                loaded = false
+                                nextFeedCursor = null
+                                load(0)
+                            }
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+        }
+        if (tab == 1) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = communityFilter == "all",
+                    onClick = { communityFilter = "all" },
+                    label = { Text("Все") }
+                )
+                FilterChip(
+                    selected = communityFilter == "admin",
+                    onClick = { communityFilter = "admin" },
+                    label = { Text("Администрирую") }
+                )
+            }
+        }
+        if (tab == 3) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(query, {
+                    query = it
+                    requestId++
+                    loading = false
+                    loadingMore = false
+                    loaded = false
+                    rows = emptyList()
+                    error = null
+                }, Modifier.weight(1f), singleLine = true,
+                    shape = RoundedCornerShape(16.dp), placeholder = { Text("Люди, группы, публикации") })
+                Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
+            }
+        }
+        val displayRows = if (tab == 1 && communityFilter == "admin") rows.filter { it.isAdmin } else rows
+        when {
+            loading && rows.isEmpty() -> CircularProgressIndicator(Modifier.padding(24.dp))
+            error != null && rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Не удалось получить данные", style = MaterialTheme.typography.titleMedium)
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = { load() }) { Text("Повторить") }
+            }
+            displayRows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(when (tab) {
+                    0 -> "Лента пока пуста"
+                    1 -> if (communityFilter == "admin") "Нет сообществ, которыми вы управляете" else "Сообщества не найдены"
+                    2 -> "Уведомлений нет"
+                    else -> if (loaded) "Ничего не найдено" else "Начни поиск по VK"
+                }, style = MaterialTheme.typography.titleMedium)
+                Text(if (tab == 3 && loaded) "По запросу «$query» нет доступных результатов." else if (tab == 3) "Поиск охватывает людей, сообщества, публикации и сообщения VK." else "Попробуй обновить данные позже.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
+            }
+            else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(displayRows, key = { it.key }) { row ->
+                    Card(Modifier.fillMaxWidth().then(
+                        if (row.communityId != null) Modifier.clickable {
+                            selectedCommunityId = row.communityId
+                            communityDetails = null
+                            communityDetailsError = null
+                            communityDetailsLoading = true
+                            scope.launch {
+                                try {
+                                    val detail = service.getCommunityById(
+                                        mapOf("group_ids" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
+                                    ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                    val items = detail["groups"] as? List<*> ?: detail["items"] as? List<*>
+                                    communityDetails = (items?.firstOrNull() as? Map<*, *>)?.entries
+                                        ?.associate { it.key.toString() to it.value }
+                                        ?: detail.entries.associate { it.key to it.value }
+                                } catch (failure: Throwable) {
+                                    communityDetailsError = failure.message ?: "Не удалось открыть сообщество."
+                                } finally {
+                                    communityDetailsLoading = false
+                                }
+                            }
+                        } else if (row.url != null) Modifier.clickable {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(row.url)))
+                        } else Modifier
+                    ), shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (!row.imageUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = row.imageUrl,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    if (row.detail.isNotBlank()) {
+                                        Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (row.imageUrls.isNotEmpty()) {
+                                        Row(
+                                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            row.imageUrls.forEachIndexed { imageIndex, imageUrl ->
+                                                AsyncImage(
+                                                    model = imageUrl,
+                                                    contentDescription = "Вложение ${imageIndex + 1}",
+                                                    modifier = Modifier.size(116.dp).clip(RoundedCornerShape(12.dp)),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            }
+                                        }
+                                    }
+                                    row.attachmentLabels.forEach { label ->
+                                        Text("• $label", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (row.communityId != null) {
+                                        TextButton(
+                                            enabled = row.communityId !in busyCommunityIds,
+                                            onClick = {
+                                                val communityId = row.communityId
+                                                                                                    busyCommunityIds = busyCommunityIds + communityId
+                                                    scope.launch {
+                                                        try {
+                                                            val wasMember = row.isMember
+                                                            val params = mapOf("group_id" to communityId.toString())
+                                                            val result = if (wasMember) {
+                                                                service.leaveCommunity(params)
+                                                            } else {
+                                                                service.joinCommunity(params)
+                                                            }
+                                                            result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                                            rows = rows.map { current ->
+                                                                if (current.communityId == communityId) current.copy(isMember = !wasMember) else current
+                                                            }
+                                                            error = null
+                                                        } catch (failure: Throwable) {
+                                                            error = failure.message ?: "Не удалось изменить подписку на сообщество."
+                                                        } finally {
+                                                            busyCommunityIds = busyCommunityIds - communityId
+                                                        }
+                                                    }
+                                            }
+                                        ) {
+                                            Text(if (row.isMember) "Вы подписаны · Отписаться" else "Подписаться")
+                                        }
+                                    }
+                                    if (row.postOwnerId != null && row.postId != null) {
+                                        TextButton(
+                                            enabled = row.key !in busyLikeKeys,
+                                            onClick = {
+                                                busyLikeKeys = busyLikeKeys + row.key
+                                                scope.launch {
+                                                    try {
+                                                    val wasLiked = row.isLiked
+                                                    val params = mapOf(
+                                                        "type" to "post",
+                                                        "owner_id" to row.postOwnerId.toString(),
+                                                        "item_id" to row.postId.toString()
+                                                    )
+                                                    runCatching {
+                                                        val result = if (wasLiked) service.deleteLike(params) else service.addLike(params)
+                                                        result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                                    }.onSuccess { response ->
+                                                        rows = rows.map { current ->
+                                                            if (current.key == row.key) current.copy(
+                                                                isLiked = !wasLiked,
+                                                                likesCount = ((response["likes"] as? Number)?.toInt())
+                                                                    ?: ((current.likesCount ?: 0) + if (wasLiked) -1 else 1)
+                                                            ) else current
+                                                        }
+                                                        error = null
+                                                    }.onFailure {
+                                                        error = it.message ?: "Не удалось изменить реакцию VK."
+                                                    }
+                                                    } finally {
+                                                        busyLikeKeys = busyLikeKeys - row.key
+                                                    }
+                                                }
+                                            }
+                                        ) {
+                                            Text((if (row.isLiked) "♥ " else "♡ ") + (row.likesCount?.toString() ?: "Нравится"))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (canLoadMore) {
+                    item {
+                        Button(
+                            onClick = { load(append = true) },
+                            enabled = !loadingMore && !loading,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (loadingMore) CircularProgressIndicator() else Text("Загрузить ещё")
+                        }
+                    }
+                }
+                if (error != null && rows.isNotEmpty()) {
+                    item { Text(error.orEmpty(), color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        }
+    }
+    if (selectedCommunityId != null) {
+        val community = communityDetails
+        val detailId = selectedCommunityId!!
+        val detailTitle = (community?.get("name") as? String)
+            ?: rows.firstOrNull { it.communityId == detailId }?.title
+            ?: "Сообщество VK"
+        val description = (community?.get("description") as? String).orEmpty()
+        val members = (community?.get("members_count") as? Number)?.toInt()
+        val cover = (community?.get("cover") as? Map<*, *>)?.get("images") as? List<*>
+        val coverUrl = cover?.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }?.lastOrNull()
+        val currentMembership = rows.firstOrNull { it.communityId == detailId }?.isMember == true
+        AlertDialog(
+            onDismissRequest = { selectedCommunityId = null },
+            title = { Text(detailTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (communityDetailsLoading) CircularProgressIndicator()
+                    if (!coverUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = coverUrl,
+                            contentDescription = "Обложка сообщества",
+                            modifier = Modifier.fillMaxWidth().size(150.dp).clip(RoundedCornerShape(14.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                    if (members != null) Text("Участников: $members")
+                    if (description.isNotBlank()) Text(description)
+                    if (!communityDetailsError.isNullOrBlank()) {
+                        Text(communityDetailsError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                    }
+                    val site = community?.get("site") as? String
+                    if (!site.isNullOrBlank()) Text("Сайт: $site")
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !communityDetailsLoading && detailId !in busyCommunityIds,
+                    onClick = {
+                        busyCommunityIds = busyCommunityIds + detailId
+                        scope.launch {
+                            try {
+                                val wasMember = currentMembership
+                                val params = mapOf("group_id" to detailId.toString())
+                                val result = if (wasMember) service.leaveCommunity(params) else service.joinCommunity(params)
+                                result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                rows = rows.map { current ->
+                                    if (current.communityId == detailId) current.copy(isMember = !wasMember) else current
+                                }
+                                communityDetailsError = null
+                            } catch (failure: Throwable) {
+                                communityDetailsError = failure.message ?: "Не удалось изменить подписку."
+                            } finally {
+                                busyCommunityIds = busyCommunityIds - detailId
+                            }
+                        }
+                    }
+                ) { Text(if (currentMembership) "Отписаться" else "Подписаться") }
+            },
+            dismissButton = { TextButton(onClick = { selectedCommunityId = null }) { Text("Закрыть") } }
+        )
+    }
+}
+'''
+write("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", screen)
+print("Yagodka NEXT VK discovery hub source installed.")

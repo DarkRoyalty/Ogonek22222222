@@ -1,0 +1,588 @@
+#!/usr/bin/env python3
+"""Install the branded YAGODKA NEXT VK sign-in and two-factor screens."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
+login.write_text(r'''package dev.meloda.fast.auth.login.presentation
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import dev.meloda.fast.auth.login.model.LoginDialog
+import dev.meloda.fast.auth.login.model.LoginIntent
+import dev.meloda.fast.auth.login.model.LoginScreenState
+import dev.meloda.fast.ui.components.MaterialDialog
+
+@Composable
+fun LoginRoute(
+    handleIntent: (LoginIntent) -> Unit,
+    screenState: LoginScreenState
+) {
+    BackHandler(enabled = !screenState.showLogo) {
+        handleIntent(LoginIntent.Back)
+    }
+    LoginScreen(handleIntent = handleIntent, screenState = screenState)
+    HandleDialogs(
+        screenState = screenState,
+        onDismissed = { handleIntent(LoginIntent.Dialog.Dismiss) }
+    )
+}
+
+@Composable
+fun LoginScreen(
+    handleIntent: (LoginIntent) -> Unit,
+    screenState: LoginScreenState
+) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val berry = Color(0xFF963D65)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF2B1928),
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            )
+            .imePadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Surface(
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp)),
+                    color = berry
+                ) {
+                    Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
+                        Text("Я", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    Text("YAGODKA", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
+                    Text("NEXT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(Modifier.height(34.dp))
+
+            if (screenState.showLogo) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(30.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 5.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 34.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Box(modifier = Modifier.padding(horizontal = 32.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
+                                Text("Я", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black)
+                            }
+                        }
+                        Spacer(Modifier.height(26.dp))
+                        Text(
+                            "Твой VK.\nТвои правила.",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "Знакомый VK — в новом оформлении YAGODKA NEXT.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(28.dp))
+                        Button(
+                            onClick = { handleIntent(LoginIntent.SignInButtonClick) },
+                            modifier = Modifier.fillMaxWidth().height(54.dp).testTag("sing_in_fab"),
+                            shape = RoundedCornerShape(17.dp)
+                        ) {
+                            Text("Войти через VK", fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Outlined.ArrowForward, contentDescription = null)
+                        }
+                    }
+                }
+            } else {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(30.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 5.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Text("С возвращением", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Войдите в свой аккаунт VK, чтобы продолжить.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                        OutlinedTextField(
+                            value = screenState.login,
+                            onValueChange = { handleIntent(LoginIntent.LoginInputChange(it)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Телефон или e-mail") },
+                            leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
+                            singleLine = true,
+                            isError = screenState.loginError,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
+                        )
+                        if (screenState.loginError) {
+                            Text("Укажите телефон или e-mail.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        OutlinedTextField(
+                            value = screenState.password,
+                            onValueChange = { handleIntent(LoginIntent.PasswordInputChange(it)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Пароль") },
+                            leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                            trailingIcon = {
+                                IconButton(onClick = { handleIntent(LoginIntent.PasswordVisibilityButtonClick) }) {
+                                    Icon(
+                                        if (screenState.passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = if (screenState.passwordVisible) "Скрыть пароль" else "Показать пароль"
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            isError = screenState.passwordError,
+                            visualTransformation = if (screenState.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                            keyboardActions = KeyboardActions(onGo = {
+                                focusManager.clearFocus()
+                                handleIntent(LoginIntent.PasswordFieldGoKeyClick)
+                            })
+                        )
+                        if (screenState.passwordError) {
+                            Text("Введите пароль.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        Button(
+                            onClick = {
+                                if (!screenState.isLoading) {
+                                    focusManager.clearFocus()
+                                    handleIntent(LoginIntent.SignInButtonClick)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().height(54.dp).testTag("sing_in_fab"),
+                            enabled = !screenState.isLoading,
+                            shape = RoundedCornerShape(17.dp)
+                        ) {
+                            if (screenState.isLoading) {
+                                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Выполняется вход…")
+                            } else {
+                                Text("Продолжить", fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Outlined.ArrowForward, contentDescription = null)
+                            }
+                        }
+
+                        if (screenState.authStage.isNotBlank() && screenState.isLoading) {
+                            Text(
+                                text = when (screenState.authStage) {
+                                    "silent_token_request" -> "Связываемся с VK…"
+                                    "anonymous_token_request", "silent_token_exchange" -> "Защищённая авторизация…"
+                                    "exchange_token_request" -> "Получаем доступ к аккаунту…"
+                                    "profile_request" -> "Загружаем профиль…"
+                                    else -> "Подготавливаем вход…"
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        if (screenState.authStageError != null) {
+                            Text(
+                                "Не удалось завершить вход: ${screenState.authStageError}",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        if (screenState.authDiagnosticsReport.isNotBlank()) {
+                            TextButton(
+                                onClick = {
+                                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                    clipboard?.setPrimaryClip(ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport))
+                                },
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            ) { Text("Скопировать диагностику входа") }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) {
+                        Text("Создать аккаунт")
+                    }
+                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) {
+                        Text("Не помню пароль")
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(28.dp))
+            Text(
+                "YAGODKA NEXT · НЕОФИЦИАЛЬНЫЙ КЛИЕНТ VK",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Продолжая, вы входите в свой аккаунт VK. Пароль обрабатывается существующим механизмом авторизации приложения.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+fun HandleDialogs(
+    screenState: LoginScreenState,
+    onDismissed: (LoginDialog) -> Unit = {},
+) {
+    when (val dialog = screenState.dialog) {
+        null -> Unit
+        is LoginDialog.Error -> {
+            MaterialDialog(
+                onDismissRequest = { onDismissed(dialog) },
+                title = "Не удалось войти",
+                text = dialog.errorTextResId?.let { androidx.compose.ui.res.stringResource(it) }
+                    ?: dialog.errorText
+                    ?: "Попробуйте ещё раз.",
+                confirmText = "Понятно"
+            )
+        }
+    }
+}
+''', encoding="utf-8")
+
+validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt"
+validation.write_text(r'''package dev.meloda.fast.auth.validation.presentation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.meloda.fast.auth.validation.ValidationViewModel
+import dev.meloda.fast.auth.validation.ValidationViewModelImpl
+import dev.meloda.fast.auth.validation.model.ValidationScreenState
+import dev.meloda.fast.network.ValidationType
+import dev.meloda.fast.ui.components.ActionInvokeDismiss
+import dev.meloda.fast.ui.components.MaterialDialog
+import org.koin.androidx.compose.koinViewModel
+
+@Composable
+fun ValidationRoute(
+    onBack: () -> Unit,
+    onResult: (String) -> Unit,
+    viewModel: ValidationViewModel = koinViewModel<ValidationViewModelImpl>()
+) {
+    val screenState by viewModel.screenState.collectAsStateWithLifecycle()
+    val isNeedToOpenLogin by viewModel.isNeedToOpenLogin.collectAsStateWithLifecycle()
+    val validationType by viewModel.validationType.collectAsStateWithLifecycle()
+
+    LaunchedEffect(isNeedToOpenLogin) {
+        if (isNeedToOpenLogin) {
+            val code = screenState.code
+            viewModel.onNavigatedToLogin()
+            if (code == null) onBack() else onResult(code)
+        }
+    }
+
+    ValidationScreen(
+        screenState = screenState,
+        validationType = validationType,
+        onBack = onBack,
+        onCodeInputChanged = viewModel::onCodeInputChanged,
+        onTextFieldDoneAction = viewModel::onTextFieldDoneAction,
+        onRequestSmsButtonClicked = viewModel::onRequestSmsButtonClicked,
+        onDoneButtonClicked = viewModel::onDoneButtonClicked
+    )
+}
+
+@Composable
+fun ValidationScreen(
+    screenState: ValidationScreenState = ValidationScreenState.EMPTY,
+    validationType: ValidationType? = null,
+    onBack: () -> Unit = {},
+    onCodeInputChanged: (String) -> Unit = {},
+    onTextFieldDoneAction: () -> Unit = {},
+    onRequestSmsButtonClicked: () -> Unit = {},
+    onDoneButtonClicked: () -> Unit = {}
+) {
+    val focusManager = LocalFocusManager.current
+    var confirmedExit by remember { mutableStateOf(false) }
+    var showExitAlert by rememberSaveable { mutableStateOf(false) }
+    var code by remember { mutableStateOf(TextFieldValue(screenState.code.orEmpty())) }
+
+    val validationText = when (validationType) {
+        ValidationType.SMS, ValidationType.SMS2 -> "Код подтверждения отправлен на ${screenState.phoneMask}."
+        ValidationType.APP -> "Откройте приложение-аутентификатор и введите актуальный код."
+        null -> "Введите код, который VK запросил для подтверждения входа."
+    }
+
+    LaunchedEffect(confirmedExit) {
+        if (confirmedExit) onBack()
+    }
+    BackHandler(enabled = !confirmedExit) {
+        showExitAlert = true
+    }
+
+    if (showExitAlert) {
+        MaterialDialog(
+            onDismissRequest = { showExitAlert = false },
+            title = "Прервать вход?",
+            text = "Если вернуться назад, подтверждение входа будет отменено.",
+            confirmAction = { confirmedExit = true },
+            confirmText = "Выйти",
+            cancelText = "Продолжить",
+            actionInvokeDismiss = ActionInvokeDismiss.Always
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFF2A1828), MaterialTheme.colorScheme.background)))
+            .imePadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            OutlinedButton(onClick = { showExitAlert = true }, shape = RoundedCornerShape(14.dp)) {
+                Icon(Icons.Outlined.ArrowBack, contentDescription = null)
+                Text("  Назад")
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("Подтверждение\nвхода", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
+                Text(validationText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(26.dp))
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text("Защита аккаунта", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Введите шестизначный код. Не сообщайте его другим людям.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { next ->
+                        if (next.text.length <= 6 && next.text.all { it.isDigit() }) {
+                            code = next
+                            onCodeInputChanged(next.text)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.SmsOtpCode },
+                    label = { Text("Код подтверждения") },
+                    placeholder = { Text("000000") },
+                    singleLine = true,
+                    isError = screenState.codeError,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        focusManager.clearFocus()
+                        onTextFieldDoneAction()
+                    })
+                )
+                if (screenState.codeError) {
+                    Text("Проверьте код и попробуйте ещё раз.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+
+                Button(
+                    onClick = {
+                        focusManager.clearFocus()
+                        onDoneButtonClicked()
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(Icons.Outlined.Check, contentDescription = null)
+                    Text("  Подтвердить")
+                }
+
+                if (screenState.isSmsButtonVisible) {
+                    OutlinedButton(
+                        onClick = onRequestSmsButtonClicked,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Icon(Icons.Outlined.Sms, contentDescription = null)
+                        Text("  Запросить SMS")
+                    }
+                } else if (screenState.delayTime > 0) {
+                    Text(
+                        "Повторный запрос будет доступен через ${screenState.delayTime} сек.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Код используется только для завершения текущего входа в VK.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+''', encoding="utf-8")
+
+
+# The upstream auth module intentionally keeps its Compose bundle minimal.
+# Add the icon artifact used by the branded screens and use the correct
+# foundation.text package for keyboard actions/options.
+auth_gradle = root / "feature/auth/build.gradle.kts"
+gradle_text = auth_gradle.read_text(encoding="utf-8")
+dependency = '    implementation("androidx.compose.material:material-icons-extended")'
+if dependency not in gradle_text:
+    anchor = '    implementation(platform(libs.compose.bom))'
+    if anchor not in gradle_text:
+        raise SystemExit("Auth Gradle dependency anchor not found")
+    gradle_text = gradle_text.replace(anchor, anchor + "\n" + dependency, 1)
+    auth_gradle.write_text(gradle_text, encoding="utf-8")
+
+login_text = login.read_text(encoding="utf-8")
+login_text = login_text.replace(
+    "import androidx.compose.ui.text.input.KeyboardActions",
+    "import androidx.compose.foundation.text.KeyboardActions"
+).replace(
+    "import androidx.compose.ui.text.input.KeyboardOptions",
+    "import androidx.compose.foundation.text.KeyboardOptions"
+)
+login.write_text(login_text, encoding="utf-8")
+
+print("YAGODKA NEXT branded sign-in and two-factor screens installed.")
