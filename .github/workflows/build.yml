@@ -122,6 +122,9 @@ jobs:
       - name: Add friend quick profiles and QR image scanning
         run: python3 .github/scripts/prepare-yagodka-friends-details-qr.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT Friends screen
+        run: python3 .github/scripts/prepare-yagodka-friends-visual-polish.py vendor/fast-messenger
+
       - name: Install incoming and outgoing VK friend request center
         run: python3 .github/scripts/prepare-yagodka-friend-requests.py vendor/fast-messenger
 
