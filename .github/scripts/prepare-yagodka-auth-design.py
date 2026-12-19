@@ -561,4 +561,28 @@ fun ValidationScreen(
 }
 ''', encoding="utf-8")
 
+
+# The upstream auth module intentionally keeps its Compose bundle minimal.
+# Add the icon artifact used by the branded screens and use the correct
+# foundation.text package for keyboard actions/options.
+auth_gradle = root / "feature/auth/build.gradle.kts"
+gradle_text = auth_gradle.read_text(encoding="utf-8")
+dependency = '    implementation("androidx.compose.material:material-icons-extended")'
+if dependency not in gradle_text:
+    anchor = '    implementation(platform(libs.compose.bom))'
+    if anchor not in gradle_text:
+        raise SystemExit("Auth Gradle dependency anchor not found")
+    gradle_text = gradle_text.replace(anchor, anchor + "\\n" + dependency, 1)
+    auth_gradle.write_text(gradle_text, encoding="utf-8")
+
+login_text = login.read_text(encoding="utf-8")
+login_text = login_text.replace(
+    "import androidx.compose.ui.text.input.KeyboardActions",
+    "import androidx.compose.foundation.text.KeyboardActions"
+).replace(
+    "import androidx.compose.ui.text.input.KeyboardOptions",
+    "import androidx.compose.foundation.text.KeyboardOptions"
+)
+login.write_text(login_text, encoding="utf-8")
+
 print("YAGODKA NEXT branded sign-in and two-factor screens installed.")
