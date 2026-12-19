@@ -77,7 +77,7 @@ jobs:
       - name: Apply Yagodka Media 2.0
         run: python3 .github/scripts/prepare-media.py vendor/fast-messenger
 
-      - name: Connect local photo picker to official VK message upload
+      - name: Connect photo and document pickers to VK upload APIs
         run: python3 .github/scripts/prepare-yagodka-photo-upload.py vendor/fast-messenger
 
       - name: Connect Voice Studio to the message composer
