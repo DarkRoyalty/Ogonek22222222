@@ -173,6 +173,7 @@ fun MainScreen(
                             1 -> "ОБЩЕНИЕ"
                             3 -> "ЛИЧНОЕ"
                             4 -> "ИНСТРУМЕНТЫ"
+                            6 -> "ОБЗОР"
                             else -> null
                         }
                         if (sectionTitle != null) {
