@@ -406,17 +406,13 @@ for folder in (root / "app", root / "feature", root / "features"):
             changed = True
         if changed:
             if "import androidx.compose.foundation.BorderStroke\n" not in source:
-                source = source.replace(
-                    "import androidx.compose.foundation.",
-                    "import androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.",
-                    1
-                )
+                package_line = re.search(r"(?m)^package [^\n]+\n", source)
+                if package_line:
+                    source = source[:package_line.end()] + "\nimport androidx.compose.foundation.BorderStroke\n" + source[package_line.end():]
             if "import androidx.compose.ui.unit.dp\n" not in source:
-                source = source.replace(
-                    "import androidx.compose.ui.Modifier\n",
-                    "import androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n",
-                    1
-                )
+                package_line = re.search(r"(?m)^package [^\n]+\n", source)
+                if package_line:
+                    source = source[:package_line.end()] + "import androidx.compose.ui.unit.dp\n" + source[package_line.end():]
             kotlin_file.write_text(source, encoding="utf-8")
 
 print("YAGODKA NEXT Glass / Compact / Smooth design-system baseline installed.")
