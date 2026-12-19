@@ -44,6 +44,9 @@ patch(view_model,
     "import android.os.Bundle\n",
     "import android.os.Bundle\nimport android.net.Uri\nimport android.provider.OpenableColumns\n")
 patch(view_model,
+    "import android.provider.OpenableColumns\n",
+    "import android.provider.OpenableColumns\nimport com.slack.eithernet.successOrElse\n")
+patch(view_model,
     "import dev.meloda.fast.data.UserConfig\n",
     "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.data.api.files.FilesRepository\nimport dev.meloda.fast.data.api.photos.PhotosRepository\n")
 patch(view_model,
