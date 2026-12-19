@@ -69,7 +69,7 @@ patch(vm, "        loadConvo()\n        loadMessagesHistory()\n",
 import re
 vm_source = (root / vm).read_text(encoding="utf-8")
 vm_source, attachment_matches = re.subn(
-    r"    override fun onAttachmentButtonClicked\\(\\)\\s*\\{.*?^    \\}",
+    r"    override fun onAttachmentButtonClicked\(\)\s*\{.*?^    \}",
     """    override fun onAttachmentButtonClicked() {
 
     }
