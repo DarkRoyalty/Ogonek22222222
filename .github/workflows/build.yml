@@ -2,9 +2,8 @@ name: Build Yagodka VK Client
 # Final YAGODKA NEXT 2.0 verification and APK packaging.
 
 on:
-  # Build automatically whenever the development branch receives a commit.
-  push:
-    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
+  # APK builds are paused while the full reference-matched interface is being implemented.
+  # Run manually only after the UI pass is complete and explicitly approved.
   workflow_dispatch:
 
 permissions:
