@@ -1,30 +1,31 @@
 package dev.meloda.yagodka.voice
 
 import android.content.Context
+import dev.meloda.fast.datastore.AppSettings
 
-/** Device-local Voice Studio preferences. */
+/** Voice capture options share the same persistent settings as the main Settings screen. */
 class VoiceStudioPreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("yagodka_voice_studio", Context.MODE_PRIVATE)
 
     var profile: VoiceRecordingProfile
-        get() = VoiceRecordingProfile.fromId(prefs.getInt("profile", VoiceRecordingProfile.CLEAN.id))
-        set(value) { prefs.edit().putInt("profile", value.id).apply() }
+        get() = VoiceRecordingProfile.fromId(AppSettings.Voice.profileId)
+        set(value) { AppSettings.Voice.profileId = value.id }
 
     var bitrateKbps: Int
-        get() = prefs.getInt("bitrate_kbps", 96).coerceIn(48, 128)
-        set(value) { prefs.edit().putInt("bitrate_kbps", value.coerceIn(48, 128)).apply() }
+        get() = AppSettings.Voice.bitrateKbps.coerceIn(48, 128)
+        set(value) { AppSettings.Voice.bitrateKbps = value.coerceIn(48, 128) }
 
     var noiseSuppression: Boolean
-        get() = prefs.getBoolean("noise_suppression", true)
-        set(value) { prefs.edit().putBoolean("noise_suppression", value).apply() }
+        get() = AppSettings.Voice.noiseSuppression
+        set(value) { AppSettings.Voice.noiseSuppression = value }
 
     var echoCancellation: Boolean
-        get() = prefs.getBoolean("echo_cancellation", true)
-        set(value) { prefs.edit().putBoolean("echo_cancellation", value).apply() }
+        get() = AppSettings.Voice.echoCancellation
+        set(value) { AppSettings.Voice.echoCancellation = value }
 
     var automaticGainControl: Boolean
-        get() = prefs.getBoolean("automatic_gain_control", false)
-        set(value) { prefs.edit().putBoolean("automatic_gain_control", value).apply() }
+        get() = AppSettings.Voice.automaticGainControl
+        set(value) { AppSettings.Voice.automaticGainControl = value }
 
     fun title(fileName: String): String =
         prefs.getString("title:$fileName", null)?.take(80) ?: fileName.removeSuffix(".ogg")
