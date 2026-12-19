@@ -55,7 +55,7 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.common.HybridBinarizer
 """)
 patch(friends,
-"""    val coroutineScope = rememberCoroutineScope()
+"""    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
 
     LazyColumn(
 """,
@@ -92,11 +92,11 @@ patch(friends,
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     AsyncImage(
                         model = friend.avatar?.extractUrl(),
-                        contentDescription = "Аватар ${'${'}friend.title}",
+                        contentDescription = "Аватар ${friend.title}",
                         modifier = Modifier.size(84.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
-                    Text("VK ID: ${'${'}friend.userId}")
+                    Text("VK ID: ${friend.userId}")
                     Text(
                         if (friend.onlineStatus.isOnline()) "Сейчас в сети" else "Не в сети",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -170,8 +170,7 @@ patch(friends,
             }
         }
 
-        items(
-            items = uiFriends.toList(),
+        if (importantFriends.isNotEmpty()) {
 """)
 patch(friends,
 """                    isImportant = true,
@@ -180,6 +179,15 @@ patch(friends,
 """                    isImportant = true,
                     onToggleImportant = toggleImportant,
                     onProfileClicked = { selectedFriend = it }
+""")
+
+patch(friends,
+"""                isImportant = false,
+                onToggleImportant = toggleImportant
+""",
+"""                isImportant = false,
+                onToggleImportant = toggleImportant,
+                onProfileClicked = { selectedFriend = it }
 """)
 
 gradle = root / "feature/friends/build.gradle.kts"
