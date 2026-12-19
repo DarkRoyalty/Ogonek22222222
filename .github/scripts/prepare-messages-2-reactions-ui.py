@@ -390,6 +390,6 @@ patch(screen, "                onRequestMessageReply = onRequestReplyToMessage\n
 
 route = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
 patch(route, "        onRequestReplyToMessage = viewModel::onRequestReplyToMessage,\n",
-"        onRequestReplyToMessage = viewModel::onRequestReplyToMessage,\n        onReactionSelected = viewModel::onReactionSelected,\n")
+"        onRequestReplyToMessage = viewModel::onRequestReplyToMessage,\n        onReactionSelected = viewModel::onReactionSelected,\n        onReactionDetailsRequested = viewModel::onReactionDetailsRequested,\n")
 
 print("VK reaction counters, picker, selected-state styling, send/remove operations and refresh wired.")
