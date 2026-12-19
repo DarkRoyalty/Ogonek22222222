@@ -69,7 +69,7 @@ patch(friends,
             qrError = "Изображение не выбрано."
         } else {
             runCatching {
-                val bitmap = context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+                val bitmap = context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) }
                     ?: error("Не удалось открыть изображение.")
                 val pixels = IntArray(bitmap.width * bitmap.height)
                 bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
