@@ -419,17 +419,42 @@ fun YagodkaVoiceStudioScreen() {
 
 media_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 media_source = media_path.read_text(encoding="utf-8")
-tab_anchor = 'listOf("Фото", "Видео", "Музыка", "Документы", "Редактор")'
-if media_source.count(tab_anchor) != 1:
+
+# The Story/Video installer runs before this script and adds its two tabs.
+# Keep that full list intact, then append the dedicated Voice Studio tab.
+import re
+media_source, tab_count = re.subn(
+    r'listOf\("Фото",\s*"Видео",\s*"Музыка",\s*"Документы",\s*"Редактор",\s*"Истории",\s*"Видеостудия"\)\.forEachIndexed \{ index, title ->',
+    'listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос").forEachIndexed { index, title ->',
+    media_source,
+    count=1
+)
+if tab_count != 1:
     raise RuntimeError("Media Hub tab list anchor missing or ambiguous")
-media_source = media_source.replace(tab_anchor, 'listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Голос")', 1)
-docs_anchor = '''            3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            else -> YagodkaEditorScreen()
-'''
-docs_replacement = '''            3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            4 -> YagodkaEditorScreen()
-            else -> YagodkaVoiceStudioScreen()
-'''
-if media_source.count(docs_anchor) != 1:
-    raise RuntimeError("Media Hub editor tab anchor missing or ambiguous")
-media_path.write_text(media_source.replace(docs_anchor, docs_replacement, 1), encoding="utf-8")
+
+media_lines = media_source.splitlines()
+music_index = next(
+    (i for i, line in enumerate(media_lines)
+     if line.lstrip().startswith("2 -> ") and "YagodkaMusicCenterScreen()" in line),
+    -1
+)
+if music_index < 0:
+    raise RuntimeError("Media Hub Music Center route anchor missing")
+route_end = next(
+    (i for i in range(music_index + 1, len(media_lines))
+     if media_lines[i].lstrip().startswith("else ->")),
+    -1
+)
+if route_end < 0:
+    raise RuntimeError("Media Hub fallback route anchor missing")
+indent = media_lines[music_index][:len(media_lines[music_index]) - len(media_lines[music_index].lstrip())]
+music_route = media_lines[music_index].strip()
+media_lines[music_index:route_end + 1] = [
+    indent + music_route,
+    indent + '3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")',
+    indent + '4 -> YagodkaEditorScreen()',
+    indent + '5 -> YagodkaStoryStudioScreen()',
+    indent + '6 -> YagodkaVideoStudioScreen()',
+    indent + 'else -> YagodkaVoiceStudioScreen()'
+]
+media_path.write_text("\n".join(media_lines) + "\n", encoding="utf-8")
