@@ -1,22 +1,39 @@
-# Yagodka Voice Center
+# Yagodka Voice Studio
 
-Voice Center owns the in-chat voice-note capture pipeline and its persistent recording controls.
+Voice Studio is an original, device-local recording workspace plus the in-chat voice-message capture pipeline.
 
-## Capture
+## Studio workspace
 
-- Android platform Ogg/Opus encoding (Android 10+).
-- Mono capture at 48 kHz.
-- Original, Clean, and Studio capture profiles.
-- Configurable Opus bitrate: 48 / 64 / 96 / 128 kbit/s.
-- Runtime microphone permission, recording timer, preview, re-record and send.
-- VK upload-server request, multipart upload, docs.save mapping and messages.send attachment serialization.
+- Dedicated Voice Studio panel in the Yagodka Tools hub.
+- Microphone permission flow, recording timer and live input-level meter.
+- Original, Clean and Studio capture profiles.
+- Adjustable Opus bitrate (48–128 kbit/s).
+- Optional system NoiseSuppressor, AcousticEchoCanceler and AutomaticGainControl.
+- Private on-device library for recordings.
+- Import audio through Android's document picker.
+- Live recording waveform, microphone level meter, playback, pause/resume, ±10-second skip and seek bar.
+- Select a playback interval, preview the selection, and save it as a separate M4A clip when the Android media extractor/muxer supports the source codec.
+- Rename, export through Storage Access Framework and delete recordings.
+- Voice capture settings are shared with the app's main Settings screen.
+- Leaving the screen cancels an unfinished capture; saved recordings remain in the private app directory.
 
-## Device audio processing
+## Audio pipeline
 
-- Optional platform NoiseSuppressor.
-- Optional AcousticEchoCanceler.
-- Optional AutomaticGainControl.
-- Effects are attached to the active recorder audio session and released when recording stops or is cancelled.
-- Availability and processing quality depend on the Android device and its audio implementation. Unsupported effects are skipped safely.
+`AudioRecord → optional capture effects → PCM speech DSP → Concentus Opus → Ogg Opus`
 
-The app does not claim to reconstruct clipped audio, emulate a studio microphone, or make different microphones sound identical. The controls use only platform processing exposed by the device.
+- Real-time mono PCM capture at 48 kHz.
+- Pure-Java Concentus Opus encoder.
+- Ogg Opus container writer with OpusHead, OpusTags, page checksums and end-of-stream granule trimming.
+- Original profile preserves the capture signal; Clean and Studio apply progressively stronger dynamics processing.
+- Dedicated capture thread; microphone reads and encoding do not run on the Compose UI thread.
+
+## In-chat delivery
+
+The composer can record, stop, cancel, preview and send a voice message through the documented VK audio-message upload flow. The account token is not attached to the external upload host.
+
+## Compatibility and limitations
+
+- Android system audio effects are optional and may be unavailable or behave differently by device.
+- The import picker currently accepts OGG/Opus audio. Trimming uses Android MediaExtractor/MediaMuxer and may be unavailable on devices that cannot demux Ogg Opus or mux Opus into MP4; the original recording is never modified.
+- The panel does not claim to provide studio-grade restoration or remove clipping from an already distorted recording.
+- Files remain local unless the user explicitly exports or sends them.
