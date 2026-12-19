@@ -139,6 +139,9 @@ jobs:
       - name: Install VK message reaction UI and synchronization
         run: python3 .github/scripts/prepare-messages-2-reactions-ui.py vendor/fast-messenger
 
+      - name: Add highlighted navigation to original replied messages
+        run: python3 .github/scripts/prepare-yagodka-reply-navigation.py vendor/fast-messenger
+
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
 
