@@ -331,4 +331,4 @@ if settings_source.count(settings_scaffold) != 1:
 settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
 settings_path.write_text(settings_source, encoding="utf-8")
 
-print("YAGODKA NEXT 2.0 conversation surfaces installed: glass dialog cards, berry unread wash and branded message-space toolbar.")
+print("YAGODKA NEXT 2.0 full surface pass installed: VK conversations, active chat, friends and settings now use the new branded interface.")
