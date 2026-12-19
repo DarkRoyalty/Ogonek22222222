@@ -45,6 +45,12 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/messages.search")
     suspend fun searchMessages(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/photos.search")
+    suspend fun searchPhotos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/video.search")
+    suspend fun searchVideos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/notifications.get")
     suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 }
@@ -168,10 +174,18 @@ private fun discoveryPhotoUrl(post: Map<*, *>): String? {
     return attachments.firstNotNullOfOrNull { raw ->
         val attachment = raw as? Map<*, *> ?: return@firstNotNullOfOrNull null
         val photo = attachment["photo"] as? Map<*, *> ?: return@firstNotNullOfOrNull null
-        val sizes = photo["sizes"] as? List<*> ?: return@firstNotNullOfOrNull null
-        val largest = sizes.lastOrNull() as? Map<*, *> ?: return@firstNotNullOfOrNull null
-        largest["url"] as? String
+        discoverySizesUrl(photo["sizes"])
     }
+}
+
+private fun discoverySizesUrl(rawSizes: Any?): String? {
+    val sizes = rawSizes as? List<*> ?: return null
+    return sizes.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }.lastOrNull()
+}
+
+private fun discoveryVideoImageUrl(rawImages: Any?): String? {
+    val images = rawImages as? List<*> ?: return null
+    return images.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }.lastOrNull()
 }
 
 private data class DiscoveryRow(
@@ -321,6 +335,14 @@ fun YagodkaDiscoveryScreen() {
                             service.searchMessages(mapOf("q" to q, "count" to "20", "preview_length" to "120", "extended" to "1"))
                                 .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                         }.onFailure { failedSources += "сообщения" }.getOrNull()
+                        val photoResponse = runCatching {
+                            service.searchPhotos(mapOf("q" to q, "count" to "20", "sort" to "0"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.onFailure { failedSources += "фотографии" }.getOrNull()
+                        val videoResponse = runCatching {
+                            service.searchVideos(mapOf("q" to q, "count" to "20", "sort" to "2", "adult" to "0", "extended" to "1"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.onFailure { failedSources += "видео" }.getOrNull()
                         val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val peerId = (item["peer_id"] as? Number)?.toLong()
@@ -333,10 +355,35 @@ fun YagodkaDiscoveryScreen() {
                                 url = peerId?.let { "https://vk.com/im?sel=$it" }
                             )
                         }
+                        val photoRows = (photoResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val photoId = item["id"]
+                            DiscoveryRow(
+                                key = "photo_" + (photoId ?: item.hashCode()),
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Фотография VK" }.take(140),
+                                subtitle = "Фотография · VK",
+                                url = if (ownerId != null && photoId != null) "https://vk.com/photo" + ownerId + "_" + photoId else null,
+                                imageUrl = discoverySizesUrl(item["sizes"])
+                            )
+                        }
+                        val videoRows = (videoResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val videoId = item["id"]
+                            DiscoveryRow(
+                                key = "video_" + (videoId ?: item.hashCode()),
+                                title = (item["title"] as? String).orEmpty().ifBlank { "Видео VK" }.take(140),
+                                subtitle = "Видео · VK",
+                                detail = (item["description"] as? String).orEmpty().take(120),
+                                url = if (ownerId != null && videoId != null) "https://vk.com/video" + ownerId + "_" + videoId else null,
+                                imageUrl = discoveryVideoImageUrl(item["image"])
+                            )
+                        }
                         if (failedSources.isNotEmpty()) {
                             error = "Часть источников поиска недоступна: " + failedSources.joinToString()
                         }
-                        peopleRows + groupRows + postRows + messageRows
+                        peopleRows + groupRows + postRows + messageRows + photoRows + videoRows
                     }
                 }
                 if (currentRequest != requestId) return@launch
