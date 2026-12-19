@@ -92,6 +92,9 @@ jobs:
       - name: Add privacy-safe VK authentication diagnostics
         run: python3 .github/scripts/prepare-auth-diagnostics.py vendor/fast-messenger
 
+      - name: Install branded YAGODKA NEXT sign-in and two-factor screens
+        run: python3 .github/scripts/prepare-yagodka-auth-design.py vendor/fast-messenger
+
       - name: Apply complete Yagodka NEXT strict screen composition
         run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
 
