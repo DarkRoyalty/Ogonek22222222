@@ -51,6 +51,12 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/video.search")
     suspend fun searchVideos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/likes.add")
+    suspend fun addLike(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/likes.delete")
+    suspend fun deleteLike(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/notifications.get")
     suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 }
@@ -194,7 +200,11 @@ private data class DiscoveryRow(
     val subtitle: String,
     val detail: String = "",
     val url: String? = null,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val postOwnerId: Long? = null,
+    val postId: Long? = null,
+    val isLiked: Boolean = false,
+    val likesCount: Int? = null
 )
 
 @Composable
@@ -246,7 +256,11 @@ fun YagodkaDiscoveryScreen() {
                                     if (reposts != null) append("Репосты: ").append(reposts.toInt())
                                 },
                                 source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") },
-                                discoveryPhotoUrl(post))
+                                discoveryPhotoUrl(post),
+                                postOwnerId = source,
+                                postId = ((post["post_id"] ?: post["id"]) as? Number)?.toLong(),
+                                isLiked = ((post["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
+                                likesCount = ((post["likes"] as? Map<*, *>)?.get("count") as? Number)?.toInt())
                         }
                     }
                     1 -> {
@@ -328,7 +342,11 @@ fun YagodkaDiscoveryScreen() {
                                 title = (item["text"] as? String).orEmpty().ifBlank { "Публикация VK" }.take(180),
                                 subtitle = "Публикация · VK",
                                 detail = (item["date"] as? Number)?.toLong()?.let { "Дата публикации · $it" }.orEmpty(),
-                                url = if (ownerId != null && postId != null) "https://vk.com/wall" + ownerId + "_" + postId else null
+                                url = if (ownerId != null && postId != null) "https://vk.com/wall" + ownerId + "_" + postId else null,
+                                postOwnerId = ownerId,
+                                postId = (postId as? Number)?.toLong(),
+                                isLiked = ((item["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
+                                likesCount = ((item["likes"] as? Map<*, *>)?.get("count") as? Number)?.toInt()
                             )
                         }
                         val messageResponse = runCatching {
@@ -497,6 +515,37 @@ fun YagodkaDiscoveryScreen() {
                                     Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                     if (row.detail.isNotBlank()) {
                                         Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (row.postOwnerId != null && row.postId != null) {
+                                        TextButton(
+                                            onClick = {
+                                                scope.launch {
+                                                    val wasLiked = row.isLiked
+                                                    val params = mapOf(
+                                                        "type" to "post",
+                                                        "owner_id" to row.postOwnerId.toString(),
+                                                        "item_id" to row.postId.toString()
+                                                    )
+                                                    runCatching {
+                                                        val result = if (wasLiked) service.deleteLike(params) else service.addLike(params)
+                                                        result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                                    }.onSuccess { response ->
+                                                        rows = rows.map { current ->
+                                                            if (current.key == row.key) current.copy(
+                                                                isLiked = !wasLiked,
+                                                                likesCount = ((response["likes"] as? Number)?.toInt())
+                                                                    ?: ((current.likesCount ?: 0) + if (wasLiked) -1 else 1)
+                                                            ) else current
+                                                        }
+                                                        error = null
+                                                    }.onFailure {
+                                                        error = it.message ?: "Не удалось изменить реакцию VK."
+                                                    }
+                                                }
+                                            }
+                                        ) {
+                                            Text((if (row.isLiked) "♥ " else "♡ ") + (row.likesCount?.toString() ?: "Нравится"))
+                                        }
                                     }
                                 }
                             }
