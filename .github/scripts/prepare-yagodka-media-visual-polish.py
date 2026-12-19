@@ -92,7 +92,7 @@ once(
                 }
             }
         }
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
+        ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
 ''',
     "Media Hub hero panel"
 )
