@@ -384,7 +384,7 @@ patch(listing, "                                message = item,\n               
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
 patch(screen, "    onRequestReplyToMessage: (cmId: Long) -> Unit = {},\n    onKeyboardShown: () -> Unit",
-"    onRequestReplyToMessage: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onKeyboardShown: () -> Unit")
+"    onRequestReplyToMessage: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onReactionDetailsRequested: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onKeyboardShown: () -> Unit")
 patch(screen, "                onRequestMessageReply = onRequestReplyToMessage\n",
 "                onRequestMessageReply = onRequestReplyToMessage,\n                onReactionSelected = onReactionSelected\n")
 
