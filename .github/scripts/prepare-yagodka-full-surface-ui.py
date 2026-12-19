@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replace the remaining stock conversation-list presentation with YAGODKA NEXT 2.0 surfaces."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
@@ -81,23 +82,10 @@ if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
         raise RuntimeError(f"{convos}: typography import anchor missing or ambiguous")
     convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
-title_anchor = """                    title = {
-                        Text(
-                            text = stringResource(
-                                id = when {
-                                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
-                                    screenState.isLoading -> R.string.title_loading
-                                    isArchive -> R.string.title_archive
-                                    else -> R.string.title_convos
-                                }
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                    },
-"""
-title_replacement = """                    title = {
+title_pattern = re.compile(
+    r"""(?s)title = \{\s*Text\(\s*text = stringResource\(.*?\),\s*maxLines = 1,\s*overflow = TextOverflow\.Ellipsis,\s*style = MaterialTheme\.typography\.headlineSmall\s*\)\s*\},"""
+)
+title_replacement = """title = {
                         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
                             Text(
                                 text = if (isArchive) "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" else "YAGODKA NEXT  /  MESSAGES",
@@ -121,11 +109,12 @@ title_replacement = """                    title = {
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                    },
-"""
-if convos_source.count(title_anchor) != 1:
-    raise RuntimeError(f"{convos}: top-bar title anchor missing or ambiguous")
-convos_source = convos_source.replace(title_anchor, title_replacement, 1)
+                    },"""
+if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
+    convos_source, title_count = title_pattern.subn(title_replacement, convos_source, count=1)
+    if title_count != 1:
+        raise RuntimeError(f"{convos}: top-bar title pattern missing or ambiguous")
+
 
 scaffold_anchor = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
