@@ -231,6 +231,7 @@ private data class MessageBubbleColors""",
 
             if (reactions.isNotEmpty() || availableReactions.isNotEmpty()) {
                 var reactionMenuExpanded by remember { mutableStateOf(false) }
+                var reactionDetailsId by remember { mutableStateOf<Int?>(null) }
                 Row(
                     modifier = Modifier.padding(start = 4.dp, top = 3.dp),
                     verticalAlignment = Alignment.CenterVertically
