@@ -349,7 +349,7 @@ private data class MessageBubbleColors""")
 
 incoming = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubbleIncoming.kt"
 patch(incoming, "    onReplyClick: () -> Unit = {}\n) {",
-"    onReplyClick: () -> Unit = {},\n    onReactionSelected: (Int) -> Unit = {}\n) {")
+"    onReplyClick: () -> Unit = {},\n    onReactionSelected: (Int) -> Unit = {},\n    onReactionDetailsRequested: (Int) -> Unit = {}\n) {")
 patch(incoming, "                        onReplyClick = currentOnReplyClick,\n",
 """                        onReplyClick = currentOnReplyClick,
                         reactions = message.reactions,
