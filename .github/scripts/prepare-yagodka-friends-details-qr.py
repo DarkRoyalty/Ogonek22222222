@@ -60,6 +60,65 @@ import org.koin.compose.koinInject
 """
 patch(friends,
 """    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
+    val context = LocalContext.current
+    val discoveryService = koinInject<YagodkaDiscoveryService>()
+    var peopleQuery by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var peopleResults by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Map<*, *>>>(emptyList()) }
+    var peopleSuggestions by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Map<*, *>>>(emptyList()) }
+    var peopleLoading by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var peopleError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var requestSentIds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Set<Long>>(emptySet()) }
+    val loadFriendSuggestions: () -> Unit = {
+        coroutineScope.launch {
+            peopleLoading = true
+            peopleError = null
+            runCatching {
+                discoveryService.getFriendSuggestions(
+                    mapOf("count" to "12", "fields" to "photo_100,city,online,mutual")
+                ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+            }.onSuccess { response ->
+                peopleSuggestions = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
+            }.onFailure { peopleError = it.message ?: "Не удалось загрузить рекомендации VK." }
+            peopleLoading = false
+        }
+    }
+    val searchPeople: () -> Unit = {
+        val term = peopleQuery.trim()
+        if (term.length < 2) {
+            peopleError = "Введите минимум два символа для поиска."
+        } else {
+            coroutineScope.launch {
+                peopleLoading = true
+                peopleError = null
+                runCatching {
+                    discoveryService.searchPeople(
+                        mapOf("q" to term, "count" to "20", "fields" to "photo_100,city,online,mutual")
+                    ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                }.onSuccess { response ->
+                    peopleResults = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
+                }.onFailure { peopleError = it.message ?: "Не удалось выполнить поиск VK." }
+                peopleLoading = false
+            }
+        }
+    }
+    val sendFriendRequest: (Long) -> Unit = { userId ->
+        if (userId !in requestSentIds) {
+            coroutineScope.launch {
+                requestSentIds = requestSentIds + userId
+                peopleError = null
+                runCatching {
+                    discoveryService.addFriend(mapOf("user_id" to userId.toString()))
+                        .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                }.onSuccess {
+                    peopleError = "Запрос VK обработан для ID " + userId
+                }.onFailure {
+                    requestSentIds = requestSentIds - userId
+                    peopleError = it.message ?: "Не удалось отправить заявку."
+                }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { loadFriendSuggestions() }
 
     LazyColumn(
 """,
