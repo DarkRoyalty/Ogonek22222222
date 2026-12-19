@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -129,7 +130,7 @@ fun MainScreen(
         gesturesEnabled = true,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = Color(0xFF211725),
+                drawerContainerColor = Color(0xE6211725),
                 drawerContentColor = Color(0xFFFFF3F7)
             ) {
                 Column(
@@ -140,7 +141,7 @@ fun MainScreen(
                                 listOf(Color(0xFF55283F), Color(0xFF2B1C32), Color(0xFF211725))
                             )
                         )
-                        .padding(start = 22.dp, end = 18.dp, top = 34.dp, bottom = 24.dp),
+                        .padding(start = 18.dp, end = 14.dp, top = 26.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Surface(
@@ -158,7 +159,7 @@ fun MainScreen(
                 }
                 HorizontalDivider(color = Color(0xFF493348))
                 Column(
-                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 12.dp).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
@@ -304,8 +305,9 @@ fun MainScreen(
                         .align(Alignment.CenterStart)
                         .padding(start = 4.dp),
                     shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
-                    color = Color(0xFF382437),
-                    shadowElevation = 7.dp
+                    color = Color(0xD9382437),
+                    shadowElevation = 9.dp,
+                    border = BorderStroke(1.dp, Color(0x80FFFFFF))
                 ) {
                     IconButton(
                         onClick = { scope.launch { drawerState.open() } },
