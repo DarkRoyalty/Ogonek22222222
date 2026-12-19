@@ -192,8 +192,17 @@ private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
     val attachments = post["attachments"] as? List<*> ?: return emptyList()
     return attachments.mapNotNull { raw ->
         val attachment = raw as? Map<*, *> ?: return@mapNotNull null
-        val photo = attachment["photo"] as? Map<*, *> ?: return@mapNotNull null
-        discoverySizesUrl(photo["sizes"])
+        when {
+            attachment["photo"] is Map<*, *> -> {
+                val photo = attachment["photo"] as Map<*, *>
+                discoverySizesUrl(photo["sizes"])
+            }
+            attachment["video"] is Map<*, *> -> {
+                val video = attachment["video"] as Map<*, *>
+                discoveryVideoImageUrl(video["image"])
+            }
+            else -> null
+        }
     }.distinct().take(8)
 }
 
@@ -396,7 +405,9 @@ fun YagodkaDiscoveryScreen() {
                                 subtitle = "Сообщество · VK",
                                 detail = (item["activity"] as? String).orEmpty(),
                                 url = "https://vk.com/club$id",
-                                imageUrl = item["photo_100"] as? String
+                                imageUrl = item["photo_100"] as? String,
+                                communityId = id,
+                                isMember = ((item["is_member"] as? Number)?.toInt() == 1)
                             )
                         }
                         val postRows = (posts?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
@@ -598,7 +609,7 @@ fun YagodkaDiscoveryScreen() {
                             scope.launch {
                                 try {
                                     val detail = service.getCommunityById(
-                                        mapOf("group_id" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
+                                        mapOf("group_ids" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
                                     ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                                     val items = detail["groups"] as? List<*> ?: detail["items"] as? List<*>
                                     communityDetails = (items?.firstOrNull() as? Map<*, *>)?.entries
