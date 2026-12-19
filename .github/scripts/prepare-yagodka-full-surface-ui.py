@@ -279,37 +279,36 @@ if "import androidx.compose.ui.text.font.FontWeight\n" not in settings_source:
         raise RuntimeError(f"{settings}: typography import anchor missing or ambiguous")
     settings_source = settings_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
-settings_title = """                title = {
-                    Text(
-                        text = stringResource(id = R.string.title_settings),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                },
+if "YAGODKA NEXT  /  PERSONAL" not in settings_source:
+    top_bar_start = settings_source.find("TopAppBar(")
+    title_start = settings_source.find("title = {", top_bar_start)
+    navigation_start = settings_source.find("navigationIcon = {", title_start)
+    if top_bar_start < 0 or title_start < 0 or navigation_start < 0:
+        raise RuntimeError(f"{settings}: cannot locate the top-bar title slot")
+    title_line_start = settings_source.rfind("\n", 0, title_start) + 1
+    navigation_line_start = settings_source.rfind("\n", 0, navigation_start) + 1
+    title_indent = settings_source[title_line_start:title_start]
+    title_replacement = f"""{{title_indent}}title = {{
+{{title_indent}}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
+{{title_indent}}        Text(
+{{title_indent}}            "YAGODKA NEXT  /  PERSONAL",
+{{title_indent}}            color = MaterialTheme.colorScheme.primary,
+{{title_indent}}            style = MaterialTheme.typography.labelSmall,
+{{title_indent}}            fontWeight = FontWeight.ExtraBold,
+{{title_indent}}            letterSpacing = 1.15.sp
+{{title_indent}}        )
+{{title_indent}}        Text(
+{{title_indent}}            text = stringResource(id = R.string.title_settings),
+{{title_indent}}            maxLines = 1,
+{{title_indent}}            overflow = TextOverflow.Ellipsis,
+{{title_indent}}            style = MaterialTheme.typography.titleLarge,
+{{title_indent}}            fontWeight = FontWeight.Bold
+{{title_indent}}        )
+{{title_indent}}    }}
+{{title_indent}}}},
 """
-settings_title_new = """                title = {
-                    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
-                        Text(
-                            "YAGODKA NEXT  /  PERSONAL",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.15.sp
-                        )
-                        Text(
-                            text = stringResource(id = R.string.title_settings),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                },
-"""
-if settings_source.count(settings_title) != 1:
-    raise RuntimeError(f"{settings}: top-bar title anchor missing or ambiguous")
-settings_source = settings_source.replace(settings_title, settings_title_new, 1)
+    settings_source = settings_source[:title_line_start] + title_replacement + settings_source[navigation_line_start:]
+
 settings_scaffold = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.statusBars,
