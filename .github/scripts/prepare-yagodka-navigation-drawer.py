@@ -31,11 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -333,10 +330,10 @@ fun MainScreen(
                         onClick = { scope.launch { drawerState.open() } },
                         modifier = Modifier.size(44.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Открыть меню",
-                            tint = Color(0xFFFFB4C8)
+                        Text(
+                            text = "☰",
+                            color = Color(0xFFFFB4C8),
+                            style = MaterialTheme.typography.titleLarge
                         )
                     }
                 }
