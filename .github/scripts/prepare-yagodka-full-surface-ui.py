@@ -211,4 +211,60 @@ for friend_anchor, spacer in friend_rows:
 
 friends_path.write_text(friends_source, encoding="utf-8")
 
+
+# Settings: use the same branded title hierarchy as the rest of the new application shell.
+settings = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+settings_path = root / settings
+settings_source = settings_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.text.font.FontWeight\n" not in settings_source:
+    anchor = "import androidx.compose.ui.text.style.TextOverflow\n"
+    if settings_source.count(anchor) != 1:
+        raise RuntimeError(f"{settings}: typography import anchor missing or ambiguous")
+    settings_source = settings_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
+
+settings_title = """                title = {
+                    Text(
+                        text = stringResource(id = R.string.title_settings),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                },
+"""
+settings_title_new = """                title = {
+                    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            "YAGODKA NEXT  /  PERSONAL",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.15.sp
+                        )
+                        Text(
+                            text = stringResource(id = R.string.title_settings),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+"""
+if settings_source.count(settings_title) != 1:
+    raise RuntimeError(f"{settings}: top-bar title anchor missing or ambiguous")
+settings_source = settings_source.replace(settings_title, settings_title_new, 1)
+settings_scaffold = """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.statusBars,
+"""
+settings_scaffold_new = """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.statusBars,
+"""
+if settings_source.count(settings_scaffold) != 1:
+    raise RuntimeError(f"{settings}: scaffold surface anchor missing or ambiguous")
+settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
+settings_path.write_text(settings_source, encoding="utf-8")
+
 print("YAGODKA NEXT 2.0 conversation surfaces installed: glass dialog cards, berry unread wash and branded message-space toolbar.")
