@@ -50,6 +50,13 @@ class VoiceRecorder {
     fun start(
         file: File,
         profile: VoiceRecordingProfile = VoiceRecordingProfile.fromId(AppSettings.Voice.profileId),
+        config: VoiceRecordingConfig = VoiceRecordingConfig(
+            profile = profile,
+            bitrateKbps = AppSettings.Voice.bitrateKbps,
+            noiseSuppression = AppSettings.Voice.noiseSuppression,
+            echoCancellation = AppSettings.Voice.echoCancellation,
+            automaticGainControl = AppSettings.Voice.automaticGainControl,
+        ),
     ): File {
         check(!recording && audioRecord == null) { "A voice recording is already active." }
         file.parentFile?.mkdirs()
@@ -85,7 +92,7 @@ class VoiceRecorder {
 
         try {
             val opus = OpusEncoder(SAMPLE_RATE, CHANNELS, OpusApplication.OPUS_APPLICATION_VOIP).apply {
-                setBitrate(AppSettings.Voice.bitrateKbps.coerceIn(48, 128) * 1_000)
+                setBitrate(config.bitrateKbps.coerceIn(48, 128) * 1_000)
                 setComplexity(if (profile == VoiceRecordingProfile.STUDIO) 8 else 6)
                 setSignalType(OpusSignal.OPUS_SIGNAL_VOICE)
             }
@@ -94,14 +101,14 @@ class VoiceRecorder {
             audioRecord = capture
             encoder = opus
             oggWriter = writer
-            processor = PcmAudioProcessor(profile)
+            processor = PcmAudioProcessor(config.profile)
             outputFile = file
             capturedSamples = 0L
             currentAmplitude = 0
             frameFill = 0
             recordingFailure = null
 
-            attachCaptureEffects(capture.audioSessionId)
+            attachCaptureEffects(capture.audioSessionId, config)
             capture.startRecording()
             recording = true
             captureThread = Thread(::captureLoop, "Yagodka-AudioRecord").apply {
@@ -153,7 +160,7 @@ class VoiceRecorder {
                 encodeFrame()
             }
 
-            checkNotNull(oggWriter).finish(lookahead.toLong() + capturedSamples)
+            checkNotNull(oggWriter).finish(capturedSamples)
             return file
         } catch (error: Throwable) {
             file.delete()
@@ -225,18 +232,18 @@ class VoiceRecorder {
         checkNotNull(oggWriter).writePacket(packet.copyOf(packetSize))
     }
 
-    private fun attachCaptureEffects(audioSessionId: Int) {
-        if (AppSettings.Voice.noiseSuppression && NoiseSuppressor.isAvailable()) {
+    private fun attachCaptureEffects(audioSessionId: Int, config: VoiceRecordingConfig) {
+        if (config.noiseSuppression && NoiseSuppressor.isAvailable()) {
             noiseSuppressor = runCatching {
                 NoiseSuppressor.create(audioSessionId)?.apply { enabled = true }
             }.getOrNull()
         }
-        if (AppSettings.Voice.echoCancellation && AcousticEchoCanceler.isAvailable()) {
+        if (config.echoCancellation && AcousticEchoCanceler.isAvailable()) {
             echoCanceler = runCatching {
                 AcousticEchoCanceler.create(audioSessionId)?.apply { enabled = true }
             }.getOrNull()
         }
-        if (AppSettings.Voice.automaticGainControl && AutomaticGainControl.isAvailable()) {
+        if (config.automaticGainControl && AutomaticGainControl.isAvailable()) {
             automaticGainControl = runCatching {
                 AutomaticGainControl.create(audioSessionId)?.apply { enabled = true }
             }.getOrNull()
