@@ -45,7 +45,7 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/notifications.get")
     suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 }
-'''.replace("API_URL", "\${AppConstants.URL_API}")
+'''.replace("API_URL", chr(36) + "{AppConstants.URL_API}")
 
 write("core/network/src/main/kotlin/dev/meloda/fast/network/service/yagodka/YagodkaDiscoveryService.kt", service)
 network = root / "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
