@@ -321,13 +321,11 @@ source = replace_once(
     "import androidx.compose.material3.Surface\n",
     "Surface import"
 )
-source = replace_once(
-    source,
-    """            item {
+settings_header_anchor = """            item {
                 Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
                 OutlinedTextField(
-""",
-    """            item {
+"""
+settings_header_replacement = """            item {
                 Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
                 Column(
                     modifier = Modifier
@@ -369,8 +367,10 @@ source = replace_once(
                     }
                 }
                 OutlinedTextField(
-""",
-    "settings branded header"
-)
+"""
+if source.count(settings_header_anchor) == 1:
+    source = source.replace(settings_header_anchor, settings_header_replacement, 1)
+elif "ПЕРСОНАЛИЗАЦИЯ" not in source:
+    raise RuntimeError(f"Expected existing settings intro or one insertion anchor in {settings_path}")
 settings.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT Home and Settings visual polish applied.")
