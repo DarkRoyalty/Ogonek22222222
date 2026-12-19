@@ -12,6 +12,7 @@ def read(relative: str) -> str:
         raise RuntimeError(f"Required interface source is missing: {relative}")
     return candidate.read_text(encoding="utf-8")
 checks = {
+    "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
     "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "Привет,", "ТВОЙ VK — В ОДНОМ МЕСТЕ", "БЫСТРЫЙ ДОСТУП", "MaterialTheme.colorScheme.surfaceVariant"]),
     "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA", "Твой VK.", "Войти через VK", "Телефон или e-mail", "Скопировать диагностику входа"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS"]),
