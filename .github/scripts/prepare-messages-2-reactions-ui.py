@@ -66,6 +66,7 @@ patch(vm, "import dev.meloda.fast.ui.model.vk.MessageUiItem\n",
 """import dev.meloda.fast.ui.model.vk.MessageUiItem
 import dev.meloda.fast.ui.model.vk.MessageReactionUi
 import dev.meloda.fast.ui.model.vk.MessageReactionAssetUi
+import dev.meloda.fast.ui.model.vk.MessageReactedPeerUi
 """)
 patch(vm, "    private var editMessage: VkMessage? = null\n",
 """    private var editMessage: VkMessage? = null
