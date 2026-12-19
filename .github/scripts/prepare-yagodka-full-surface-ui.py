@@ -165,7 +165,8 @@ friend_rows = [
                     onPhotoClicked = onPhotoClicked,
                     onMessageClicked = onMessageClicked,
                     isImportant = true,
-                    onToggleImportant = toggleImportant
+                    onToggleImportant = toggleImportant,
+                    onProfileClicked = { selectedFriend = it }
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 """,
@@ -178,7 +179,8 @@ friend_rows = [
                 onPhotoClicked = onPhotoClicked,
                 onMessageClicked = onMessageClicked,
                 isImportant = false,
-                onToggleImportant = toggleImportant
+                onToggleImportant = toggleImportant,
+                onProfileClicked = { selectedFriend = it }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
