@@ -322,20 +322,29 @@ media_source, tab_count = re.subn(
 )
 if tab_count != 1:
     raise RuntimeError("Media Hub tab list anchor not found exactly once")
-media_source, route_count = re.subn(
-    r'            2 -> MediaUnavailable\("Музыка", "Общий каталог аудиозаписей пока не подключён\. Доступные аудиовложения можно открывать в материалах конкретной беседы\."\)\n'
-    r'            3 -> MediaUnavailable\("Документы", "Общий каталог документов пока не подключён\. Доступные документы открываются из материалов конкретной беседы\."\)\n'
-    r'            (?:else -> YagodkaEditorScreen\(\)|4 -> YagodkaEditorScreen\(\)\n            5 -> YagodkaStoryStudioScreen\(\)\n            else -> YagodkaVideoStudioScreen\(\))',
-    '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
-            3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            4 -> YagodkaEditorScreen()
-            5 -> YagodkaStoryStudioScreen()
-            else -> YagodkaVideoStudioScreen()''',
-    media_source,
-    count=1
+# The editor installer may leave either an implicit Documents fallback or an
+# explicit index 3 route. Normalize the complete route block without relying
+# on fragile whitespace or exact wording from earlier installers.
+media_lines = media_source.splitlines()
+music_index = next((i for i, line in enumerate(media_lines) if '2 -> MediaUnavailable("Музыка"' in line), -1)
+if music_index < 0:
+    raise RuntimeError("Media Hub music route anchor not found")
+route_end = next(
+    (i for i in range(music_index + 1, len(media_lines))
+     if media_lines[i].lstrip().startswith("else ->")),
+    -1
 )
-if route_count != 1:
-    raise RuntimeError("Media Hub route anchor not found exactly once")
+if route_end < 0:
+    raise RuntimeError("Media Hub fallback route anchor not found")
+indent = media_lines[music_index][:len(media_lines[music_index]) - len(media_lines[music_index].lstrip())]
+media_lines[music_index:route_end + 1] = [
+    indent + '2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")',
+    indent + '3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")',
+    indent + '4 -> YagodkaEditorScreen()',
+    indent + '5 -> YagodkaStoryStudioScreen()',
+    indent + 'else -> YagodkaVideoStudioScreen()'
+]
+media_source = "\n".join(media_lines) + "\n"
 (root / media).write_text(media_source, encoding="utf-8")
 
 print("YAGODKA NEXT Story Studio and local Video Studio installed.")
