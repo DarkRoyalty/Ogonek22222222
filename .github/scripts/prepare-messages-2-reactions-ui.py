@@ -59,7 +59,7 @@ patch(mapper, "        replySummary = replyMessage?.extractReplySummary(resource
 
 iface = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt"
 patch(iface, "    fun onAttachmentButtonClicked()\n",
-"    fun onAttachmentButtonClicked()\n    fun onReactionSelected(cmId: Long, reactionId: Int)\n")
+"    fun onAttachmentButtonClicked()\n    fun onReactionSelected(cmId: Long, reactionId: Int)\n    fun onReactionDetailsRequested(cmId: Long, reactionId: Int)\n")
 
 vm = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
 patch(vm, "import dev.meloda.fast.ui.model.vk.MessageUiItem\n",
