@@ -77,6 +77,8 @@ import dev.meloda.fast.friends.navigation.friendsScreen
 import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.BottomNavigationItem
 import dev.meloda.fast.navigation.MainGraph
+import dev.meloda.fast.navigation.YagodkaHome
+import dev.meloda.yagodka.home.YagodkaHomeScreen
 import dev.meloda.fast.navigation.YagodkaSystems
 import dev.meloda.fast.navigation.YagodkaDiscoveryHub
 import dev.meloda.fast.profile.navigation.profileScreen
@@ -265,6 +267,23 @@ fun MainScreen(
                             enterTransition = { fadeIn(animationSpec = tween(200)) },
                             exitTransition = { fadeOut(animationSpec = tween(200)) }
                         ) {
+                            composable<YagodkaHome> {
+                                YagodkaHomeScreen(
+                                    accountName = LocalUser.current?.fullName,
+                                    onOpenFriends = {
+                                        selectedItemIndex = 1
+                                        navController.navigate(navigationItems[1].route) { launchSingleTop = true }
+                                    },
+                                    onOpenMessages = {
+                                        selectedItemIndex = 2
+                                        navController.navigate(navigationItems[2].route) { launchSingleTop = true }
+                                    },
+                                    onOpenProfile = {
+                                        selectedItemIndex = 3
+                                        navController.navigate(navigationItems[3].route) { launchSingleTop = true }
+                                    }
+                                )
+                            }
                             composable<YagodkaSystems> {
                             YagodkaSystemsScreen()
                         }
