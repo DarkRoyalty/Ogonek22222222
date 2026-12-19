@@ -70,6 +70,11 @@ item_path.write_text(item_source, encoding="utf-8")
 convos = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
 convos_path = root / convos
 convos_source = convos_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.unit.sp\n" not in convos_source:
+    anchor = "import androidx.compose.ui.unit.dp\n"
+    if convos_source.count(anchor) != 1:
+        raise RuntimeError(f"{convos}: dp import anchor missing or ambiguous")
+    convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.unit.sp\n", 1)
 if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
     anchor = "import androidx.compose.ui.text.style.TextOverflow\n"
     if convos_source.count(anchor) != 1:
@@ -216,6 +221,16 @@ friends_path.write_text(friends_source, encoding="utf-8")
 settings = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 settings_path = root / settings
 settings_source = settings_path.read_text(encoding="utf-8")
+for import_line, after in [
+    ("import androidx.compose.foundation.layout.Arrangement\n", "import androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.ui.unit.dp\n", "import androidx.compose.ui.Modifier\n"),
+    ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
+]:
+    if import_line not in settings_source:
+        if settings_source.count(after) != 1:
+            raise RuntimeError(f"{settings}: import anchor missing or ambiguous: {after.strip()}")
+        settings_source = settings_source.replace(after, after + import_line, 1)
 if "import androidx.compose.ui.text.font.FontWeight\n" not in settings_source:
     anchor = "import androidx.compose.ui.text.style.TextOverflow\n"
     if settings_source.count(anchor) != 1:
