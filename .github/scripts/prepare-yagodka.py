@@ -157,12 +157,8 @@ replace_once(
     '        if (AppSettings.Privacy.readMode == 1) return\n'
 )
 
-replace_once(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    '    private fun readMessage(message: VkMessage) {\n',
-    '    private fun readMessage(message: VkMessage) {\n'
-    '        // Invisible mode blocks even manual read receipts; manual mode keeps this action available.\n'
-    '        if (AppSettings.Privacy.readMode == 1) return\n'
+# Legacy voice-upload import cleanup removed: the voice-upload patch is no longer applied.
+
 )
 
 
