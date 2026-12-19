@@ -11,7 +11,7 @@ Voice Studio is an original, device-local recording workspace plus the in-chat v
 - Optional system NoiseSuppressor, AcousticEchoCanceler and AutomaticGainControl.
 - Private on-device library for recordings.
 - Import audio through Android's document picker.
-- Live recording waveform, microphone level meter, playback, pause/resume and seek bar.
+- Live recording waveform, microphone level meter, playback, pause/resume, ±10-second skip and seek bar.
 - Select a playback interval, preview the selection, and save it as a separate M4A clip when the Android media extractor/muxer supports the source codec.
 - Rename, export through Storage Access Framework and delete recordings.
 - Voice capture settings are shared with the app's main Settings screen.
