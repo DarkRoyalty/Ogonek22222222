@@ -28,7 +28,7 @@ class VoiceStudioPreferences(context: Context) {
         set(value) { AppSettings.Voice.automaticGainControl = value }
 
     fun title(fileName: String): String =
-        prefs.getString("title:$fileName", null)?.take(80) ?: fileName.removeSuffix(".ogg")
+        prefs.getString("title:$fileName", null)?.take(80) ?: fileName.substringBeforeLast('.', fileName)
 
     fun rename(fileName: String, title: String) {
         val clean = title.trim().take(80)
