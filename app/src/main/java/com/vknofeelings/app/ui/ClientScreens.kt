@@ -24,23 +24,162 @@ import com.vknofeelings.app.data.FeedPost
 
 @Composable
 fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(NFBackground)) {
-        Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Box(Modifier.size(86.dp).clip(RoundedCornerShape(28.dp)).background(NFViolet), contentAlignment = Alignment.Center) {
-                Text("NF", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(Color(0xFF171326), NFBackground, Color(0xFF090A10))
+                )
+            )
+    ) {
+        // Soft ambient accents keep the screen atmospheric without competing with the content.
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 82.dp, y = (-74).dp)
+                .size(250.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF8C63E8).copy(alpha = 0.13f))
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-105).dp, y = 95.dp)
+                .size(230.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF5A43A8).copy(alpha = 0.12f))
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(horizontal = 26.dp, vertical = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Surface(
+                color = Color(0xFF28213D).copy(alpha = 0.88f),
+                shape = RoundedCornerShape(50.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8E75C9).copy(alpha = 0.28f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB69AFF)))
+                    Text(
+                        "ВАШЕ ПРОСТРАНСТВО",
+                        color = Color(0xFFD8CCF5),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+                }
             }
-            Text("NO FEELINGS", color = NFText, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-            Text("Твой социальный мир.\nТвои правила.", color = NFMuted, fontSize = 15.sp, lineHeight = 23.sp)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onVkLogin, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Default.AccountCircle, null); Spacer(Modifier.width(10.dp)); Text("Войти через VK")
+
+            Spacer(Modifier.height(28.dp))
+
+            Box(
+                modifier = Modifier
+                    .size(92.dp)
+                    .clip(RoundedCornerShape(29.dp))
+                    .background(
+                        brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                            colors = listOf(Color(0xFFB49AFF), Color(0xFF7651C8), Color(0xFF51358F))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("NF", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
             }
-            OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                Text("Продолжить без авторизации")
+
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "NO FEELINGS",
+                color = NFText,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 3.2.sp
+            )
+            Spacer(Modifier.height(9.dp))
+            Text(
+                "Твой социальный мир.\nТвои правила.",
+                color = Color(0xFFC5BED5),
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+
+            Spacer(Modifier.height(30.dp))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF191824).copy(alpha = 0.94f),
+                shape = RoundedCornerShape(25.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF393148))
+            ) {
+                Column(
+                    modifier = Modifier.padding(19.dp),
+                    verticalArrangement = Arrangement.spacedBy(15.dp)
+                ) {
+                    Text("Начни с авторизации", color = NFText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Войди через VK, чтобы перейти к своему аккаунту. Или сначала осмотрись в гостевом режиме.",
+                        color = NFMuted,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+
+                    Button(
+                        onClick = onVkLogin,
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8C6BE0), contentColor = Color.White)
+                    ) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = null)
+                        Spacer(Modifier.width(10.dp))
+                        Text("Войти через VK", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+
+                    OutlinedButton(
+                        onClick = onContinue,
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF514767)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NFText)
+                    ) {
+                        Icon(Icons.Default.Explore, contentDescription = null, tint = Color(0xFFC2B1F2))
+                        Spacer(Modifier.width(9.dp))
+                        Text("Продолжить как гость", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFB7A5E8), modifier = Modifier.size(15.dp))
+                        Text(
+                            "Вход выполняется на официальной странице VK.",
+                            color = NFMuted,
+                            fontSize = 10.sp,
+                            lineHeight = 15.sp
+                        )
+                    }
+                }
             }
-            Text("Авторизация VK пока не подключена. Не вводи пароль на сторонних страницах.", color = NFMuted, fontSize = 11.sp, lineHeight = 16.sp)
+
+            Spacer(Modifier.height(24.dp))
+            Text(
+                "НЕЗАВИСИМЫЙ КЛИЕНТ · РАННЯЯ ВЕРСИЯ",
+                color = Color(0xFF777184),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.25.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
-        Text("VK NO FEELINGS · EARLY ACCESS", Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), color = NFMuted, fontSize = 10.sp, letterSpacing = 1.4.sp)
     }
 }
 
