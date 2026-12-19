@@ -67,7 +67,7 @@ rep(p, "    suspend fun saveMessagePhoto(body: PhotosSaveMessagePhotoRequest) =\
 # ViewModel interface and route.
 p = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt"
 rep(p, "import java.io.File\n", "import android.net.Uri\nimport java.io.File\n")
-rep(p, "    fun sendVoiceMessage(file: File)\n", "    fun sendVoiceMessage(file: File)\n    fun sendMediaAttachment(uri: Uri, isPhoto: Boolean)\n")
+rep(p, "    fun onAttachmentButtonClicked()\n", "    fun onAttachmentButtonClicked()\n    fun sendMediaAttachment(uri: Uri, isPhoto: Boolean)\n")
 p = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
 rep(p, "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n        onMediaPicked = viewModel::sendMediaAttachment,\n")
