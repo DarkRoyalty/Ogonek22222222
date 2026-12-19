@@ -355,6 +355,7 @@ patch(incoming, "                        onReplyClick = currentOnReplyClick,\n",
                         reactions = message.reactions,
                         availableReactions = message.availableReactions,
                         onReactionSelected = onReactionSelected,
+                        onReactionDetailsRequested = onReactionDetailsRequested,
 """)
 
 outgoing = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubbleOutgoing.kt"
