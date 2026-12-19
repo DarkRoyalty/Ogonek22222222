@@ -476,29 +476,6 @@ for import_line, after in profile_imports:
             raise RuntimeError(f"{profile}: import anchor missing or ambiguous: {after.strip()}")
         profile_source = profile_source.replace(after, after + import_line, 1)
 
-profile_header = """                title = {},
-"""
-profile_header_new = """                title = {
-                    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
-                        Text(
-                            "YAGODKA NEXT  /  IDENTITY",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.1.sp
-                        )
-                        Text(
-                            "Мой профиль",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                },
-"""
-if profile_source.count(profile_header) != 1:
-    raise RuntimeError(f"{profile}: empty top-bar title anchor missing or ambiguous")
-profile_source = profile_source.replace(profile_header, profile_header_new, 1)
-
 screen_start = profile_source.index("@OptIn(ExperimentalMaterial3Api::class)")
 new_screen = """@OptIn(ExperimentalMaterial3Api::class)
 @Composable
