@@ -266,7 +266,7 @@ fun LoginScreen(
                         }
                         if (screenState.authStageError != null) {
                             Text(
-                                "Не удалось завершить вход: \${screenState.authStageError}",
+                                "Не удалось завершить вход: ${screenState.authStageError}",
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -439,7 +439,7 @@ fun ValidationScreen(
     var code by remember { mutableStateOf(TextFieldValue(screenState.code.orEmpty())) }
 
     val validationText = when (validationType) {
-        ValidationType.SMS, ValidationType.SMS2 -> "Код подтверждения отправлен на \${screenState.phoneMask}."
+        ValidationType.SMS, ValidationType.SMS2 -> "Код подтверждения отправлен на ${screenState.phoneMask}."
         ValidationType.APP -> "Откройте приложение-аутентификатор и введите актуальный код."
         null -> "Введите код, который VK запросил для подтверждения входа."
     }
@@ -543,7 +543,7 @@ fun ValidationScreen(
                     }
                 } else if (screenState.delayTime > 0) {
                     Text(
-                        "Повторный запрос будет доступен через \${screenState.delayTime} сек.",
+                        "Повторный запрос будет доступен через ${screenState.delayTime} сек.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
