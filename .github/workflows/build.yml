@@ -176,6 +176,9 @@ jobs:
       - name: Apply YAGODKA NEXT adaptive glass and chat performance pass
         run: python3 .github/scripts/prepare-yagodka-adaptive-performance.py vendor/fast-messenger
 
+      - name: Apply approved YAGODKA NEXT neon berry reference theme
+        run: python3 .github/scripts/prepare-yagodka-neon-reference-theme.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
