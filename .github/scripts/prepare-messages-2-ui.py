@@ -18,6 +18,9 @@ rep(bubble,
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 rep(bubble,
+    "import androidx.compose.ui.graphics.Color\n",
+    "import androidx.compose.ui.graphics.Color\nimport dev.meloda.fast.ui.components.YagodkaDesignTokens\n")
+rep(bubble,
     """                        .background(colors.container)
 """,
     """                        .background(colors.container)
@@ -49,26 +52,26 @@ new_function = """@Composable
 private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
     val dark = LocalThemeConfig.current.darkMode
     return if (isOut) {
-        val outgoing = if (dark) Color(0xFF71334F) else Color(0xFFF4D8E3)
-        val outgoingReply = if (dark) Color(0xFF51263A) else Color(0xFFEBC5D4)
+        val outgoing = if (dark) YagodkaDesignTokens.Violet.copy(alpha = 0.24f) else Color(0xFFF0E4FF)
+        val outgoingReply = if (dark) YagodkaDesignTokens.PlumSurface else Color(0xFFE4D5F5)
         MessageBubbleColors(
             container = outgoing,
-            content = if (dark) Color(0xFFFFF2F7) else Color(0xFF452333),
+            content = if (dark) Color.White else Color(0xFF352443),
             replyContainer = outgoing,
             replyInnerContainer = outgoingReply,
-            replyTitle = if (dark) Color(0xFFFFB5CE) else Color(0xFF8D3159),
-            replyText = if (dark) Color(0xFFFFE5EE) else Color(0xFF563447)
+            replyTitle = if (dark) YagodkaDesignTokens.VioletSoft else Color(0xFF7544A8),
+            replyText = if (dark) Color(0xFFE9DDF8) else Color(0xFF51405F)
         )
     } else {
-        val incoming = if (dark) Color(0xFF29232D) else Color(0xFFF5F0F4)
-        val incomingReply = if (dark) Color(0xFF352A37) else Color(0xFFECE4EB)
+        val incoming = if (dark) YagodkaDesignTokens.PlumElevated else Color(0xFFF5F0F4)
+        val incomingReply = if (dark) YagodkaDesignTokens.PlumSurface else Color(0xFFECE4EB)
         MessageBubbleColors(
             container = incoming,
             content = if (dark) Color(0xFFF5EEF6) else Color(0xFF302833),
             replyContainer = incoming,
             replyInnerContainer = incomingReply,
-            replyTitle = if (dark) Color(0xFFFFA9C7) else Color(0xFF963B62),
-            replyText = if (dark) Color(0xFFE7DCE9) else Color(0xFF514752)
+            replyTitle = if (dark) YagodkaDesignTokens.Strawberry else Color(0xFF7544A8),
+            replyText = if (dark) Color(0xFFE7DFF0) else Color(0xFF514752)
         )
     }
 }
