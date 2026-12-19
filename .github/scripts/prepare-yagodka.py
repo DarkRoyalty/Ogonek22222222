@@ -2638,6 +2638,104 @@ replace_once(
             Spacer(modifier = Modifier.height(8.dp))
         }
 """
+
+)
+
+# Local friend search and online-only filtering; the source list remains VK-backed.
+replace_once(
+    friends_list_path,
+    """import androidx.compose.material3.Text
+""",
+    """import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+"""
+)
+replace_once(
+    friends_list_path,
+    """    val coroutineScope = rememberCoroutineScope()
+
+    LazyColumn(
+""",
+    """    val coroutineScope = rememberCoroutineScope()
+    var searchQuery by remember { mutableStateOf("") }
+    var onlyOnline by remember { mutableStateOf(false) }
+    val allFriends = uiFriends.toList()
+    val onlineCount = allFriends.count { it.onlineStatus.isOnline() }
+    val filteredFriends = allFriends.filter { friend ->
+        val fullName = "${friend.firstName} ${friend.lastName} ${friend.title}".trim()
+        (searchQuery.isBlank() || fullName.contains(searchQuery.trim(), ignoreCase = true)) &&
+            (!onlyOnline || friend.onlineStatus.isOnline())
+    }
+
+    LazyColumn(
+"""
+)
+replace_once(
+    friends_list_path,
+    """                    text = "Люди, с которыми ты на связи",
+""",
+    """                    text = "Люди, с которыми ты на связи · $onlineCount онлайн",
+"""
+)
+replace_once(
+    friends_list_path,
+    """            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        items(
+            items = uiFriends.toList(),
+""",
+    """            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Поиск друзей") },
+                    placeholder = { Text("Имя или фамилия") }
+                )
+                Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !onlyOnline,
+                        onClick = { onlyOnline = false },
+                        label = { Text("Все · ${allFriends.size}") }
+                    )
+                    FilterChip(
+                        selected = onlyOnline,
+                        onClick = { onlyOnline = true },
+                        label = { Text("Онлайн · $onlineCount") }
+                    )
+                }
+            }
+        }
+
+        if (filteredFriends.isEmpty()) {
+            item {
+                Text(
+                    text = if (onlyOnline) "Сейчас нет друзей онлайн" else "Друзья по этому запросу не найдены",
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        items(
+            items = filteredFriends,
+"""
+)
 )
 
 print("Yagodka NEXT typography and Friends screen finish applied.")
