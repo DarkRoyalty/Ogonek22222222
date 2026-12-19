@@ -458,6 +458,7 @@ profile_path = root / profile
 profile_source = profile_path.read_text(encoding="utf-8")
 
 profile_extra_imports = [
+    "import dev.meloda.fast.ui.components.YagodkaDesignTokens\n",
     "import androidx.compose.foundation.border\n",
     "import androidx.compose.foundation.verticalScroll\n",
     "import androidx.compose.foundation.layout.fillMaxSize\n",
@@ -570,9 +571,9 @@ fun ProfileScreen(
                             .background(
                                 Brush.linearGradient(
                                     listOf(
-                                        MaterialTheme.colorScheme.primary,
-                                        MaterialTheme.colorScheme.tertiary,
-                                        MaterialTheme.colorScheme.secondary
+                                        YagodkaDesignTokens.Violet,
+                                        YagodkaDesignTokens.Strawberry,
+                                        YagodkaDesignTokens.PlumElevated
                                     )
                                 )
                             )
