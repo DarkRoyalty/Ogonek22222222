@@ -42,6 +42,9 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/newsfeed.search")
     suspend fun searchPosts(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/messages.search")
+    suspend fun searchMessages(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/notifications.get")
     suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 }
@@ -121,16 +124,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -154,12 +161,24 @@ import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
+private fun discoveryPhotoUrl(post: Map<*, *>): String? {
+    val attachments = post["attachments"] as? List<*> ?: return null
+    return attachments.firstNotNullOfOrNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@firstNotNullOfOrNull null
+        val photo = attachment["photo"] as? Map<*, *> ?: return@firstNotNullOfOrNull null
+        val sizes = photo["sizes"] as? List<*> ?: return@firstNotNullOfOrNull null
+        val largest = sizes.lastOrNull() as? Map<*, *> ?: return@firstNotNullOfOrNull null
+        largest["url"] as? String
+    }
+}
+
 private data class DiscoveryRow(
     val key: String,
     val title: String,
     val subtitle: String,
     val detail: String = "",
-    val url: String? = null
+    val url: String? = null,
+    val imageUrl: String? = null
 )
 
 @Composable
@@ -199,7 +218,8 @@ fun YagodkaDiscoveryScreen() {
                                     if (comments != null) append("Комментарии: ").append(comments.toInt()).append("   ")
                                     if (reposts != null) append("Репосты: ").append(reposts.toInt())
                                 },
-                                source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") })
+                                source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") },
+                                discoveryPhotoUrl(post))
                         }
                     }
                     1 -> {
@@ -211,7 +231,8 @@ fun YagodkaDiscoveryScreen() {
                             DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
                                 (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
                                 (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
-                                "https://vk.com/club$id")
+                                "https://vk.com/club$id",
+                                item["photo_100"] as? String)
                         }
                     }
                     2 -> {
@@ -242,7 +263,8 @@ fun YagodkaDiscoveryScreen() {
                                 title = name.ifBlank { "Пользователь VK" },
                                 subtitle = "Человек · VK",
                                 detail = if ((item["online"] as? Number)?.toInt() == 1) "Сейчас онлайн" else "",
-                                url = "https://vk.com/id$id"
+                                url = "https://vk.com/id$id",
+                                imageUrl = item["photo_100"] as? String
                             )
                         }
                         val groupRows = (groups["items"] as? List<*>).orEmpty().mapNotNull { raw ->
@@ -253,15 +275,39 @@ fun YagodkaDiscoveryScreen() {
                                 title = (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
                                 subtitle = "Сообщество · VK",
                                 detail = (item["activity"] as? String).orEmpty(),
-                                url = "https://vk.com/club$id"
+                                url = "https://vk.com/club$id",
+                                imageUrl = item["photo_100"] as? String
                             )
                         }
                         val postRows = (posts["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
-                            DiscoveryRow("post_" + (item["id"] ?: item.hashCode()),
-                                (item["text"] as? String).orEmpty().ifBlank { "Публикация VK" }.take(180), "Публикация · VK")
+                            val ownerId = (item["owner_id"] as? Number)?.toLong()
+                            val postId = item["id"] ?: item["post_id"]
+                            DiscoveryRow(
+                                key = "post_" + (postId ?: item.hashCode()),
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Публикация VK" }.take(180),
+                                subtitle = "Публикация · VK",
+                                detail = (item["date"] as? Number)?.toLong()?.let { "Дата публикации · $it" }.orEmpty(),
+                                url = if (ownerId != null && postId != null) "https://vk.com/wall" + ownerId + "_" + postId else null
+                            )
                         }
-                        peopleRows + groupRows + postRows
+                        val messageResponse = runCatching {
+                            service.searchMessages(mapOf("q" to q, "count" to "20", "preview_length" to "120", "extended" to "1"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.getOrNull()
+                        val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val peerId = (item["peer_id"] as? Number)?.toLong()
+                            val messageId = item["id"] ?: item["conversation_message_id"] ?: item.hashCode()
+                            DiscoveryRow(
+                                key = "message_$messageId",
+                                title = (item["text"] as? String).orEmpty().ifBlank { "Сообщение без текста" }.take(180),
+                                subtitle = "Сообщение · VK",
+                                detail = peerId?.let { "Беседа · $it" }.orEmpty(),
+                                url = peerId?.let { "https://vk.com/im?sel=$it" }
+                            )
+                        }
+                        peopleRows + groupRows + postRows + messageRows
                     }
                 }
                 loaded = true
@@ -318,9 +364,21 @@ fun YagodkaDiscoveryScreen() {
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
-                            Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            if (row.detail.isNotBlank()) {
-                                Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (!row.imageUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = row.imageUrl,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    if (row.detail.isNotBlank()) {
+                                        Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
                             }
                         }
                     }
