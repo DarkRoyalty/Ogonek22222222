@@ -490,26 +490,33 @@ fun YagodkaDiscoveryScreen() {
 
     LaunchedEffect(service) { load(0) }
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Text("Обзор VK", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Лента, сообщества, уведомления и общий поиск.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("YAGODKA NEXT  /  VK", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                    Text("Обзор VK", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                    Text("Лента, сообщества, уведомления и поиск.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(
+                    onClick = {
+                        loaded = false
+                        rows = emptyList()
+                        nextFeedCursor = null
+                        communitiesOffset = 0
+                        load()
+                    },
+                    enabled = !loading && (tab != 3 || query.trim().length >= 2)
+                ) { Text("↻") }
             }
-            TextButton(
-                onClick = {
-                    loaded = false
-                    rows = emptyList()
-                    nextFeedCursor = null
-                    communitiesOffset = 0
-                    load()
-                },
-                enabled = !loading && (tab != 3 || query.trim().length >= 2)
-            ) { Text("Обновить") }
         }
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
