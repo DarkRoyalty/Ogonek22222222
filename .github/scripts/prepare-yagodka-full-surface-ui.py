@@ -82,39 +82,43 @@ if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
         raise RuntimeError(f"{convos}: typography import anchor missing or ambiguous")
     convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
-title_pattern = re.compile(
-    r"""(?s)title = \{\s*Text\(\s*text = stringResource\(.*?\),\s*maxLines = 1,\s*overflow = TextOverflow\.Ellipsis,\s*style = MaterialTheme\.typography\.headlineSmall\s*\)\s*\},"""
-)
-title_replacement = """title = {
-                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
-                            Text(
-                                text = if (isArchive) "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" else "YAGODKA NEXT  /  MESSAGES",
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.15.sp
-                            )
-                            Text(
-                                text = stringResource(
-                                    id = when {
-                                        networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
-                                        screenState.isLoading -> R.string.title_loading
-                                        isArchive -> R.string.title_archive
-                                        else -> R.string.title_convos
-                                    }
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    },"""
 if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
-    convos_source, title_count = title_pattern.subn(title_replacement, convos_source, count=1)
-    if title_count != 1:
-        raise RuntimeError(f"{convos}: top-bar title pattern missing or ambiguous")
-
+    top_bar_start = convos_source.find("TopAppBar(")
+    title_start = convos_source.find("title = {", top_bar_start)
+    navigation_start = convos_source.find("navigationIcon = {", title_start)
+    if top_bar_start < 0 or title_start < 0 or navigation_start < 0:
+        raise RuntimeError(f"{convos}: cannot locate the top-bar title slot")
+    title_line_start = convos_source.rfind("\n", 0, title_start) + 1
+    navigation_line_start = convos_source.rfind("\n", 0, navigation_start) + 1
+    title_indent = convos_source[title_line_start:title_start]
+    navigation_indent = convos_source[navigation_line_start:navigation_start]
+    title_replacement = f"""{{title_indent}}title = {{
+{{title_indent}}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
+{{title_indent}}        Text(
+{{title_indent}}            text = if (isArchive) "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" else "YAGODKA NEXT  /  MESSAGES",
+{{title_indent}}            color = MaterialTheme.colorScheme.primary,
+{{title_indent}}            style = MaterialTheme.typography.labelSmall,
+{{title_indent}}            fontWeight = FontWeight.ExtraBold,
+{{title_indent}}            letterSpacing = 1.15.sp
+{{title_indent}}        )
+{{title_indent}}        Text(
+{{title_indent}}            text = stringResource(
+{{title_indent}}                id = when {{
+{{title_indent}}                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
+{{title_indent}}                    screenState.isLoading -> R.string.title_loading
+{{title_indent}}                    isArchive -> R.string.title_archive
+{{title_indent}}                    else -> R.string.title_convos
+{{title_indent}}                }}
+{{title_indent}}            ),
+{{title_indent}}            maxLines = 1,
+{{title_indent}}            overflow = TextOverflow.Ellipsis,
+{{title_indent}}            style = MaterialTheme.typography.titleLarge,
+{{title_indent}}            fontWeight = FontWeight.Bold
+{{title_indent}}        )
+{{title_indent}}    }}
+{{title_indent}}}},
+{{navigation_indent}}"""
+    convos_source = convos_source[:title_line_start] + title_replacement + convos_source[navigation_line_start:]
 
 scaffold_anchor = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
