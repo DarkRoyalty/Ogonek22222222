@@ -25,6 +25,7 @@ checks = {
     "Discovery glass hero": (".github/scripts/prepare-yagodka-discovery.py", ["Обзор VK", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "YAGODKA NEXT  /  VK"]),
     "Media glass hero with live counts": (".github/scripts/prepare-yagodka-media-hub.py", ["Твоя медиатека", "Фото · ${photos.size}", "Видео · ${videos.size}", "YAGODKA NEXT  /  MEDIA"]),
     "Media Moments banner": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["ТВОИ МОМЕНТЫ", "Воспоминания\\nв одном месте", "ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp)", "import androidx.compose.material3.Surface"]),
+    "Music script respects scrollable media tabs": (".github/scripts/prepare-yagodka-music.py", ["import androidx.compose.material3.ScrollableTabRow", "import androidx.compose.material3.Slider"]),
     "Two-factor glass confirmation panel": (".github/scripts/prepare-yagodka-auth-design.py", ["CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f))", "Подтверждение\\nвхода"]),
     "Story Studio glass header": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YAGODKA NEXT  /  STORY", "Редактор историй", "surface.copy(alpha = 0.78f)"]),
     "Music Center glass header": (".github/scripts/prepare-yagodka-music.py", ["YAGODKA NEXT  /  AUDIO", "Музыкальный центр", "surface.copy(alpha = 0.78f)"]),
