@@ -66,15 +66,8 @@ patch(vm, "    private var editMessage: VkMessage? = null\n",
 """)
 patch(vm, "        loadConvo()\n        loadMessagesHistory()\n",
 "        loadConvo()\n        loadMessagesHistory()\n        loadReactionAssets()\n")
-patch(vm, """    override fun onAttachmentButtonClicked() {
-
-    }
-""",
-"""    override fun onAttachmentButtonClicked() {
-
-    }
-
-    override fun onReactionSelected(cmId: Long, reactionId: Int) {
+patch(vm, "    override fun onMessageInputChanged(newText: TextFieldValue) {\n",
+"""    override fun onReactionSelected(cmId: Long, reactionId: Int) {
         val peerId = screenState.value.convoId
         val isSelected = reactionCountersByCmId[cmId].orEmpty()
             .firstOrNull { it.reactionId == reactionId }?.selectedByMe == true
@@ -87,6 +80,8 @@ patch(vm, """    override fun onAttachmentButtonClicked() {
             )
         }
     }
+
+    override fun onMessageInputChanged(newText: TextFieldValue) {
 """)
 patch(vm, "                    this.messages.emit(fullMessages)\n                    syncUiMessages()\n                    canPaginate.setValue { itemsCountSufficient }\n",
 """                    this.messages.emit(fullMessages)
