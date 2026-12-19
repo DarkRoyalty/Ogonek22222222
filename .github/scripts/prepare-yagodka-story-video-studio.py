@@ -311,28 +311,31 @@ fun YagodkaVideoStudioScreen() {
 (presentation / "YagodkaVideoStudioScreen.kt").write_text(video, encoding="utf-8")
 
 media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
-patch(
-    media,
-    '            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор").forEachIndexed { index, title ->',
-    '            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия").forEachIndexed { index, title ->'
+import re
+
+media_source = (root / media).read_text(encoding="utf-8")
+media_source, tab_count = re.subn(
+    r'listOf\("Фото",\s*"Видео",\s*"Музыка",\s*"Документы"(?:,\s*"Редактор")?\)\.forEachIndexed \{ index, title ->',
+    'listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия").forEachIndexed { index, title ->',
+    media_source,
+    count=1
 )
-patch(
-    media,
-    '''            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор").forEachIndexed { index, title ->''',
-    '''            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия").forEachIndexed { index, title ->'''
-)
-patch(
-    media,
-    '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
-            3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            else -> YagodkaEditorScreen()
-''',
+if tab_count != 1:
+    raise RuntimeError("Media Hub tab list anchor not found exactly once")
+media_source, route_count = re.subn(
+    r'            2 -> MediaUnavailable\("Музыка", "Общий каталог аудиозаписей пока не подключён\. Доступные аудиовложения можно открывать в материалах конкретной беседы\."\)\n'
+    r'            3 -> MediaUnavailable\("Документы", "Общий каталог документов пока не подключён\. Доступные документы открываются из материалов конкретной беседы\."\)\n'
+    r'            (?:else -> YagodkaEditorScreen\(\)|4 -> YagodkaEditorScreen\(\)\n            5 -> YagodkaStoryStudioScreen\(\)\n            else -> YagodkaVideoStudioScreen\(\))',
     '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
             3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
             4 -> YagodkaEditorScreen()
             5 -> YagodkaStoryStudioScreen()
-            else -> YagodkaVideoStudioScreen()
-'''
+            else -> YagodkaVideoStudioScreen()''',
+    media_source,
+    count=1
 )
+if route_count != 1:
+    raise RuntimeError("Media Hub route anchor not found exactly once")
+(root / media).write_text(media_source, encoding="utf-8")
 
 print("YAGODKA NEXT Story Studio and local Video Studio installed.")
