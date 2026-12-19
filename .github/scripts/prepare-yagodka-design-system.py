@@ -20,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -198,7 +197,7 @@ fun YagodkaSecondaryButton(
             1.dp,
             YagodkaDesignTokens.Violet.copy(alpha = 0.58f)
         ),
-        colors = OutlinedButtonDefaults.colors(
+        colors = ButtonDefaults.outlinedButtonColors(
             contentColor = YagodkaDesignTokens.VioletSoft
         )
     ) {
