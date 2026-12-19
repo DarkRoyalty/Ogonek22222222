@@ -142,8 +142,8 @@ patch(screen, '''import android.content.Intent
 ''', '''import android.content.Intent
 import android.media.MediaPlayer
 ''')
-patch(screen, '''import androidx.compose.material3.TabRow
-''', '''import androidx.compose.material3.TabRow
+patch(screen, '''import androidx.compose.material3.PrimaryTabRow
+''', '''import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
