@@ -342,7 +342,7 @@ def card_call_end(source: str, opening: int) -> int:
         char = source[index]
         nxt = source[index + 1] if index + 1 < len(source) else ""
         if line_comment:
-            if char == "\\n":
+            if char == "\n":
                 line_comment = False
         elif block_comment:
             if char == "*" and nxt == "/":
@@ -351,7 +351,7 @@ def card_call_end(source: str, opening: int) -> int:
         elif quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == quote:
                 quote = None
@@ -381,7 +381,7 @@ for folder in (root / "app", root / "feature", root / "features"):
             continue
         if "MaterialTheme.colorScheme.outlineVariant" not in source and "MaterialTheme" not in source:
             continue
-        matches = list(re.finditer(r"\\bCard\\s*\\(", source))
+        matches = list(re.finditer(r"\bCard\s*\(", source))
         changed = False
         for match in reversed(matches):
             opening = source.find("(", match.start(), match.end())
@@ -392,11 +392,11 @@ for folder in (root / "app", root / "feature", root / "features"):
             if "border =" in params:
                 continue
             border_arg = "border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.46f))"
-            colors_match = re.search(r"(?m)^(\\s*)colors\\s*=", params)
+            colors_match = re.search(r"(?m)^(\s*)colors\s*=", params)
             if colors_match:
                 insertion = opening + 1 + colors_match.start()
                 indent = colors_match.group(1)
-                addition = indent + border_arg + ",\\n"
+                addition = indent + border_arg + ",\n"
                 source = source[:insertion] + addition + source[insertion:]
             else:
                 insertion = closing
@@ -405,16 +405,16 @@ for folder in (root / "app", root / "feature", root / "features"):
                 source = source[:insertion] + separator + border_arg + source[insertion:]
             changed = True
         if changed:
-            if "import androidx.compose.foundation.BorderStroke\\n" not in source:
+            if "import androidx.compose.foundation.BorderStroke\n" not in source:
                 source = source.replace(
                     "import androidx.compose.foundation.",
-                    "import androidx.compose.foundation.BorderStroke\\nimport androidx.compose.foundation.",
+                    "import androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.",
                     1
                 )
-            if "import androidx.compose.ui.unit.dp\\n" not in source:
+            if "import androidx.compose.ui.unit.dp\n" not in source:
                 source = source.replace(
-                    "import androidx.compose.ui.Modifier\\n",
-                    "import androidx.compose.ui.Modifier\\nimport androidx.compose.ui.unit.dp\\n",
+                    "import androidx.compose.ui.Modifier\n",
+                    "import androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n",
                     1
                 )
             kotlin_file.write_text(source, encoding="utf-8")
