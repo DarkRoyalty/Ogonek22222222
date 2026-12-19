@@ -151,6 +151,7 @@ patch(vm, "    companion object {\n        const val MESSAGES_LOAD_COUNT = 30\n 
 
     companion object {
         const val MESSAGES_LOAD_COUNT = 30
+        const val MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
     }
 """)
 
