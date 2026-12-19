@@ -28,6 +28,8 @@ checks = {
     "Message bubbles use shared violet plum tokens": (".github/scripts/prepare-messages-2-ui.py", ["val dark = true", "YagodkaDesignTokens.Violet.copy(alpha = 0.24f)", "YagodkaDesignTokens.PlumElevated", "YagodkaDesignTokens.PlumSurface"]),
     "Story and Video Studios use shared page and action components": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YagodkaPageHeader(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton("]),
     "Photo Editor uses shared page and action components": (".github/scripts/prepare-yagodka-editor.py", ["YagodkaPageHeader(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton("]),
+    "Friends uses canonical Yagodka page header": (".github/scripts/prepare-yagodka-friends-visual-polish.py", ["YagodkaPageHeader(", "YAGODKA NEXT  /  PEOPLE"]),
+    "Profile uses shared violet plum palette": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["YagodkaDesignTokens.Violet", "YagodkaDesignTokens.Strawberry", "YagodkaDesignTokens.PlumElevated"]),
     "live VK discovery feed": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["YagodkaDiscoveryService", "getFeed", "feedFilter", "nextFeedCursor"]),
     "VK discovery feed service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["YagodkaDiscoveryService", "service(YagodkaDiscoveryService::class.java)"]),
     "VK photo and video catalog endpoints": (".github/scripts/prepare-yagodka.py", ["@POST(\"photos.getAll\")", "fun getMyPhotos(", "@POST(\"video.get\")", "fun getMyVideos("]),
