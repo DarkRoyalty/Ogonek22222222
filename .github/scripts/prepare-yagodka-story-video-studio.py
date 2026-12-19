@@ -56,6 +56,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.meloda.fast.ui.components.YagodkaPageHeader
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
 import java.io.File
 import java.io.FileOutputStream
 
@@ -154,19 +157,12 @@ fun YagodkaStoryStudioScreen() {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT  /  STORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("Редактор историй", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Вертикальные макеты, подписи и стикеры. Черновики остаются на устройстве.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        Button(onClick = { picker.launch("image/*") }) { Text("Добавить фотографию") }
+        YagodkaPageHeader(
+            eyebrow = "YAGODKA NEXT  /  STORY",
+            title = "Редактор историй",
+            description = "Вертикальные макеты, подписи и стикеры. Черновики остаются на устройстве."
+        )
+        YagodkaPrimaryButton(text = "Добавить фотографию", onClick = { picker.launch("image/*") })
         Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Image(
                 bitmap = preview.asImageBitmap(),
@@ -186,7 +182,7 @@ fun YagodkaStoryStudioScreen() {
         Text("Стикеры", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             storyStickers.take(3).forEach { item ->
-                OutlinedButton(onClick = { sticker = item }) { Text(item) }
+                YagodkaSecondaryButton(text = item, onClick = { sticker = item })
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,14 +193,17 @@ fun YagodkaStoryStudioScreen() {
         Text("Фон", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             storyBackgrounds.indices.forEach { index ->
-                OutlinedButton(onClick = { backgroundIndex = index }) { Text("Вариант " + (index + 1)) }
+                YagodkaSecondaryButton(text = "Вариант " + (index + 1), onClick = { backgroundIndex = index })
             }
         }
-        Button(onClick = ::saveDraft) { Text("Сохранить черновик") }
-        OutlinedButton(onClick = {
-            pendingExport = preview
-            exportLauncher.launch("Yagodka-story-" + System.currentTimeMillis() + ".jpg")
-        }) { Text("Экспортировать изображение") }
+        YagodkaPrimaryButton(text = "Сохранить черновик", onClick = ::saveDraft)
+        YagodkaSecondaryButton(
+            text = "Экспортировать изображение",
+            onClick = {
+                pendingExport = preview
+                exportLauncher.launch("Yagodka-story-" + System.currentTimeMillis() + ".jpg")
+            }
+        )
         Text("Публикация в VK не имитируется: для неё отдельно подключается и проверяется официальный сценарий загрузки историй.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
@@ -244,6 +243,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.meloda.fast.ui.components.YagodkaPageHeader
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
 import androidx.compose.ui.viewinterop.AndroidView
 
 @Composable
@@ -269,19 +271,12 @@ fun YagodkaVideoStudioScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT  /  VIDEO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("Видеостудия", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Локальный просмотр видео с системным управлением. Исходный файл не изменяется.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        Button(onClick = { picker.launch(arrayOf("video/*")) }) { Text("Выбрать видео") }
+        YagodkaPageHeader(
+            eyebrow = "YAGODKA NEXT  /  VIDEO",
+            title = "Видеостудия",
+            description = "Локальный просмотр видео с системным управлением. Исходный файл не изменяется."
+        )
+        YagodkaPrimaryButton(text = "Выбрать видео", onClick = { picker.launch(arrayOf("video/*")) })
         selectedVideo?.let { uri ->
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 AndroidView(
