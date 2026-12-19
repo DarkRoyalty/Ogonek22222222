@@ -142,10 +142,10 @@ friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/
 friends_path = root / friends
 friends_source = friends_path.read_text(encoding="utf-8")
 for import_line, after in [
-    ("import androidx.compose.foundation.shape.RoundedCornerShape\\n", "import androidx.compose.foundation.layout.Column\\n"),
-    ("import androidx.compose.foundation.BorderStroke\\n", "import androidx.compose.foundation.layout.Column\\n"),
-    ("import androidx.compose.material3.Surface\\n", "import androidx.compose.material3.CircularProgressIndicator\\n"),
-    ("import androidx.compose.material3.MaterialTheme\\n", "import androidx.compose.material3.CircularProgressIndicator\\n"),
+    ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Column\n"),
+    ("import androidx.compose.foundation.BorderStroke\n", "import androidx.compose.foundation.layout.Column\n"),
+    ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.CircularProgressIndicator\n"),
+    ("import androidx.compose.material3.MaterialTheme\n", "import androidx.compose.material3.CircularProgressIndicator\n"),
 ]:
     if import_line not in friends_source:
         if friends_source.count(after) != 1:
