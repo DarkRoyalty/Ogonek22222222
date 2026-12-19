@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the personal Yagodka identity to the pinned GPL-3.0 Fast Messenger source."""
+"""Apply the YAGODKA NEXT identity to the pinned GPL-3.0 source tree."""
 from pathlib import Path
 import shutil
 import sys
@@ -41,6 +41,7 @@ app_gradle.write_text(source, encoding="utf-8")
 manifest = root / "app/src/main/AndroidManifest.xml"
 manifest_text = manifest.read_text(encoding="utf-8")
 manifest_text = manifest_text.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/ic_yagodka"')
+manifest_text = manifest_text.replace('android:label="VK No Feelings"', 'android:label="@string/app_name"')
 manifest.write_text(manifest_text, encoding="utf-8")
 
 strings = root / "core/ui/src/main/res/values/strings.xml"
