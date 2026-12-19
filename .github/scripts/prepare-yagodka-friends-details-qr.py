@@ -337,4 +337,20 @@ for dep in [
         g = g.replace("dependencies {", "dependencies {\n" + dep, 1)
 gradle.write_text(g, encoding="utf-8")
 
+# Normalize imports after layered feature patches; Compose weight is a RowScope extension, not an import.
+friends_path = root / friends
+friends_source = friends_path.read_text(encoding="utf-8")
+lines = friends_source.splitlines()
+seen_imports = set()
+normalized = []
+for line in lines:
+    if line == "import androidx.compose.foundation.layout.weight":
+        continue
+    if line.startswith("import "):
+        if line in seen_imports:
+            continue
+        seen_imports.add(line)
+    normalized.append(line)
+friends_path.write_text("\\n".join(normalized) + "\\n", encoding="utf-8")
+
 print("Friend profiles, QR image scanning, VK people search, suggestions and friend requests installed.")
