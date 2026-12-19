@@ -371,7 +371,12 @@ fun YagodkaDiscoveryScreen() {
         }
         if (tab == 3) {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(query, { query = it }, Modifier.weight(1f), singleLine = true,
+                OutlinedTextField(query, {
+                    query = it
+                    loaded = false
+                    rows = emptyList()
+                    error = null
+                }, Modifier.weight(1f), singleLine = true,
                     shape = RoundedCornerShape(16.dp), placeholder = { Text("Люди, группы, публикации") })
                 Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
             }
@@ -384,9 +389,13 @@ fun YagodkaDiscoveryScreen() {
                 Button(onClick = { load() }) { Text("Повторить") }
             }
             rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(when (tab) { 0 -> "Лента пока пуста"; 1 -> "Сообщества не найдены"; 2 -> "Уведомлений нет"; else -> "Начни поиск по VK" },
-                    style = MaterialTheme.typography.titleMedium)
-                Text(if (tab == 3) "Поиск охватывает людей, сообщества и публикации VK." else "Попробуй обновить данные позже.",
+                Text(when (tab) {
+                    0 -> "Лента пока пуста"
+                    1 -> "Сообщества не найдены"
+                    2 -> "Уведомлений нет"
+                    else -> if (loaded) "Ничего не найдено" else "Начни поиск по VK"
+                }, style = MaterialTheme.typography.titleMedium)
+                Text(if (tab == 3 && loaded) "По запросу «$query» нет доступных результатов." else if (tab == 3) "Поиск охватывает людей, сообщества, публикации и сообщения VK." else "Попробуй обновить данные позже.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
