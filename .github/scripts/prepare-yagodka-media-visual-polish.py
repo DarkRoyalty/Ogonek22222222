@@ -53,7 +53,7 @@ once(
                     letterSpacing = 1.6.sp
                 )
                 Text(
-                    "Воспоминания\nв одном месте",
+                    "Воспоминания\\nв одном месте",
                     color = Color.White,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
