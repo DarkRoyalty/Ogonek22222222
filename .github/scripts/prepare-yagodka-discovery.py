@@ -37,7 +37,7 @@ interface YagodkaDiscoveryService {
     suspend fun searchCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
     @POST("API_URL/users.search")
-    suspend fun searchPeople(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<List<Map<String, Any?>>>, RestApiError>
+    suspend fun searchPeople(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
     @POST("API_URL/newsfeed.search")
     suspend fun searchPosts(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
@@ -154,7 +154,13 @@ import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-private data class DiscoveryRow(val key: String, val title: String, val subtitle: String, val url: String? = null)
+private data class DiscoveryRow(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val detail: String = "",
+    val url: String? = null
+)
 
 @Composable
 fun YagodkaDiscoveryScreen() {
@@ -185,6 +191,14 @@ fun YagodkaDiscoveryScreen() {
                             DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
                                 text.ifBlank { "Публикация VK" }.take(180),
                                 source?.let { "Источник VK · $it" } ?: "Публикация VK",
+                                buildString {
+                                    val likes = (post["likes"] as? Map<*, *>)?.get("count") as? Number
+                                    val comments = (post["comments"] as? Map<*, *>)?.get("count") as? Number
+                                    val reposts = (post["reposts"] as? Map<*, *>)?.get("count") as? Number
+                                    if (likes != null) append("♡ ").append(likes.toInt()).append("   ")
+                                    if (comments != null) append("Комментарии: ").append(comments.toInt()).append("   ")
+                                    if (reposts != null) append("Репосты: ").append(reposts.toInt())
+                                },
                                 source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") })
                         }
                     }
@@ -195,7 +209,9 @@ fun YagodkaDiscoveryScreen() {
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
-                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "https://vk.com/club$id")
+                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
+                                "https://vk.com/club$id")
                         }
                     }
                     2 -> {
@@ -211,8 +227,9 @@ fun YagodkaDiscoveryScreen() {
                     else -> {
                         val q = term.trim()
                         require(q.length >= 2) { "Введите минимум два символа для поиска." }
-                        val people = service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
+                        val peopleResponse = service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
                             .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val people = (peopleResponse["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
                         val groups = service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
                             .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                         val posts = service.searchPosts(mapOf("q" to q, "count" to "20"))
@@ -290,6 +307,9 @@ fun YagodkaDiscoveryScreen() {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                             Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            if (row.detail.isNotBlank()) {
+                                Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }
