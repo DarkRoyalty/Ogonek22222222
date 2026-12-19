@@ -105,17 +105,17 @@ fun MainScreen(
     )
     val scope = rememberCoroutineScope()
 
-    var selectedItemIndex by rememberSaveable { mutableIntStateOf(1.coerceAtMost(navigationItems.lastIndex)) }
+    var selectedItemIndex by rememberSaveable { mutableIntStateOf(0.coerceAtMost(navigationItems.lastIndex)) }
     var tabReselected by remember {
         mutableStateOf(navigationItems.associate { it.route to false })
     }
 
-    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != 1) {
+    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != 0) {
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
             val currentRoute = navigationItems[selectedItemIndex].route
-            selectedItemIndex = 1.coerceAtMost(navigationItems.lastIndex)
+            selectedItemIndex = 0.coerceAtMost(navigationItems.lastIndex)
             navController.navigate(navigationItems[selectedItemIndex].route) {
                 popUpTo(route = currentRoute) { inclusive = true }
             }
