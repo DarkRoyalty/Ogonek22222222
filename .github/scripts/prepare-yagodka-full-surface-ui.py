@@ -142,6 +142,50 @@ convos_source = convos_source.replace(scaffold_anchor, scaffold_replacement, 1)
 convos_path.write_text(convos_source, encoding="utf-8")
 
 
+# Active conversation: add a compact product identity above the live VK dialog title.
+chat_topbar = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
+chat_path = root / chat_topbar
+chat_source = chat_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.unit.sp\n" not in chat_source:
+    anchor = "import androidx.compose.ui.unit.dp\n"
+    if chat_source.count(anchor) != 1:
+        raise RuntimeError(f"{chat_topbar}: dp import anchor missing or ambiguous")
+    chat_source = chat_source.replace(anchor, anchor + "import androidx.compose.ui.unit.sp\n", 1)
+
+chat_title = """                Text(
+                    modifier = Modifier.animateContentSize(),
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.headlineSmall
+                )
+"""
+chat_title_new = """                androidx.compose.foundation.layout.Column(
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)
+                ) {
+                    Text(
+                        "YAGODKA NEXT  /  CONVERSATION",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        letterSpacing = 1.05.sp,
+                        maxLines = 1
+                    )
+                    Text(
+                        modifier = Modifier.animateContentSize(),
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                    )
+                }
+"""
+if chat_source.count(chat_title) != 1:
+    raise RuntimeError(f"{chat_topbar}: active dialog title anchor missing or ambiguous")
+chat_source = chat_source.replace(chat_title, chat_title_new, 1)
+chat_path.write_text(chat_source, encoding="utf-8")
+
 # Friends: turn the live VK friend rows into compact, individually surfaced cards.
 friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 friends_path = root / friends
