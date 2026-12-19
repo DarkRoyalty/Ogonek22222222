@@ -288,24 +288,24 @@ if "YAGODKA NEXT  /  PERSONAL" not in settings_source:
     title_line_start = settings_source.rfind("\n", 0, title_start) + 1
     navigation_line_start = settings_source.rfind("\n", 0, navigation_start) + 1
     title_indent = settings_source[title_line_start:title_start]
-    title_replacement = f"""{{title_indent}}title = {{
-{{title_indent}}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
-{{title_indent}}        Text(
-{{title_indent}}            "YAGODKA NEXT  /  PERSONAL",
-{{title_indent}}            color = MaterialTheme.colorScheme.primary,
-{{title_indent}}            style = MaterialTheme.typography.labelSmall,
-{{title_indent}}            fontWeight = FontWeight.ExtraBold,
-{{title_indent}}            letterSpacing = 1.15.sp
-{{title_indent}}        )
-{{title_indent}}        Text(
-{{title_indent}}            text = stringResource(id = R.string.title_settings),
-{{title_indent}}            maxLines = 1,
-{{title_indent}}            overflow = TextOverflow.Ellipsis,
-{{title_indent}}            style = MaterialTheme.typography.titleLarge,
-{{title_indent}}            fontWeight = FontWeight.Bold
-{{title_indent}}        )
-{{title_indent}}    }}
-{{title_indent}}}},
+    title_replacement = f"""{title_indent}title = {{
+{title_indent}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
+{title_indent}        Text(
+{title_indent}            "YAGODKA NEXT  /  PERSONAL",
+{title_indent}            color = MaterialTheme.colorScheme.primary,
+{title_indent}            style = MaterialTheme.typography.labelSmall,
+{title_indent}            fontWeight = FontWeight.ExtraBold,
+{title_indent}            letterSpacing = 1.15.sp
+{title_indent}        )
+{title_indent}        Text(
+{title_indent}            text = stringResource(id = R.string.title_settings),
+{title_indent}            maxLines = 1,
+{title_indent}            overflow = TextOverflow.Ellipsis,
+{title_indent}            style = MaterialTheme.typography.titleLarge,
+{title_indent}            fontWeight = FontWeight.Bold
+{title_indent}        )
+{title_indent}    }}
+{title_indent}}},
 """
     settings_source = settings_source[:title_line_start] + title_replacement + settings_source[navigation_line_start:]
 
