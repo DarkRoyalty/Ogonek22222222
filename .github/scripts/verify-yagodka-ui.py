@@ -90,6 +90,7 @@ checks = {
     "Onest variable font installer and license": (".github/scripts/prepare-yagodka-onest-font.py", ["Onest%5Bwght%5D.ttf", "OFL.txt", "yagodka_onest_variable.ttf", "YagodkaOnestFamily", "FontWeight.Black"]),
     "Onest installed in the core UI font resources": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/Type.kt", ["YagodkaOnestFamily", "R.font.yagodka_onest_variable", "FontWeight.ExtraBold", "val GoogleSansFamily = YagodkaOnestFamily", "val RobotoFamily = YagodkaOnestFamily"]),
     "Onest applied across Material 3 typography": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["fontFamily = YagodkaOnestFamily", "displayLarge", "headlineLarge", "bodyLarge", "labelSmall", "useSystemFont"]),
+    "Onest SIL Open Font License is retained": ("core/ui/src/main/assets/fonts/OFL-Onest.txt", ["SIL OPEN FONT LICENSE", "Copyright 2021 The Onest Project Authors"]),
 }
 missing = []
 for label, (relative, anchors) in checks.items():
@@ -124,4 +125,4 @@ reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT strict UI verification passed: adaptive navigation, unified themes, profile/settings/media/systems screens, Messages 2.0 reactions and currently enabled Yagodka NEXT interface areas are present.")
+print("YAGODKA NEXT strict UI verification passed: Glass / Compact / Smooth design, Onest Cyrillic typography and license, adaptive navigation, VK screens and enabled interface areas are present.")
