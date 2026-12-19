@@ -43,21 +43,59 @@ jobs:
         working-directory: vendor/fast-messenger
         run: ./gradlew --no-daemon :app:testDebugUnitTest
 
-      - name: Build Yagodka APK
-        working-directory: vendor/fast-messenger
-        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Prepare persistent release keystore
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          mkdir -p vendor/fast-messenger/app/keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > vendor/fast-messenger/app/keystore/keystore.jks
+          test -s vendor/fast-messenger/app/keystore/keystore.jks
 
-      - name: Verify APK signature
+      - name: Build Yagodka APKs
+        working-directory: vendor/fast-messenger
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            test -n "$ANDROID_KEYSTORE_PASSWORD"
+            test -n "$ANDROID_KEY_ALIAS"
+            test -n "$ANDROID_KEY_PASSWORD"
+            ./gradlew --no-daemon :app:assembleRelease
+          fi
+
+      - name: Verify Debug APK signature
         working-directory: vendor/fast-messenger
         run: |
           APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
           test -n "$APK"
           $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs "$APK"
 
-      - name: Upload Yagodka APK
+      - name: Verify Release APK signature
+        if: github.event_name != 'pull_request'
+        working-directory: vendor/fast-messenger
+        run: |
+          APK="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
+          test -n "$APK"
+          $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs "$APK"
+
+      - name: Upload Yagodka Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Yagodka-debug
           path: vendor/fast-messenger/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Yagodka Release APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yagodka-release
+          path: vendor/fast-messenger/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
