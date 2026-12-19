@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install the YAGODKA NEXT VK discovery hub."""
 from pathlib import Path
+import re
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
@@ -120,18 +121,25 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     "import dev.meloda.fast.navigation.MainGraph\n",
     "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
-replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-'''                        composable<YagodkaSystems> {
-                            YagodkaSystemsScreen()
-                        }
-''',
-'''                        composable<YagodkaSystems> {
-                            YagodkaSystemsScreen()
-                        }
-                        composable<YagodkaDiscoveryHub> {
-                            YagodkaDiscoveryScreen()
-                        }
-''')
+main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_source = main_screen.read_text(encoding="utf-8")
+route_pattern = re.compile(
+    r"(?m)^(\\s*)composable<YagodkaSystems> \\{\\n\\s*YagodkaSystemsScreen\\(\\)\\n\\s*\\}"
+)
+def add_discovery_route(match):
+    indent = match.group(1)
+    return (
+        f"{indent}composable<YagodkaSystems> {{\\n"
+        f"{indent}    YagodkaSystemsScreen()\\n"
+        f"{indent}}}\\n"
+        f"{indent}composable<YagodkaDiscoveryHub> {{\\n"
+        f"{indent}    YagodkaDiscoveryScreen()\\n"
+        f"{indent}}}"
+    )
+main_source, route_count = route_pattern.subn(add_discovery_route, main_source, count=1)
+if route_count != 1:
+    raise RuntimeError("Drawer Systems route anchor missing or ambiguous")
+main_screen.write_text(main_source, encoding="utf-8")
 
 screen = r'''package dev.meloda.fast.presentation
 
