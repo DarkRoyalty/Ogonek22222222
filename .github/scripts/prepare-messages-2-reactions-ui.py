@@ -72,6 +72,7 @@ patch(vm, "    private var editMessage: VkMessage? = null\n",
 """    private var editMessage: VkMessage? = null
     private var reactionCountersByCmId: Map<Long, List<MessageReactionUi>> = emptyMap()
     private var availableReactionAssets: List<MessageReactionAssetUi> = emptyList()
+    private var reactedPeersByMessageReaction: Map<Pair<Long, Int>, List<MessageReactedPeerUi>> = emptyMap()
 """)
 patch(vm, "        loadConvo()\n        loadMessagesHistory()\n",
 "        loadConvo()\n        loadMessagesHistory()\n        loadReactionAssets()\n")
