@@ -150,7 +150,7 @@ fun AudioMessage(
             .clip(shape)
             .background(backgroundColor)
             .height(66.dp)
-            .widthIn(min = maxOf(220.dp, waveform.size * (strokeWidth + spacer) + 58.dp))
+            .widthIn(min = 220.dp)
             .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
         Row(
