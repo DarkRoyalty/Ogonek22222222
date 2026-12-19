@@ -386,7 +386,7 @@ screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistor
 patch(screen, "    onRequestReplyToMessage: (cmId: Long) -> Unit = {},\n    onKeyboardShown: () -> Unit",
 "    onRequestReplyToMessage: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onReactionDetailsRequested: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onKeyboardShown: () -> Unit")
 patch(screen, "                onRequestMessageReply = onRequestReplyToMessage\n",
-"                onRequestMessageReply = onRequestReplyToMessage,\n                onReactionSelected = onReactionSelected\n")
+"                onRequestMessageReply = onRequestReplyToMessage,\n                onReactionSelected = onReactionSelected,\n                onReactionDetailsRequested = onReactionDetailsRequested\n")
 
 route = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
 patch(route, "        onRequestReplyToMessage = viewModel::onRequestReplyToMessage,\n",
