@@ -52,7 +52,7 @@ patch(friends,
                 discoveryService.getFriendRequests(
                     mapOf("count" to "100", "out" to if (friendRequestTab == "outgoing") "1" else "0",
                         "extended" to "1", "fields" to "photo_100,online")
-                ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
             }.onSuccess { response ->
                 friendRequestRows = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
             }.onFailure {
@@ -70,7 +70,7 @@ patch(friends,
                     val params = mapOf("user_id" to userId.toString())
                     val result = if (accept) discoveryService.addFriend(params)
                         else discoveryService.deleteFriendRequest(params)
-                    result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                    result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                 }.onSuccess {
                     friendRequestRows = friendRequestRows.filterNot { row ->
                         ((row["user_id"] as? Number)?.toLong()
