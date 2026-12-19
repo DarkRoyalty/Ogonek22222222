@@ -158,8 +158,18 @@ fun YagodkaEditorScreen() {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Редактор фото", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Оригинальные локальные инструменты: поворот, квадратная обрезка и цветовые фильтры. Исходный файл не изменяется.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("YAGODKA NEXT  /  CREATIVE", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("Редактор фото", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text("Поворот, квадратная обрезка, цветовые фильтры и подписи. Оригинал остаётся без изменений.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Button(onClick = { picker.launch("image/*") }) { Text("Выбрать фото") }
         OutlinedTextField(
             value = overlayText,
