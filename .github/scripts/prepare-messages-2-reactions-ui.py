@@ -380,6 +380,7 @@ patch(listing, "                                message = item,\n               
 patch(listing, "                                message = item,\n                                onClick = { attachment ->",
 """                                message = item,
                                 onReactionSelected = { reactionId -> onReactionSelected(item.cmId, reactionId) },
+                                onReactionDetailsRequested = { reactionId -> onReactionDetailsRequested(item.cmId, reactionId) },
                                 onClick = { attachment ->""")
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
