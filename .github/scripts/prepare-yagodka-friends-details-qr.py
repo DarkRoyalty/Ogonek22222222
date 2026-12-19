@@ -214,7 +214,88 @@ patch(friends,
     LazyColumn(
 """)
 patch(friends,
-"""        if (importantFriends.isNotEmpty()) {
+"""        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("Добавить друга", style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                OutlinedTextField(
+                    value = peopleQuery,
+                    onValueChange = { peopleQuery = it.take(100) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Имя или фамилия") }
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = searchPeople, enabled = !peopleLoading) { Text("Найти") }
+                    OutlinedButton(onClick = loadFriendSuggestions, enabled = !peopleLoading) { Text("Обновить рекомендации") }
+                }
+                if (peopleLoading) androidx.compose.material3.CircularProgressIndicator()
+                peopleError?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
+                if (peopleResults.isNotEmpty()) {
+                    Text("Результаты поиска", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                    peopleResults.forEach { person ->
+                        val id = (person["id"] as? Number)?.toLong() ?: 0L
+                        if (id > 0L) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                AsyncImage(
+                                    model = person["photo_100"] as? String,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp).clip(CircleShape)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))
+                                    Text("VK ID: " + id, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                                }
+                                TextButton(onClick = { sendFriendRequest(id) }, enabled = id !in requestSentIds) {
+                                    Text(if (id in requestSentIds) "Отправлено" else "Добавить")
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("Возможные друзья", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                peopleSuggestions.forEach { person ->
+                    val id = (person["id"] as? Number)?.toLong() ?: 0L
+                    if (id > 0L) {
+                        val mutual = (person["mutual"] as? List<*>)?.size
+                            ?: (person["common_count"] as? Number)?.toInt()
+                            ?: 0
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            AsyncImage(
+                                model = person["photo_100"] as? String,
+                                contentDescription = null,
+                                modifier = Modifier.size(52.dp).clip(CircleShape)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))
+                                val city = (person["city"] as? Map<*, *>)?.get("title") as? String
+                                if (!city.isNullOrBlank()) Text(city, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                                Text(
+                                    if (mutual > 0) mutual.toString() + " общих друзей" else "Рекомендация VK",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(onClick = { sendFriendRequest(id) }, enabled = id !in requestSentIds) {
+                                Text(if (id in requestSentIds) "Отправлено" else "Добавить")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (importantFriends.isNotEmpty()) {
 """,
 """        item {
             Column(
