@@ -131,20 +131,13 @@ class VoiceRecorder {
     @Synchronized
     fun stop(): File {
         check(audioRecord != null) { "No active voice recording." }
+        val file = checkNotNull(outputFile)
         recording = false
         runCatching { audioRecord?.stop() }
-        joinCaptureThread()
 
-        val failure = recordingFailure
-        if (failure != null) {
-            releaseResources()
-            outputFile?.delete()
-            outputFile = null
-            throw IllegalStateException("Audio capture failed.", failure)
-        }
-
-        val file = checkNotNull(outputFile)
         try {
+            joinCaptureThread()
+            recordingFailure?.let { throw IllegalStateException("Audio capture failed.", it) }
             if (capturedSamples <= 0L) {
                 throw IllegalStateException("No audio was captured.")
             }
@@ -155,8 +148,7 @@ class VoiceRecorder {
                 frameFill = 0
             }
 
-            // Opus has algorithmic look-ahead. Feed silence so the encoder can
-            // flush its delayed samples; Ogg's final granule trims that padding.
+            // Flush Opus look-ahead; Ogg final granule trims the encoder padding.
             val lookahead = checkNotNull(encoder).lookahead
             val flushFrames = ceil(lookahead.toDouble() / FRAME_SAMPLES).toInt().coerceAtLeast(1)
             repeat(flushFrames) {
@@ -179,10 +171,13 @@ class VoiceRecorder {
     fun cancel() {
         recording = false
         runCatching { audioRecord?.stop() }
-        joinCaptureThread()
-        outputFile?.delete()
-        outputFile = null
-        releaseResources()
+        try {
+            joinCaptureThread()
+        } finally {
+            outputFile?.delete()
+            outputFile = null
+            releaseResources()
+        }
     }
 
     private fun captureLoop() {
