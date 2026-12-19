@@ -15,9 +15,9 @@ def patch(relative: str, old: str, new: str) -> None:
 
 item = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
 patch(item,
-"""    onMessageClicked: (userid: Long) -> Unit
+"""    onToggleImportant: (Long) -> Unit = {}
 """,
-"""    onMessageClicked: (userid: Long) -> Unit,
+"""    onToggleImportant: (Long) -> Unit = {},
     onProfileClicked: (UiFriend) -> Unit = {}
 """)
 patch(item,
@@ -92,11 +92,11 @@ patch(friends,
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     AsyncImage(
                         model = friend.avatar?.extractUrl(),
-                        contentDescription = "Аватар \${friend.title}",
+                        contentDescription = "Аватар ${'${'}friend.title}",
                         modifier = Modifier.size(84.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
-                    Text("VK ID: \${friend.userId}")
+                    Text("VK ID: ${'${'}friend.userId}")
                     Text(
                         if (friend.onlineStatus.isOnline()) "Сейчас в сети" else "Не в сети",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -151,8 +151,7 @@ patch(friends,
     LazyColumn(
 """)
 patch(friends,
-"""        items(
-            items = uiFriends.toList(),
+"""        if (importantFriends.isNotEmpty()) {
 """,
 """        item {
             Column(
@@ -175,10 +174,12 @@ patch(friends,
             items = uiFriends.toList(),
 """)
 patch(friends,
-"""                onMessageClicked = onMessageClicked
+"""                    isImportant = true,
+                    onToggleImportant = toggleImportant
 """,
-"""                onMessageClicked = onMessageClicked,
-                onProfileClicked = { selectedFriend = it }
+"""                    isImportant = true,
+                    onToggleImportant = toggleImportant,
+                    onProfileClicked = { selectedFriend = it }
 """)
 
 gradle = root / "feature/friends/build.gradle.kts"
