@@ -244,8 +244,18 @@ private fun YagodkaMusicCenterScreen() {
     }
 
     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Музыкальный центр", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Локальная очередь для прямых аудиоссылок, к которым у тебя есть доступ. Каталог и защищённые аудиозаписи VK не извлекаются и не обходятся.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("YAGODKA NEXT  /  AUDIO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("Музыкальный центр", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text("Твоя локальная очередь и встроенный плеер для доступных аудиоссылок.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         OutlinedTextField(value = title, onValueChange = { title = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("Название трека") }, singleLine = true)
         OutlinedTextField(value = url, onValueChange = { url = it.take(2048) }, modifier = Modifier.fillMaxWidth(), label = { Text("Прямая ссылка http(s) на аудиофайл") }, singleLine = true)
         Button(onClick = {
