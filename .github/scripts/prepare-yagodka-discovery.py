@@ -115,6 +115,10 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
 
 screen = r'''package dev.meloda.fast.presentation
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -150,10 +154,11 @@ import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-private data class DiscoveryRow(val key: String, val title: String, val subtitle: String)
+private data class DiscoveryRow(val key: String, val title: String, val subtitle: String, val url: String? = null)
 
 @Composable
 fun YagodkaDiscoveryScreen() {
+    val context = LocalContext.current
     val service = koinInject<YagodkaDiscoveryService>()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
@@ -179,7 +184,8 @@ fun YagodkaDiscoveryScreen() {
                             val source = (post["source_id"] as? Number)?.toLong()
                             DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
                                 text.ifBlank { "Публикация VK" }.take(180),
-                                source?.let { "Источник VK · $it" } ?: "Публикация VK")
+                                source?.let { "Источник VK · $it" } ?: "Публикация VK",
+                                source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") })
                         }
                     }
                     1 -> {
@@ -189,7 +195,7 @@ fun YagodkaDiscoveryScreen() {
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
-                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" })
+                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "https://vk.com/club$id")
                         }
                     }
                     2 -> {
@@ -214,12 +220,12 @@ fun YagodkaDiscoveryScreen() {
                         val peopleRows = people.mapNotNull { item ->
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             val name = listOfNotNull(item["first_name"] as? String, item["last_name"] as? String).joinToString(" ")
-                            DiscoveryRow("person_$id", name.ifBlank { "Пользователь VK" }, "Человек · VK")
+                            DiscoveryRow("person_$id", name.ifBlank { "Пользователь VK" }, "Человек · VK", "https://vk.com/id$id")
                         }
                         val groupRows = (groups["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                            DiscoveryRow("search_group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "Сообщество · VK")
+                            DiscoveryRow("search_group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "Сообщество · VK", "https://vk.com/club$id")
                         }
                         val postRows = (posts["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
@@ -277,7 +283,9 @@ fun YagodkaDiscoveryScreen() {
             }
             else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(rows, key = { it.key }) { row ->
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                    Card(Modifier.fillMaxWidth().then(if (row.url != null) Modifier.clickable {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(row.url)))
+                    } else Modifier), shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
