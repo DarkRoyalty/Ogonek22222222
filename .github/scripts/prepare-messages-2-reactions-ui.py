@@ -316,7 +316,7 @@ private data class MessageBubbleColors""",
                         text = {
                             Column {
                                 if (selectedReaction.reactedPeers.isEmpty()) {
-                                    Text("Список участников пока недоступен.")
+                                    Text(if (selectedReaction.reactedPeersLoaded) "Список участников недоступен." else "Загружаем участников…")
                                 }
                                 selectedReaction.reactedPeers.forEach { peer ->
                                     Row(
