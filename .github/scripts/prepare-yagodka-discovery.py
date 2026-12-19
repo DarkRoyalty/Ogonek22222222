@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Install the YAGODKA NEXT VK discovery hub."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def replace_once(relative, old, new):
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    if source.count(old) != 1:
+        raise RuntimeError(f"{relative}: integration anchor missing or ambiguous")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+def write(relative, content):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+service = r'''package dev.meloda.fast.network.service.yagodka
+import dev.meloda.fast.common.AppConstants
+import dev.meloda.fast.network.ApiResponse
+import dev.meloda.fast.network.RestApiError
+import com.slack.eithernet.ApiResult
+import retrofit2.http.FieldMap
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+
+interface YagodkaDiscoveryService {
+    @FormUrlEncoded
+    @POST("API_URL/newsfeed.get")
+    suspend fun getFeed(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.get")
+    suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.search")
+    suspend fun searchCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/users.search")
+    suspend fun searchPeople(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<List<Map<String, Any?>>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/newsfeed.search")
+    suspend fun searchPosts(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/notifications.get")
+    suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+}
+'''.replace("API_URL", "\${AppConstants.URL_API}")
+
+write("core/network/src/main/kotlin/dev/meloda/fast/network/service/yagodka/YagodkaDiscoveryService.kt", service)
+network = root / "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
+source = network.read_text(encoding="utf-8")
+if "YagodkaDiscoveryService" not in source:
+    a = "import dev.meloda.fast.network.service.videos.VideosService\n"
+    if source.count(a) != 1: raise RuntimeError("NetworkModule import anchor missing")
+    source = source.replace(a, a + "import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService\n", 1)
+    a = "    single { service(FriendsService::class.java) }\n"
+    if source.count(a) != 1: raise RuntimeError("NetworkModule registration anchor missing")
+    source = source.replace(a, a + "    single { service(YagodkaDiscoveryService::class.java) }\n", 1)
+    network.write_text(source, encoding="utf-8")
+
+strings = root / "core/ui/src/main/res/values/strings.xml"
+source = strings.read_text(encoding="utf-8")
+if 'name="title_yagodka_discovery"' not in source:
+    strings.write_text(source.replace("</resources>", '    <string name="title_yagodka_discovery">Обзор</string>\n</resources>', 1), encoding="utf-8")
+icons = root / "core/ui/src/main/res/drawable"
+icons.mkdir(parents=True, exist_ok=True)
+(icons / "ic_yagodka_discovery_24.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+<path android:fillColor="#FF000000" android:pathData="M12,3a9,9 0,1 0,0 18a9,9 0,0 0,0 -18M11,7h2v6h-2zM11,15h2v2h-2z"/>
+</vector>
+''', encoding="utf-8")
+
+replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "@Serializable\nobject MainGraph\n\n@Serializable\nobject Main",
+    "@Serializable\nobject MainGraph\n\n@Serializable\nobject YagodkaDiscoveryHub\n\n@Serializable\nobject Main")
+replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+'''        BottomNavigationItem(
+            titleResId = R.string.title_profile,
+            selectedIconResId = R.drawable.ic_account_circle_fill_round_24,
+            unselectedIconResId = R.drawable.ic_account_circle_round_24,
+            route = Profile
+        )
+''',
+'''        BottomNavigationItem(
+            titleResId = R.string.title_profile,
+            selectedIconResId = R.drawable.ic_account_circle_fill_round_24,
+            unselectedIconResId = R.drawable.ic_account_circle_round_24,
+            route = Profile
+        ),
+        BottomNavigationItem(
+            titleResId = R.string.title_yagodka_discovery,
+            selectedIconResId = R.drawable.ic_yagodka_discovery_24,
+            unselectedIconResId = R.drawable.ic_yagodka_discovery_24,
+            route = YagodkaDiscoveryHub
+        )
+''')
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+'''                        profileScreen(
+                            activity = activity,
+                            onSettingsButtonClicked = onSettingsButtonClicked,
+                            onPhotoClicked = onPhotoClicked
+                        )
+''',
+'''                        profileScreen(
+                            activity = activity,
+                            onSettingsButtonClicked = onSettingsButtonClicked,
+                            onPhotoClicked = onPhotoClicked
+                        )
+                        composable<YagodkaDiscoveryHub> {
+                            YagodkaDiscoveryScreen()
+                        }
+''')
+
+screen = r'''package dev.meloda.fast.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.slack.eithernet.successOrElse
+import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+
+private data class DiscoveryRow(val key: String, val title: String, val subtitle: String)
+
+@Composable
+fun YagodkaDiscoveryScreen() {
+    val service = koinInject<YagodkaDiscoveryService>()
+    val scope = rememberCoroutineScope()
+    var tab by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+
+    fun load(target: Int = tab, term: String = query) {
+        scope.launch {
+            loading = true
+            error = null
+            try {
+                rows = when (target) {
+                    0 -> {
+                        val data = service.getFeed(mapOf("count" to "30", "filters" to "post,photo,video"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val post = item["post"] as? Map<*, *> ?: item
+                            val text = (post["text"] as? String).orEmpty()
+                            val source = (post["source_id"] as? Number)?.toLong()
+                            DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
+                                text.ifBlank { "Публикация VK" }.take(180),
+                                source?.let { "Источник VK · $it" } ?: "Публикация VK")
+                        }
+                    }
+                    1 -> {
+                        val data = service.getCommunities(mapOf("extended" to "1", "count" to "50", "fields" to "photo_100,activity"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" })
+                        }
+                    }
+                    2 -> {
+                        val data = service.getNotifications(mapOf("count" to "30"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        (data["items"] as? List<*>).orEmpty().mapIndexedNotNull { index, raw ->
+                            val item = raw as? Map<*, *> ?: return@mapIndexedNotNull null
+                            DiscoveryRow("notification_" + (item["date"] ?: index),
+                                (item["title"] as? String) ?: (item["type"] as? String) ?: "Уведомление VK",
+                                (item["text"] as? String).orEmpty().ifBlank { "Событие аккаунта VK" })
+                        }
+                    }
+                    else -> {
+                        val q = term.trim()
+                        require(q.length >= 2) { "Введите минимум два символа для поиска." }
+                        val people = service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val groups = service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val posts = service.searchPosts(mapOf("q" to q, "count" to "20"))
+                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val peopleRows = people.mapNotNull { item ->
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            val name = listOfNotNull(item["first_name"] as? String, item["last_name"] as? String).joinToString(" ")
+                            DiscoveryRow("person_$id", name.ifBlank { "Пользователь VK" }, "Человек · VK")
+                        }
+                        val groupRows = (groups["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            DiscoveryRow("search_group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "Сообщество · VK")
+                        }
+                        val postRows = (posts["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                            val item = raw as? Map<*, *> ?: return@mapNotNull null
+                            DiscoveryRow("post_" + (item["id"] ?: item.hashCode()),
+                                (item["text"] as? String).orEmpty().ifBlank { "Публикация VK" }.take(180), "Публикация · VK")
+                        }
+                        peopleRows + groupRows + postRows
+                    }
+                }
+                loaded = true
+            } catch (failure: Throwable) {
+                error = failure.message ?: "Не удалось загрузить данные VK."
+                if (!loaded) rows = emptyList()
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(service) { load(0) }
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text("Обзор VK", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Лента, сообщества, уведомления и общий поиск.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TabRow(selectedTabIndex = tab) {
+            listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
+                Tab(selected = tab == index, onClick = {
+                    tab = index
+                    if (index == 3) { rows = emptyList(); error = null; loaded = false } else load(index)
+                }, text = { Text(label, maxLines = 1) })
+            }
+        }
+        if (tab == 3) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(query, { query = it }, Modifier.weight(1f), singleLine = true,
+                    shape = RoundedCornerShape(16.dp), placeholder = { Text("Люди, группы, публикации") })
+                Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
+            }
+        }
+        when {
+            loading -> CircularProgressIndicator(Modifier.padding(24.dp))
+            error != null -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Не удалось получить данные", style = MaterialTheme.typography.titleMedium)
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = { load() }) { Text("Повторить") }
+            }
+            rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(when (tab) { 0 -> "Лента пока пуста"; 1 -> "Сообщества не найдены"; 2 -> "Уведомлений нет"; else -> "Начни поиск по VK" },
+                    style = MaterialTheme.typography.titleMedium)
+                Text(if (tab == 3) "Поиск охватывает людей, сообщества и публикации VK." else "Попробуй обновить данные позже.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
+            }
+            else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(rows, key = { it.key }) { row ->
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                            Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+'''
+write("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", screen)
+print("Yagodka NEXT VK discovery hub source installed.")
