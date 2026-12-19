@@ -745,3 +745,12 @@ ensure_import(video_screen, "import androidx.compose.ui.text.font.FontWeight\n",
 ensure_import(video_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
 
 print("YAGODKA NEXT 2.0 full surface pass installed: profile, VK conversations, active chat, friends and settings use the new branded interface.")
+
+# The approved violet palette must be applied after every other design script. It is chained here
+# because this is the last design step in the workflow, so the workflow file itself stays unchanged.
+import subprocess
+
+subprocess.run(
+    [sys.executable, str(Path(__file__).with_name("prepare-yagodka-next-violet-theme.py")), str(root)],
+    check=True,
+)
