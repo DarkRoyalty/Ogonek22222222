@@ -270,6 +270,9 @@ settings_source = settings_path.read_text(encoding="utf-8")
 for import_line, after in [
     ("import androidx.compose.foundation.layout.Arrangement\n", "import androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.foundation.BorderStroke\n", "import androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.material3.OutlinedTextField\n", "import androidx.compose.material3.Scaffold\n"),
+    ("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.Modifier\n"),
     ("import androidx.compose.ui.unit.dp\n", "import androidx.compose.ui.Modifier\n"),
     ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
 ]:
