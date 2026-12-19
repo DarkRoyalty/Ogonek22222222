@@ -313,8 +313,8 @@ fun YagodkaVideoStudioScreen() {
 media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 patch(
     media,
-    '            listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->',
-    '            listOf("Фото", "Видео", "Музыка", "Документы", "Истории", "Видеостудия").forEachIndexed { index, title ->'
+    '            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор").forEachIndexed { index, title ->',
+    '            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия").forEachIndexed { index, title ->'
 )
 patch(
     media,
@@ -323,7 +323,8 @@ patch(
 ''',
     '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
             3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            4 -> YagodkaStoryStudioScreen()
+            4 -> YagodkaEditorScreen()
+            5 -> YagodkaStoryStudioScreen()
             else -> YagodkaVideoStudioScreen()
 '''
 )
