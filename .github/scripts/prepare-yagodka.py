@@ -1334,7 +1334,7 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
     "    fun onActionButtonClicked()\n",
-    "    fun onActionButtonClicked()\n    fun sendVoiceMessage(file: File)\n"
+    "    fun onActionButtonClicked()\n    fun sendVoiceMessage(file: File, onComplete: (Boolean) -> Unit)\n"
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
@@ -1371,19 +1371,24 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
 )
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     "    override fun onActionButtonClicked() {\n",
-    "    override fun sendVoiceMessage(file: File) {\n"
+    "    override fun sendVoiceMessage(file: File, onComplete: (Boolean) -> Unit) {\n"
     "        val peerId = screenState.value.convoId\n"
     "        viewModelScope.launch {\n"
     "            try {\n"
     "                val audioMessage = withContext(Dispatchers.IO) { filesRepository.uploadVoiceMessage(peerId, file) }\n"
-    "                file.delete()\n"
     "                messagesUseCase.sendMessage(peerId, Random.nextInt().toLong(), null, null, listOf(audioMessage), null)\n"
     "                    .listenValue(viewModelScope) { state ->\n"
     "                        state.processState(any = {}, error = {\n"
-    "                            Toast.makeText(applicationContext, \"VK не смог отправить голосовое сообщение\", Toast.LENGTH_LONG).show()\n"
-    "                        }, success = { loadMessagesHistory() })\n"
+    "                            onComplete(false)\n"
+    "                            Toast.makeText(applicationContext, \"VK не смог отправить голосовое сообщение. Запись сохранена для повторной попытки.\", Toast.LENGTH_LONG).show()\n"
+    "                        }, success = {\n"
+    "                            file.delete()\n"
+    "                            onComplete(true)\n"
+    "                            loadMessagesHistory()\n"
+    "                        })\n"
     "                    }\n"
     "            } catch (error: Throwable) {\n"
+    "                onComplete(false)\n"
     "                Toast.makeText(applicationContext, \"Ошибка отправки голосового: \" + (error.message ?: \"неизвестная ошибка\"), Toast.LENGTH_LONG).show()\n"
     "            }\n"
     "        }\n"
