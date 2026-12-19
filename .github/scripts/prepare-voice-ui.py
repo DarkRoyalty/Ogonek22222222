@@ -37,7 +37,7 @@ rep(input_bar, "import dev.meloda.fast.ui.theme.LocalThemeConfig\n",
     "import kotlinx.coroutines.delay\n")
 rep(input_bar, "    onActionButtonClicked: () -> Unit = {},\n",
     "    onActionButtonClicked: () -> Unit = {},\n"
-    "    onVoiceMessageSend: (File) -> Unit = {},\n")
+    "    onVoiceMessageSend: (File, (Boolean) -> Unit) -> Unit = { _, complete -> complete(false) },\n")
 rep(input_bar, "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",
     """    val theme = LocalThemeConfig.current
     val voiceRecorder = remember { VoiceRecorder() }
@@ -225,7 +225,7 @@ rep(screen, "import kotlinx.coroutines.launch\n",
     "import kotlinx.coroutines.launch\nimport java.io.File\n")
 rep(screen, "    onActionButtonClicked: () -> Unit = {},\n",
     "    onActionButtonClicked: () -> Unit = {},\n"
-    "    onVoiceMessageSend: (File) -> Unit = {},\n")
+    "    onVoiceMessageSend: (File, (Boolean) -> Unit) -> Unit = { _, complete -> complete(false) },\n")
 rep(screen, "                onActionButtonClicked = onActionButtonClicked,\n",
     "                onActionButtonClicked = onActionButtonClicked,\n"
     "                onVoiceMessageSend = onVoiceMessageSend,\n")
