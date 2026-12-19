@@ -14,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import android.content.pm.PackageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,7 +105,7 @@ fun VoiceStudioPanel() {
                 Text("Профиль", fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     VoiceRecordingProfile.entries.forEach { option ->
-                        if (profile == option) Button(onClick = {}) { Text(label(option)) }
+                        if (profile == option) Button(onClick = {}, enabled = false) { Text(label(option)) }
                         else OutlinedButton(onClick = { profile = option; prefs.profile = option }) { Text(label(option)) }
                     }
                 }
@@ -160,7 +158,7 @@ fun VoiceStudioPanel() {
                                     player = MediaPlayer().apply {
                                         setDataSource(file.absolutePath)
                                         setOnPreparedListener { it.start(); playing = file.name }
-                                        setOnCompletionListener { playing = null }
+                                        setOnCompletionListener { playing = null; runCatching { it.release() }; player = null }
                                         prepareAsync()
                                     }
                                     status = "Подготовка воспроизведения…"
