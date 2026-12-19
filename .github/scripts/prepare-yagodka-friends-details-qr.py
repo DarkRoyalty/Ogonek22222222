@@ -72,6 +72,7 @@ patch(friends,
     var peopleSuggestions by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Map<*, *>>>(emptyList()) }
     var peopleLoading by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var peopleError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var peopleStatus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var requestSentIds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Set<Long>>(emptySet()) }
     var selectedFriend by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<UiFriend?>(null) }
     var qrResult by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
@@ -83,7 +84,7 @@ patch(friends,
             peopleError = null
             runCatching {
                 discoveryService.getFriendSuggestions(
-                    mapOf("count" to "12", "fields" to "photo_100,city,online,mutual")
+                    mapOf("count" to "12", "fields" to "photo_100,city,online")
                 ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
             }.onSuccess { response ->
                 peopleSuggestions = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
@@ -103,7 +104,7 @@ patch(friends,
                 peopleError = null
                 runCatching {
                     discoveryService.searchPeople(
-                        mapOf("q" to term, "count" to "20", "fields" to "photo_100,city,online,mutual")
+                        mapOf("q" to term, "count" to "20", "fields" to "photo_100,city,online")
                     ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                 }.onSuccess { response ->
                     peopleResults = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
@@ -119,11 +120,12 @@ patch(friends,
             coroutineScope.launch {
                 requestSentIds = requestSentIds + userId
                 peopleError = null
+                peopleStatus = null
                 runCatching {
                     discoveryService.addFriend(mapOf("user_id" to userId.toString()))
                         .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                 }.onSuccess {
-                    peopleError = "Запрос VK обработан для ID " + userId
+                    peopleStatus = "Заявка отправлена в VK."
                 }.onFailure {
                     requestSentIds = requestSentIds - userId
                     peopleError = it.message ?: "Не удалось отправить заявку."
@@ -241,6 +243,7 @@ patch(friends,
                 }
                 if (peopleLoading) androidx.compose.material3.CircularProgressIndicator()
                 peopleError?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
+                peopleStatus?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.primary) }
                 if (peopleResults.isNotEmpty()) {
                     Text("Результаты поиска", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                     peopleResults.forEach { person ->
