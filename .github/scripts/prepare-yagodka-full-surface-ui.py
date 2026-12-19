@@ -91,7 +91,6 @@ if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
     title_line_start = convos_source.rfind("\n", 0, title_start) + 1
     navigation_line_start = convos_source.rfind("\n", 0, navigation_start) + 1
     title_indent = convos_source[title_line_start:title_start]
-    navigation_indent = convos_source[navigation_line_start:navigation_start]
     title_replacement = f"""{title_indent}title = {{
 {title_indent}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
 {title_indent}        Text(
@@ -117,7 +116,7 @@ if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
 {title_indent}        )
 {title_indent}    }}
 {title_indent}}},
-{navigation_indent}"""
+"""
     convos_source = convos_source[:title_line_start] + title_replacement + convos_source[navigation_line_start:]
 
 scaffold_anchor = """    Scaffold(
