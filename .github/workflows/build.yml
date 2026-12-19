@@ -94,6 +94,9 @@ jobs:
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
+      - name: Apply YAGODKA NEXT friends search and important list
+        run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
+
       - name: Apply Yagodka Messages 2.0 search and drafts
         run: python3 .github/scripts/prepare-messages-2.py vendor/fast-messenger
 
