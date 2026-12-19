@@ -29,22 +29,23 @@ replace_once(
 )
 
 replace_once(
-'''                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                )
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
 ''',
-'''                    .horizontalScroll(rememberScrollState()),
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
 ''',
 "feed filter horizontal scrolling"
 )
 
 replace_once(
-'''                horizontalArrangement = Arrangement.spacedBy(8.dp)
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
                     selected = communityFilter == "all",
 ''',
-'''                .horizontalScroll(rememberScrollState()),
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
