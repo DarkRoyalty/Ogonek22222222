@@ -125,6 +125,7 @@ fun VoiceStudioPanel() {
             busy = true
             val result = withContext(Dispatchers.IO) {
                 runCatching {
+                    val file = File(folder, "import-${System.currentTimeMillis()}.ogg")
                     try {
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             file.outputStream().use { output -> input.copyTo(output) }
