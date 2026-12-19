@@ -36,7 +36,7 @@ checks = {
     "Messages 2.0 reaction participant API response": (".github/scripts/prepare-messages-2-reactions-api.py", ["MessagesGetReactedPeersResponse", "profiles: List<VkUserData>", "MessageReactedPeer"]),
     "Messages 2.0 reaction participant UI": (".github/scripts/prepare-messages-2-reactions-ui.py", ["MessageReactedPeerUi", "onReactionDetailsRequested", "Кто поставил реакцию", "response.profiles.associateBy", "reactedPeersLoaded", "Загружаем участников"]),
     "Messages 2.0 reply preview": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/ReplyContainer.kt", [".border(", "FontWeight.SemiBold", "RoundedCornerShape"]),
-    "Messages 2.0 reply-to-original navigation": (".github/scripts/prepare-yagodka-reply-navigation.py", ["highlightedReplyCmId", "animateScroll", "requestScrollToMessage", "delay(1_600)"]),
+    "Messages 2.0 reply-to-original navigation": (".github/scripts/prepare-yagodka-reply-navigation.py", ["highlightedReplyCmId", "onRequestScrollToCmId", "requestScrollToMessage", "delay(1_600)"]),
 
 
     "local conversation metadata filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["local_archive", "localSearchText", "loadYagodkaLocalConvoMetadata"]),
