@@ -2736,7 +2736,6 @@ replace_once(
             items = filteredFriends,
 """
 )
-)
 
 print("Yagodka NEXT typography and Friends screen finish applied.")
 
