@@ -340,7 +340,7 @@ replace_once(
                             Text(
                                 text = "Всё важное — рядом",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFFFFF1F5)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
@@ -1975,7 +1975,7 @@ fun YagodkaHomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "YAGODKA NEXT",
-                    color = YagodkaAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.2.sp
@@ -1988,7 +1988,7 @@ fun YagodkaHomeScreen(
                 Text(
                     text = "Общение, контент и твои инструменты — в одном пространстве.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = YagodkaMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -1996,7 +1996,7 @@ fun YagodkaHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = YagodkaPanel,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(26.dp)
             ) {
                 Column(
@@ -2019,7 +2019,7 @@ fun YagodkaHomeScreen(
                     )
                     Text(
                         text = "Быстро переходи к диалогам, друзьям и своей странице. Главная использует данные аккаунта и не показывает выдуманную активность.",
-                        color = Color(0xFFD0C0D1),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
