@@ -8,11 +8,11 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 home_gradle = root / "feature/home/build.gradle.kts"
 home_gradle_source = home_gradle.read_text(encoding="utf-8")
 if "implementation(projects.core.ui)" not in home_gradle_source:
-    anchor = "dependencies {\\n"
+    anchor = "dependencies {\n"
     if home_gradle_source.count(anchor) != 1:
         raise RuntimeError("feature/home dependencies block anchor missing or ambiguous")
     home_gradle.write_text(
-        home_gradle_source.replace(anchor, anchor + "    implementation(projects.core.ui)\\n", 1),
+        home_gradle_source.replace(anchor, anchor + "    implementation(projects.core.ui)\n", 1),
         encoding="utf-8"
     )
 
