@@ -532,6 +532,7 @@ fun ProfileScreen(
                     .fillMaxSize()
                     .padding(
                         start = padding.calculateStartPadding(LayoutDirection.Ltr),
+                        top = padding.calculateTopPadding(),
                         end = padding.calculateEndPadding(LayoutDirection.Ltr),
                         bottom = padding.calculateBottomPadding()
                     )
