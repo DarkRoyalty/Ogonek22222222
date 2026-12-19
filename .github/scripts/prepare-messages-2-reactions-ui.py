@@ -305,6 +305,41 @@ private data class MessageBubbleColors""",
                         }
                     }
                 }
+                val selectedReaction = reactions.firstOrNull { it.reactionId == reactionDetailsId }
+                if (reactionDetailsId != null && selectedReaction != null) {
+                    AlertDialog(
+                        onDismissRequest = { reactionDetailsId = null },
+                        title = { Text("Кто поставил реакцию") },
+                        text = {
+                            Column {
+                                if (selectedReaction.reactedPeers.isEmpty()) {
+                                    Text("Список участников пока недоступен.")
+                                }
+                                selectedReaction.reactedPeers.forEach { peer ->
+                                    Row(
+                                        modifier = Modifier.padding(vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        if (peer.avatarUrl != null) {
+                                            AsyncImage(
+                                                model = peer.avatarUrl,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(36.dp).clip(CircleShape)
+                                            )
+                                        }
+                                        Text(
+                                            text = peer.fullName,
+                                            modifier = Modifier.padding(start = 10.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { reactionDetailsId = null }) { Text("Закрыть") }
+                        }
+                    )
+                }
             }
         }
     }
