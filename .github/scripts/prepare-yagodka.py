@@ -24,12 +24,26 @@ def replace_gradle_block(text: str, marker: str, replacement: str) -> str:
 source = replace_gradle_block(source, "    signingConfigs {", "")
 source = replace_gradle_block(
     source,
+    "    signingConfigs {",
+    '''    signingConfigs {
+        create("release") {
+            storeFile = file("keystore/keystore.jks")
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }'''
+)
+source = replace_gradle_block(
+    source,
     "    buildTypes {",
     '''    buildTypes {
-        // Use the standard per-run Android debug key. Never reuse the upstream
-        // project's private signing key for this personal derivative.
+        // Debug remains signed with the standard per-run Android debug key.
         named("debug") {
             // Keep the stable Yagodka application ID.
+        }
+        named("release") {
+            signingConfig = signingConfigs.getByName("release")
         }
     }'''
 )
