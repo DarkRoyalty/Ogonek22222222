@@ -159,6 +159,7 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
@@ -221,6 +222,7 @@ fun YagodkaDiscoveryScreen() {
     val service = koinInject<YagodkaDiscoveryService>()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
+    var feedFilter by remember { mutableStateOf("post,photo,video") }
     var query by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -243,7 +245,7 @@ fun YagodkaDiscoveryScreen() {
             try {
                 val pageRows = when (target) {
                     0 -> {
-                        val feedParams = mutableMapOf("count" to "30", "filters" to "post,photo,video")
+                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter)
                         if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
                         val data = service.getFeed(feedParams)
                             .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
@@ -471,6 +473,33 @@ fun YagodkaDiscoveryScreen() {
                     communitiesOffset = 0
                     if (index != 3) load(index)
                 }, text = { Text(label, maxLines = 1) })
+            }
+        }
+        if (tab == 0) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "Все" to "post,photo,video",
+                    "Посты" to "post",
+                    "Фото" to "photo",
+                    "Видео" to "video"
+                ).forEach { (label, value) ->
+                    FilterChip(
+                        selected = feedFilter == value,
+                        onClick = {
+                            if (feedFilter != value) {
+                                feedFilter = value
+                                rows = emptyList()
+                                loaded = false
+                                nextFeedCursor = null
+                                load(0)
+                            }
+                        },
+                        label = { Text(label) }
+                    )
+                }
             }
         }
         if (tab == 3) {
