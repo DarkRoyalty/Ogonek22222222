@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Apply the YAGODKA NEXT Glass / Compact / Smooth design-system baseline."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+palette = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt"
+palette.parent.mkdir(parents=True, exist_ok=True)
+palette.write_text(r'''package dev.meloda.fast.ui.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+
+/** YAGODKA NEXT Glass palette: berry accents over translucent plum surfaces. */
+object ClassicColorScheme {
+    val lightScheme = lightColorScheme(
+        primary = Color(0xFF8F3D68), onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFF6D8E7), onPrimaryContainer = Color(0xFF351327),
+        secondary = Color(0xFF70546C), onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFEEDDEA), onSecondaryContainer = Color(0xFF2C1B2B),
+        tertiary = Color(0xFF795C83), onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFEEDCF4), onTertiaryContainer = Color(0xFF2E1B37),
+        error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+        background = Color(0xFFF7F1F8), onBackground = Color(0xFF241B28),
+        surface = Color(0xE8FCF9FC), onSurface = Color(0xFF241B28),
+        surfaceVariant = Color(0xDDECE2EF), onSurfaceVariant = Color(0xFF514454),
+        outline = Color(0xFF8B788D), outlineVariant = Color(0x80A68FA7),
+        scrim = Color(0x660D0710), inverseSurface = Color(0xFF352A39),
+        inverseOnSurface = Color(0xFFF8EDF8), inversePrimary = Color(0xFFF1B6D1),
+        surfaceDim = Color(0xFFE5DCE8), surfaceBright = Color(0xFFFFFAFF),
+        surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF8F0FA),
+        surfaceContainer = Color(0xFFEFE5F2), surfaceContainerHigh = Color(0xFFE8DDED),
+        surfaceContainerHighest = Color(0xFFDFD3E5)
+    )
+    val darkScheme = darkColorScheme(
+        primary = Color(0xFFF0B0CF), onPrimary = Color(0xFF4F1C3A),
+        primaryContainer = Color(0xFF713451), onPrimaryContainer = Color(0xFFFFD9EA),
+        secondary = Color(0xFFD8BBD3), onSecondary = Color(0xFF3D2B3D),
+        secondaryContainer = Color(0xFF584156), onSecondaryContainer = Color(0xFFF3DDED),
+        tertiary = Color(0xFFD9B8E5), onTertiary = Color(0xFF42294D),
+        tertiaryContainer = Color(0xFF5A3D65), onTertiaryContainer = Color(0xFFF5DDFD),
+        error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+        background = Color(0xFF151019), onBackground = Color(0xFFF2E9F3),
+        surface = Color(0xE6221928), onSurface = Color(0xFFF2E9F3),
+        surfaceVariant = Color(0xCC392D40), onSurfaceVariant = Color(0xFFD6C5D9),
+        outline = Color(0xFF9C879F), outlineVariant = Color(0x665F4C66),
+        scrim = Color(0x99090010), inverseSurface = Color(0xFFF2E9F3),
+        inverseOnSurface = Color(0xFF34283A), inversePrimary = Color(0xFF8F3D68),
+        surfaceDim = Color(0xFF151019), surfaceBright = Color(0xFF403346),
+        surfaceContainerLowest = Color(0xFF100B13), surfaceContainerLow = Color(0xFF211925),
+        surfaceContainer = Color(0xFF271F2D), surfaceContainerHigh = Color(0xFF332A39),
+        surfaceContainerHighest = Color(0xFF3E3445)
+    )
+}
+''', encoding="utf-8")
+
+tokens = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt"
+tokens.write_text(r'''package dev.meloda.fast.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/** Shared visual constants for the selected Glass / Compact / Smooth profile. */
+object YagodkaGlassTokens {
+    val Accent = Color(0xFFB85D88)
+    val AccentSoft = Color(0xFFF1B6D1)
+    val GlassLight = Color(0xBFFFFFFF)
+    val GlassDark = Color(0xCC241B2D)
+    val GlassStrokeLight = Color(0x80FFFFFF)
+    val GlassStrokeDark = Color(0x40F4DDF2)
+    val ScreenHorizontal = 14.dp
+    val ScreenVertical = 12.dp
+    val SectionSpacing = 12.dp
+    val CardPadding = 14.dp
+    val CardRadius = 22.dp
+    const val MotionFastMillis = 180
+    const val MotionStandardMillis = 320
+    const val MotionSlowMillis = 440
+}
+''', encoding="utf-8")
+
+glass = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaGlassSurface.kt"
+glass.parent.mkdir(parents=True, exist_ok=True)
+glass.write_text(r'''package dev.meloda.fast.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Reusable translucent glass panel with a fine outline and restrained elevation. */
+@Composable
+fun YagodkaGlassSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(22.dp),
+    contentPadding: PaddingValues = PaddingValues(14.dp),
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 8.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+    ) {
+        Column(Modifier.padding(contentPadding), content = content)
+    }
+}
+''', encoding="utf-8")
+
+# Compact, translucent Home cards. Existing real VK actions and destinations remain unchanged.
+home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+if home.exists():
+    source = home.read_text(encoding="utf-8")
+    source = source.replace("contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),",
+                            "contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),")
+    source = source.replace("verticalArrangement = Arrangement.spacedBy(18.dp)",
+                            "verticalArrangement = Arrangement.spacedBy(12.dp)")
+    source = source.replace("modifier = Modifier.padding(horizontal = 22.dp, vertical = 23.dp),",
+                            "modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),")
+    source = source.replace("color = MaterialTheme.colorScheme.surface,\n                shape = RoundedCornerShape(20.dp)",
+                            "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),\n                shape = RoundedCornerShape(20.dp)")
+    if "import androidx.compose.foundation.BorderStroke" not in source:
+        source = source.replace("import androidx.compose.foundation.background\n",
+                                "import androidx.compose.foundation.background\nimport androidx.compose.foundation.BorderStroke\n")
+    source = source.replace(
+        "shape = RoundedCornerShape(23.dp),\n        colors = CardDefaults.cardColors(\n            containerColor = MaterialTheme.colorScheme.surfaceVariant\n        ),\n        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)",
+        "shape = RoundedCornerShape(23.dp),\n        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),\n        colors = CardDefaults.cardColors(\n            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)\n        ),\n        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)"
+    )
+    home.write_text(source, encoding="utf-8")
+
+# Smooth, restrained navigation transitions and a translucent drawer sheet.
+main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+if main.exists():
+    source = main.read_text(encoding="utf-8")
+    if "import androidx.compose.animation.slideInHorizontally" not in source:
+        source = source.replace("import androidx.compose.animation.fadeOut\n",
+                                "import androidx.compose.animation.fadeOut\nimport androidx.compose.animation.slideInHorizontally\nimport androidx.compose.animation.slideOutHorizontally\n")
+    source = source.replace(
+        "enterTransition = { fadeIn(animationSpec = tween(200)) },",
+        "enterTransition = { fadeIn(animationSpec = tween(320)) + slideInHorizontally(animationSpec = tween(320)) { it / 14 } },"
+    )
+    source = source.replace(
+        "exitTransition = { fadeOut(animationSpec = tween(200)) },",
+        "exitTransition = { fadeOut(animationSpec = tween(260)) + slideOutHorizontally(animationSpec = tween(260)) { -it / 18 } },"
+    )
+    source = source.replace("drawerContainerColor = Color(0xFF211725),",
+                            "drawerContainerColor = Color(0xE6211725),")
+    source = source.replace(".padding(horizontal = 10.dp, vertical = 12.dp).verticalScroll",
+                            ".padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll")
+    main.write_text(source, encoding="utf-8")
+
+print("YAGODKA NEXT Glass / Compact / Smooth design-system baseline installed.")
