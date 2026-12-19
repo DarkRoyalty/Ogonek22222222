@@ -85,7 +85,7 @@ patch(friends,
             runCatching {
                 discoveryService.getFriendSuggestions(
                     mapOf("count" to "12", "fields" to "photo_100,city,online")
-                ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
             }.onSuccess { response ->
                 peopleSuggestions = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
             }.onFailure {
@@ -105,7 +105,7 @@ patch(friends,
                 runCatching {
                     discoveryService.searchPeople(
                         mapOf("q" to term, "count" to "20", "fields" to "photo_100,city,online")
-                    ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                    ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                 }.onSuccess { response ->
                     peopleResults = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
                 }.onFailure {
@@ -123,7 +123,7 @@ patch(friends,
                 peopleStatus = null
                 runCatching {
                     discoveryService.addFriend(mapOf("user_id" to userId.toString()))
-                        .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                 }.onSuccess {
                     peopleStatus = "Заявка отправлена в VK."
                 }.onFailure {
@@ -351,6 +351,6 @@ for line in lines:
             continue
         seen_imports.add(line)
     normalized.append(line)
-friends_path.write_text("\\n".join(normalized) + "\\n", encoding="utf-8")
+friends_path.write_text("\n".join(normalized) + "\n", encoding="utf-8")
 
 print("Friend profiles, QR image scanning, VK people search, suggestions and friend requests installed.")
