@@ -1986,7 +1986,7 @@ fun YagodkaHomeScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Общение, контент и настройки — в одном пространстве.",
+                    text = "Общение, контент и твои инструменты — в одном пространстве.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = YagodkaMuted
                 )
@@ -2080,14 +2080,14 @@ fun YagodkaHomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeActionCard(
                     modifier = Modifier.weight(1f),
-                    marker = "01",
+                    marker = "✉",
                     title = "Диалоги",
                     description = "Личные сообщения и беседы",
                     onClick = onOpenMessages
                 )
                 HomeActionCard(
                     modifier = Modifier.weight(1f),
-                    marker = "02",
+                    marker = "♡",
                     title = "Друзья",
                     description = "Контакты и список друзей",
                     onClick = onOpenFriends
@@ -2098,7 +2098,7 @@ fun YagodkaHomeScreen(
         item {
             HomeActionCard(
                 modifier = Modifier.fillMaxWidth(),
-                marker = "03",
+                marker = "◎",
                 title = "Моя страница",
                 description = "Профиль, информация и настройки аккаунта",
                 onClick = onOpenProfile
@@ -2147,18 +2147,25 @@ private fun HomeActionCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(15.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Text(
-                text = marker,
-                color = YagodkaAccent,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.sp
-            )
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = marker,
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp
+                )
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
