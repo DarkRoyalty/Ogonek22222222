@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VKNoFeelings"
+rootProject.name = "YAGODKA NEXT"
 include(":app")
