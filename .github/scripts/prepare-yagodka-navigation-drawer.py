@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Replace the crowded bottom tab row with a YAGODKA NEXT left navigation drawer."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+target = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+target.parent.mkdir(parents=True, exist_ok=True)
+
+target.write_text(r'''package dev.meloda.fast.presentation
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Menu
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import coil.compose.SubcomposeAsyncImage
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
+import dev.meloda.fast.convos.model.ConvoNavigationIntent
+import dev.meloda.fast.convos.navigation.convosGraph
+import dev.meloda.fast.friends.navigation.Friends
+import dev.meloda.fast.friends.navigation.friendsScreen
+import dev.meloda.fast.model.BaseError
+import dev.meloda.fast.model.BottomNavigationItem
+import dev.meloda.fast.navigation.MainGraph
+import dev.meloda.fast.profile.navigation.profileScreen
+import dev.meloda.fast.ui.theme.LocalBottomPadding
+import dev.meloda.fast.ui.theme.LocalHazeState
+import dev.meloda.fast.ui.theme.LocalNavController
+import dev.meloda.fast.ui.theme.LocalReselectedTab
+import dev.meloda.fast.ui.theme.LocalThemeConfig
+import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.common.ImmutableList
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+fun MainScreen(
+    navigationItems: ImmutableList<BottomNavigationItem>,
+    onError: (BaseError) -> Unit = {},
+    onSettingsButtonClicked: () -> Unit = {},
+    onNavigateToMessagesHistory: (convoId: Long) -> Unit = {},
+    onPhotoClicked: (url: String) -> Unit = {},
+    onMessageClicked: (userid: Long) -> Unit = {},
+    onNavigateToCreateChat: () -> Unit = {}
+) {
+    val activity = LocalActivity.current as? AppCompatActivity ?: return
+    val theme = LocalThemeConfig.current
+    val hazeState = remember { HazeState(true) }
+    val navController = rememberNavController()
+    val drawerState = androidx.compose.material3.rememberDrawerState(
+        initialValue = androidx.compose.material3.DrawerValue.Closed
+    )
+    val scope = rememberCoroutineScope()
+
+    var selectedItemIndex by rememberSaveable { mutableIntStateOf(1.coerceAtMost(navigationItems.lastIndex)) }
+    var tabReselected by remember {
+        mutableStateOf(navigationItems.associate { it.route to false })
+    }
+
+    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != 1) {
+        if (drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        } else {
+            val currentRoute = navigationItems[selectedItemIndex].route
+            selectedItemIndex = 1.coerceAtMost(navigationItems.lastIndex)
+            navController.navigate(navigationItems[selectedItemIndex].route) {
+                popUpTo(route = currentRoute) { inclusive = true }
+            }
+        }
+    }
+
+    val profileImageUrl = LocalUser.current?.photo100
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = true,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = Color(0xFF211725),
+                drawerContentColor = Color(0xFFFFF3F7)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF55283F), Color(0xFF2B1C32), Color(0xFF211725))
+                            )
+                        )
+                        .padding(start = 22.dp, end = 18.dp, top = 34.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(48.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        color = Color(0xFF8F3D61)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("Я", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                        }
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Text("YAGODKA NEXT", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
+                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB5C9))
+                }
+                HorizontalDivider(color = Color(0xFF493348))
+                Column(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "РАЗДЕЛЫ",
+                        modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 7.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFBFAABD),
+                        fontWeight = FontWeight.Bold
+                    )
+                    navigationItems.forEachIndexed { index, item ->
+                        NavigationDrawerItem(
+                            label = {
+                                Text(
+                                    text = stringResource(item.titleResId),
+                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium
+                                )
+                            },
+                            selected = selectedItemIndex == index,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                if (selectedItemIndex != index) {
+                                    val currentRoute = navigationItems[selectedItemIndex].route
+                                    selectedItemIndex = index
+                                    navController.navigate(item.route) {
+                                        popUpTo(route = currentRoute) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                } else {
+                                    tabReselected = tabReselected.toMutableMap().also {
+                                        it[item.route] = true
+                                    }
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(
+                                        if (selectedItemIndex == index) item.selectedIconResId
+                                        else item.unselectedIconResId
+                                    ),
+                                    contentDescription = null
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                                selectedContainerColor = Color(0xFF59334D),
+                                selectedIconColor = Color(0xFFFFA9C1),
+                                selectedTextColor = Color(0xFFFFEAF0),
+                                unselectedIconColor = Color(0xFFD0BCCA),
+                                unselectedTextColor = Color(0xFFE6D9E3)
+                            )
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                HorizontalDivider(color = Color(0xFF493348))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("✦", color = Color(0xFFFF91B1))
+                    Text("Твоя Ягодка", color = Color(0xFFDCCAD8), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    ) {
+        Scaffold(
+            bottomBar = {},
+            containerColor = MaterialTheme.colorScheme.background
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                CompositionLocalProvider(
+                    LocalHazeState provides hazeState,
+                    LocalBottomPadding provides 0.dp,
+                    LocalReselectedTab provides tabReselected,
+                    LocalNavController provides navController
+                ) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = MainGraph,
+                        enterTransition = { fadeIn(animationSpec = tween(200)) },
+                        exitTransition = { fadeOut(animationSpec = tween(200)) }
+                    ) {
+                        navigation<MainGraph>(
+                            startDestination = navigationItems[selectedItemIndex].route,
+                            enterTransition = { fadeIn(animationSpec = tween(200)) },
+                            exitTransition = { fadeOut(animationSpec = tween(200)) }
+                        ) {
+                            friendsScreen(
+                                activity = activity,
+                                onError = onError,
+                                onPhotoClicked = onPhotoClicked,
+                                onMessageClicked = onMessageClicked,
+                                onScrolledToTop = {
+                                    tabReselected = tabReselected.toMutableMap().also { it[Friends] = false }
+                                },
+                            )
+                            convosGraph(
+                                handleNavigationIntent = { intent ->
+                                    when (intent) {
+                                        ConvoNavigationIntent.Back -> {}
+                                        ConvoNavigationIntent.Archive -> {}
+                                        ConvoNavigationIntent.CreateChat -> onNavigateToCreateChat()
+                                        is ConvoNavigationIntent.MessagesHistory -> onNavigateToMessagesHistory(intent.convoId)
+                                    }
+                                },
+                                activity = activity,
+                            )
+                            profileScreen(
+                                activity = activity,
+                                onSettingsButtonClicked = onSettingsButtonClicked,
+                                onPhotoClicked = onPhotoClicked
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(top = padding.calculateTopPadding() + 8.dp, start = 10.dp),
+                    shape = CircleShape,
+                    color = Color(0xFF382437),
+                    shadowElevation = 7.dp
+                ) {
+                    IconButton(
+                        onClick = { scope.launch { drawerState.open() } },
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Menu,
+                            contentDescription = "Открыть меню",
+                            tint = Color(0xFFFFB4C8)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+''', encoding="utf-8")
+
+print("YAGODKA NEXT left navigation drawer installed; bottom navigation removed.")
