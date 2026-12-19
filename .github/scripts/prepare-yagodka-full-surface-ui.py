@@ -141,24 +141,16 @@ convos_path.write_text(convos_source, encoding="utf-8")
 friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 friends_path = root / friends
 friends_source = friends_path.read_text(encoding="utf-8")
-if "import androidx.compose.foundation.shape.RoundedCornerShape\\n" not in friends_source:
-    anchor = "import androidx.compose.foundation.layout.Column\\n"
-    if friends_source.count(anchor) != 1:
-        raise RuntimeError(f"{friends}: layout import anchor missing or ambiguous")
-    friends_source = friends_source.replace(
-        anchor,
-        anchor + "import androidx.compose.foundation.shape.RoundedCornerShape\\nimport androidx.compose.foundation.BorderStroke\\n",
-        1
-    )
-if "import androidx.compose.material3.Surface\\n" not in friends_source:
-    anchor = "import androidx.compose.material3.CircularProgressIndicator\\n"
-    if friends_source.count(anchor) != 1:
-        raise RuntimeError(f"{friends}: Material import anchor missing or ambiguous")
-    friends_source = friends_source.replace(
-        anchor,
-        anchor + "import androidx.compose.material3.Surface\\nimport androidx.compose.material3.MaterialTheme\\n",
-        1
-    )
+for import_line, after in [
+    ("import androidx.compose.foundation.shape.RoundedCornerShape\\n", "import androidx.compose.foundation.layout.Column\\n"),
+    ("import androidx.compose.foundation.BorderStroke\\n", "import androidx.compose.foundation.layout.Column\\n"),
+    ("import androidx.compose.material3.Surface\\n", "import androidx.compose.material3.CircularProgressIndicator\\n"),
+    ("import androidx.compose.material3.MaterialTheme\\n", "import androidx.compose.material3.CircularProgressIndicator\\n"),
+]:
+    if import_line not in friends_source:
+        if friends_source.count(after) != 1:
+            raise RuntimeError(f"{friends}: import anchor missing or ambiguous: {after.strip()}")
+        friends_source = friends_source.replace(after, after + import_line, 1)
 
 friend_anchor = """            FriendItem(
                 friend = friend,
