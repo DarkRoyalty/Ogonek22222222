@@ -76,6 +76,7 @@ import dev.meloda.fast.friends.navigation.friendsScreen
 import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.BottomNavigationItem
 import dev.meloda.fast.navigation.MainGraph
+import dev.meloda.fast.navigation.YagodkaSystems
 import dev.meloda.fast.profile.navigation.profileScreen
 import dev.meloda.fast.ui.theme.LocalBottomPadding
 import dev.meloda.fast.ui.theme.LocalHazeState
@@ -261,7 +262,10 @@ fun MainScreen(
                             enterTransition = { fadeIn(animationSpec = tween(200)) },
                             exitTransition = { fadeOut(animationSpec = tween(200)) }
                         ) {
-                            friendsScreen(
+                            composable<YagodkaSystems> {
+                            YagodkaSystemsScreen()
+                        }
+                        friendsScreen(
                                 activity = activity,
                                 onError = onError,
                                 onPhotoClicked = onPhotoClicked,
