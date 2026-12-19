@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YAGODKA NEXT friends screen: local search, important friends and compact stats."""
+"""YAGODKA NEXT friends: persistent important contacts on top of the existing VK search."""
 from pathlib import Path
 import sys
 
@@ -14,12 +14,6 @@ def patch(relative: str, old: str, new: str) -> None:
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 item = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
-patch(item, "import androidx.compose.foundation.clickable\n",
-"""import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
-""")
 patch(item,
 """    onPhotoClicked: (url: String) -> Unit,
     onMessageClicked: (userid: Long) -> Unit
@@ -51,118 +45,80 @@ patch(item,
 """)
 
 friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
-patch(friends, "import androidx.compose.foundation.layout.Column\n",
-"""import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+patch(friends,
+"""import androidx.compose.ui.res.painterResource
+""",
+"""import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 """)
-patch(friends, "import kotlinx.coroutines.launch\n",
-"""import kotlinx.coroutines.launch
-""")
-# Avoid duplicate LaunchedEffect import if it already existed.
-p = root / friends
-s = p.read_text(encoding="utf-8")
-s = s.replace("import androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.LaunchedEffect\n",
-              "import androidx.compose.runtime.LaunchedEffect\n")
-p.write_text(s, encoding="utf-8")
-
 patch(friends,
 """    val coroutineScope = rememberCoroutineScope()
-
-    LazyColumn(
+    var searchQuery by remember { mutableStateOf("") }
 """,
 """    val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    val preferences = remember(context) { context.getSharedPreferences("yagodka_friends_local", android.content.Context.MODE_PRIVATE) }
-    var searchText by remember { mutableStateOf("") }
+    val preferences = remember(context) {
+        context.getSharedPreferences("yagodka_friends_local", android.content.Context.MODE_PRIVATE)
+    }
     var importantIds by remember {
         mutableStateOf(preferences.getStringSet("important_ids", emptySet())?.toSet().orEmpty())
     }
     LaunchedEffect(importantIds) {
         preferences.edit().putStringSet("important_ids", importantIds.toSet()).apply()
     }
-    val matchingFriends = uiFriends.toList().filter {
-        searchText.isBlank() || it.title.contains(searchText.trim(), ignoreCase = true)
-    }
-    val importantFriends = matchingFriends.filter { it.userId.toString() in importantIds }
-    val regularFriends = matchingFriends.filterNot { it.userId.toString() in importantIds }
     val toggleImportant: (Long) -> Unit = { id ->
         val key = id.toString()
         importantIds = if (key in importantIds) importantIds - key else importantIds + key
     }
+    var searchQuery by remember { mutableStateOf("") }
+""")
+patch(friends,
+"""    val filteredFriends = allFriends.filter { friend ->
+        val fullName = "${friend.firstName} ${friend.lastName} ${friend.title}".trim()
+        (searchQuery.isBlank() || fullName.contains(searchQuery.trim(), ignoreCase = true)) &&
+            (!onlyOnline || friend.onlineStatus.isOnline())
+    }
+
+    LazyColumn(
+""",
+"""    val filteredFriends = allFriends.filter { friend ->
+        val fullName = "${friend.firstName} ${friend.lastName} ${friend.title}".trim()
+        (searchQuery.isBlank() || fullName.contains(searchQuery.trim(), ignoreCase = true)) &&
+            (!onlyOnline || friend.onlineStatus.isOnline())
+    }
+    val importantFriends = filteredFriends.filter { it.userId.toString() in importantIds }
+    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
 
     LazyColumn(
 """)
 patch(friends,
-"""        item {
-            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+"""        items(
+            items = filteredFriends,
+            key = UiFriend::userId,
+        ) { friend ->
+            FriendItem(
+                friend = friend,
+                maxLines = maxLines,
+                onPhotoClicked = onPhotoClicked,
+                onMessageClicked = onMessageClicked
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
         }
-
-        items(
-            items = uiFriends.toList(),
 """,
-"""        item {
-            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                "Друзья",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-            OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                placeholder = { Text("Поиск друзей") }
-            )
-            Surface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(matchingFriends.size.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("НАЙДЕНО", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
-                        Text(matchingFriends.count { it.onlineStatus.isOnline() }.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("В СЕТИ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        if (importantFriends.isNotEmpty()) {
+"""        if (importantFriends.isNotEmpty()) {
             item {
                 Text(
                     "Важные",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                 )
             }
-            items(importantFriends, key = { "important_" + it.userId }) { friend ->
+            items(
+                items = importantFriends,
+                key = { "important_" + it.userId },
+            ) { friend ->
                 FriendItem(
                     friend = friend,
                     maxLines = maxLines,
@@ -178,22 +134,26 @@ patch(friends,
         item {
             Text(
                 if (importantFriends.isEmpty()) "Все друзья" else "Остальные друзья",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
         }
 
         items(
             items = regularFriends,
-""")
-patch(friends,
-"""                onMessageClicked = onMessageClicked
-            )
-""",
-"""                onMessageClicked = onMessageClicked,
+            key = UiFriend::userId,
+        ) { friend ->
+            FriendItem(
+                friend = friend,
+                maxLines = maxLines,
+                onPhotoClicked = onPhotoClicked,
+                onMessageClicked = onMessageClicked,
                 isImportant = false,
                 onToggleImportant = toggleImportant
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 """)
-print("Friends screen enhanced: searchable real friend list, persistent local important list, and online/count summary.")
+print("Friends screen enhanced: existing VK search/online filters retained; important contacts persist locally.")
