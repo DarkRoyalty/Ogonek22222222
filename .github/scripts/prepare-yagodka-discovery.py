@@ -315,7 +315,7 @@ fun YagodkaDiscoveryScreen() {
                         val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter)
                         if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
                         val data = service.getFeed(feedParams)
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         nextFeedCursor = data["next_from"] as? String
                         canLoadMore = !nextFeedCursor.isNullOrBlank()
                         (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
@@ -349,7 +349,7 @@ fun YagodkaDiscoveryScreen() {
                         val data = service.getCommunities(mapOf(
                             "extended" to "1", "count" to "50", "offset" to offset.toString(),
                             "fields" to "photo_100,activity"
-                        )).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        )).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         val communityItems = (data["items"] as? List<*>).orEmpty()
                         communitiesOffset = offset + communityItems.size
                         canLoadMore = communityItems.size == 50
@@ -368,7 +368,7 @@ fun YagodkaDiscoveryScreen() {
                     }
                     2 -> {
                         val data = service.getNotifications(mapOf("count" to "30"))
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         (data["items"] as? List<*>).orEmpty().mapIndexedNotNull { index, raw ->
                             val item = raw as? Map<*, *> ?: return@mapIndexedNotNull null
                             DiscoveryRow("notification_" + (item["date"] ?: index),
@@ -382,16 +382,16 @@ fun YagodkaDiscoveryScreen() {
                         val failedSources = mutableListOf<String>()
                         val peopleResponse = runCatching {
                             service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "люди" }.getOrNull()
                         val people = (peopleResponse?.get("items") as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
                         val groups = runCatching {
                             service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "сообщества" }.getOrNull()
                         val posts = runCatching {
                             service.searchPosts(mapOf("q" to q, "count" to "20"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "публикации" }.getOrNull()
                         val peopleRows = people.mapNotNull { item ->
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
@@ -437,15 +437,15 @@ fun YagodkaDiscoveryScreen() {
                         }
                         val messageResponse = runCatching {
                             service.searchMessages(mapOf("q" to q, "count" to "20", "preview_length" to "120", "extended" to "1"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "сообщения" }.getOrNull()
                         val photoResponse = runCatching {
                             service.searchPhotos(mapOf("q" to q, "count" to "20", "sort" to "0"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "фотографии" }.getOrNull()
                         val videoResponse = runCatching {
                             service.searchVideos(mapOf("q" to q, "count" to "20", "sort" to "2", "adult" to "0", "extended" to "1"))
-                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "видео" }.getOrNull()
                         val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
@@ -637,7 +637,7 @@ fun YagodkaDiscoveryScreen() {
                                 try {
                                     val detail = service.getCommunityById(
                                         mapOf("group_ids" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
-                                    ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                    ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                                     val items = detail["groups"] as? List<*> ?: detail["items"] as? List<*>
                                     communityDetails = (items?.firstOrNull() as? Map<*, *>)?.entries
                                         ?.associate { it.key.toString() to it.value }
@@ -703,7 +703,7 @@ fun YagodkaDiscoveryScreen() {
                                                             } else {
                                                                 service.joinCommunity(params)
                                                             }
-                                                            result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                                            result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                                                             rows = rows.map { current ->
                                                                 if (current.communityId == communityId) current.copy(isMember = !wasMember) else current
                                                             }
@@ -735,7 +735,7 @@ fun YagodkaDiscoveryScreen() {
                                                     )
                                                     runCatching {
                                                         val result = if (wasLiked) service.deleteLike(params) else service.addLike(params)
-                                                        result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                                        result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                                                     }.onSuccess { response ->
                                                         rows = rows.map { current ->
                                                             if (current.key == row.key) current.copy(
@@ -823,7 +823,7 @@ fun YagodkaDiscoveryScreen() {
                                 val wasMember = currentMembership
                                 val params = mapOf("group_id" to detailId.toString())
                                 val result = if (wasMember) service.leaveCommunity(params) else service.joinCommunity(params)
-                                result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                                 rows = rows.map { current ->
                                     if (current.communityId == detailId) current.copy(isMember = !wasMember) else current
                                 }
