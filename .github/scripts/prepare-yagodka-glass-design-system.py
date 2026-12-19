@@ -328,4 +328,95 @@ for folder in (root / "app", root / "feature", root / "features"):
         if updated != source:
             kotlin_file.write_text(updated, encoding="utf-8")
 
+
+# Add a consistent hairline glass outline to Material 3 cards in every screen module.
+# Parse balanced Card(...) calls so nested shapes/colors lambdas are not truncated.
+def card_call_end(source: str, opening: int) -> int:
+    depth = 0
+    quote = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+    index = opening
+    while index < len(source):
+        char = source[index]
+        nxt = source[index + 1] if index + 1 < len(source) else ""
+        if line_comment:
+            if char == "\\n":
+                line_comment = False
+        elif block_comment:
+            if char == "*" and nxt == "/":
+                block_comment = False
+                index += 1
+        elif quote:
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+        elif char == "/" and nxt == "/":
+            line_comment = True
+            index += 1
+        elif char == "/" and nxt == "*":
+            block_comment = True
+            index += 1
+        elif char in ('"', "'"):
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+        index += 1
+    return -1
+
+for folder in (root / "app", root / "feature", root / "features"):
+    if not folder.exists():
+        continue
+    for kotlin_file in folder.rglob("*.kt"):
+        source = kotlin_file.read_text(encoding="utf-8")
+        if "import androidx.compose.material3.Card" not in source:
+            continue
+        if "MaterialTheme.colorScheme.outlineVariant" not in source and "MaterialTheme" not in source:
+            continue
+        matches = list(re.finditer(r"\\bCard\\s*\\(", source))
+        changed = False
+        for match in reversed(matches):
+            opening = source.find("(", match.start(), match.end())
+            closing = card_call_end(source, opening)
+            if closing < 0:
+                continue
+            params = source[opening + 1:closing]
+            if "border =" in params:
+                continue
+            border_arg = "border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.46f))"
+            colors_match = re.search(r"(?m)^(\\s*)colors\\s*=", params)
+            if colors_match:
+                insertion = opening + 1 + colors_match.start()
+                indent = colors_match.group(1)
+                addition = indent + border_arg + ",\\n"
+                source = source[:insertion] + addition + source[insertion:]
+            else:
+                insertion = closing
+                before = source[opening + 1:closing].rstrip()
+                separator = ", " if before and not before.endswith(",") else " "
+                source = source[:insertion] + separator + border_arg + source[insertion:]
+            changed = True
+        if changed:
+            if "import androidx.compose.foundation.BorderStroke\\n" not in source:
+                source = source.replace(
+                    "import androidx.compose.foundation.",
+                    "import androidx.compose.foundation.BorderStroke\\nimport androidx.compose.foundation.",
+                    1
+                )
+            if "import androidx.compose.ui.unit.dp\\n" not in source:
+                source = source.replace(
+                    "import androidx.compose.ui.Modifier\\n",
+                    "import androidx.compose.ui.Modifier\\nimport androidx.compose.ui.unit.dp\\n",
+                    1
+                )
+            kotlin_file.write_text(source, encoding="utf-8")
+
 print("YAGODKA NEXT Glass / Compact / Smooth design-system baseline installed.")
