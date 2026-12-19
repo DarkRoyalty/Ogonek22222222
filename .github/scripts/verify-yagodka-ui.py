@@ -25,7 +25,7 @@ checks = {
     "Media Hub uses canonical page header": (".github/scripts/prepare-yagodka-media-hub.py", ["YagodkaPageHeader(", "YAGODKA NEXT  /  MEDIA"]),
     "VK Discovery uses canonical glass header": (".github/scripts/prepare-yagodka-discovery.py", ["YagodkaGlassCard(", "YagodkaPageHeader("]),
     "Navigation drawer uses shared violet tokens": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["YagodkaDesignTokens.PlumSurface", "YagodkaDesignTokens.Violet.copy(alpha = 0.18f)", "YagodkaDesignTokens.Strawberry"]),
-    "Message bubbles use shared violet plum tokens": (".github/scripts/prepare-messages-2-ui.py", ["YagodkaDesignTokens.Violet.copy(alpha = 0.24f)", "YagodkaDesignTokens.PlumElevated", "YagodkaDesignTokens.PlumSurface"]),
+    "Message bubbles use shared violet plum tokens": (".github/scripts/prepare-messages-2-ui.py", ["val dark = true", "YagodkaDesignTokens.Violet.copy(alpha = 0.24f)", "YagodkaDesignTokens.PlumElevated", "YagodkaDesignTokens.PlumSurface"]),
     "Story and Video Studios use shared page and action components": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YagodkaPageHeader(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton("]),
     "Photo Editor uses shared page and action components": (".github/scripts/prepare-yagodka-editor.py", ["YagodkaPageHeader(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton("]),
     "live VK discovery feed": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["YagodkaDiscoveryService", "getFeed", "feedFilter", "nextFeedCursor"]),
