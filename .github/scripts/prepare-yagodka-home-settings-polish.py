@@ -5,6 +5,17 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+home_gradle = root / "feature/home/build.gradle.kts"
+home_gradle_source = home_gradle.read_text(encoding="utf-8")
+if "implementation(projects.core.ui)" not in home_gradle_source:
+    anchor = "dependencies {\\n"
+    if home_gradle_source.count(anchor) != 1:
+        raise RuntimeError("feature/home dependencies block anchor missing or ambiguous")
+    home_gradle.write_text(
+        home_gradle_source.replace(anchor, anchor + "    implementation(projects.core.ui)\\n", 1),
+        encoding="utf-8"
+    )
+
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 home.parent.mkdir(parents=True, exist_ok=True)
 home.write_text(r'''package dev.meloda.yagodka.home
@@ -42,10 +53,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.meloda.fast.ui.components.YagodkaDesignTokens
+import dev.meloda.fast.ui.components.YagodkaPageHeader
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
 
-private val BerryPink = Color(0xFFFF8EAC)
-private val PlumDeep = Color(0xFF241827)
-private val PlumSoft = Color(0xFF493047)
+private val BerryPink = YagodkaDesignTokens.Strawberry
+private val PlumDeep = YagodkaDesignTokens.PlumBlack
+private val PlumSoft = YagodkaDesignTokens.PlumElevated
 
 @Composable
 fun YagodkaHomeScreen(
@@ -66,26 +81,11 @@ fun YagodkaHomeScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(
-                    text = "YAGODKA NEXT",
-                    color = BerryPink,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 2.2.sp
-                )
-                Text(
-                    text = "Привет, $greetingName",
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = "Рады видеть тебя здесь",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            YagodkaPageHeader(
+                eyebrow = "YAGODKA NEXT",
+                title = "Привет, $greetingName",
+                description = "Рады видеть тебя здесь"
+            )
         }
 
         item {
@@ -144,18 +144,14 @@ fun YagodkaHomeScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = onOpenMessages,
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text("Открыть сообщения", fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = onOpenFriends,
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text("Друзья")
-                        }
+                        YagodkaPrimaryButton(
+                            text = "Открыть сообщения",
+                            onClick = onOpenMessages
+                        )
+                        YagodkaSecondaryButton(
+                            text = "Друзья",
+                            onClick = onOpenFriends
+                        )
                     }
                 }
             }
