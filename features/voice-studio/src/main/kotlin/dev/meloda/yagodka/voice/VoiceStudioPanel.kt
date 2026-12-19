@@ -1,6 +1,7 @@
 package dev.meloda.yagodka.voice
 
 import android.Manifest
+import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
@@ -257,7 +258,7 @@ fun VoiceStudioPanel() {
                                 Text("${file.extension.uppercase()} · ${(file.length() / 1024).coerceAtLeast(1)} КБ",
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            if (playing == file.name) AssistChip(onClick = {}, label = { Text(if (paused) "Пауза" else "Играет") })
+                            if (playing == file.name) Text(if (paused) "Пауза" else "Играет", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             Button(onClick = {
@@ -385,7 +386,7 @@ private fun trimToM4a(source: File, destination: File, startUs: Long, endUs: Lon
         extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val maxInputSize = runCatching { inputFormat.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE) }.getOrDefault(256 * 1024).coerceIn(256 * 1024, 2 * 1024 * 1024)
         val buffer = ByteBuffer.allocate(maxInputSize)
-        val info = MediaMuxer.BufferInfo()
+        val info = MediaCodec.BufferInfo()
         var written = 0
         while (true) {
             buffer.clear()
