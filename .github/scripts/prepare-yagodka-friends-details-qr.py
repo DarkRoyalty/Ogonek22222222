@@ -44,10 +44,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.weight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.BinaryBitmap
@@ -60,7 +61,6 @@ import org.koin.compose.koinInject
 """
 patch(friends,
 """    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
-    val context = LocalContext.current
     val discoveryService = koinInject<YagodkaDiscoveryService>()
     var peopleQuery by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
     var peopleResults by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Map<*, *>>>(emptyList()) }
