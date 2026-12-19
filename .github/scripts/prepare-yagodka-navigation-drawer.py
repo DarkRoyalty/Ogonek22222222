@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Menu
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -277,10 +277,9 @@ fun MainScreen(
 
                 Surface(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(top = 8.dp, start = 10.dp),
-                    shape = CircleShape,
+                        .align(Alignment.CenterStart)
+                        .padding(start = 4.dp),
+                    shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
                     color = Color(0xFF382437),
                     shadowElevation = 7.dp
                 ) {
@@ -289,7 +288,7 @@ fun MainScreen(
                         modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.Menu,
+                            imageVector = Icons.Default.Menu,
                             contentDescription = "Открыть меню",
                             tint = Color(0xFFFFB4C8)
                         )
