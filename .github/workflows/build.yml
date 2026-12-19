@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   build:
-    if: false # No-op run used only to supersede an already queued automatic run.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Yagodka and licensed source
