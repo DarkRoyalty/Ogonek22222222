@@ -35,7 +35,7 @@ interface YagodkaDiscoveryService {
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
     @POST("API_URL/groups.getById")
-    suspend fun getCommunityById(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    suspend fun getCommunityById(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<List<Map<String, Any?>>>, RestApiError>
     @FormUrlEncoded
     @POST("API_URL/groups.join")
     suspend fun joinCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
@@ -619,10 +619,9 @@ fun YagodkaDiscoveryScreen() {
                                     val detail = service.getCommunityById(
                                         mapOf("group_ids" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
                                     ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
-                                    val items = detail["groups"] as? List<*> ?: detail["items"] as? List<*>
-                                    communityDetails = (items?.firstOrNull() as? Map<*, *>)?.entries
+                                    communityDetails = detail.firstOrNull()
+                                        ?.entries
                                         ?.associate { it.key.toString() to it.value }
-                                        ?: detail.entries.associate { it.key to it.value }
                                 } catch (failure: Throwable) {
                                     communityDetailsError = failure.message ?: "Не удалось открыть сообщество."
                                 } finally {
