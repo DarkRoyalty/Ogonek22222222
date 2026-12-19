@@ -38,6 +38,9 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Install canonical YAGODKA NEXT design system
+        run: python3 .github/scripts/prepare-yagodka-design-system.py vendor/fast-messenger
+
       - name: Install YAGODKA NEXT left navigation drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
