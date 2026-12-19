@@ -70,7 +70,6 @@ import androidx.compose.ui.text.font.FontWeight
 """)
 patch(friends, "import kotlinx.coroutines.launch\n",
 """import kotlinx.coroutines.launch
-import androidx.compose.runtime.LaunchedEffect
 """)
 # Avoid duplicate LaunchedEffect import if it already existed.
 p = root / friends
