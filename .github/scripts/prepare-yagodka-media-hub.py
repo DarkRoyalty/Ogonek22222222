@@ -108,6 +108,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
@@ -176,13 +177,19 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.primaryContainer
         ) {
-            Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text("Медиатека", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Твои фотографии и видеозаписи VK в одном месте.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Text("Медиатека", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Фото, видео, музыка и документы — в одном пространстве. Доступность разделов зависит от подключённых возможностей VK.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
+            }
         }
         PrimaryTabRow(selectedTabIndex = selectedTab) {
             listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
