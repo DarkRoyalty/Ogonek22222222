@@ -367,6 +367,8 @@ fun YagodkaDiscoveryScreen() {
                 Tab(selected = tab == index, onClick = {
                     tab = index
                     requestId++
+                    loading = false
+                    loadingMore = false
                     rows = emptyList()
                     error = null
                     loaded = false
@@ -382,6 +384,8 @@ fun YagodkaDiscoveryScreen() {
                 OutlinedTextField(query, {
                     query = it
                     requestId++
+                    loading = false
+                    loadingMore = false
                     loaded = false
                     rows = emptyList()
                     error = null
