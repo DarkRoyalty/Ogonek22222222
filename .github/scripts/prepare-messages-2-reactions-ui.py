@@ -23,7 +23,8 @@ data class MessageReactionUi(
     val reactionId: Int,
     val count: Int,
     val selectedByMe: Boolean,
-    val imageUrl: String?
+    val imageUrl: String?,
+    val reactedPeers: List<MessageReactedPeerUi> = emptyList()
 )
 
 data class MessageReactionAssetUi(
