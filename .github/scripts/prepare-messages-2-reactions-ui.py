@@ -74,15 +74,7 @@ vm_source, attachment_matches = re.subn(
 
     }
 
-    override fun onReactionSelected(cmId: Long, reactionId: Int) {""",
-    vm_source,
-    count=1,
-    flags=re.DOTALL | re.MULTILINE
-)
-if attachment_matches != 1:
-    raise RuntimeError(f"{vm}: expected one attachment callback function, found {attachment_matches}")
-(root / vm).write_text(vm_source, encoding="utf-8")
-
+    override fun onReactionSelected(cmId: Long, reactionId: Int) {
         val peerId = screenState.value.convoId
         val isSelected = reactionCountersByCmId[cmId].orEmpty()
             .firstOrNull { it.reactionId == reactionId }?.selectedByMe == true
@@ -94,8 +86,15 @@ if attachment_matches != 1:
                 success = { refreshMessageReactions() }
             )
         }
-    }
-""")
+    }""",
+    vm_source,
+    count=1,
+    flags=re.DOTALL | re.MULTILINE
+)
+if attachment_matches != 1:
+    raise RuntimeError(f"{vm}: expected one attachment callback function, found {attachment_matches}")
+(root / vm).write_text(vm_source, encoding="utf-8")
+
 patch(vm, "                    this.messages.emit(fullMessages)\n                    syncUiMessages()\n                    canPaginate.setValue { itemsCountSufficient }\n",
 """                    this.messages.emit(fullMessages)
                     syncUiMessages()
