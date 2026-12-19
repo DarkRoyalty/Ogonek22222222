@@ -5,6 +5,8 @@ on:
   # Build automatically whenever the development branch receives a commit.
   push:
     branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified, work/yagodka-unified-ui]
+  pull_request:
+    branches: [work/yagodka-unified-ui]
   workflow_dispatch:
 
 permissions:
