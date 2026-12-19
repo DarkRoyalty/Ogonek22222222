@@ -124,7 +124,7 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
 main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 main_source = main_screen.read_text(encoding="utf-8")
 route_pattern = re.compile(
-    r"(?m)^(\\s*)composable<YagodkaSystems> \\{\\n\\s*YagodkaSystemsScreen\\(\\)\\n\\s*\\}"
+    r"(?m)^([ \t]*)composable<YagodkaSystems> \{\n[ \t]*YagodkaSystemsScreen\(\)\n[ \t]*\}"
 )
 def add_discovery_route(match):
     indent = match.group(1)
