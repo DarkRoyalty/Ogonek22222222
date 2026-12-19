@@ -312,14 +312,14 @@ def replace_once(text: str, old: str, new: str, label: str) -> str:
 
 source = replace_once(
     source,
-    "import androidx.compose.material3.Scaffold\n",
-    "import androidx.compose.material3.Scaffold\n"
-    "import androidx.compose.material3.Surface\n",
-    "import androidx.compose.material3.Surface\n"
-    "import dev.meloda.fast.ui.components.YagodkaAccentLabel\n"
-    "import dev.meloda.fast.ui.components.YagodkaPageHeader\n",
+    "import androidx.compose.material3.Scaffold\\n",
+    "import androidx.compose.material3.Scaffold\\n"
+    "import androidx.compose.material3.Surface\\n"
+    "import dev.meloda.fast.ui.components.YagodkaAccentLabel\\n"
+    "import dev.meloda.fast.ui.components.YagodkaPageHeader\\n",
     "Surface and Yagodka design imports"
 )
+
 settings_header_anchor = """            item {
                 Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
                 OutlinedTextField(
