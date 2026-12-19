@@ -173,7 +173,17 @@ def apply_translucent_scaffolds() -> int:
     changed = 0
     for path in root.rglob("*.kt"):
         source = path.read_text(encoding="utf-8")
+        original_source = source
+        source = source.replace(
+            "containerColor = MaterialTheme.colorScheme.background,",
+            "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.74f),"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.surface,",
+            "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),"
+        )
         if "import androidx.compose.material3.Scaffold" not in source:
+            if source != original_source:
+                path.write_text(source, encoding="utf-8")
             continue
         if "MaterialTheme" not in source:
             source = ensure_import(path, "import androidx.compose.material3.MaterialTheme")
@@ -273,6 +283,11 @@ for relative in (
 ):
     path = root / relative
     source = path.read_text(encoding="utf-8")
+    if relative.endswith("SettingsScreen.kt"):
+        source = source.replace(
+            "alpha = if (themeConfig.enableBlur) 0f else 1f",
+            "alpha = if (themeConfig.enableBlur) 0f else 0.82f"
+        )
     if "WindowInsets.statusBars" in source:
         source = source.replace("WindowInsets.statusBars", "WindowInsets.safeDrawing")
         source = source.replace(
