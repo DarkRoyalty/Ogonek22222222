@@ -2,10 +2,10 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-target = root / "app/src/main/kotlin/dev/meloda/fast/presentation/design/YagodkaDesignSystem.kt"
+target = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaDesignSystem.kt"
 target.parent.mkdir(parents=True, exist_ok=True)
 
-target.write_text(r'''package dev.meloda.fast.presentation.design
+target.write_text(r'''package dev.meloda.fast.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
