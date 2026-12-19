@@ -32,6 +32,8 @@ checks = {
     "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "В загруженной истории совпадений нет", "В загруженной истории совпадений нет"]),
     "Messages 2.0 per-dialog drafts": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["yagodka_message_drafts", "draftRestorePending", "putString(key, screenState.message.text.take(100_000))"]),
     "Messages 2.0 toolbar search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt", ["onSearchClicked", "Text(\"Поиск\""]),
+    "VK photo and document attachment upload": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["uploadAndSendAttachment", "getMessagesUploadServer", "saveMessagePhoto", "saveMessageFile", "sendMessage(attachments = listOf(attachment))", "MAX_ATTACHMENT_BYTES"]),
+    "photo and document picker UI": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt", ["rememberLauncherForActivityResult", "photoPicker.launch(\"image/*\")", "documentPicker.launch(\"*/*\")", "onPhotoSelected", "onDocumentSelected"]),
     "Messages 2.0 custom chat bubbles": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["Color(0xFF71334F)", "Color(0xFF29232D)", "Modifier.border", "RoundedCornerShape"]),
     "Messages 2.0 reaction picker and counters": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["DropdownMenu", "onReactionSelected", "availableReactions", "AsyncImage"]),
     "Messages 2.0 reaction state and VK sync": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["loadReactionAssets", "refreshMessageReactions", "sendReaction(peerId, cmId, reactionId)", "deleteReaction(peerId, cmId)", "selectedByMe = UserConfig.userId in counter.userIds"]),
@@ -103,7 +105,7 @@ reaction_patch = read(".github/scripts/prepare-messages-2-reactions-api.py")
 reaction_data_patch = read(".github/scripts/prepare-messages-2-reactions-data.py")
 reaction_assets_patch = read(".github/scripts/prepare-messages-2-reactions-assets.py")
 reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
-# VK photo/document upload UI is deferred until the upload-server integration is implemented and compile-verified.
+# Photo/document upload is statically checked above; compilation and device-level upload verification remain pending.
 
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
