@@ -175,7 +175,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -278,6 +279,7 @@ private data class DiscoveryRow(
     val isAdmin: Boolean = false
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YagodkaDiscoveryScreen() {
     val context = LocalContext.current
@@ -530,7 +532,7 @@ fun YagodkaDiscoveryScreen() {
                 enabled = !loading && (tab != 3 || query.trim().length >= 2)
             ) { Text("Обновить") }
         }
-        TabRow(selectedTabIndex = tab) {
+        PrimaryTabRow(selectedTabIndex = tab) {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
@@ -692,8 +694,7 @@ fun YagodkaDiscoveryScreen() {
                                             enabled = row.communityId !in busyCommunityIds,
                                             onClick = {
                                                 val communityId = row.communityId
-                                                if (communityId != null) {
-                                                    busyCommunityIds = busyCommunityIds + communityId
+                                                                                                    busyCommunityIds = busyCommunityIds + communityId
                                                     scope.launch {
                                                         try {
                                                             val wasMember = row.isMember
@@ -714,7 +715,6 @@ fun YagodkaDiscoveryScreen() {
                                                             busyCommunityIds = busyCommunityIds - communityId
                                                         }
                                                     }
-                                                }
                                             }
                                         ) {
                                             Text(if (row.isMember) "Вы подписаны · Отписаться" else "Подписаться")
