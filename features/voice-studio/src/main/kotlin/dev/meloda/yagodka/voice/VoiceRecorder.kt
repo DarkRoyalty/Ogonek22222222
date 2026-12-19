@@ -33,6 +33,7 @@ class VoiceRecorder {
     private var automaticGainControl: AutomaticGainControl? = null
 
     @Volatile private var recording = false
+    @Volatile private var paused = false
     @Volatile private var recordingFailure: Throwable? = null
     @Volatile private var capturedSamples = 0L
     @Volatile private var currentAmplitude = 0
@@ -42,6 +43,20 @@ class VoiceRecorder {
 
     val isRecording: Boolean
         get() = recording
+
+    val isPaused: Boolean
+        get() = paused
+
+    /** Stops writing captured audio without ending the recording; the microphone keeps being drained. */
+    fun pause() {
+        check(recording) { "No active voice recording." }
+        paused = true
+        currentAmplitude = 0
+    }
+
+    fun resume() {
+        paused = false
+    }
 
     @Synchronized
     fun consumePeakAmplitude(): Int {
@@ -111,6 +126,7 @@ class VoiceRecorder {
             currentAmplitude = 0
             frameFill = 0
             recordingFailure = null
+            paused = false
 
             attachCaptureEffects(capture.audioSessionId, config)
             capture.startRecording()
@@ -195,6 +211,7 @@ class VoiceRecorder {
                     break
                 }
                 if (read == 0) continue
+                if (paused) continue
 
                 capturedSamples += read
                 for (index in frameFill until frameFill + read) {

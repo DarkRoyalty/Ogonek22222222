@@ -4,30 +4,80 @@ import android.Manifest
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
 import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.ByteBuffer
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+// YAGODKA NEXT 2.0 — Voice Studio palette (deep plum-black surfaces, violet accent with glow).
+private val PanelBg = Color(0xFF110C1C)
+private val CardBg = Color(0xFF1B1529)
+private val ChipBg = Color(0xFF261D3A)
+private val Accent = Color(0xFF8E3BFF)
+private val AccentSoft = Color(0xFFB77CFF)
+private val TextMain = Color(0xFFF4EEFF)
+private val TextMuted = Color(0xFFB4A9C9)
+private val AccentBrush = Brush.linearGradient(listOf(Color(0xFF6A2BD9), Color(0xFFA24DFF)))
+private val FlatBrush = Brush.linearGradient(listOf(ChipBg, ChipBg))
+
+/** Recommended maximum length of one recording; capture stops and saves automatically. */
+private const val MAX_RECORD_SECONDS = 180
+
+private data class VoicePreset(val profile: VoiceRecordingProfile, val title: String, val kbps: Int)
+
+private val VoicePresets = listOf(
+    VoicePreset(VoiceRecordingProfile.ORIGINAL, "Original", 48),
+    VoicePreset(VoiceRecordingProfile.CLEAN, "Clean", 64),
+    VoicePreset(VoiceRecordingProfile.STUDIO, "Studio", 128),
+)
 
 @Composable
 fun VoiceStudioPanel() {
@@ -62,6 +112,8 @@ fun VoiceStudioPanel() {
     var renameFile by remember { mutableStateOf<File?>(null) }
     var renameText by remember { mutableStateOf("") }
     var exportFile by remember { mutableStateOf<File?>(null) }
+    var recPaused by remember { mutableStateOf(false) }
+    var tab by remember { mutableIntStateOf(0) }
 
     fun refresh() {
         files = folder.listFiles()?.filter { it.isFile && it.extension.lowercase() in setOf("ogg", "m4a") }
@@ -104,6 +156,28 @@ fun VoiceStudioPanel() {
         }
     }
 
+    fun finishRecording(note: String? = null) {
+        if (!recording || busy) return
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { recorder.stop() } }
+            recording = false; recPaused = false; busy = false
+            peak = 0; seconds = 0; elapsedDeciseconds = 0
+            result.onSuccess { refresh(); status = note ?: "Запись сохранена." }
+                .onFailure { status = "Не удалось завершить запись: ${it.message ?: "ошибка"}" }
+        }
+    }
+    fun cancelRecording() {
+        if (!recording || busy) return
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { recorder.cancel() } }
+            recording = false; recPaused = false; busy = false
+            peak = 0; seconds = 0; elapsedDeciseconds = 0
+            status = if (result.isSuccess) "Запись отменена." else "Ошибка отмены записи."
+        }
+    }
+
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) status = "Для записи необходимо разрешение на микрофон."
         else scope.launch {
@@ -116,7 +190,7 @@ fun VoiceStudioPanel() {
                 }
             }
             busy = false
-            result.onSuccess { recording = true; seconds = 0; elapsedDeciseconds = 0; waveform.clear(); status = "Запись началась." }
+            result.onSuccess { recording = true; recPaused = false; peak = 0; seconds = 0; elapsedDeciseconds = 0; waveform.clear(); status = "Запись началась." }
                 .onFailure { status = "Ошибка записи: ${it.message ?: "микрофон недоступен"}" }
         }
     }
@@ -158,14 +232,18 @@ fun VoiceStudioPanel() {
         }
     }
 
-    LaunchedEffect(recording) {
-        while (recording) {
+    LaunchedEffect(recording, recPaused) {
+        while (recording && !recPaused) {
             delay(100)
             elapsedDeciseconds++
             seconds = elapsedDeciseconds / 10
             peak = recorder.consumePeakAmplitude()
-            waveform.add((peak / 32767f).coerceIn(0.04f, 1f))
-            if (waveform.size > 48) waveform.removeAt(0)
+            waveform.add(sqrt((peak / 32767f).coerceIn(0f, 1f)).coerceIn(0.07f, 1f))
+            if (waveform.size > 24) waveform.removeAt(0)
+            if (seconds >= MAX_RECORD_SECONDS) {
+                finishRecording("Достигнут лимит записи, файл сохранён.")
+                break
+            }
         }
     }
     LaunchedEffect(prepared, playing, paused, seekDragging, trimPreview, trimEnd) {
@@ -188,194 +266,544 @@ fun VoiceStudioPanel() {
         }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Voice Studio", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Запись · обработка · аудиоплеер · локальная библиотека",
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    @Composable
+    fun PlayerControls() {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Slider(
+                value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
+                onValueChange = { seekDragging = true; position = it.toInt() },
+                onValueChangeFinished = {
+                    runCatching { player?.seekTo(position) }
+                    seekDragging = false
+                },
+                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                colors = voiceSliderColors(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(timeLabel(position), color = TextMuted, fontSize = 12.sp)
+                Text(timeLabel(duration), color = TextMuted, fontSize = 12.sp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipButton("−10 сек") {
+                    val next = (position - 10_000).coerceAtLeast(0)
+                    player?.seekTo(next); position = next
+                }
+                ChipButton("+10 сек") {
+                    val next = (position + 10_000).coerceAtMost(duration)
+                    player?.seekTo(next); position = next
+                }
+                ChipButton("Стоп") { stopPlayer(); status = "Плеер остановлен." }
+            }
+        }
+    }
 
-        Card(shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("Профиль записи", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    VoiceRecordingProfile.entries.forEach { option ->
-                        if (profile == option) {
-                            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text(label(option), Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.SemiBold)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(PanelBg)
+            .border(
+                1.dp,
+                Brush.verticalGradient(listOf(Accent.copy(alpha = 0.6f), Accent.copy(alpha = 0.12f))),
+                RoundedCornerShape(28.dp),
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            VIcon(VIconKind.Mic, Accent, 22.dp)
+            Text("Voice Studio", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VoiceTab("Запись", VIconKind.Mic, tab == 0, Modifier.weight(1f)) { tab = 0 }
+            VoiceTab("Библиотека", VIconKind.List, tab == 1, Modifier.weight(1f)) { tab = 1 }
+            VoiceTab("Обработка", VIconKind.Spark, tab == 2, Modifier.weight(1f)) { tab = 2 }
+        }
+
+        when (tab) {
+            0 -> {
+                Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
+                    LevelBars(waveform.toList(), recording && !recPaused, Modifier.fillMaxSize())
+                    Box(
+                        Modifier
+                            .size(112.dp)
+                            .drawBehind {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        listOf(Accent.copy(alpha = if (recording && !recPaused) 0.55f else 0.3f), Color.Transparent),
+                                        center = center,
+                                        radius = this.size.minDimension * 0.95f,
+                                    ),
+                                )
                             }
-                        } else OutlinedButton(onClick = { profile = option; prefs.profile = option }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(label(option)) }
+                            .clip(CircleShape)
+                            .background(PanelBg)
+                            .border(3.dp, AccentBrush, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { VIcon(VIconKind.Mic, AccentSoft, 52.dp) }
+                }
+
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = TextMain, fontWeight = FontWeight.Bold)) {
+                            append("%02d:%02d".format(seconds / 60, seconds % 60))
+                        }
+                        withStyle(SpanStyle(color = TextMuted)) {
+                            append(" / %02d:%02d".format(MAX_RECORD_SECONDS / 60, MAX_RECORD_SECONDS % 60))
+                        }
+                    },
+                    Modifier.fillMaxWidth(),
+                    fontSize = 22.sp,
+                    textAlign = TextAlign.Center,
+                )
+
+                val level = sqrt((peak / 32767f).coerceIn(0f, 1f))
+                val filled = if (recording && !recPaused) (level * 20).roundToInt() else 0
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+                    for (i in 0 until 20) {
+                        Box(
+                            Modifier
+                                .width(9.dp)
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(if (i < filled) Accent else ChipBg),
+                        )
                     }
                 }
-                Text("Качество Opus: $bitrate кбит/с")
-                Slider(value = bitrate.toFloat(), onValueChange = { bitrate = (it.toInt() / 8 * 8).coerceIn(48, 128) },
-                    onValueChangeFinished = { prefs.bitrateKbps = bitrate }, valueRange = 48f..128f)
+
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CardBg).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.size(24.dp).border(1.5.dp, AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("i", color = AccentSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column {
+                        Text("Говорите ближе к микрофону", color = TextMain, fontSize = 14.sp)
+                        Text("для лучшего качества", color = TextMuted, fontSize = 13.sp)
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RoundButton(56.dp, "Отмена", FlatBrush, enabled = recording && !busy, onClick = { cancelRecording() }) {
+                        VIcon(VIconKind.Close, TextMain, 22.dp)
+                    }
+                    RoundButton(
+                        76.dp,
+                        if (!recording) "Начать запись" else if (recPaused) "Продолжить запись" else "Пауза",
+                        AccentBrush,
+                        enabled = !busy,
+                        glow = true,
+                        onClick = {
+                            when {
+                                !recording -> permission.launch(Manifest.permission.RECORD_AUDIO)
+                                recPaused -> { recorder.resume(); recPaused = false; status = "Запись продолжена." }
+                                else -> { recorder.pause(); recPaused = true; peak = 0; status = "Запись на паузе." }
+                            }
+                        },
+                    ) {
+                        VIcon(
+                            if (!recording || recPaused) (if (!recording) VIconKind.Mic else VIconKind.Play) else VIconKind.Pause,
+                            Color.White,
+                            34.dp,
+                        )
+                    }
+                    RoundButton(56.dp, "Завершить", FlatBrush, enabled = recording && !busy, onClick = { finishRecording() }) {
+                        VIcon(VIconKind.Stop, TextMain, 22.dp)
+                    }
+                }
+
+                Text("Настройки записи", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VoicePresets.forEach { preset ->
+                        val selected = profile == preset.profile
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (selected) AccentBrush else FlatBrush)
+                                .clickable(enabled = !recording && !busy) {
+                                    profile = preset.profile
+                                    bitrate = preset.kbps
+                                    prefs.profile = preset.profile
+                                    prefs.bitrateKbps = preset.kbps
+                                }
+                                .padding(vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(preset.title, color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "(${if (selected) bitrate else preset.kbps} кбит/с)",
+                                color = if (selected) TextMain.copy(alpha = 0.85f) else TextMuted,
+                                fontSize = 11.sp,
+                            )
+                        }
+                    }
+                }
+                Text("Качество Opus: $bitrate кбит/с", color = TextMuted, fontSize = 12.sp)
+                Slider(
+                    value = bitrate.toFloat(),
+                    onValueChange = { bitrate = (it.toInt() / 8 * 8).coerceIn(48, 128) },
+                    onValueChangeFinished = { prefs.bitrateKbps = bitrate },
+                    valueRange = 48f..128f,
+                    enabled = !recording,
+                    colors = voiceSliderColors(),
+                )
                 SettingRow("Шумоподавление", noise) { noise = it; prefs.noiseSuppression = it }
                 SettingRow("Подавление эха", echo) { echo = it; prefs.echoCancellation = it }
                 SettingRow("Автоусиление", agc) { agc = it; prefs.automaticGainControl = it }
             }
-        }
 
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(if (recording) "● Идёт запись" else "Новая запись", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                Text("%02d:%02d".format(seconds / 60, seconds % 60), style = MaterialTheme.typography.headlineMedium)
-                WaveformView(waveform.toList(), Modifier.fillMaxWidth().height(54.dp))
-                Text("Уровень микрофона", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                LinearProgressIndicator(progress = { (peak / 32767f).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (recording) {
-                        Button(enabled = !busy, onClick = {
-                            scope.launch {
-                                busy = true
-                                val result = withContext(Dispatchers.IO) { runCatching { recorder.stop() } }
-                                recording = false; busy = false
-                                result.onSuccess { refresh(); status = "Запись сохранена." }
-                                    .onFailure { status = "Не удалось завершить запись: ${it.message ?: "ошибка"}" }
+            1 -> {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Библиотека записей", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Все записи (${files.size})", color = TextMuted, fontSize = 13.sp)
+                }
+                ChipButton("Импорт OGG", enabled = !recording && !busy) {
+                    importAudio.launch(arrayOf("audio/ogg", "application/ogg"))
+                }
+                if (files.isEmpty()) {
+                    Text(
+                        "Здесь появятся ваши записи. Начните запись или импортируйте OGG/Opus.",
+                        color = TextMuted,
+                        fontSize = 13.sp,
+                    )
+                }
+                LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(files, key = { it.name }) { file ->
+                        val durationMs by produceState<Long?>(null, file.name, file.lastModified()) {
+                            value = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    val retriever = MediaMetadataRetriever()
+                                    try {
+                                        retriever.setDataSource(file.absolutePath)
+                                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+                                    } finally {
+                                        retriever.release()
+                                    }
+                                }.getOrNull()
                             }
-                        }) { Text("Завершить") }
-                        OutlinedButton(enabled = !busy, onClick = {
-                            scope.launch {
-                                busy = true
-                                val result = withContext(Dispatchers.IO) { runCatching { recorder.cancel() } }
-                                recording = false; busy = false; seconds = 0
-                                status = if (result.isSuccess) "Запись отменена." else "Ошибка отмены записи."
+                        }
+                        val isCurrent = playing == file.name
+                        val date = remember(file.lastModified()) {
+                            SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(file.lastModified()))
+                        }
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                RoundButton(
+                                    44.dp,
+                                    if (isCurrent && !paused) "Пауза" else "Слушать",
+                                    AccentBrush,
+                                    enabled = !busy,
+                                    onClick = {
+                                        if (isCurrent && prepared) {
+                                            if (paused) { player?.start(); paused = false } else { player?.pause(); paused = true }
+                                        } else startPlayback(file)
+                                    },
+                                ) {
+                                    VIcon(if (isCurrent && !paused) VIconKind.Pause else VIconKind.Play, Color.White, 20.dp)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        prefs.title(file.name),
+                                        color = TextMain,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        (durationMs?.let { clock(it.toInt()) } ?: "${(file.length() / 1024).coerceAtLeast(1)} КБ") +
+                                            " · " + date + " · " + file.extension.uppercase(),
+                                        color = TextMuted,
+                                        fontSize = 12.sp,
+                                    )
+                                }
+                                if (isCurrent) Text(if (paused) "Пауза" else "Играет", color = AccentSoft, fontSize = 12.sp)
                             }
-                        }) { Text("Отмена") }
-                    } else Button(enabled = !busy, onClick = {
-                        permission.launch(Manifest.permission.RECORD_AUDIO)
-                    }) { Text(if (busy) "Подготовка…" else "Начать запись") }
-                    OutlinedButton(enabled = !recording && !busy, onClick = {
-                        importAudio.launch(arrayOf("audio/ogg", "application/ogg"))
-                    }) { Text("Импорт OGG") }
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                TextAction("Имя", !busy) { renameFile = file; renameText = prefs.title(file.name) }
+                                TextAction("Обрезать", !busy) { if (!isCurrent) startPlayback(file); tab = 2 }
+                                TextAction("Экспорт", !busy) {
+                                    exportFile = file
+                                    exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension)
+                                }
+                                TextAction("Удалить", !busy) {
+                                    if (isCurrent) stopPlayer()
+                                    if (file.delete()) { prefs.removeTitle(file.name); refresh(); status = "Запись удалена." }
+                                    else status = "Не удалось удалить файл."
+                                }
+                            }
+                            if (isCurrent && prepared) PlayerControls()
+                        }
+                    }
+                }
+                renameFile?.let { file ->
+                    OutlinedTextField(
+                        value = renameText,
+                        onValueChange = { renameText = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Название записи") },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextMain,
+                            unfocusedTextColor = TextMain,
+                            focusedBorderColor = Accent,
+                            unfocusedBorderColor = ChipBg,
+                            focusedLabelColor = AccentSoft,
+                            unfocusedLabelColor = TextMuted,
+                            cursorColor = Accent,
+                        ),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChipButton("Сохранить") { prefs.rename(file.name, renameText); renameFile = null; refresh(); status = "Название сохранено." }
+                        ChipButton("Отмена") { renameFile = null }
+                    }
                 }
             }
-        }
 
-        Text("Библиотека · ${files.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        if (files.isEmpty()) {
-            Text("Здесь появятся ваши записи. Начните запись или импортируйте OGG/Opus.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        LazyColumn(Modifier.heightIn(max = 390.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(files, key = { it.name }) { file ->
-                Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(prefs.title(file.name), fontWeight = FontWeight.SemiBold)
-                                Text("${file.extension.uppercase()} · ${(file.length() / 1024).coerceAtLeast(1)} КБ",
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (playing == file.name) Text(if (paused) "Пауза" else "Играет", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+            else -> {
+                val current = files.firstOrNull { it.name == playing }
+                if (current == null || !prepared) {
+                    Text(
+                        "Откройте запись в библиотеке и нажмите «Слушать» или «Обрезать» — здесь появятся перемотка и обрезка фрагмента.",
+                        color = TextMuted,
+                        fontSize = 13.sp,
+                    )
+                    ChipButton("Перейти в библиотеку") { tab = 1 }
+                } else {
+                    Text(
+                        prefs.title(current.name),
+                        color = TextMain,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    PlayerControls()
+                    Text("Обрезка фрагмента", color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    RangeSlider(
+                        value = trimStart.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat())..
+                            trimEnd.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
+                        onValueChange = { range ->
+                            trimStart = range.start.toInt()
+                            trimEnd = range.endInclusive.toInt()
+                            trimPreview = false
+                        },
+                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                        colors = voiceSliderColors(),
+                    )
+                    Text(
+                        "${timeLabel(trimStart)} — ${timeLabel(trimEnd)} · ${timeLabel((trimEnd - trimStart).coerceAtLeast(0))}",
+                        color = TextMuted,
+                        fontSize = 12.sp,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChipButton("Прослушать фрагмент", enabled = trimEnd - trimStart >= 500) {
+                            runCatching {
+                                player?.seekTo(trimStart)
+                                player?.start()
+                                position = trimStart
+                                paused = false
+                                trimPreview = true
+                            }.onFailure { status = "Не удалось прослушать фрагмент: " + (it.message ?: "ошибка") }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Button(enabled = !busy, onClick = {
-                                if (playing == file.name && prepared) {
-                                    if (paused) { player?.start(); paused = false } else { player?.pause(); paused = true }
-                                } else startPlayback(file)
-                            }, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                Text(if (playing == file.name && !paused) "Пауза" else if (playing == file.name) "Продолжить" else "Слушать")
-                            }
-                            OutlinedButton(enabled = !busy, onClick = { renameFile = file; renameText = prefs.title(file.name) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Имя") }
-                            OutlinedButton(enabled = !busy, onClick = { exportFile = file; exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension) },
-                                contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Экспорт") }
-                            OutlinedButton(enabled = !busy, onClick = {
-                                if (playing == file.name) stopPlayer()
-                                if (file.delete()) { prefs.removeTitle(file.name); refresh(); status = "Запись удалена." }
-                                else status = "Не удалось удалить файл."
-                            }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Удалить") }
-                        }
-                        if (playing == file.name && prepared) {
-                            Slider(value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
-                                onValueChange = { seekDragging = true; position = it.toInt() },
-                                onValueChangeFinished = {
-                                    runCatching { player?.seekTo(position) }
-                                    seekDragging = false
-                                }, valueRange = 0f..duration.coerceAtLeast(1).toFloat())
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(timeLabel(position), style = MaterialTheme.typography.labelSmall)
-                                Text(timeLabel(duration), style = MaterialTheme.typography.labelSmall)
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = {
-                                    val next = (position - 10_000).coerceAtLeast(0)
-                                    player?.seekTo(next); position = next
-                                }) { Text("−10 сек") }
-                                OutlinedButton(onClick = {
-                                    val next = (position + 10_000).coerceAtMost(duration)
-                                    player?.seekTo(next); position = next
-                                }) { Text("+10 сек") }
-                                OutlinedButton(onClick = { stopPlayer(); status = "Плеер остановлен." }) { Text("Стоп") }
-                            }
-                            Text("Обрезка фрагмента", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
-                            RangeSlider(
-                                value = trimStart.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat())..trimEnd.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
-                                onValueChange = { range ->
-                                    trimStart = range.start.toInt()
-                                    trimEnd = range.endInclusive.toInt()
-                                    trimPreview = false
-                                },
-                                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                            )
-                            Text("${timeLabel(trimStart)} — ${timeLabel(trimEnd)} · ${timeLabel((trimEnd - trimStart).coerceAtLeast(0))}",
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(enabled = trimEnd - trimStart >= 500, onClick = {
-                                    runCatching {
-                                        player?.seekTo(trimStart)
-                                        player?.start()
-                                        position = trimStart
-                                        paused = false
-                                        trimPreview = true
-                                    }.onFailure { status = "Не удалось прослушать фрагмент: " + (it.message ?: "ошибка") }
-                                }) { Text("Прослушать фрагмент") }
-                            OutlinedButton(enabled = !busy && trimEnd - trimStart >= 500, onClick = {
-                                scope.launch {
-                                    busy = true
-                                    val out = File(folder, "trim-${System.currentTimeMillis()}.m4a")
-                                    val result = withContext(Dispatchers.IO) {
-                                        runCatching { trimToM4a(file, out, trimStart * 1000L, trimEnd * 1000L) }
-                                    }
-                                    busy = false
-                                    result.onSuccess { refresh(); status = "Фрагмент сохранён отдельно в формате M4A." }
-                                        .onFailure { out.delete(); status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
+                        ChipButton(if (busy) "Обработка…" else "Сохранить фрагмент", enabled = !busy && trimEnd - trimStart >= 500) {
+                            scope.launch {
+                                busy = true
+                                val out = File(folder, "trim-${System.currentTimeMillis()}.m4a")
+                                val result = withContext(Dispatchers.IO) {
+                                    runCatching { trimToM4a(current, out, trimStart * 1000L, trimEnd * 1000L) }
                                 }
-                            }) { Text(if (busy) "Обработка…" else "Сохранить фрагмент") }
+                                busy = false
+                                result.onSuccess { refresh(); status = "Фрагмент сохранён отдельно в формате M4A." }
+                                    .onFailure { out.delete(); status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
                             }
                         }
                     }
                 }
             }
         }
-        renameFile?.let { file ->
-            OutlinedTextField(value = renameText, onValueChange = { renameText = it.take(80) },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Название записи") }, singleLine = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { prefs.rename(file.name, renameText); renameFile = null; refresh(); status = "Название сохранено." }) { Text("Сохранить") }
-                OutlinedButton(onClick = { renameFile = null }) { Text("Отмена") }
-            }
-        }
-        Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Text(status, color = TextMuted, fontSize = 12.sp)
     }
 }
 
 @Composable
-private fun WaveformView(levels: List<Float>, modifier: Modifier = Modifier) {
-    val barColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
-    Canvas(modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f), RoundedCornerShape(10.dp))) {
-        val count = 48
-        val gap = 3.dp.toPx()
-        val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(1f)
-        for (i in 0 until count) {
-            val value = levels.getOrNull(i - (count - levels.size)) ?: 0.045f
-            val h = (size.height * value.coerceIn(0.045f, 1f)).coerceAtLeast(3.dp.toPx())
-            val x = i * (barWidth + gap)
-            drawLine(trackColor.copy(alpha = 0.22f), Offset(x + barWidth / 2, size.height / 2 - 2.dp.toPx()),
-                Offset(x + barWidth / 2, size.height / 2 + 2.dp.toPx()), strokeWidth = barWidth)
-            drawLine(barColor, Offset(x + barWidth / 2, (size.height - h) / 2),
-                Offset(x + barWidth / 2, (size.height + h) / 2), strokeWidth = barWidth,
-                cap = androidx.compose.ui.graphics.StrokeCap.Round)
+private fun voiceSliderColors() = SliderDefaults.colors(
+    thumbColor = AccentSoft,
+    activeTrackColor = Accent,
+    inactiveTrackColor = ChipBg,
+    disabledThumbColor = TextMuted,
+    disabledActiveTrackColor = TextMuted,
+    disabledInactiveTrackColor = ChipBg,
+)
+
+@Composable
+private fun VoiceTab(title: String, icon: VIconKind, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) AccentBrush else FlatBrush)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 11.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        VIcon(icon, if (selected) Color.White else AccentSoft, 15.dp)
+        Text(title, color = TextMain, fontSize = 13.sp, maxLines = 1, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun RoundButton(
+    size: Dp,
+    description: String,
+    brush: Brush,
+    enabled: Boolean = true,
+    glow: Boolean = false,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        Modifier
+            .size(size)
+            .alpha(if (enabled) 1f else 0.4f)
+            .then(
+                if (glow) Modifier.drawBehind {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(Accent.copy(alpha = 0.5f), Color.Transparent),
+                            center = center,
+                            radius = this.size.minDimension * 0.9f,
+                        ),
+                    )
+                } else Modifier,
+            )
+            .clip(CircleShape)
+            .background(brush)
+            .semantics { contentDescription = description }
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+private fun ChipButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ChipBg)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = TextMain, fontSize = 13.sp) }
+}
+
+@Composable
+private fun TextAction(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Text(
+        text,
+        color = AccentSoft,
+        fontSize = 13.sp,
+        modifier = Modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun LevelBars(levels: List<Float>, active: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val barsPerSide = 11
+        val centerGap = 72.dp.toPx()
+        val step = ((this.size.width / 2) - centerGap) / barsPerSide
+        val stroke = 3.dp.toPx()
+        val cy = this.size.height / 2
+        for (i in 0 until barsPerSide) {
+            val raw = levels.getOrNull(levels.size - 1 - i) ?: 0f
+            val value = if (active) raw.coerceIn(0.07f, 1f) else 0.07f
+            val barHeight = this.size.height * 0.85f * value
+            val color = AccentSoft.copy(alpha = (1f - i * 0.06f).coerceIn(0.25f, 1f))
+            val right = this.size.width / 2 + centerGap + i * step + step / 2
+            val left = this.size.width / 2 - centerGap - i * step - step / 2
+            drawLine(color, Offset(right, cy - barHeight / 2), Offset(right, cy + barHeight / 2), stroke, StrokeCap.Round)
+            drawLine(color, Offset(left, cy - barHeight / 2), Offset(left, cy + barHeight / 2), stroke, StrokeCap.Round)
+        }
+    }
+}
+
+private enum class VIconKind { Mic, Play, Pause, Stop, Close, List, Spark }
+
+/** Dependency-free vector glyphs: avoids pulling in material-icons-extended. */
+@Composable
+private fun VIcon(kind: VIconKind, color: Color, iconSize: Dp) {
+    Canvas(Modifier.size(iconSize)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = w * 0.09f
+        when (kind) {
+            VIconKind.Mic -> {
+                drawRoundRect(color, Offset(w * 0.35f, h * 0.08f), Size(w * 0.30f, h * 0.46f), CornerRadius(w * 0.15f))
+                drawArc(
+                    color = color,
+                    startAngle = 0f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.22f, h * 0.24f),
+                    size = Size(w * 0.56f, h * 0.44f),
+                    style = Stroke(sw, cap = StrokeCap.Round),
+                )
+                drawLine(color, Offset(w * 0.5f, h * 0.68f), Offset(w * 0.5f, h * 0.88f), sw, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.34f, h * 0.9f), Offset(w * 0.66f, h * 0.9f), sw, StrokeCap.Round)
+            }
+            VIconKind.Play -> {
+                val path = Path().apply {
+                    moveTo(w * 0.30f, h * 0.18f)
+                    lineTo(w * 0.30f, h * 0.82f)
+                    lineTo(w * 0.82f, h * 0.50f)
+                    close()
+                }
+                drawPath(path, color)
+            }
+            VIconKind.Pause -> {
+                drawRoundRect(color, Offset(w * 0.27f, h * 0.20f), Size(w * 0.16f, h * 0.60f), CornerRadius(w * 0.05f))
+                drawRoundRect(color, Offset(w * 0.57f, h * 0.20f), Size(w * 0.16f, h * 0.60f), CornerRadius(w * 0.05f))
+            }
+            VIconKind.Stop -> {
+                drawRoundRect(color, Offset(w * 0.22f, h * 0.22f), Size(w * 0.56f, h * 0.56f), CornerRadius(w * 0.1f))
+            }
+            VIconKind.Close -> {
+                drawLine(color, Offset(w * 0.25f, h * 0.25f), Offset(w * 0.75f, h * 0.75f), sw * 1.2f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.75f, h * 0.25f), Offset(w * 0.25f, h * 0.75f), sw * 1.2f, StrokeCap.Round)
+            }
+            VIconKind.List -> {
+                drawLine(color, Offset(w * 0.18f, h * 0.28f), Offset(w * 0.82f, h * 0.28f), sw, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.18f, h * 0.50f), Offset(w * 0.82f, h * 0.50f), sw, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.18f, h * 0.72f), Offset(w * 0.82f, h * 0.72f), sw, StrokeCap.Round)
+            }
+            VIconKind.Spark -> {
+                val path = Path().apply {
+                    moveTo(w * 0.5f, 0f)
+                    quadraticBezierTo(w * 0.5f, h * 0.5f, w, h * 0.5f)
+                    quadraticBezierTo(w * 0.5f, h * 0.5f, w * 0.5f, h)
+                    quadraticBezierTo(w * 0.5f, h * 0.5f, 0f, h * 0.5f)
+                    quadraticBezierTo(w * 0.5f, h * 0.5f, w * 0.5f, 0f)
+                    close()
+                }
+                drawPath(path, color)
+            }
         }
     }
 }
@@ -383,6 +811,11 @@ private fun WaveformView(levels: List<Float>, modifier: Modifier = Modifier) {
 private fun timeLabel(ms: Int): String {
     val total = (ms / 1000).coerceAtLeast(0)
     return "%d:%02d".format(total / 60, total % 60)
+}
+
+private fun clock(ms: Int): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    return "%02d:%02d".format(total / 60, total % 60)
 }
 
 /** Remuxes the selected audio interval into a standalone M4A file without re-encoding. */
@@ -432,13 +865,18 @@ private fun trimToM4a(source: File, destination: File, startUs: Long, endUs: Lon
 @Composable
 private fun SettingRow(title: String, value: Boolean, changed: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(title, style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = value, onCheckedChange = changed)
+        Text(title, color = TextMain, fontSize = 15.sp)
+        Switch(
+            checked = value,
+            onCheckedChange = changed,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Accent,
+                checkedBorderColor = Accent,
+                uncheckedThumbColor = TextMuted,
+                uncheckedTrackColor = ChipBg,
+                uncheckedBorderColor = ChipBg,
+            ),
+        )
     }
-}
-
-private fun label(profile: VoiceRecordingProfile) = when (profile) {
-    VoiceRecordingProfile.ORIGINAL -> "Оригинал"
-    VoiceRecordingProfile.CLEAN -> "Чистый"
-    VoiceRecordingProfile.STUDIO -> "Студия"
 }
