@@ -37,7 +37,6 @@ rep(input_bar, "import dev.meloda.fast.ui.theme.LocalThemeConfig\n",
     "import kotlinx.coroutines.delay\n")
 rep(input_bar, "    onActionButtonClicked: () -> Unit = {},\n",
     "    onActionButtonClicked: () -> Unit = {},\n"
-    "    onVoiceMessageSend: (File, (Boolean) -> Unit) -> Unit = { _, complete -> complete(false) },\n")
 rep(input_bar, "    val theme = LocalThemeConfig.current\n\n    var localMessage by retain(message) {\n",
     """    val theme = LocalThemeConfig.current
     val voiceRecorder = remember { VoiceRecorder() }
@@ -45,7 +44,6 @@ rep(input_bar, "    val theme = LocalThemeConfig.current\n\n    var localMessage
     var voiceFile by remember { mutableStateOf<File?>(null) }
     var voiceSeconds by remember { mutableIntStateOf(0) }
     var isVoicePlaying by remember { mutableStateOf(false) }
-    var isVoiceSending by remember { mutableStateOf(false) }
     var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
     val startVoiceRecording: () -> Unit = {
@@ -165,24 +163,6 @@ rep(input_bar, "    ) {\n        AnimatedVisibility(replyTitle != null) {\n",
                             voiceFile?.delete()
                             voiceFile = null
                         }) { Text("Удалить") }
-                        Button(
-                            enabled = !isVoiceSending,
-                            onClick = {
-                                val readyFile = voiceFile ?: return@Button
-                                if (isVoiceSending) return@Button
-                                runCatching { voicePlayer?.release() }
-                                voicePlayer = null
-                                isVoicePlaying = false
-                                isVoiceSending = true
-                                onVoiceMessageSend(readyFile) { sent ->
-                                    isVoiceSending = false
-                                    if (sent) {
-                                        voiceFile = null
-                                        voiceSeconds = 0
-                                    }
-                                }
-                            }
-                        ) { Text(if (isVoiceSending) "Отправка…" else "Отправить") }
                     }
                 }
             }
@@ -218,16 +198,11 @@ rep(input_bar,
 route = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
 rep(route, "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n"
-    "        onVoiceMessageSend = viewModel::sendVoiceMessage,\n")
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
 rep(screen, "import kotlinx.coroutines.launch\n",
     "import kotlinx.coroutines.launch\nimport java.io.File\n")
 rep(screen, "    onActionButtonClicked: () -> Unit = {},\n",
-    "    onActionButtonClicked: () -> Unit = {},\n"
-    "    onVoiceMessageSend: (File, (Boolean) -> Unit) -> Unit = { _, complete -> complete(false) },\n")
-rep(screen, "                onActionButtonClicked = onActionButtonClicked,\n",
-    "                onActionButtonClicked = onActionButtonClicked,\n"
-    "                onVoiceMessageSend = onVoiceMessageSend,\n")
+    "    onActionButtonClicked: () -> Unit = {},\n")
 
 print("Voice Studio is connected to the conversation composer: record, stop, preview, cancel and send.")
