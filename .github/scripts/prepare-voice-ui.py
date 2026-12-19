@@ -45,6 +45,7 @@ rep(input_bar, "    val theme = LocalThemeConfig.current\n\n    var localMessage
     var voiceFile by remember { mutableStateOf<File?>(null) }
     var voiceSeconds by remember { mutableIntStateOf(0) }
     var isVoicePlaying by remember { mutableStateOf(false) }
+    var isVoiceSending by remember { mutableStateOf(false) }
     var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
     val startVoiceRecording: () -> Unit = {
@@ -164,14 +165,24 @@ rep(input_bar, "    ) {\n        AnimatedVisibility(replyTitle != null) {\n",
                             voiceFile?.delete()
                             voiceFile = null
                         }) { Text("Удалить") }
-                        Button(onClick = {
-                            val readyFile = voiceFile ?: return@Button
-                            runCatching { voicePlayer?.release() }
-                            voicePlayer = null
-                            isVoicePlaying = false
-                            voiceFile = null
-                            onVoiceMessageSend(readyFile)
-                        }) { Text("Отправить") }
+                        Button(
+                            enabled = !isVoiceSending,
+                            onClick = {
+                                val readyFile = voiceFile ?: return@Button
+                                if (isVoiceSending) return@Button
+                                runCatching { voicePlayer?.release() }
+                                voicePlayer = null
+                                isVoicePlaying = false
+                                isVoiceSending = true
+                                onVoiceMessageSend(readyFile) { sent ->
+                                    isVoiceSending = false
+                                    if (sent) {
+                                        voiceFile = null
+                                        voiceSeconds = 0
+                                    }
+                                }
+                            }
+                        ) { Text(if (isVoiceSending) "Отправка…" else "Отправить") }
                     }
                 }
             }
