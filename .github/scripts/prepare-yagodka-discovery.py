@@ -33,6 +33,9 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/groups.get")
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/groups.getById")
+    suspend fun getCommunityById(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/groups.join")
     suspend fun joinCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
@@ -139,6 +142,8 @@ screen = r'''package dev.meloda.fast.presentation
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
@@ -153,6 +158,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.ui.layout.ContentScale
@@ -182,6 +188,44 @@ import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
+private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
+    val attachments = post["attachments"] as? List<*> ?: return emptyList()
+    return attachments.mapNotNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@mapNotNull null
+        val photo = attachment["photo"] as? Map<*, *> ?: return@mapNotNull null
+        discoverySizesUrl(photo["sizes"])
+    }.distinct().take(8)
+}
+
+private fun discoveryAttachmentSummary(post: Map<*, *>): List<String> {
+    val attachments = post["attachments"] as? List<*> ?: return emptyList()
+    return attachments.mapNotNull { raw ->
+        val attachment = raw as? Map<*, *> ?: return@mapNotNull null
+        when {
+            attachment["video"] is Map<*, *> -> {
+                val video = attachment["video"] as Map<*, *>
+                "Видео: " + ((video["title"] as? String)?.takeIf { it.isNotBlank() } ?: "открыть публикацию")
+            }
+            attachment["audio"] is Map<*, *> -> {
+                val audio = attachment["audio"] as Map<*, *>
+                "Аудио: " + listOfNotNull(audio["artist"] as? String, audio["title"] as? String).joinToString(" — ").ifBlank { "вложение" }
+            }
+            attachment["doc"] is Map<*, *> -> {
+                val doc = attachment["doc"] as Map<*, *>
+                "Документ: " + ((doc["title"] as? String)?.takeIf { it.isNotBlank() } ?: "вложение")
+            }
+            attachment["link"] is Map<*, *> -> {
+                val link = attachment["link"] as Map<*, *>
+                "Ссылка: " + ((link["title"] as? String)?.takeIf { it.isNotBlank() } ?: (link["url"] as? String).orEmpty())
+            }
+            attachment["poll"] is Map<*, *> -> "Опрос VK"
+            attachment["market"] is Map<*, *> -> "Товар сообщества"
+            attachment["photo"] is Map<*, *> -> "Фотография"
+            else -> null
+        }
+    }.distinct()
+}
+
 private fun discoveryPhotoUrl(post: Map<*, *>): String? {
     val attachments = post["attachments"] as? List<*> ?: return null
     return attachments.firstNotNullOfOrNull { raw ->
@@ -208,6 +252,8 @@ private data class DiscoveryRow(
     val detail: String = "",
     val url: String? = null,
     val imageUrl: String? = null,
+    val imageUrls: List<String> = emptyList(),
+    val attachmentLabels: List<String> = emptyList(),
     val postOwnerId: Long? = null,
     val postId: Long? = null,
     val isLiked: Boolean = false,
@@ -229,6 +275,10 @@ fun YagodkaDiscoveryScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var busyLikeKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var busyCommunityIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var selectedCommunityId by remember { mutableStateOf<Long?>(null) }
+    var communityDetails by remember { mutableStateOf<Map<String, Any?>?>(null) }
+    var communityDetailsLoading by remember { mutableStateOf(false) }
+    var communityDetailsError by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var nextFeedCursor by remember { mutableStateOf<String?>(null) }
@@ -269,6 +319,8 @@ fun YagodkaDiscoveryScreen() {
                                 },
                                 source?.let { "https://vk.com/wall" + it + "_" + (post["post_id"] ?: post["id"] ?: "") },
                                 discoveryPhotoUrl(post),
+                                imageUrls = discoveryAttachmentPhotos(post),
+                                attachmentLabels = discoveryAttachmentSummary(post),
                                 postOwnerId = source,
                                 postId = ((post["post_id"] ?: post["id"]) as? Number)?.toLong(),
                                 isLiked = ((post["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
@@ -537,9 +589,31 @@ fun YagodkaDiscoveryScreen() {
             }
             else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(rows, key = { it.key }) { row ->
-                    Card(Modifier.fillMaxWidth().then(if (row.url != null) Modifier.clickable {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(row.url)))
-                    } else Modifier), shape = RoundedCornerShape(18.dp),
+                    Card(Modifier.fillMaxWidth().then(
+                        if (row.communityId != null) Modifier.clickable {
+                            selectedCommunityId = row.communityId
+                            communityDetails = null
+                            communityDetailsError = null
+                            communityDetailsLoading = true
+                            scope.launch {
+                                try {
+                                    val detail = service.getCommunityById(
+                                        mapOf("group_id" to row.communityId.toString(), "fields" to "description,cover,members_count,site,status,activity")
+                                    ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                    val items = detail["groups"] as? List<*> ?: detail["items"] as? List<*>
+                                    communityDetails = (items?.firstOrNull() as? Map<*, *>)?.entries
+                                        ?.associate { it.key.toString() to it.value }
+                                        ?: detail.entries.associate { it.key to it.value }
+                                } catch (failure: Throwable) {
+                                    communityDetailsError = failure.message ?: "Не удалось открыть сообщество."
+                                } finally {
+                                    communityDetailsLoading = false
+                                }
+                            }
+                        } else if (row.url != null) Modifier.clickable {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(row.url)))
+                        } else Modifier
+                    ), shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
@@ -556,6 +630,24 @@ fun YagodkaDiscoveryScreen() {
                                     Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                     if (row.detail.isNotBlank()) {
                                         Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (row.imageUrls.isNotEmpty()) {
+                                        Row(
+                                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            row.imageUrls.forEachIndexed { imageIndex, imageUrl ->
+                                                AsyncImage(
+                                                    model = imageUrl,
+                                                    contentDescription = "Вложение ${imageIndex + 1}",
+                                                    modifier = Modifier.size(116.dp).clip(RoundedCornerShape(12.dp)),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            }
+                                        }
+                                    }
+                                    row.attachmentLabels.forEach { label ->
+                                        Text("• $label", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     if (row.communityId != null) {
                                         TextButton(
@@ -648,6 +740,67 @@ fun YagodkaDiscoveryScreen() {
                 }
             }
         }
+    }
+    if (selectedCommunityId != null) {
+        val community = communityDetails
+        val detailId = selectedCommunityId!!
+        val detailTitle = (community?.get("name") as? String)
+            ?: rows.firstOrNull { it.communityId == detailId }?.title
+            ?: "Сообщество VK"
+        val description = (community?.get("description") as? String).orEmpty()
+        val members = (community?.get("members_count") as? Number)?.toInt()
+        val cover = (community?.get("cover") as? Map<*, *>)?.get("images") as? List<*>
+        val coverUrl = cover?.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }?.lastOrNull()
+        val currentMembership = rows.firstOrNull { it.communityId == detailId }?.isMember == true
+        AlertDialog(
+            onDismissRequest = { selectedCommunityId = null },
+            title = { Text(detailTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (communityDetailsLoading) CircularProgressIndicator()
+                    if (!coverUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = coverUrl,
+                            contentDescription = "Обложка сообщества",
+                            modifier = Modifier.fillMaxWidth().size(150.dp).clip(RoundedCornerShape(14.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                    if (members != null) Text("Участников: $members")
+                    if (description.isNotBlank()) Text(description)
+                    if (!communityDetailsError.isNullOrBlank()) {
+                        Text(communityDetailsError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                    }
+                    val site = community?.get("site") as? String
+                    if (!site.isNullOrBlank()) Text("Сайт: $site")
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !communityDetailsLoading && detailId !in busyCommunityIds,
+                    onClick = {
+                        busyCommunityIds = busyCommunityIds + detailId
+                        scope.launch {
+                            try {
+                                val wasMember = currentMembership
+                                val params = mapOf("group_id" to detailId.toString())
+                                val result = if (wasMember) service.leaveCommunity(params) else service.joinCommunity(params)
+                                result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                rows = rows.map { current ->
+                                    if (current.communityId == detailId) current.copy(isMember = !wasMember) else current
+                                }
+                                communityDetailsError = null
+                            } catch (failure: Throwable) {
+                                communityDetailsError = failure.message ?: "Не удалось изменить подписку."
+                            } finally {
+                                busyCommunityIds = busyCommunityIds - detailId
+                            }
+                        }
+                    }
+                ) { Text(if (currentMembership) "Отписаться" else "Подписаться") }
+            },
+            dismissButton = { TextButton(onClick = { selectedCommunityId = null }) { Text("Закрыть") } }
+        )
     }
 }
 '''
