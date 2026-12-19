@@ -318,11 +318,14 @@ patch(
 )
 patch(
     media,
+    '''            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор").forEachIndexed { index, title ->''',
+    '''            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия").forEachIndexed { index, title ->'''
+)
+patch(
+    media,
     '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
             3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            4 -> YagodkaEditorScreen()
-            5 -> YagodkaStoryStudioScreen()
-            else -> YagodkaVideoStudioScreen()
+            else -> YagodkaEditorScreen()
 ''',
     '''            2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
             3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
@@ -331,4 +334,5 @@ patch(
             else -> YagodkaVideoStudioScreen()
 '''
 )
+
 print("YAGODKA NEXT Story Studio and local Video Studio installed.")
