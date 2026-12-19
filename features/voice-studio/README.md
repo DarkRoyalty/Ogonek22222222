@@ -11,7 +11,9 @@ Voice Studio is an original, device-local recording workspace plus the in-chat v
 - Optional system NoiseSuppressor, AcousticEchoCanceler and AutomaticGainControl.
 - Private on-device library for recordings.
 - Import audio through Android's document picker.
-- Preview, rename, export through Storage Access Framework and delete recordings.
+- Live recording waveform, microphone level meter, playback, pause/resume and seek bar.
+- Select a playback interval, preview the selection, and save it as a separate M4A clip when the Android media extractor/muxer supports the source codec.
+- Rename, export through Storage Access Framework and delete recordings.
 - Voice capture settings are shared with the app's main Settings screen.
 - Leaving the screen cancels an unfinished capture; saved recordings remain in the private app directory.
 
@@ -32,6 +34,6 @@ The composer can record, stop, cancel, preview and send a voice message through 
 ## Compatibility and limitations
 
 - Android system audio effects are optional and may be unavailable or behave differently by device.
-- Imported files are stored with an OGG filename; the import picker should be used for OGG/Opus audio until transcoding is added.
+- The import picker currently accepts OGG/Opus audio. Trimming uses Android MediaExtractor/MediaMuxer and may be unavailable on devices that cannot demux Ogg Opus or mux Opus into MP4; the original recording is never modified.
 - The panel does not claim to provide studio-grade restoration or remove clipping from an already distorted recording.
 - Files remain local unless the user explicitly exports or sends them.
