@@ -20,6 +20,7 @@ checks = {
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["ModalNavigationDrawer", "NavigationDrawerItem", "LocalUser.current", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen", "YagodkaDiscoveryScreen", "yagodkaEnterTransition"]),
     "canonical YAGODKA NEXT design system": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaDesignSystem.kt", ["package dev.meloda.fast.ui.components", "YagodkaDesignTokens", "YagodkaPageHeader", "YagodkaGlassCard", "YagodkaSectionHeader", "YagodkaPrimaryButton", "YagodkaSecondaryButton"]),
     "Home uses canonical Yagodka components": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["YagodkaPageHeader(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton(", "implementation(projects.core.ui)"]),
+    "Settings uses canonical Yagodka header and accent label": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["YagodkaPageHeader(", "YagodkaAccentLabel(text = \"YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ\")"]),
     "Systems Hub uses canonical glass cards": (".github/scripts/prepare-yagodka-hub.py", ["YagodkaGlassCard(", "YagodkaPageHeader(", "YagodkaDesignTokens.Strawberry"]),
     "Media Hub uses canonical page header": (".github/scripts/prepare-yagodka-media-hub.py", ["YagodkaPageHeader(", "YAGODKA NEXT  /  MEDIA"]),
     "VK Discovery uses canonical glass header": (".github/scripts/prepare-yagodka-discovery.py", ["YagodkaGlassCard(", "YagodkaPageHeader("]),
