@@ -55,6 +55,9 @@ jobs:
       - name: Install VK feed, communities, notifications and unified search
         run: python3 .github/scripts/prepare-yagodka-discovery.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT VK discovery glass interface
+        run: python3 .github/scripts/prepare-yagodka-discovery-visual.py vendor/fast-messenger
+
 
       - name: Install Yagodka local conversation organizer
         run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
