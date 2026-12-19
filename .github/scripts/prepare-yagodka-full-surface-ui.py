@@ -250,7 +250,8 @@ for friend_anchor, spacer in friend_rows:
                     onPhotoClicked = onPhotoClicked,
                     onMessageClicked = onMessageClicked,
                     isImportant = {str(spacer == 12).lower()},
-                    onToggleImportant = toggleImportant
+                    onToggleImportant = toggleImportant,
+                    onProfileClicked = { selectedFriend = it }
                 )
             }}
 
