@@ -75,6 +75,7 @@ import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.BottomNavigationItem
 import dev.meloda.fast.navigation.MainGraph
 import dev.meloda.fast.navigation.YagodkaHome
+import dev.meloda.fast.navigation.YagodkaMediaHub
 import dev.meloda.yagodka.home.YagodkaHomeScreen
 import dev.meloda.fast.navigation.YagodkaSystems
 import dev.meloda.fast.navigation.YagodkaDiscoveryHub
@@ -282,9 +283,12 @@ fun MainScreen(
                                     }
                                 )
                             }
+                            composable<YagodkaMediaHub> {
+                                YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked)
+                            }
                             composable<YagodkaSystems> {
-                            YagodkaSystemsScreen()
-                        }
+                                YagodkaSystemsScreen()
+                            }
                         composable<YagodkaDiscoveryHub> {
                             YagodkaDiscoveryScreen()
                         }
