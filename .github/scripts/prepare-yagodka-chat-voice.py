@@ -35,6 +35,8 @@ audio.write_text(r'''package dev.meloda.fast.messageshistory.presentation.attach
 
 import android.media.MediaPlayer
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -193,7 +195,24 @@ fun AudioMessage(
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
             ) {
                 Canvas(
-                    modifier = Modifier.fillMaxWidth().height(34.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(34.dp)
+                        .pointerInput(totalMs, prepared, failed) {
+                            detectTapGestures { tap ->
+                                if (prepared && !failed && totalMs > 0) {
+                                    val fraction = (tap.x / size.width).coerceIn(0f, 1f)
+                                    val target = (totalMs * fraction).toInt()
+                                    runCatching {
+                                        player?.seekTo(target)
+                                        positionMs = target
+                                    }.onFailure {
+                                        failed = true
+                                        playing = false
+                                    }
+                                }
+                            }
+                        }
                 ) {
                     if (waveform.isNotEmpty()) {
                         val step = size.width / waveform.size
