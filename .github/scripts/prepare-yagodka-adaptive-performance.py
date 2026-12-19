@@ -333,10 +333,13 @@ convo_source = convo_source.replace(
     "                        val avatarImage = convo.avatar?.getImage()\n",
     ""
 )
+convo_source = convo_source.replace(
+    "                    } else {\n                        if (avatarImage is Painter) {",
+    "                    } else {\n                        val avatarImage = convo.avatar?.getImage()\n                        if (avatarImage is Painter) {"
+)
 if "val avatarImage = remember(convo.avatar)" not in convo_source:
     anchor = "    val hapticFeedback = LocalHapticFeedback.current\n"
     preview = """    val hapticFeedback = LocalHapticFeedback.current
-    val avatarImage = remember(convo.avatar) { convo.avatar?.getImage() }
     val previewPrimary = MaterialTheme.colorScheme.primary
     val previewText = remember(
         convo.message.text,
