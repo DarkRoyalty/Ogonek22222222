@@ -105,7 +105,7 @@ fun VoiceStudioPanel() {
                 Text("Профиль", fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     VoiceRecordingProfile.entries.forEach { option ->
-                        if (profile == option) Button(onClick = {}, enabled = false) { Text(label(option)) }
+                        if (profile == option) Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) { Text(label(option), modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.SemiBold) }
                         else OutlinedButton(onClick = { profile = option; prefs.profile = option }) { Text(label(option)) }
                     }
                 }
@@ -139,7 +139,7 @@ fun VoiceStudioPanel() {
                         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.RECORD_AUDIO)
                         else permission.launch(Manifest.permission.RECORD_AUDIO)
                     }) { Text(if (busy) "Подготовка…" else "Начать запись") }
-                    OutlinedButton(enabled = !recording && !busy, onClick = { importAudio.launch(arrayOf("audio/*", "application/ogg")) }) { Text("Импорт") }
+                    OutlinedButton(enabled = !recording && !busy, onClick = { importAudio.launch(arrayOf("audio/ogg", "application/ogg")) }) { Text("Импорт") }
                 }
             }
         }
