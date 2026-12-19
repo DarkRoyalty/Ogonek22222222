@@ -152,16 +152,37 @@ for import_line, after in [
             raise RuntimeError(f"{friends}: import anchor missing or ambiguous: {after.strip()}")
         friends_source = friends_source.replace(after, after + import_line, 1)
 
-friend_anchor = """            FriendItem(
+friend_rows = [
+    (
+        """                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    isImportant = true,
+                    onToggleImportant = toggleImportant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+""",
+        12
+    ),
+    (
+        """            FriendItem(
                 friend = friend,
                 maxLines = maxLines,
                 onPhotoClicked = onPhotoClicked,
-                onMessageClicked = onMessageClicked
+                onMessageClicked = onMessageClicked,
+                isImportant = false,
+                onToggleImportant = toggleImportant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-"""
-friend_replacement = """            Surface(
+""",
+        16
+    ),
+]
+for friend_anchor, spacer in friend_rows:
+    friend_replacement = f"""            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp),
@@ -171,20 +192,23 @@ friend_replacement = """            Surface(
                     1.dp,
                     MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
                 )
-            ) {
+            ) {{
                 FriendItem(
                     friend = friend,
                     maxLines = maxLines,
                     onPhotoClicked = onPhotoClicked,
-                    onMessageClicked = onMessageClicked
+                    onMessageClicked = onMessageClicked,
+                    isImportant = {str(spacer == 12).lower()},
+                    onToggleImportant = toggleImportant
                 )
-            }
+            }}
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height({spacer}.dp))
 """
-if friends_source.count(friend_anchor) != 1:
-    raise RuntimeError(f"{friends}: live friend row anchor missing or ambiguous")
-friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+    if friends_source.count(friend_anchor) != 1:
+        raise RuntimeError(f"{friends}: friend row anchor missing or ambiguous")
+    friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+
 friends_path.write_text(friends_source, encoding="utf-8")
 
 print("YAGODKA NEXT 2.0 conversation surfaces installed: glass dialog cards, berry unread wash and branded message-space toolbar.")
