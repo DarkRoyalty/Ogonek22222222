@@ -365,7 +365,8 @@ patch(outgoing, "                    onReplyClick = currentOnReplyClick\n",
 """                    onReplyClick = currentOnReplyClick,
                     reactions = message.reactions,
                     availableReactions = message.availableReactions,
-                    onReactionSelected = onReactionSelected
+                    onReactionSelected = onReactionSelected,
+                    onReactionDetailsRequested = onReactionDetailsRequested
 """)
 
 listing = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
