@@ -384,6 +384,7 @@ fun ProfileScreen(
     onSettingsButtonClicked: () -> Unit = {},
     onPhotoClicked: (url: String) -> Unit = {}
 ) {
+    val context = LocalContext.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -398,23 +399,19 @@ fun ProfileScreen(
                             letterSpacing = 1.1.sp
                         )
                         Text(
-                            "Мой профиль",
+                            "Моя страница",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 },
                 actions = {
-                    val items = buildImmutableList {
-                        add(SegmentedButtonItem("settings", R.drawable.ic_settings_round_24))
+                    IconButton(onClick = onSettingsButtonClicked) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings_round_24),
+                            contentDescription = "Настройки"
+                        )
                     }
-                    SegmentedButtonsRow(
-                        modifier = Modifier.padding(end = 8.dp),
-                        items = items,
-                        onClick = { index ->
-                            if (items[index].key == "settings") onSettingsButtonClicked()
-                        }
-                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f)
@@ -422,7 +419,7 @@ fun ProfileScreen(
             )
         }
     ) { padding ->
-        if (screenState.fullName == null && screenState.isLoading) {
+        if (screenState.isLoading && screenState.fullName == null) {
             Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
@@ -521,11 +518,20 @@ fun ProfileScreen(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.2.sp
                             )
-                            Text(
-                                text = "Профиль и данные аккаунта VK",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            screenState.onlineLabel?.let { label ->
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        label,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -535,16 +541,14 @@ fun ProfileScreen(
                             .padding(bottom = 142.dp)
                             .size(112.dp)
                             .clip(CircleShape)
-                            .clickable {
+                            .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
                                 screenState.avatarUrl?.let(onPhotoClicked)
                             }
                             .background(MaterialTheme.colorScheme.surface)
-                            .then(
-                                Modifier.border(
-                                    width = 4.dp,
-                                    color = MaterialTheme.colorScheme.surface,
-                                    shape = CircleShape
-                                )
+                            .border(
+                                width = 4.dp,
+                                color = MaterialTheme.colorScheme.surface,
+                                shape = CircleShape
                             ),
                         model = screenState.avatarUrl,
                         contentDescription = "Аватар профиля",
@@ -564,73 +568,78 @@ fun ProfileScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            "АККАУНТ",
+                            "ИНФОРМАЦИЯ VK",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp
                         )
-                        Text(
-                            "Подключённый профиль VK",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "Имя и фотография загружаются из твоего аккаунта. Управление параметрами находится в настройках.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        screenState.userId?.let { ProfileInfoRow("VK ID", it.toString()) }
+                        screenState.onlineLabel?.let { ProfileInfoRow("Статус", it) }
+                        screenState.birthday?.takeIf { it.isNotBlank() }?.let {
+                            ProfileInfoRow("День рождения", it)
+                        }
+                        if (screenState.userId == null && screenState.onlineLabel == null && screenState.birthday.isNullOrBlank()) {
+                            Text(
+                                "Дополнительные сведения не предоставлены VK для этого профиля.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
 
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onSettingsButtonClicked),
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-                    )
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    androidx.compose.foundation.layout.Row(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = onSettingsButtonClicked,
+                        shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_settings_round_24),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.size(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "Настройки аккаунта",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "Оформление, приватность и параметры",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Text("Настройки")
+                    }
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        enabled = screenState.userId != null,
+                        onClick = {
+                            screenState.userId?.let { id ->
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("Открыть VK")
                     }
                 }
+
+                Text(
+                    "Данные загружаются из подключённого аккаунта. Недоступные сведения не подменяются демонстрационными значениями.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
     }
 }
-"""
+
+@Composable
+private fun ProfileInfoRow(label: String, value: String) {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
+}""""
 # Add missing imports needed by the complete profile composition.
 for import_line, after in [
     ("import androidx.compose.foundation.border\n", "import androidx.compose.foundation.background\n"),
