@@ -92,6 +92,83 @@ def call_end(source: str, open_paren: int) -> int:
     raise RuntimeError("Unclosed Scaffold call while applying translucent surfaces")
 
 
+def has_top_level_container_color(source: str, open_paren: int, end: int) -> bool:
+    depth = 1
+    braces = 0
+    brackets = 0
+    i = open_paren + 1
+    quote = None
+    triple = False
+    escaped = False
+    line_comment = False
+    block_comment = False
+    while i < end:
+        ch = source[i]
+        nxt = source[i:i + 2]
+        if line_comment:
+            if ch == "\n":
+                line_comment = False
+            i += 1
+            continue
+        if block_comment:
+            if nxt == "*/":
+                block_comment = False
+                i += 2
+            else:
+                i += 1
+            continue
+        if quote:
+            if triple:
+                if source[i:i + 3] == '"""':
+                    quote = None
+                    triple = False
+                    i += 3
+                    continue
+            elif escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+            i += 1
+            continue
+        if nxt == "//":
+            line_comment = True
+            i += 2
+            continue
+        if nxt == "/*":
+            block_comment = True
+            i += 2
+            continue
+        if source[i:i + 3] == '"""':
+            quote = '"'
+            triple = True
+            i += 3
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            continue
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif ch == "{":
+            braces += 1
+        elif ch == "}":
+            braces -= 1
+        elif ch == "[":
+            brackets += 1
+        elif ch == "]":
+            brackets -= 1
+        if depth == 1 and braces == 0 and brackets == 0 and source.startswith("containerColor", i):
+            after = i + len("containerColor")
+            if re.match(r"\s*=", source[after:end]):
+                return True
+        i += 1
+    return False
+
+
 def apply_translucent_scaffolds() -> int:
     changed = 0
     for path in root.rglob("*.kt"):
@@ -108,7 +185,7 @@ def apply_translucent_scaffolds() -> int:
             open_paren = start + len("Scaffold")
             end = call_end(source, open_paren)
             call = source[start:end + 1]
-            if "containerColor" not in call:
+            if not has_top_level_container_color(source, open_paren, end):
                 insert_at = open_paren + 1
                 source = (
                     source[:insert_at]
