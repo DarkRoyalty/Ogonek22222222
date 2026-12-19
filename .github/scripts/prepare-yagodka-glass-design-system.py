@@ -242,6 +242,70 @@ for folder in (root / "app", root / "feature"):
         ).replace(
             "color = MaterialTheme.colorScheme.surfaceVariant",
             "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.surface,",
+            "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.background,",
+            "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f),"
+        ).replace(
+            "color = MaterialTheme.colorScheme.surface,",
+            "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),"
+        ).replace(
+            "color = MaterialTheme.colorScheme.background,",
+            "color = MaterialTheme.colorScheme.background.copy(alpha = 0.84f),"
+        ).replace(
+            "CardDefaults.cardElevation(defaultElevation = 1.dp)",
+            "CardDefaults.cardElevation(defaultElevation = 5.dp)"
+        )
+        if updated != source:
+            kotlin_file.write_text(updated, encoding="utf-8")
+
+# Apply the glass backdrop behind every destination. Screen scaffolds and cards are
+# translucent so the same backdrop is visible throughout the app, not only on Home.
+main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+if main.exists():
+    source = main.read_text(encoding="utf-8")
+    source = source.replace(
+        "Box(modifier = Modifier.fillMaxSize()) {",
+        """Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color(0xFF241A2B),
+                                Color(0xFF38243B),
+                                Color(0xFF1D1726),
+                                Color(0xFF2D1D30)
+                            )
+                        )
+                    )
+            ) {""",
+        1
+    )
+    source = source.replace(
+        "containerColor = MaterialTheme.colorScheme.background",
+        "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f)"
+    )
+    main.write_text(source, encoding="utf-8")
+
+# Reuse the same compact spacing and glass elevation in screens created by
+# earlier feature installers; do not replace their VK state or action handlers.
+for folder in (root / "app", root / "feature"):
+    if not folder.exists():
+        continue
+    for kotlin_file in folder.rglob("*.kt"):
+        source = kotlin_file.read_text(encoding="utf-8")
+        updated = source.replace(
+            "contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp)",
+            "contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)"
+        ).replace(
+            "verticalArrangement = Arrangement.spacedBy(20.dp)",
+            "verticalArrangement = Arrangement.spacedBy(12.dp)"
+        ).replace(
+            "horizontal = 20.dp, vertical = 18.dp",
+            "horizontal = 14.dp, vertical = 12.dp"
         )
         if updated != source:
             kotlin_file.write_text(updated, encoding="utf-8")
