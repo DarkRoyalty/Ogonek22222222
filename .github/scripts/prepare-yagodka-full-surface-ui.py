@@ -730,8 +730,6 @@ def ensure_import(relative: str, import_line: str, anchor: str) -> None:
 
 main_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 ensure_import(main_screen, "import androidx.navigation.compose.composable\n", "import androidx.navigation.compose.NavHost\n")
-ensure_import(main_screen, "import androidx.compose.material.icons.Icons\n", "import androidx.compose.material3.Icon\n")
-ensure_import(main_screen, "import androidx.compose.material.icons.filled.Menu\n", "import androidx.compose.material.icons.Icons\n")
 
 discovery_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 ensure_import(discovery_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
