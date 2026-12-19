@@ -217,6 +217,7 @@ fun YagodkaDiscoveryScreen() {
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var busyLikeKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var loaded by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var nextFeedCursor by remember { mutableStateOf<String?>(null) }
@@ -518,8 +519,11 @@ fun YagodkaDiscoveryScreen() {
                                     }
                                     if (row.postOwnerId != null && row.postId != null) {
                                         TextButton(
+                                            enabled = row.key !in busyLikeKeys,
                                             onClick = {
+                                                busyLikeKeys = busyLikeKeys + row.key
                                                 scope.launch {
+                                                    try {
                                                     val wasLiked = row.isLiked
                                                     val params = mapOf(
                                                         "type" to "post",
@@ -540,6 +544,9 @@ fun YagodkaDiscoveryScreen() {
                                                         error = null
                                                     }.onFailure {
                                                         error = it.message ?: "Не удалось изменить реакцию VK."
+                                                    }
+                                                    } finally {
+                                                        busyLikeKeys = busyLikeKeys - row.key
                                                     }
                                                 }
                                             }
