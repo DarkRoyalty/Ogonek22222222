@@ -1,10 +1,10 @@
 name: Build Yagodka VK Client
-# Rebuild after the profile patch compatibility fix.
+# Final YAGODKA NEXT 2.0 verification and APK packaging.
 
 on:
   # Build automatically whenever the development branch receives a commit.
   push:
-    branches: [main, integration/yagodka-main]
+    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
   workflow_dispatch:
 
 permissions:
