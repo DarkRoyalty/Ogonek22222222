@@ -360,7 +360,7 @@ patch(incoming, "                        onReplyClick = currentOnReplyClick,\n",
 
 outgoing = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubbleOutgoing.kt"
 patch(outgoing, "    onReplyClick: () -> Unit = {}\n) {",
-"    onReplyClick: () -> Unit = {},\n    onReactionSelected: (Int) -> Unit = {}\n) {")
+"    onReplyClick: () -> Unit = {},\n    onReactionSelected: (Int) -> Unit = {},\n    onReactionDetailsRequested: (Int) -> Unit = {}\n) {")
 patch(outgoing, "                    onReplyClick = currentOnReplyClick\n",
 """                    onReplyClick = currentOnReplyClick,
                     reactions = message.reactions,
