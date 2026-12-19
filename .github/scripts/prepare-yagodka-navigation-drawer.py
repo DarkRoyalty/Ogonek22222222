@@ -77,6 +77,7 @@ import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.BottomNavigationItem
 import dev.meloda.fast.navigation.MainGraph
 import dev.meloda.fast.navigation.YagodkaSystems
+import dev.meloda.fast.navigation.YagodkaDiscoveryHub
 import dev.meloda.fast.profile.navigation.profileScreen
 import dev.meloda.fast.ui.theme.LocalBottomPadding
 import dev.meloda.fast.ui.theme.LocalHazeState
@@ -265,6 +266,9 @@ fun MainScreen(
                         ) {
                             composable<YagodkaSystems> {
                             YagodkaSystemsScreen()
+                        }
+                        composable<YagodkaDiscoveryHub> {
+                            YagodkaDiscoveryScreen()
                         }
                         friendsScreen(
                                 activity = activity,
