@@ -125,11 +125,16 @@ fun VoiceStudioPanel() {
             busy = true
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val file = File(folder, "import-${System.currentTimeMillis()}.ogg")
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        file.outputStream().use { output -> input.copyTo(output) }
-                    } ?: error("Не удалось открыть аудиофайл")
-                    file
+                    try {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            file.outputStream().use { output -> input.copyTo(output) }
+                        } ?: error("Не удалось открыть аудиофайл")
+                        check(file.length() > 0L) { "Выбранный аудиофайл пуст." }
+                        file
+                    } catch (error: Throwable) {
+                        file.delete()
+                        throw error
+                    }
                 }
             }
             busy = false
@@ -263,17 +268,17 @@ fun VoiceStudioPanel() {
                             if (playing == file.name) Text(if (paused) "Пауза" else "Играет", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Button(onClick = {
+                            Button(enabled = !busy, onClick = {
                                 if (playing == file.name && prepared) {
                                     if (paused) { player?.start(); paused = false } else { player?.pause(); paused = true }
                                 } else startPlayback(file)
                             }, contentPadding = PaddingValues(horizontal = 12.dp)) {
                                 Text(if (playing == file.name && !paused) "Пауза" else if (playing == file.name) "Продолжить" else "Слушать")
                             }
-                            OutlinedButton(onClick = { renameFile = file; renameText = prefs.title(file.name) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Имя") }
-                            OutlinedButton(onClick = { exportFile = file; exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension) },
+                            OutlinedButton(enabled = !busy, onClick = { renameFile = file; renameText = prefs.title(file.name) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Имя") }
+                            OutlinedButton(enabled = !busy, onClick = { exportFile = file; exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension) },
                                 contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Экспорт") }
-                            OutlinedButton(onClick = {
+                            OutlinedButton(enabled = !busy, onClick = {
                                 if (playing == file.name) stopPlayer()
                                 if (file.delete()) { prefs.removeTitle(file.name); refresh(); status = "Запись удалена." }
                                 else status = "Не удалось удалить файл."
