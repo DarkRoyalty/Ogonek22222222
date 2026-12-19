@@ -71,8 +71,13 @@ import dev.meloda.fast.yagodka.data.YagodkaBackupCodec
 import dev.meloda.fast.yagodka.data.YagodkaConversationStore
 import dev.meloda.fast.yagodka.privacy.YagodkaPrivacyCenter
 import java.time.Instant
+import dev.meloda.fast.ui.components.YagodkaDesignTokens
+import dev.meloda.fast.ui.components.YagodkaGlassCard
+import dev.meloda.fast.ui.components.YagodkaPageHeader
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
 
-private val HubAccent = androidx.compose.ui.graphics.Color(0xFFFF789B)
+private val HubAccent = YagodkaDesignTokens.Strawberry
 
 @Composable
 fun YagodkaSystemsScreen() {
@@ -129,17 +134,17 @@ fun YagodkaSystemsScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            YagodkaPageHeader(
+                eyebrow = "YAGODKA NEXT  /  CONTROL",
+                title = "Инструменты",
+                description = "Медиатека, защита данных и обслуживание приложения."
+            )
         }
         item {
             HubCard("Резервное копирование", "Экспорт и восстановление локальных категорий, меток и псевдонимов бесед.") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { exportLauncher.launch("yagodka-backup.json") }) { Text("Создать копию") }
-                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) }) { Text("Восстановить") }
+                    YagodkaPrimaryButton(text = "Создать копию", onClick = { exportLauncher.launch("yagodka-backup.json") })
+                    YagodkaSecondaryButton(text = "Восстановить", onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) })
                 }
                 pendingBackup?.let { backup ->
                     Text("Проверено: ${backup.conversations.size} записей · ${backup.createdAt}", color = HubAccent, style = MaterialTheme.typography.bodySmall)
@@ -180,12 +185,10 @@ fun YagodkaSystemsScreen() {
 
 @Composable
 private fun HubCard(title: String, subtitle: String, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            content()
-        }
+    YagodkaGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        content()
     }
 }
 
