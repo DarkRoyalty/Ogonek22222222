@@ -22,12 +22,13 @@ once(
     "import androidx.compose.ui.draw.clip\n"
     "import androidx.compose.foundation.layout.Box\n"
     "import androidx.compose.ui.graphics.Brush\n"
-    "import androidx.compose.ui.graphics.Color\n",
+    "import androidx.compose.ui.graphics.Color\n"
+    "import androidx.compose.material3.Surface\n",
     "visual imports"
 )
 
 once(
-'''        PrimaryTabRow(selectedTabIndex = selectedTab) {
+'''        ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
 ''',
 '''        Box(
             modifier = Modifier
