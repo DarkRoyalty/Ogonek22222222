@@ -470,7 +470,7 @@ fun ProfileScreen(
                                 letterSpacing = 2.sp
                             )
                             Text(
-                                "Твоя страница.\nТвои правила.",
+                                "Твоя страница.\\nТвои правила.",
                                 color = Color.White,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold
