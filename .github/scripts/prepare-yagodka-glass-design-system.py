@@ -146,27 +146,51 @@ if home.exists():
     )
     home.write_text(source, encoding="utf-8")
 
-# Smooth, restrained navigation transitions and a translucent drawer sheet.
+# Compact is the persisted default; Smooth uses the combined slide/fade transition at 320 ms.
+settings_keys = root / "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt"
+if settings_keys.exists():
+    source = settings_keys.read_text(encoding="utf-8")
+    source = source.replace(
+        "const val DEFAULT_YAGODKA_INTERFACE_SCALE = 1.0f",
+        "const val DEFAULT_YAGODKA_INTERFACE_SCALE = 0.95f"
+    ).replace(
+        "const val DEFAULT_YAGODKA_ANIMATION_DURATION = 200",
+        "const val DEFAULT_YAGODKA_ANIMATION_DURATION = 320"
+    )
+    settings_keys.write_text(source, encoding="utf-8")
+
+# Keep the drawer connected to the persisted animation engine rather than hard-coding motion.
 main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 if main.exists():
     source = main.read_text(encoding="utf-8")
-    if "import androidx.compose.animation.slideInHorizontally" not in source:
-        source = source.replace("import androidx.compose.animation.fadeOut\n",
-                                "import androidx.compose.animation.fadeOut\nimport androidx.compose.animation.slideInHorizontally\nimport androidx.compose.animation.slideOutHorizontally\n")
+    if "import androidx.lifecycle.compose.collectAsStateWithLifecycle" not in source:
+        source = source.replace(
+            "import androidx.compose.runtime.Composable\\n",
+            "import androidx.compose.runtime.Composable\\n"
+            "import androidx.lifecycle.compose.collectAsStateWithLifecycle\\n"
+            "import dev.meloda.fast.datastore.UserSettings\\n"
+            "import org.koin.compose.koinInject\\n"
+        )
     source = source.replace(
-        "enterTransition = { fadeIn(animationSpec = tween(200)) },",
-        "enterTransition = { fadeIn(animationSpec = tween(320)) + slideInHorizontally(animationSpec = tween(320)) { it / 14 } },"
+        "    val theme = LocalThemeConfig.current\\n",
+        "    val theme = LocalThemeConfig.current\\n"
+        "    val userSettings: UserSettings = koinInject()\\n"
+        "    val yagodkaAnimationsEnabled by userSettings.yagodkaAnimationsEnabled.collectAsStateWithLifecycle()\\n"
+        "    val yagodkaAnimationStyle by userSettings.yagodkaAnimationStyle.collectAsStateWithLifecycle()\\n"
+        "    val yagodkaAnimationDuration by userSettings.yagodkaAnimationDuration.collectAsStateWithLifecycle()\\n"
     )
     source = source.replace(
-        "exitTransition = { fadeOut(animationSpec = tween(200)) },",
-        "exitTransition = { fadeOut(animationSpec = tween(260)) + slideOutHorizontally(animationSpec = tween(260)) { -it / 18 } },"
+        "enterTransition = { fadeIn(animationSpec = tween(200)) },",
+        "enterTransition = { yagodkaEnterTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) },"
+    ).replace(
+        "exitTransition = { fadeOut(animationSpec = tween(200)) }",
+        "exitTransition = { yagodkaExitTransition(yagodkaAnimationsEnabled, yagodkaAnimationStyle, yagodkaAnimationDuration) }"
     )
     source = source.replace("drawerContainerColor = Color(0xFF211725),",
                             "drawerContainerColor = Color(0xE6211725),")
     source = source.replace(".padding(horizontal = 10.dp, vertical = 12.dp).verticalScroll",
                             ".padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll")
     main.write_text(source, encoding="utf-8")
-
 
 # Apply the translucent glass treatment to the branded VK sign-in and 2FA panels.
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
