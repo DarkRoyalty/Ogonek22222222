@@ -75,26 +75,24 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
     "@Serializable\nobject MainGraph\n\n@Serializable\nobject Main",
     "@Serializable\nobject MainGraph\n\n@Serializable\nobject YagodkaDiscoveryHub\n\n@Serializable\nobject Main")
 replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
-'''        BottomNavigationItem(
-            titleResId = R.string.title_profile,
-            selectedIconResId = R.drawable.ic_account_circle_fill_round_24,
-            unselectedIconResId = R.drawable.ic_account_circle_round_24,
-            route = Profile
-        )
+'''            route = Profile,
+        ),
 ''',
-'''        BottomNavigationItem(
+'''            route = Profile,
+        ),
+        BottomNavigationItem(
             titleResId = R.string.title_yagodka_discovery,
             selectedIconResId = R.drawable.ic_yagodka_discovery_24,
             unselectedIconResId = R.drawable.ic_yagodka_discovery_24,
-            route = YagodkaDiscoveryHub
+            route = YagodkaDiscoveryHub,
         ),
-        BottomNavigationItem(
-            titleResId = R.string.title_profile,
-            selectedIconResId = R.drawable.ic_account_circle_fill_round_24,
-            unselectedIconResId = R.drawable.ic_account_circle_round_24,
-            route = Profile
-        )
 ''')
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.profile.navigation.Profile\n")
+replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "if (index == navigationItems.size - 1) {",
+    "if (item.route == Profile) {")
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     "import dev.meloda.fast.navigation.MainGraph\n",
     "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
