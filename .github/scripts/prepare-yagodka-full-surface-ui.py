@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Replace the remaining stock conversation-list presentation with YAGODKA NEXT 2.0 surfaces."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+
+def replace_once(relative: str, old: str, new: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected exactly one {label} anchor, found {count}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
+# Conversation list: each real VK dialog becomes an individually surfaced glass row.
+convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+item_path = root / convo_item
+item_source = item_path.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.border\n" not in item_source:
+    anchor = "import androidx.compose.foundation.background\n"
+    if item_source.count(anchor) != 1:
+        raise RuntimeError(f"{convo_item}: background import anchor missing or ambiguous")
+    item_source = item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\n", 1)
+
+box_anchor = """    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+"""
+box_replacement = """    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .combinedClickable(
+"""
+if item_source.count(box_anchor) != 1:
+    raise RuntimeError(f"{convo_item}: outer conversation row anchor missing or ambiguous")
+item_source = item_source.replace(box_anchor, box_replacement, 1)
+
+# Keep the VK unread/expanded signal, but make its tint an accent wash rather than a stock elevation fill.
+item_source = item_source.replace(
+    ".background(MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp))",
+    ".background(MaterialTheme.colorScheme.primary.copy(alpha = 0.075f))",
+    1
+)
+# Reduce the stock list's large vertical rhythm while keeping touch targets comfortable.
+item_source = item_source.replace(
+    "Spacer(modifier = Modifier.height(8.dp))\n            Row(modifier = Modifier.fillMaxWidth())",
+    "Spacer(modifier = Modifier.height(7.dp))\n            Row(modifier = Modifier.fillMaxWidth())",
+    1
+)
+item_source = item_source.replace(
+    "Spacer(modifier = Modifier.height(bottomSpacerHeight))",
+    "Spacer(modifier = Modifier.height(bottomSpacerHeight))",
+    1
+)
+item_path.write_text(item_source, encoding="utf-8")
+
+# Conversation list toolbar: a two-level YAGODKA identity header replaces the stock title-only bar.
+convos = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
+convos_path = root / convos
+convos_source = convos_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
+    anchor = "import androidx.compose.ui.text.style.TextOverflow\n"
+    if convos_source.count(anchor) != 1:
+        raise RuntimeError(f"{convos}: typography import anchor missing or ambiguous")
+    convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
+
+title_anchor = """                    title = {
+                        Text(
+                            text = stringResource(
+                                id = when {
+                                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
+                                    screenState.isLoading -> R.string.title_loading
+                                    isArchive -> R.string.title_archive
+                                    else -> R.string.title_convos
+                                }
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                    },
+"""
+title_replacement = """                    title = {
+                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
+                            Text(
+                                text = if (isArchive) "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" else "YAGODKA NEXT  /  MESSAGES",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.15.sp
+                            )
+                            Text(
+                                text = stringResource(
+                                    id = when {
+                                        networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
+                                        screenState.isLoading -> R.string.title_loading
+                                        isArchive -> R.string.title_archive
+                                        else -> R.string.title_convos
+                                    }
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    },
+"""
+if convos_source.count(title_anchor) != 1:
+    raise RuntimeError(f"{convos}: top-bar title anchor missing or ambiguous")
+convos_source = convos_source.replace(title_anchor, title_replacement, 1)
+
+scaffold_anchor = """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.statusBars,
+"""
+scaffold_replacement = """    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.statusBars,
+"""
+if convos_source.count(scaffold_anchor) != 1:
+    raise RuntimeError(f"{convos}: scaffold surface anchor missing or ambiguous")
+convos_source = convos_source.replace(scaffold_anchor, scaffold_replacement, 1)
+convos_path.write_text(convos_source, encoding="utf-8")
+
+print("YAGODKA NEXT 2.0 conversation surfaces installed: glass dialog cards, berry unread wash and branded message-space toolbar.")
