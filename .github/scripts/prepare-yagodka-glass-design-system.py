@@ -257,6 +257,24 @@ for folder in (root / "app", root / "feature"):
         ).replace(
             "CardDefaults.cardElevation(defaultElevation = 1.dp)",
             "CardDefaults.cardElevation(defaultElevation = 5.dp)"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.background,",
+            "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f),"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.surface,",
+            "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),"
+        ).replace(
+            "verticalArrangement = Arrangement.spacedBy(16.dp)",
+            "verticalArrangement = Arrangement.spacedBy(12.dp)"
+        ).replace(
+            "verticalArrangement = Arrangement.spacedBy(18.dp)",
+            "verticalArrangement = Arrangement.spacedBy(12.dp)"
+        ).replace(
+            "contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)",
+            "contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)"
+        ).replace(
+            "contentPadding = PaddingValues(18.dp)",
+            "contentPadding = PaddingValues(14.dp)"
         )
         if updated != source:
             kotlin_file.write_text(updated, encoding="utf-8")
