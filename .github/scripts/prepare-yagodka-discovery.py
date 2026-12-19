@@ -264,13 +264,20 @@ fun YagodkaDiscoveryScreen() {
                     else -> {
                         val q = term.trim()
                         require(q.length >= 2) { "Введите минимум два символа для поиска." }
-                        val peopleResponse = service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
-                        val people = (peopleResponse["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
-                        val groups = service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
-                        val posts = service.searchPosts(mapOf("q" to q, "count" to "20"))
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val failedSources = mutableListOf<String>()
+                        val peopleResponse = runCatching {
+                            service.searchPeople(mapOf("q" to q, "count" to "20", "fields" to "photo_100,online"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.onFailure { failedSources += "люди" }.getOrNull()
+                        val people = (peopleResponse?.get("items") as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
+                        val groups = runCatching {
+                            service.searchCommunities(mapOf("q" to q, "count" to "20", "type" to "group"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.onFailure { failedSources += "сообщества" }.getOrNull()
+                        val posts = runCatching {
+                            service.searchPosts(mapOf("q" to q, "count" to "20"))
+                                .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        }.onFailure { failedSources += "публикации" }.getOrNull()
                         val peopleRows = people.mapNotNull { item ->
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             val name = listOfNotNull(item["first_name"] as? String, item["last_name"] as? String).joinToString(" ")
@@ -283,7 +290,7 @@ fun YagodkaDiscoveryScreen() {
                                 imageUrl = item["photo_100"] as? String
                             )
                         }
-                        val groupRows = (groups["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                        val groupRows = (groups?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             DiscoveryRow(
@@ -295,7 +302,7 @@ fun YagodkaDiscoveryScreen() {
                                 imageUrl = item["photo_100"] as? String
                             )
                         }
-                        val postRows = (posts["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                        val postRows = (posts?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val ownerId = (item["owner_id"] as? Number)?.toLong()
                             val postId = item["id"] ?: item["post_id"]
@@ -310,7 +317,7 @@ fun YagodkaDiscoveryScreen() {
                         val messageResponse = runCatching {
                             service.searchMessages(mapOf("q" to q, "count" to "20", "preview_length" to "120", "extended" to "1"))
                                 .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
-                        }.getOrNull()
+                        }.onFailure { failedSources += "сообщения" }.getOrNull()
                         val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val peerId = (item["peer_id"] as? Number)?.toLong()
@@ -322,6 +329,9 @@ fun YagodkaDiscoveryScreen() {
                                 detail = peerId?.let { "Беседа · $it" }.orEmpty(),
                                 url = peerId?.let { "https://vk.com/im?sel=$it" }
                             )
+                        }
+                        if (failedSources.isNotEmpty()) {
+                            error = "Часть источников поиска недоступна: " + failedSources.joinToString()
                         }
                         peopleRows + groupRows + postRows + messageRows
                     }
@@ -349,11 +359,13 @@ fun YagodkaDiscoveryScreen() {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
-                    if (index == 3) {
-                        rows = emptyList(); error = null; loaded = false; canLoadMore = false
-                    } else {
-                        nextFeedCursor = null; communitiesOffset = 0; load(index)
-                    }
+                    rows = emptyList()
+                    error = null
+                    loaded = false
+                    canLoadMore = false
+                    nextFeedCursor = null
+                    communitiesOffset = 0
+                    if (index != 3) load(index)
                 }, text = { Text(label, maxLines = 1) })
             }
         }
