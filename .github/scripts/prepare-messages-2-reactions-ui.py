@@ -238,7 +238,10 @@ private data class MessageBubbleColors""",
                 ) {
                     reactions.forEach { reaction ->
                         Surface(
-                            onClick = { onReactionSelected(reaction.reactionId) },
+                            onClick = {
+                                reactionDetailsId = reaction.reactionId
+                                onReactionDetailsRequested(reaction.reactionId)
+                            },
                             shape = CircleShape,
                             color = if (reaction.selectedByMe) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant,
