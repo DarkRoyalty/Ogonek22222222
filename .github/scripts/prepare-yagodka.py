@@ -1854,7 +1854,6 @@ replace_once(
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     "import dev.meloda.fast.profile.navigation.profileScreen\n",
-    "import dev.meloda.fast.profile.navigation.Profile\n"
     "import dev.meloda.fast.profile.navigation.profileScreen\n"
     "import dev.meloda.yagodka.home.YagodkaHomeScreen\n"
     "import dev.meloda.fast.navigation.YagodkaHome\n"
