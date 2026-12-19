@@ -91,6 +91,29 @@ patch(vm, "    override fun onMessageInputChanged(newText: TextFieldValue) {\n",
         }
     }
 
+    override fun onReactionDetailsRequested(cmId: Long, reactionId: Int) {
+        val peerId = screenState.value.convoId
+        messagesUseCase.getReactedPeers(peerId, cmId, reactionId).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = { response ->
+                    val profiles = response.profiles.associateBy { it.id }
+                    val peers = response.reactions.mapNotNull { item ->
+                        val profile = profiles[item.userId] ?: return@mapNotNull null
+                        MessageReactedPeerUi(
+                            userId = profile.id,
+                            reactionId = item.reactionId,
+                            fullName = listOf(profile.firstName, profile.lastName).joinToString(" ").trim(),
+                            avatarUrl = profile.photo100 ?: profile.photo50
+                        )
+                    }
+                    reactedPeersByMessageReaction = reactedPeersByMessageReaction + ((cmId to reactionId) to peers)
+                    syncUiMessages()
+                }
+            )
+        }
+    }
+
     override fun onMessageInputChanged(newText: TextFieldValue) {
 """)
 patch(vm, "                    this.messages.emit(fullMessages)\n                    syncUiMessages()\n                    canPaginate.setValue { itemsCountSufficient }\n",
