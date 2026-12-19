@@ -371,7 +371,7 @@ patch(outgoing, "                    onReplyClick = currentOnReplyClick\n",
 
 listing = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
 patch(listing, "    onRequestMessageReply: (cmId: Long) -> Unit = {}\n) {",
-"    onRequestMessageReply: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> }\n) {")
+"    onRequestMessageReply: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onReactionDetailsRequested: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> }\n) {")
 patch(listing, "                                message = item,\n                                onClick = { attachment ->",
 """                                message = item,
                                 onReactionSelected = { reactionId -> onReactionSelected(item.cmId, reactionId) },
