@@ -95,6 +95,9 @@ jobs:
       - name: Install branded YAGODKA NEXT sign-in and two-factor screens
         run: python3 .github/scripts/prepare-yagodka-auth-design.py vendor/fast-messenger
 
+      - name: Clean up known Android and Compose warnings
+        run: python3 .github/scripts/prepare-yagodka-warning-cleanup.py vendor/fast-messenger
+
       - name: Apply complete Yagodka NEXT strict screen composition
         run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
 
