@@ -17,32 +17,30 @@ jobs:
           java-version: '17'
 
       - name: Generate private signing key
+        env:
+          KEY_PASSWORD: ${{ secrets.YAGODKA_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${KEY_PASSWORD}" ]]; then
+            echo "Missing repository secret YAGODKA_KEY_PASSWORD"
+            exit 1
+          fi
           mkdir -p signing-output
-          PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-          echo "::add-mask::$PASSWORD"
-          keytool -genkeypair -v -noprompt \
+          keytool -genkeypair -noprompt \
             -keystore signing-output/yagodka-release.jks \
-            -storepass "$PASSWORD" \
-            -keypass "$PASSWORD" \
+            -storepass "${KEY_PASSWORD}" \
+            -keypass "${KEY_PASSWORD}" \
             -alias yagodka \
             -keyalg RSA \
             -keysize 4096 \
             -validity 10000 \
             -dname "CN=YAGODKA NEXT, OU=Android, O=YAGODKA, C=DE"
-          {
-            echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD"
-            echo "ANDROID_KEY_ALIAS=yagodka"
-            echo "ANDROID_KEY_PASSWORD=$PASSWORD"
-          } > signing-output/signing-credentials.txt
-          chmod 600 signing-output/yagodka-release.jks signing-output/signing-credentials.txt
 
-      - name: Upload signing key (private repository artifact; expires in 1 day)
+      - name: Upload keystore only
         uses: actions/upload-artifact@v4
         with:
-          name: yagodka-release-signing-bootstrap
-          path: signing-output/
+          name: yagodka-release-keystore
+          path: signing-output/yagodka-release.jks
           retention-days: 1
           if-no-files-found: error
