@@ -306,8 +306,8 @@ for imp in [
 # match. Upstream spacing and optional header copy can vary between revisions.
 import re
 friends_text, inserted = re.subn(
-    r'(LazyColumn\\(.*?\\)\\s*\\{\\s*item\\s*\\{.*?\\}\\s*)items\\(',
-    r'''\\1item {
+    r'(LazyColumn\(.*?\)\s*\{\s*item\s*\{.*?\}\s*)items(',
+    r'''\1item {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 shape = RoundedCornerShape(18.dp),
