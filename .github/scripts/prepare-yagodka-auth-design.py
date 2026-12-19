@@ -572,7 +572,7 @@ if dependency not in gradle_text:
     anchor = '    implementation(platform(libs.compose.bom))'
     if anchor not in gradle_text:
         raise SystemExit("Auth Gradle dependency anchor not found")
-    gradle_text = gradle_text.replace(anchor, anchor + "\\n" + dependency, 1)
+    gradle_text = gradle_text.replace(anchor, anchor + "\n" + dependency, 1)
     auth_gradle.write_text(gradle_text, encoding="utf-8")
 
 login_text = login.read_text(encoding="utf-8")
