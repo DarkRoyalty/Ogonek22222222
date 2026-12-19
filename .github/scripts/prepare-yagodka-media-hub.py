@@ -176,13 +176,24 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
-            Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text("Медиатека", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Твои фотографии и видеозаписи VK в одном месте.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("Твоя медиатека", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text("Фотографии, видео и инструменты творчества.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Фото · ${photos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
         }
         ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
             listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
