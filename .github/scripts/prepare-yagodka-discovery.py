@@ -33,6 +33,12 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/groups.get")
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/groups.join")
+    suspend fun joinCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/groups.leave")
+    suspend fun leaveCommunity(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/groups.search")
     suspend fun searchCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
@@ -204,7 +210,9 @@ private data class DiscoveryRow(
     val postOwnerId: Long? = null,
     val postId: Long? = null,
     val isLiked: Boolean = false,
-    val likesCount: Int? = null
+    val likesCount: Int? = null,
+    val communityId: Long? = null,
+    val isMember: Boolean = false
 )
 
 @Composable
@@ -218,6 +226,7 @@ fun YagodkaDiscoveryScreen() {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var busyLikeKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var busyCommunityIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var loaded by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var nextFeedCursor by remember { mutableStateOf<String?>(null) }
@@ -280,7 +289,9 @@ fun YagodkaDiscoveryScreen() {
                                 (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
                                 (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
                                 "https://vk.com/club$id",
-                                item["photo_100"] as? String)
+                                item["photo_100"] as? String,
+                                communityId = id,
+                                isMember = ((item["is_member"] as? Number)?.toInt() == 1))
                         }
                     }
                     2 -> {
@@ -516,6 +527,39 @@ fun YagodkaDiscoveryScreen() {
                                     Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                     if (row.detail.isNotBlank()) {
                                         Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (row.communityId != null) {
+                                        TextButton(
+                                            enabled = row.communityId !in busyCommunityIds,
+                                            onClick = {
+                                                val communityId = row.communityId
+                                                if (communityId != null) {
+                                                    busyCommunityIds = busyCommunityIds + communityId
+                                                    scope.launch {
+                                                        try {
+                                                            val wasMember = row.isMember
+                                                            val params = mapOf("group_id" to communityId.toString())
+                                                            val result = if (wasMember) {
+                                                                service.leaveCommunity(params)
+                                                            } else {
+                                                                service.joinCommunity(params)
+                                                            }
+                                                            result.successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                                                            rows = rows.map { current ->
+                                                                if (current.communityId == communityId) current.copy(isMember = !wasMember) else current
+                                                            }
+                                                            error = null
+                                                        } catch (failure: Throwable) {
+                                                            error = failure.message ?: "Не удалось изменить подписку на сообщество."
+                                                        } finally {
+                                                            busyCommunityIds = busyCommunityIds - communityId
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ) {
+                                            Text(if (row.isMember) "Вы подписаны · Отписаться" else "Подписаться")
+                                        }
                                     }
                                     if (row.postOwnerId != null && row.postId != null) {
                                         TextButton(
