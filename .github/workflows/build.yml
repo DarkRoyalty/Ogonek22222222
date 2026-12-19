@@ -142,6 +142,9 @@ jobs:
       - name: Add highlighted navigation to original replied messages
         run: python3 .github/scripts/prepare-yagodka-reply-navigation.py vendor/fast-messenger
 
+      - name: Load older VK history when a reply target is not in memory
+        run: python3 .github/scripts/prepare-yagodka-reply-history.py vendor/fast-messenger
+
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
 
