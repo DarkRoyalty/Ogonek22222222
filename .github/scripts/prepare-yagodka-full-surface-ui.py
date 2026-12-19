@@ -754,4 +754,4 @@ for import_line, after in [
 profile_source = profile_source[:screen_start] + new_screen + "\n"
 profile_path.write_text(profile_source, encoding="utf-8")
 
-print("YAGODKA NEXT 2.0 full surface pass installed: VK conversations, active chat, friends and settings now use the new branded interface.")
+print("YAGODKA NEXT 2.0 full surface pass installed: profile, VK conversations, active chat, friends and settings use the new branded interface.")
