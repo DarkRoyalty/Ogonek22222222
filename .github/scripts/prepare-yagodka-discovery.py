@@ -68,6 +68,12 @@ interface YagodkaDiscoveryService {
     @FormUrlEncoded
     @POST("API_URL/notifications.get")
     suspend fun getNotifications(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/friends.getSuggestions")
+    suspend fun getFriendSuggestions(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
+    @POST("API_URL/friends.add")
+    suspend fun addFriend(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Int>, RestApiError>
 }
 '''.replace("API_URL", chr(36) + "{AppConstants.URL_API}")
 
