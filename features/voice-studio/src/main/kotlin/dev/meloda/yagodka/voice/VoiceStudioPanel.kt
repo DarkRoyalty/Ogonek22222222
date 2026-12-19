@@ -1,14 +1,12 @@
 package dev.meloda.yagodka.voice
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,8 +27,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.ByteBuffer
-import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 fun VoiceStudioPanel() {
@@ -61,7 +56,7 @@ fun VoiceStudioPanel() {
     var seekDragging by remember { mutableStateOf(false) }
     var trimStart by remember { mutableIntStateOf(0) }
     var trimEnd by remember { mutableIntStateOf(0) }
-    var trimFile by remember { mutableStateOf<File?>(null) }
+    var trimPreview by remember { mutableStateOf(false) }
     var renameFile by remember { mutableStateOf<File?>(null) }
     var renameText by remember { mutableStateOf("") }
     var exportFile by remember { mutableStateOf<File?>(null) }
@@ -74,7 +69,7 @@ fun VoiceStudioPanel() {
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null; playing = null; prepared = false; paused = false
-        position = 0; duration = 0; trimFile = null
+        position = 0; duration = 0; trimPreview = false
     }
     fun startPlayback(file: File) {
         stopPlayer()
@@ -164,13 +159,14 @@ fun VoiceStudioPanel() {
             if (waveform.size > 48) waveform.removeAt(0)
         }
     }
-    LaunchedEffect(prepared, playing, paused, seekDragging) {
+    LaunchedEffect(prepared, playing, paused, seekDragging, trimPreview, trimEnd) {
         while (prepared && playing != null && !paused && !seekDragging) {
             player?.let { runCatching { position = it.currentPosition.coerceIn(0, duration.coerceAtLeast(0)) } }
-            if (trimFile != null && position >= trimEnd) {
+            if (trimPreview && position >= trimEnd) {
                 player?.pause()
                 paused = true
                 position = trimEnd
+                trimPreview = false
             }
             delay(180)
         }
@@ -297,6 +293,7 @@ fun VoiceStudioPanel() {
                                 onValueChange = { range ->
                                     trimStart = range.start.toInt()
                                     trimEnd = range.endInclusive.toInt()
+                                    trimPreview = false
                                 },
                                 valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
                             )
@@ -375,7 +372,8 @@ private fun trimToM4a(source: File, destination: File, startUs: Long, endUs: Lon
         val outputTrack = muxer.addTrack(inputFormat)
         muxer.start()
         extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-        val buffer = ByteBuffer.allocate(inputFormat.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE).coerceAtLeast(256 * 1024))
+        val maxInputSize = runCatching { inputFormat.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE) }.getOrDefault(256 * 1024).coerceIn(256 * 1024, 2 * 1024 * 1024)
+        val buffer = ByteBuffer.allocate(maxInputSize)
         val info = MediaMuxer.BufferInfo()
         var written = 0
         while (true) {
