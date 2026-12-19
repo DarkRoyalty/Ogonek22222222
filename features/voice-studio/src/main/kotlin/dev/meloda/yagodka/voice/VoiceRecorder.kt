@@ -43,8 +43,12 @@ class VoiceRecorder {
     val isRecording: Boolean
         get() = recording
 
-    val maxAmplitude: Int
-        get() = currentAmplitude
+    @Synchronized
+    fun consumePeakAmplitude(): Int {
+        val peak = currentAmplitude
+        currentAmplitude = 0
+        return peak
+    }
 
     @Synchronized
     fun start(
@@ -207,7 +211,6 @@ class VoiceRecorder {
                 if (frameFill == FRAME_SAMPLES) {
                     encodeFrame()
                     frameFill = 0
-                    currentAmplitude = 0
                 }
             }
         } catch (error: Throwable) {
