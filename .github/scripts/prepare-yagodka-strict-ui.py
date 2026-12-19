@@ -302,16 +302,21 @@ for imp in [
 ]:
     if imp.strip() not in friends_text:
         friends_text = friends_text.replace("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.layout.Column\n" + imp, 1)
-anchor = '''                Text(
-                    text = "Люди, с которыми ты на связи",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+anchor = '''        item {
+            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        items(
 '''
-replacement = anchor + '''            Surface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+replacement = '''        item {
+            Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
@@ -323,16 +328,16 @@ replacement = anchor + '''            Surface(
                         Text(uiFriends.toList().size.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Text("ДРУЗЕЙ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
-                        Text(uiFriends.toList().count { it.onlineStatus.isOnline() }.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("СЕЙЧАС В СЕТИ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        items(
 '''
 if friends_text.count(anchor) != 1:
-    raise RuntimeError("Friends header anchor missing or ambiguous")
+    raise RuntimeError("Friends list start anchor missing or ambiguous")
+friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
 friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
 
 # 3. Settings: add the strict-template intro above the existing live search.
