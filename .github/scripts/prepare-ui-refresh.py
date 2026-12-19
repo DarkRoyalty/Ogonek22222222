@@ -66,41 +66,4 @@ rep(input_bar,
 
 # Keep VK's actual error code and message instead of a generic toast.
 view_model = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
-rep(view_model,
-    """                messagesUseCase.sendMessage(peerId, Random.nextInt().toLong(), null, null, listOf(audioMessage), null)
-                    .listenValue(viewModelScope) { state ->
-                        state.processState(any = {}, error = {
-                            Toast.makeText(applicationContext, "VK не смог отправить голосовое сообщение", Toast.LENGTH_LONG).show()
-                        }, success = { loadMessagesHistory() })
-                    }
-""",
-    """                messagesUseCase.sendMessage(
-                    peerId,
-                    Random.nextInt(1, Int.MAX_VALUE).toLong(),
-                    null,
-                    null,
-                    listOf(audioMessage),
-                    null
-                ).listenValue(viewModelScope) { state ->
-                    state.processState(
-                        any = {},
-                        error = { sendError ->
-                            val detail = when (sendError) {
-                                is State.Error.ApiError ->
-                                    "VK " + sendError.errorCode.code + ": " + sendError.errorMessage
-                                State.Error.ConnectionError -> "Нет соединения с VK."
-                                State.Error.UnknownError -> "VK вернул неизвестную ошибку."
-                                State.Error.InternalError -> "Внутренняя ошибка приложения."
-                                else -> "Не удалось отправить аудиосообщение."
-                            }
-                            Toast.makeText(
-                                applicationContext,
-                                "Голосовое не отправлено: " + detail,
-                                Toast.LENGTH_LONG
-                            ).show()
-                        },
-                        success = { loadMessagesHistory() }
-                    )
-                }
-""")
 print("Yagodka NEXT visual refresh and voice-send diagnostics applied.")
