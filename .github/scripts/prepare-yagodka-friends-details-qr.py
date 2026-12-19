@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -161,14 +160,14 @@ patch(friends,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Друзья", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { qrPicker.launch("image/*") }) {
-                        Text("Сканировать QR")
-                    }
-                    Button(onClick = { qrError = "Чтобы найти друга, используй поиск VK. QR из изображения можно считать кнопкой слева." }) {
-                        Text("Добавить друга")
-                    }
+                OutlinedButton(onClick = { qrPicker.launch("image/*") }) {
+                    Text("Сканировать QR")
                 }
+                Text(
+                    "Выбери изображение QR-кода из галереи. Распознанная ссылка откроется только после твоего подтверждения.",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
