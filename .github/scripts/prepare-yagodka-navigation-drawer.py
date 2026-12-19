@@ -85,6 +85,7 @@ import dev.meloda.fast.ui.theme.LocalReselectedTab
 import dev.meloda.fast.ui.theme.LocalThemeConfig
 import dev.meloda.fast.ui.theme.LocalUser
 import dev.meloda.fast.common.ImmutableList
+import dev.meloda.fast.ui.components.YagodkaDesignTokens
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -129,15 +130,15 @@ fun MainScreen(
         gesturesEnabled = true,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = Color(0xE6211725),
-                drawerContentColor = Color(0xFFFFF3F7)
+                drawerContainerColor = YagodkaDesignTokens.PlumSurface.copy(alpha = 0.96f),
+                drawerContentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF55283F), Color(0xFF2B1C32), Color(0xFF211725))
+                                listOf(YagodkaDesignTokens.PlumBlack, YagodkaDesignTokens.PlumSurface, YagodkaDesignTokens.PlumElevated)
                             )
                         )
                         .padding(start = 18.dp, end = 14.dp, top = 26.dp, bottom = 18.dp),
@@ -146,17 +147,17 @@ fun MainScreen(
                     Surface(
                         modifier = Modifier.size(48.dp),
                         shape = RoundedCornerShape(17.dp),
-                        color = Color(0xFF8F3D61)
+                        color = YagodkaDesignTokens.Violet.copy(alpha = 0.88f)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text("Я", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                         }
                     }
                     Spacer(Modifier.height(5.dp))
-                    Text("YAGODKA NEXT", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
-                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB5C9))
+                    Text("YAGODKA NEXT", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = YagodkaDesignTokens.Strawberry)
                 }
-                HorizontalDivider(color = Color(0xFF493348))
+                HorizontalDivider(color = YagodkaDesignTokens.Hairline.copy(alpha = 0.65f))
                 Column(
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -165,7 +166,7 @@ fun MainScreen(
                         "РАЗДЕЛЫ",
                         modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 7.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFBFAABD),
+                        color = YagodkaDesignTokens.MutedText,
                         fontWeight = FontWeight.Bold
                     )
                     navigationItems.forEachIndexed { index, item ->
@@ -212,17 +213,17 @@ fun MainScreen(
                             icon = {
                                 Text(
                                     text = if (selectedItemIndex == index) "●" else "○",
-                                    color = if (selectedItemIndex == index) Color(0xFFFFA9C1) else Color(0xFFD0BCCA),
+                                    color = if (selectedItemIndex == index) YagodkaDesignTokens.VioletSoft else YagodkaDesignTokens.MutedText,
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                                selectedContainerColor = Color(0xFF59334D),
-                                selectedIconColor = Color(0xFFFFA9C1),
-                                selectedTextColor = Color(0xFFFFEAF0),
-                                unselectedIconColor = Color(0xFFD0BCCA),
-                                unselectedTextColor = Color(0xFFE6D9E3)
+                                selectedContainerColor = YagodkaDesignTokens.Violet.copy(alpha = 0.18f),
+                                selectedIconColor = YagodkaDesignTokens.VioletSoft,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unselectedIconColor = YagodkaDesignTokens.MutedText,
+                                unselectedTextColor = YagodkaDesignTokens.MutedText
                             )
                         )
                     }
@@ -234,8 +235,8 @@ fun MainScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("✦", color = Color(0xFFFF91B1))
-                    Text("Твоя Ягодка", color = Color(0xFFDCCAD8), style = MaterialTheme.typography.labelMedium)
+                    Text("✦", color = YagodkaDesignTokens.Strawberry)
+                    Text("Твоя Ягодка", color = YagodkaDesignTokens.MutedText, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
