@@ -108,7 +108,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -137,6 +138,7 @@ private data class YagodkaMediaEntry(
     val previewUrl: String?
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     val context = LocalContext.current
@@ -182,7 +184,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
             Text("Медиатека", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Твои фотографии и видеозаписи VK в одном месте.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TabRow(selectedTabIndex = selectedTab) {
+        PrimaryTabRow(selectedTabIndex = selectedTab) {
             listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
                 Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
             }
