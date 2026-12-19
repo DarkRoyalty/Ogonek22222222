@@ -17,18 +17,11 @@ def replace_once(old: str, new: str) -> None:
 
 replace_once(
     """    val listState = rememberLazyListState()
-    val hazeState = remember { HazeState(true) }
-
-    val currentOnMessageClicked by rememberUpdatedState(onMessageClicked)
 """,
     """    val listState = rememberLazyListState()
-    val hazeState = remember { HazeState(true) }
-
     var pendingReplyCmId by remember { mutableStateOf<Long?>(null) }
     var lastRequestedReplyHistorySize by remember { mutableStateOf(-1) }
     var replyHistoryPagesRequested by remember { mutableStateOf(0) }
-
-    val currentOnMessageClicked by rememberUpdatedState(onMessageClicked)
 """
 )
 
