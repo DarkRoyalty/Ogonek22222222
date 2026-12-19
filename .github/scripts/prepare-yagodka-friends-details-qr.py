@@ -59,7 +59,7 @@ patch(friends,
 
     LazyColumn(
 """,
-"""    val coroutineScope = rememberCoroutineScope()
+"""    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
     val context = LocalContext.current
     var selectedFriend by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<UiFriend?>(null) }
     var qrResult by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
