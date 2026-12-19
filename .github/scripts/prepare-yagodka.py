@@ -2488,12 +2488,24 @@ replace_once(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
         ),
         titleMedium = typography.titleMedium.copy(
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            letterSpacing = 0.1.sp
         ),
+        titleSmall = typography.titleSmall.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+        ),
+        bodyLarge = typography.bodyLarge.copy(lineHeight = 26.sp),
+        bodyMedium = typography.bodyMedium.copy(lineHeight = 23.sp),
+        bodySmall = typography.bodySmall.copy(lineHeight = 19.sp),
         labelLarge = typography.labelLarge.copy(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             letterSpacing = 0.15.sp
-        )
+        ),
+        labelMedium = typography.labelMedium.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            letterSpacing = 0.3.sp
+        ),
+        labelSmall = typography.labelSmall.copy(letterSpacing = 0.25.sp)
     )
 
     val view = LocalView.current
