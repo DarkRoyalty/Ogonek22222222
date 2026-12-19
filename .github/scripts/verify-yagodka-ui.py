@@ -64,6 +64,7 @@ checks = {
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
     "reusable glass surface": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaGlassSurface.kt", ["YagodkaGlassSurface", "BorderStroke", "shadowElevation"]),
     "VK discovery service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["YagodkaDiscoveryService", "service(YagodkaDiscoveryService::class.java)"]),
+    "VK community detail array response": (".github/scripts/prepare-yagodka-discovery.py", ["ApiResponse<List<Map<String, Any?>>>", "communityDetails = detail.firstOrNull()"]),
     "Glass treatment across all feature modules": (".github/scripts/prepare-yagodka-glass-design-system.py", ["root / \"app\"", "root / \"feature\"", "root / \"features\"", "BorderStroke(1.dp"]),
     "Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
 }
