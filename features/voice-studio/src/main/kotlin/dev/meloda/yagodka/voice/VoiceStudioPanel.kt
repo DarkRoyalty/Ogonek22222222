@@ -155,7 +155,7 @@ fun VoiceStudioPanel() {
         while (recording) {
             delay(1000)
             seconds++
-            peak = recorder.maxAmplitude
+            peak = recorder.consumePeakAmplitude()
             waveform.add((peak / 32767f).coerceIn(0.04f, 1f))
             if (waveform.size > 48) waveform.removeAt(0)
         }
