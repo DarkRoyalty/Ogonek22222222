@@ -476,7 +476,7 @@ fun ValidationScreen(
                 .padding(horizontal = 22.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(14.dp)) {
+            OutlinedButton(onClick = { showExitAlert = true }, shape = RoundedCornerShape(14.dp)) {
                 Icon(Icons.Outlined.ArrowBack, contentDescription = null)
                 Text("  Назад")
             }
