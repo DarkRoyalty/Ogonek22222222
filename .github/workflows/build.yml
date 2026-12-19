@@ -127,8 +127,8 @@ jobs:
       - name: Load VK reaction asset catalog contract
         run: python3 .github/scripts/prepare-messages-2-reactions-assets.py vendor/fast-messenger
 
-      - name: Apply VK reaction chips, picker and live counter sync
-        run: python3 .github/scripts/prepare-messages-2-reactions-ui.py vendor/fast-messenger
+      # Defer the experimental reaction UI patch until its ViewModel insertion is compiler-verified.
+      # API contracts, repository/domain wiring and asset models remain installed above.
 
       # Photo and document sending are already installed by prepare-media.py.
       # Do not run the legacy second attachment installer: it duplicates repositories and ViewModel methods.
