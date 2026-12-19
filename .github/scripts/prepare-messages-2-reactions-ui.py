@@ -103,7 +103,7 @@ patch(vm, "                convo = screenState.value.convo,\n                isS
                 availableReactions = availableReactionAssets,
                 isSelected = screenState.value.editCmId == message.cmId ||
 """)
-patch(vm, "    companion object {\n        const val MESSAGES_LOAD_COUNT = 30\n    }\n",
+patch(vm, "    companion object {\n        const val MESSAGES_LOAD_COUNT = 30\n        const val MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024\n    }\n",
 """    private fun loadReactionAssets() {
         messagesUseCase.getReactionsAssets().listenValue(viewModelScope) { state ->
             state.processState(
