@@ -1297,45 +1297,6 @@ replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenIntercep
     "        if (originalRequest.url.host != \"api.vk.com\") return chain.proceed(originalRequest)\n"
     "        val builder = originalRequest.url.newBuilder()\n"
 )
-replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
-    "import dev.meloda.fast.network.service.files.FilesService\nimport okhttp3.MultipartBody\n",
-    "import com.slack.eithernet.ApiResult\n"
-    "import dev.meloda.fast.model.api.domain.VkAudioMessageDomain\n"
-    "import dev.meloda.fast.network.mapApiDefault\n"
-    "import dev.meloda.fast.network.mapDefault\n"
-    "import dev.meloda.fast.network.service.files.FilesService\n"
-    "import okhttp3.MediaType.Companion.toMediaType\n"
-    "import okhttp3.MultipartBody\n"
-    "import okhttp3.RequestBody.Companion.asRequestBody\n"
-    "import java.io.File\n"
-)
-replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
-    "    suspend fun saveMessageFile(file: String) = filesService.save(mapOf(\"file\" to file))\n\n}",
-    "    suspend fun saveMessageFile(file: String) = filesService.save(mapOf(\"file\" to file))\n\n"
-    "    suspend fun uploadVoiceMessage(peerId: Long, file: File): VkAudioMessageDomain {\n"
-    "        val server = filesService.getUploadServer(mapOf(\"peer_id\" to peerId.toString(), \"type\" to \"audio_message\"))\n"
-    "            .mapApiDefault().requireVoiceResult(\"VK upload server\")\n"
-    "        val part = MultipartBody.Part.createFormData(\"file\", file.name, file.asRequestBody(\"audio/ogg\".toMediaType()))\n"
-    "        val uploaded = filesService.upload(server.uploadUrl, part).mapDefault().requireVoiceResult(\"Audio upload\")\n"
-    "        val uploadKey = uploaded.file?.takeIf(String::isNotBlank)\n"
-    "            ?: throw IllegalStateException(uploaded.error ?: \"VK did not return an uploaded audio file.\")\n"
-    "        val saved = filesService.save(mapOf(\"file\" to uploadKey)).mapApiDefault().requireVoiceResult(\"VK audio save\")\n"
-    "        return saved.voiceMessage?.toDomain() ?: throw IllegalStateException(\"VK did not return an audio_message attachment.\")\n"
-    "    }\n\n"
-    "    private fun <T : Any, E : Any> ApiResult<T, E>.requireVoiceResult(step: String): T = when (this) {\n"
-    "        is ApiResult.Success -> value\n"
-    "        is ApiResult.Failure -> throw IllegalStateException(step + \" failed: \" + this)\n"
-    "    }\n"
-    "}"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
-    "import dev.meloda.fast.ui.model.vk.MessageUiItem\n",
-    "import dev.meloda.fast.ui.model.vk.MessageUiItem\nimport java.io.File\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
-    "    fun onActionButtonClicked()\n",
-    "    fun onActionButtonClicked()\n    fun sendVoiceMessage(file: File, onComplete: (Boolean) -> Unit)\n"
-)
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n"
@@ -1352,51 +1313,7 @@ replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshi
     "                onActionButtonClicked = onActionButtonClicked,\n",
     "                onActionButtonClicked = onActionButtonClicked,\n"
 )
-# Keep the upstream composer intact; voice UI wiring will be reintroduced in a dedicated patch.
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    "import dev.meloda.fast.data.State\n",
-    "import dev.meloda.fast.data.State\nimport dev.meloda.fast.data.api.files.FilesRepository\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    "    private val messagesUseCase: MessagesUseCase,\n",
-    "    private val messagesUseCase: MessagesUseCase,\n    private val filesRepository: FilesRepository,\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    "import java.io.FileOutputStream\n",
-    "import java.io.FileOutputStream\nimport java.io.File\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    "            ActionMode.RECORD_AUDIO -> {\n                screenState.setValue { it.copy(actionMode = ActionMode.RECORD_VIDEO) }\n            }\n",
-    "            ActionMode.RECORD_AUDIO -> Unit\n"
-)
-replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    "    override fun onActionButtonClicked() {\n",
-    "    override fun sendVoiceMessage(file: File, onComplete: (Boolean) -> Unit) {\n"
-    "        val peerId = screenState.value.convoId\n"
-    "        viewModelScope.launch {\n"
-    "            try {\n"
-    "                val audioMessage = withContext(Dispatchers.IO) { filesRepository.uploadVoiceMessage(peerId, file) }\n"
-    "                messagesUseCase.sendMessage(peerId, Random.nextInt().toLong(), null, null, listOf(audioMessage), null)\n"
-    "                    .listenValue(viewModelScope) { state ->\n"
-    "                        state.processState(any = {}, error = {\n"
-    "                            onComplete(false)\n"
-    "                            Toast.makeText(applicationContext, \"VK не смог отправить голосовое сообщение. Запись сохранена для повторной попытки.\", Toast.LENGTH_LONG).show()\n"
-    "                        }, success = {\n"
-    "                            file.delete()\n"
-    "                            onComplete(true)\n"
-    "                            loadMessagesHistory()\n"
-    "                        })\n"
-    "                    }\n"
-    "            } catch (error: Throwable) {\n"
-    "                onComplete(false)\n"
-    "                Toast.makeText(applicationContext, \"Ошибка отправки голосового: \" + (error.message ?: \"неизвестная ошибка\"), Toast.LENGTH_LONG).show()\n"
-    "            }\n"
-    "        }\n"
-    "    }\n\n"
-    "    override fun onActionButtonClicked() {\n"
-)
-
-
+# Voice recording remains local in Voice Studio; VK voice upload is not installed here.
 replace_once(
     "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
     "import dev.meloda.fast.model.api.domain.VkAttachment\n",
