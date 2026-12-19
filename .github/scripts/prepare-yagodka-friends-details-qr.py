@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Friend quick profile cards and QR image scanner in the Friends screen."""
+"""Add friend profiles, QR image scanning, VK people search and friend requests."""
 from pathlib import Path
 import sys
 
@@ -38,6 +38,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -46,7 +47,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.weight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -58,8 +58,13 @@ import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-"""
+import androidx.compose.foundation.layout.Column
+""")
 patch(friends,
+"""    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
+
+    LazyColumn(
+""",
 """    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
     val discoveryService = koinInject<YagodkaDiscoveryService>()
     var peopleQuery by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
@@ -68,6 +73,10 @@ patch(friends,
     var peopleLoading by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var peopleError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var requestSentIds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Set<Long>>(emptySet()) }
+    var selectedFriend by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<UiFriend?>(null) }
+    var qrResult by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var qrError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
     val loadFriendSuggestions: () -> Unit = {
         coroutineScope.launch {
             peopleLoading = true
@@ -78,7 +87,9 @@ patch(friends,
                 ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
             }.onSuccess { response ->
                 peopleSuggestions = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
-            }.onFailure { peopleError = it.message ?: "Не удалось загрузить рекомендации VK." }
+            }.onFailure {
+                peopleError = it.message ?: "Не удалось загрузить рекомендации VK."
+            }
             peopleLoading = false
         }
     }
@@ -96,7 +107,9 @@ patch(friends,
                     ).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
                 }.onSuccess { response ->
                     peopleResults = (response["items"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }
-                }.onFailure { peopleError = it.message ?: "Не удалось выполнить поиск VK." }
+                }.onFailure {
+                    peopleError = it.message ?: "Не удалось выполнить поиск VK."
+                }
                 peopleLoading = false
             }
         }
@@ -118,26 +131,18 @@ patch(friends,
             }
         }
     }
-    LaunchedEffect(Unit) { loadFriendSuggestions() }
-
-    LazyColumn(
-""",
-"""    val regularFriends = filteredFriends.filterNot { it.userId.toString() in importantIds }
-    val context = LocalContext.current
-    var selectedFriend by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<UiFriend?>(null) }
-    var qrResult by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
-    var qrError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     val qrPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) {
             qrError = "Изображение не выбрано."
         } else {
             runCatching {
-                val bitmap = context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) }
-                    ?: error("Не удалось открыть изображение.")
+                val bitmap = context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                } ?: error("Не удалось открыть изображение.")
+                require(bitmap.width > 0 && bitmap.height > 0) { "Пустое изображение." }
                 val pixels = IntArray(bitmap.width * bitmap.height)
                 bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
-                MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source))).text
+                MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bitmap.width, bitmap.height, pixels)))).text
             }.onSuccess {
                 qrResult = it
                 qrError = null
@@ -147,6 +152,8 @@ patch(friends,
         }
     }
 
+    LaunchedEffect(Unit) { loadFriendSuggestions() }
+
     selectedFriend?.let { friend ->
         AlertDialog(
             onDismissRequest = { selectedFriend = null },
@@ -155,11 +162,11 @@ patch(friends,
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     AsyncImage(
                         model = friend.avatar?.extractUrl(),
-                        contentDescription = "Аватар ${friend.title}",
+                        contentDescription = "Аватар " + friend.title,
                         modifier = Modifier.size(84.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
-                    Text("VK ID: ${friend.userId}")
+                    Text("VK ID: " + friend.userId)
                     Text(
                         if (friend.onlineStatus.isOnline()) "Сейчас в сети" else "Не в сети",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -196,17 +203,15 @@ patch(friends,
                     TextButton(onClick = { qrResult = null }) { Text("Готово") }
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { qrResult = null }) { Text("Закрыть") }
-            }
+            dismissButton = { TextButton(onClick = { qrResult = null }) { Text("Закрыть") } }
         )
     }
 
-    qrError?.let { error ->
+    qrError?.let { message ->
         AlertDialog(
             onDismissRequest = { qrError = null },
             title = { Text("Не удалось считать QR") },
-            text = { Text(error) },
+            text = { Text(message) },
             confirmButton = { TextButton(onClick = { qrError = null }) { Text("Понятно") } }
         )
     }
@@ -214,6 +219,8 @@ patch(friends,
     LazyColumn(
 """)
 patch(friends,
+"""        if (importantFriends.isNotEmpty()) {
+""",
 """        item {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -230,6 +237,7 @@ patch(friends,
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = searchPeople, enabled = !peopleLoading) { Text("Найти") }
                     OutlinedButton(onClick = loadFriendSuggestions, enabled = !peopleLoading) { Text("Обновить рекомендации") }
+                    OutlinedButton(onClick = { qrPicker.launch("image/*") }) { Text("QR") }
                 }
                 if (peopleLoading) androidx.compose.material3.CircularProgressIndicator()
                 peopleError?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
@@ -296,25 +304,6 @@ patch(friends,
         }
 
         if (importantFriends.isNotEmpty()) {
-""",
-"""        item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text("Друзья", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                OutlinedButton(onClick = { qrPicker.launch("image/*") }) {
-                    Text("Сканировать QR")
-                }
-                Text(
-                    "Выбери изображение QR-кода из галереи. Распознанная ссылка откроется только после твоего подтверждения.",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        if (importantFriends.isNotEmpty()) {
 """)
 patch(friends,
 """                    isImportant = true,
@@ -324,7 +313,6 @@ patch(friends,
                     onToggleImportant = toggleImportant,
                     onProfileClicked = { selectedFriend = it }
 """)
-
 patch(friends,
 """                isImportant = false,
                 onToggleImportant = toggleImportant
@@ -336,15 +324,14 @@ patch(friends,
 
 gradle = root / "feature/friends/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
-deps = [
+for dep in [
     '    implementation("androidx.activity:activity-compose:1.10.1")',
     '    implementation("com.google.zxing:core:3.5.3")'
-]
-for dep in deps:
+]:
     if dep not in g:
         if g.count("dependencies {") != 1:
             raise RuntimeError("friends Gradle dependencies block is not unique")
         g = g.replace("dependencies {", "dependencies {\n" + dep, 1)
 gradle.write_text(g, encoding="utf-8")
 
-print("Friends quick profile dialog and QR image scanning installed.")
+print("Friend profiles, QR image scanning, VK people search, suggestions and friend requests installed.")
