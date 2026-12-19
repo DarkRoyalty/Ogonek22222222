@@ -378,12 +378,9 @@ patch(
 media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 patch(
     media,
-'''            Text("Медиатека", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Твои фотографии и видеозаписи VK в одном месте.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+'''                Text("Фото, видео, музыка и документы — в одном пространстве. Доступность разделов зависит от подключённых возможностей VK.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
 ''',
-'''            Text("ТВОЯ БИБЛИОТЕКА", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text("Медиатека", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Фото, видео, музыка и документы в едином пространстве. Показываем только материалы, доступные подключённому аккаунту.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+'''                Text("Фото, видео, музыка и документы — в одном пространстве. Показываем только материалы, доступные подключённому аккаунту.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
 '''
 )
 
