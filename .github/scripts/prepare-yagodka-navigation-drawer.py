@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -230,7 +231,7 @@ fun MainScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
                     LocalHazeState provides hazeState,
-                    LocalBottomPadding provides 0.dp,
+                    LocalBottomPadding provides padding.calculateBottomPadding(),
                     LocalReselectedTab provides tabReselected,
                     LocalNavController provides navController
                 ) {
@@ -277,7 +278,8 @@ fun MainScreen(
                 Surface(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(top = padding.calculateTopPadding() + 8.dp, start = 10.dp),
+                        .statusBarsPadding()
+                        .padding(top = 8.dp, start = 10.dp),
                     shape = CircleShape,
                     color = Color(0xFF382437),
                     shadowElevation = 7.dp
