@@ -299,6 +299,16 @@ fun VoiceStudioPanel() {
                             )
                             Text("${timeLabel(trimStart)} — ${timeLabel(trimEnd)} · ${timeLabel((trimEnd - trimStart).coerceAtLeast(0))}",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(enabled = trimEnd - trimStart >= 500, onClick = {
+                                    runCatching {
+                                        player?.seekTo(trimStart)
+                                        player?.start()
+                                        position = trimStart
+                                        paused = false
+                                        trimPreview = true
+                                    }.onFailure { status = "Не удалось прослушать фрагмент: " + (it.message ?: "ошибка") }
+                                }) { Text("Прослушать фрагмент") }
                             OutlinedButton(enabled = !busy && trimEnd - trimStart >= 500, onClick = {
                                 scope.launch {
                                     busy = true
@@ -311,6 +321,7 @@ fun VoiceStudioPanel() {
                                         .onFailure { out.delete(); status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
                                 }
                             }) { Text(if (busy) "Обработка…" else "Сохранить фрагмент") }
+                            }
                         }
                     }
                 }
