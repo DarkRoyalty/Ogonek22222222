@@ -118,26 +118,16 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
         ),
 ''')
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import dev.meloda.fast.navigation.MainGraph\n",
-    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.profile.navigation.Profile\n")
+    "import dev.meloda.fast.navigation.MainGraph\\n",
+    "import dev.meloda.fast.navigation.MainGraph\\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\\n")
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "if (index == navigationItems.size - 1) {",
-    "if (item.route == Profile) {")
-replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import dev.meloda.fast.navigation.MainGraph\n",
-    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
-replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-'''                        profileScreen(
-                            activity = activity,
-                            onSettingsButtonClicked = onSettingsButtonClicked,
-                            onPhotoClicked = onPhotoClicked
-                        )
+'''                        composable<YagodkaSystems> {
+                            YagodkaSystemsScreen()
+                        }
 ''',
-'''                        profileScreen(
-                            activity = activity,
-                            onSettingsButtonClicked = onSettingsButtonClicked,
-                            onPhotoClicked = onPhotoClicked
-                        )
+'''                        composable<YagodkaSystems> {
+                            YagodkaSystemsScreen()
+                        }
                         composable<YagodkaDiscoveryHub> {
                             YagodkaDiscoveryScreen()
                         }
