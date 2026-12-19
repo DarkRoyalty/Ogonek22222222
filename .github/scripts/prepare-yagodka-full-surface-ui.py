@@ -460,6 +460,10 @@ profile_source = profile_path.read_text(encoding="utf-8")
 profile_extra_imports = [
     "import androidx.compose.foundation.border\n",
     "import androidx.compose.foundation.verticalScroll\n",
+    "import androidx.compose.foundation.layout.fillMaxSize\n",
+    "import androidx.compose.foundation.layout.calculateStartPadding\n",
+    "import androidx.compose.foundation.layout.calculateEndPadding\n",
+    "import androidx.compose.ui.unit.LayoutDirection\n",
     "import androidx.compose.foundation.shape.RoundedCornerShape\n",
     "import androidx.compose.material3.Button\n",
     "import androidx.compose.material3.Icon\n",
