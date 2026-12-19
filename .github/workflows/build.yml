@@ -173,6 +173,9 @@ jobs:
       - name: Replace remaining stock conversation surfaces with YAGODKA NEXT 2.0
         run: python3 .github/scripts/prepare-yagodka-full-surface-ui.py vendor/fast-messenger
 
+      - name: Enforce approved YAGODKA NEXT 2.0 violet dark theme
+        run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
+
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
 
