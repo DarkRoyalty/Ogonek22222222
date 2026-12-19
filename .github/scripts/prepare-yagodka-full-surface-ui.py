@@ -329,6 +329,129 @@ settings_scaffold_new = """    Scaffold(
 if settings_source.count(settings_scaffold) != 1:
     raise RuntimeError(f"{settings}: scaffold surface anchor missing or ambiguous")
 settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
+
+for import_line, after in [
+    ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.Scaffold\n"),
+]:
+    if import_line not in settings_source:
+        if settings_source.count(after) != 1:
+            raise RuntimeError(f"{settings}: import anchor missing or ambiguous: {after.strip()}")
+        settings_source = settings_source.replace(after, after + import_line, 1)
+
+settings_rows = [
+    (
+        """                    is UiItem.TitleText -> {
+                        TitleTextItem(
+                            item = item,
+                            onClick = onSettingsItemClicked,
+                            onLongClick = onSettingsItemLongClicked
+                        )
+                    }
+""",
+        """                    is UiItem.TitleText -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f))
+                        ) {
+                            TitleTextItem(
+                                item = item,
+                                onClick = onSettingsItemClicked,
+                                onLongClick = onSettingsItemLongClicked
+                            )
+                        }
+                    }
+"""
+    ),
+    (
+        """                    is UiItem.Switch -> {
+                        SwitchItem(
+                            item = item,
+                            onClick = { onSettingsItemClicked(item.key) },
+                            onLongClick = { onSettingsItemLongClicked(item.key) },
+                            onChanged = { onSettingsItemValueChanged(item.key, it) }
+                        )
+                    }
+""",
+        """                    is UiItem.Switch -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f))
+                        ) {
+                            SwitchItem(
+                                item = item,
+                                onClick = { onSettingsItemClicked(item.key) },
+                                onLongClick = { onSettingsItemLongClicked(item.key) },
+                                onChanged = { onSettingsItemValueChanged(item.key, it) }
+                            )
+                        }
+                    }
+"""
+    ),
+    (
+        """                    is UiItem.TextField -> {
+                        TextFieldItem(
+                            item = item,
+                            onClick = { onSettingsItemClicked(item.key) },
+                            onLongClick = { onSettingsItemLongClicked(item.key) },
+                            onChanged = { onSettingsItemValueChanged(item.key, it) }
+                        )
+                    }
+""",
+        """                    is UiItem.TextField -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f))
+                        ) {
+                            TextFieldItem(
+                                item = item,
+                                onClick = { onSettingsItemClicked(item.key) },
+                                onLongClick = { onSettingsItemLongClicked(item.key) },
+                                onChanged = { onSettingsItemValueChanged(item.key, it) }
+                            )
+                        }
+                    }
+"""
+    ),
+    (
+        """                    is UiItem.List<*> -> {
+                        ListItem(
+                            item = item,
+                            onClick = { onSettingsItemClicked(item.key) },
+                            onLongClick = { onSettingsItemLongClicked(item.key) },
+                            onChanged = { onSettingsItemValueChanged(item.key, it) }
+                        )
+                    }
+""",
+        """                    is UiItem.List<*> -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f))
+                        ) {
+                            ListItem(
+                                item = item,
+                                onClick = { onSettingsItemClicked(item.key) },
+                                onLongClick = { onSettingsItemLongClicked(item.key) },
+                                onChanged = { onSettingsItemValueChanged(item.key, it) }
+                            )
+                        }
+                    }
+"""
+    )
+]
+for old_row, new_row in settings_rows:
+    if settings_source.count(old_row) != 1:
+        raise RuntimeError(f"{settings}: expected one settings row anchor, found {settings_source.count(old_row)}")
+    settings_source = settings_source.replace(old_row, new_row, 1)
+
 settings_path.write_text(settings_source, encoding="utf-8")
 
 
