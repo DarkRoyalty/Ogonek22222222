@@ -342,8 +342,6 @@ friends_text, inserted = re.subn(
 if inserted != 1:
     raise RuntimeError("Could not locate the first friends LazyColumn item structurally")
 friends_path.write_text(friends_text, encoding="utf-8")
-friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
-friends_path.write_text(friends_text.replace(anchor, replacement, 1), encoding="utf-8")
 
 # 3. Settings: add the strict-template intro above the existing live search.
 settings = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
