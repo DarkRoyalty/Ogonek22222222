@@ -375,6 +375,7 @@ patch(listing, "    onRequestMessageReply: (cmId: Long) -> Unit = {}\n) {",
 patch(listing, "                                message = item,\n                                onClick = { attachment ->",
 """                                message = item,
                                 onReactionSelected = { reactionId -> onReactionSelected(item.cmId, reactionId) },
+                                onReactionDetailsRequested = { reactionId -> onReactionDetailsRequested(item.cmId, reactionId) },
                                 onClick = { attachment ->""")
 patch(listing, "                                message = item,\n                                onClick = { attachment ->",
 """                                message = item,
