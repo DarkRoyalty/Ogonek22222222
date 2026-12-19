@@ -21,7 +21,6 @@ def replace_gradle_block(text: str, marker: str, replacement: str) -> str:
                 return text[:start] + replacement + text[index + 1:]
     raise RuntimeError(f"Unclosed Gradle block: {marker}")
 
-source = replace_gradle_block(source, "    signingConfigs {", "")
 source = replace_gradle_block(
     source,
     "    signingConfigs {",
