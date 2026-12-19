@@ -717,4 +717,33 @@ fun ProfileScreen(
 profile_source = profile_source[:screen_start] + new_screen + "\n"
 profile_path.write_text(profile_source, encoding="utf-8")
 
+
+# Final compile-safety pass for generated screen imports.
+def ensure_import(relative: str, import_line: str, anchor: str) -> None:
+    target_path = root / relative
+    target_source = target_path.read_text(encoding="utf-8")
+    if import_line not in target_source:
+        if target_source.count(anchor) != 1:
+            raise RuntimeError(f"{relative}: cannot place import {import_line.strip()}")
+        target_source = target_source.replace(anchor, anchor + import_line, 1)
+        target_path.write_text(target_source, encoding="utf-8")
+
+main_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+ensure_import(main_screen, "import androidx.navigation.compose.composable\n", "import androidx.navigation.compose.NavHost\n")
+ensure_import(main_screen, "import androidx.compose.material.icons.Icons\n", "import androidx.compose.material3.Icon\n")
+ensure_import(main_screen, "import androidx.compose.material.icons.filled.Menu\n", "import androidx.compose.material.icons.Icons\n")
+
+discovery_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
+ensure_import(discovery_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
+
+editor_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorScreen.kt"
+ensure_import(editor_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
+
+story_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaStoryStudioScreen.kt"
+ensure_import(story_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
+
+video_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt"
+ensure_import(video_screen, "import androidx.compose.ui.text.font.FontWeight\n", "import androidx.compose.ui.Modifier\n")
+ensure_import(video_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
+
 print("YAGODKA NEXT 2.0 full surface pass installed: profile, VK conversations, active chat, friends and settings use the new branded interface.")
