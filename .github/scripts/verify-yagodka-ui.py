@@ -7,7 +7,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
 def read(relative: str) -> str:
     # Repository-level CI scripts live beside the submodule, not inside it.
-    candidate = Path(relative) if relative.startswith(".github/") else root / relative
+    candidate = Path(relative) if relative.startswith((".github/", "features/")) else root / relative
     if not candidate.is_file():
         raise RuntimeError(f"Required interface source is missing: {relative}")
     return candidate.read_text(encoding="utf-8")
@@ -65,7 +65,7 @@ for relative in [
     "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/OggOpusWriter.kt",
     "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/PcmAudioProcessor.kt",
 ]:
-    if not (root / relative).is_file():
+    if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
 
 theme = read("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt")
