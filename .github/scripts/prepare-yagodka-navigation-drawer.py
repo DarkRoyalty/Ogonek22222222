@@ -167,6 +167,22 @@ fun MainScreen(
                         fontWeight = FontWeight.Bold
                     )
                     navigationItems.forEachIndexed { index, item ->
+                        val sectionTitle = when (index) {
+                            0 -> "СТАРТ"
+                            1 -> "ОБЩЕНИЕ"
+                            3 -> "ЛИЧНОЕ"
+                            4 -> "ИНСТРУМЕНТЫ"
+                            else -> null
+                        }
+                        if (sectionTitle != null) {
+                            Text(
+                                sectionTitle,
+                                modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFBFAABD),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         NavigationDrawerItem(
                             label = {
                                 Text(
