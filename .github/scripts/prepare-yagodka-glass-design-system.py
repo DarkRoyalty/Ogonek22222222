@@ -324,6 +324,12 @@ for folder in (root / "app", root / "feature", root / "features"):
         ).replace(
             "horizontal = 20.dp, vertical = 18.dp",
             "horizontal = 14.dp, vertical = 12.dp"
+        ).replace(
+            "containerColor = MaterialTheme.colorScheme.surfaceVariant",
+            "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)"
+        ).replace(
+            "CardDefaults.cardElevation(defaultElevation = 1.dp)",
+            "CardDefaults.cardElevation(defaultElevation = 5.dp)"
         )
         if updated != source:
             kotlin_file.write_text(updated, encoding="utf-8")
