@@ -21,6 +21,10 @@ ensure_import(
     "import androidx.compose.material3.CircularProgressIndicator\n"
 )
 ensure_import(
+    "import dev.meloda.fast.ui.components.YagodkaPageHeader\n",
+    "import androidx.compose.material3.MaterialTheme\n"
+)
+ensure_import(
     "import androidx.compose.material3.Text\n",
     "import androidx.compose.material3.MaterialTheme\n"
 )
@@ -38,31 +42,12 @@ summary_anchor = """        item {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
 """
 header = """        item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp)
-            ) {
-                Text(
-                    text = "YAGODKA NEXT",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.8.sp
-                )
-                Text(
-                    text = "Твои люди",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Друзья, важные контакты и быстрый переход к общению",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+            YagodkaPageHeader(
+                eyebrow = "YAGODKA NEXT  /  PEOPLE",
+                title = "Твои люди",
+                description = "Друзья, важные контакты и быстрый переход к общению",
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+            )
             Spacer(modifier = Modifier.height(8.dp))
         }
 
