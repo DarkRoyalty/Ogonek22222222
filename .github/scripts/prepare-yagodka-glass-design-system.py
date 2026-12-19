@@ -167,4 +167,41 @@ if main.exists():
                             ".padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll")
     main.write_text(source, encoding="utf-8")
 
+
+# Apply the translucent glass treatment to the branded VK sign-in and 2FA panels.
+login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
+if login.exists():
+    source = login.read_text(encoding="utf-8")
+    if "import androidx.compose.foundation.BorderStroke" not in source:
+        source = source.replace(
+            "import androidx.compose.foundation.background\\n",
+            "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.BorderStroke\\n"
+        )
+    source = source.replace(
+        "color = MaterialTheme.colorScheme.surface,\\n                    tonalElevation = 5.dp",
+        "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),\\n                    tonalElevation = 1.dp,\\n                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f))"
+    )
+    source = source.replace(
+        ".background(MaterialTheme.colorScheme.surface, RoundedCornerShape(26.dp))",
+        ".background(MaterialTheme.colorScheme.surface.copy(alpha = 0.80f), RoundedCornerShape(26.dp))"
+    )
+    login.write_text(source, encoding="utf-8")
+
+# Harmonize existing VK cards and panels across the already-installed screens.
+# The content and action handlers are untouched; only surface treatment changes.
+for folder in (root / "app", root / "feature"):
+    if not folder.exists():
+        continue
+    for kotlin_file in folder.rglob("*.kt"):
+        source = kotlin_file.read_text(encoding="utf-8")
+        updated = source.replace(
+            "containerColor = MaterialTheme.colorScheme.surfaceVariant",
+            "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"
+        ).replace(
+            "color = MaterialTheme.colorScheme.surfaceVariant",
+            "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"
+        )
+        if updated != source:
+            kotlin_file.write_text(updated, encoding="utf-8")
+
 print("YAGODKA NEXT Glass / Compact / Smooth design-system baseline installed.")
