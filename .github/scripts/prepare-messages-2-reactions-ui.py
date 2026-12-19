@@ -217,6 +217,7 @@ patch(bubble, "    onBubbleWidthChange: (Int) -> Unit = {},\n) {",
     reactions: List<MessageReactionUi> = emptyList(),
     availableReactions: List<MessageReactionAssetUi> = emptyList(),
     onReactionSelected: (Int) -> Unit = {},
+    onReactionDetailsRequested: (Int) -> Unit = {},
 ) {""")
 patch(bubble,
 """            }
