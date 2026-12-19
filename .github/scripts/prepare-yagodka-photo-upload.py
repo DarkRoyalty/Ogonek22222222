@@ -107,7 +107,7 @@ patch(view_model,
                 }
                 if (bytes.isEmpty()) throw IllegalStateException("Выбранный файл пуст.")
 
-                val attachment = if (isPhoto) {
+                val attachment: VkAttachment = if (isPhoto) {
                     val uploadServer = photosRepository.getMessagesUploadServer(
                         screenState.value.convoId
                     ).successOrElse {
@@ -176,9 +176,14 @@ patch(view_model,
         }
     }
 
-    private companion object {
+""")
+patch(view_model,
+    """    companion object {
+        const val MESSAGES_LOAD_COUNT = 30
+""",
+    """    companion object {
+        const val MESSAGES_LOAD_COUNT = 30
         const val MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
-    }
 """)
 
 patch(view_model,
