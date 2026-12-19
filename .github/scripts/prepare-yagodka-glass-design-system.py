@@ -231,7 +231,7 @@ if login.exists():
 
 # Harmonize existing VK cards and panels across the already-installed screens.
 # The content and action handlers are untouched; only surface treatment changes.
-for folder in (root / "app", root / "feature"):
+for folder in (root / "app", root / "feature", root / "features"):
     if not folder.exists():
         continue
     for kotlin_file in folder.rglob("*.kt"):
@@ -310,7 +310,7 @@ if main.exists():
 
 # Reuse the same compact spacing and glass elevation in screens created by
 # earlier feature installers; do not replace their VK state or action handlers.
-for folder in (root / "app", root / "feature"):
+for folder in (root / "app", root / "feature", root / "features"):
     if not folder.exists():
         continue
     for kotlin_file in folder.rglob("*.kt"):
