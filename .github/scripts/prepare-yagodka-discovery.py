@@ -268,7 +268,8 @@ private data class DiscoveryRow(
     val isLiked: Boolean = false,
     val likesCount: Int? = null,
     val communityId: Long? = null,
-    val isMember: Boolean = false
+    val isMember: Boolean = false,
+    val isAdmin: Boolean = false
 )
 
 @Composable
@@ -278,6 +279,7 @@ fun YagodkaDiscoveryScreen() {
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf("post,photo,video") }
+    var communityFilter by remember { mutableStateOf("all") }
     var query by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -354,7 +356,8 @@ fun YagodkaDiscoveryScreen() {
                                 "https://vk.com/club$id",
                                 item["photo_100"] as? String,
                                 communityId = id,
-                                isMember = ((item["is_member"] as? Number)?.toInt() == 1))
+                                isMember = ((item["is_member"] as? Number)?.toInt() == 1),
+                                isAdmin = ((item["is_admin"] as? Number)?.toInt() == 1))
                         }
                     }
                     2 -> {
@@ -565,6 +568,23 @@ fun YagodkaDiscoveryScreen() {
                 }
             }
         }
+        if (tab == 1) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = communityFilter == "all",
+                    onClick = { communityFilter = "all" },
+                    label = { Text("Все") }
+                )
+                FilterChip(
+                    selected = communityFilter == "admin",
+                    onClick = { communityFilter = "admin" },
+                    label = { Text("Администрирую") }
+                )
+            }
+        }
         if (tab == 3) {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, {
@@ -580,6 +600,7 @@ fun YagodkaDiscoveryScreen() {
                 Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
             }
         }
+        val displayRows = if (tab == 1 && communityFilter == "admin") rows.filter { it.isAdmin } else rows
         when {
             loading && rows.isEmpty() -> CircularProgressIndicator(Modifier.padding(24.dp))
             error != null && rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -587,10 +608,10 @@ fun YagodkaDiscoveryScreen() {
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = { load() }) { Text("Повторить") }
             }
-            rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            displayRows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(when (tab) {
                     0 -> "Лента пока пуста"
-                    1 -> "Сообщества не найдены"
+                    1 -> if (communityFilter == "admin") "Нет сообществ, которыми вы управляете" else "Сообщества не найдены"
                     2 -> "Уведомлений нет"
                     else -> if (loaded) "Ничего не найдено" else "Начни поиск по VK"
                 }, style = MaterialTheme.typography.titleMedium)
@@ -599,7 +620,7 @@ fun YagodkaDiscoveryScreen() {
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
             else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                items(rows, key = { it.key }) { row ->
+                items(displayRows, key = { it.key }) { row ->
                     Card(Modifier.fillMaxWidth().then(
                         if (row.communityId != null) Modifier.clickable {
                             selectedCommunityId = row.communityId
