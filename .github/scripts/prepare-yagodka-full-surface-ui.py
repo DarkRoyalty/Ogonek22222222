@@ -25,6 +25,11 @@ if "import androidx.compose.foundation.border\n" not in item_source:
     if item_source.count(anchor) != 1:
         raise RuntimeError(f"{convo_item}: background import anchor missing or ambiguous")
     item_source = item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\n", 1)
+if "import androidx.compose.ui.text.font.FontWeight\n" not in item_source:
+    anchor = "import androidx.compose.ui.text.style.TextOverflow\n"
+    if item_source.count(anchor) != 1:
+        raise RuntimeError(f"{convo_item}: typography import anchor missing or ambiguous")
+    item_source = item_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
 box_anchor = """    Box(
         modifier = modifier
