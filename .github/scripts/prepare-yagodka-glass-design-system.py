@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply the YAGODKA NEXT Glass / Compact / Smooth design-system baseline."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
@@ -57,6 +58,23 @@ object ClassicColorScheme {
     )
 }
 ''', encoding="utf-8")
+
+# Preserve the Glass treatment when the user changes the color preset.
+presets = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt"
+if presets.exists():
+    source = presets.read_text(encoding="utf-8")
+    source = re.sub(
+        r"(surface\\s*=\\s*)Color\\(0xFF([0-9A-Fa-f]{6})\\)",
+        r"\\1Color(0xE6\\2)",
+        source
+    )
+    source = re.sub(
+        r"(surfaceVariant\\s*=\\s*)Color\\(0xFF([0-9A-Fa-f]{6})\\)",
+        r"\\1Color(0xCC\\2)",
+        source
+    )
+    source = source.replace("surface = Color.White", "surface = Color(0xE6FFFFFF)")
+    presets.write_text(source, encoding="utf-8")
 
 tokens = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt"
 tokens.write_text(r'''package dev.meloda.fast.ui.theme
