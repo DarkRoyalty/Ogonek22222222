@@ -459,6 +459,22 @@ settings_path.write_text(settings_source, encoding="utf-8")
 profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 profile_path = root / profile
 profile_source = profile_path.read_text(encoding="utf-8")
+
+profile_extra_imports = [
+    "import androidx.compose.foundation.border\n",
+    "import androidx.compose.foundation.verticalScroll\n",
+    "import androidx.compose.foundation.shape.RoundedCornerShape\n",
+    "import androidx.compose.material3.Button\n",
+    "import androidx.compose.material3.Icon\n",
+    "import androidx.compose.material3.IconButton\n",
+]
+for import_line in profile_extra_imports:
+    if import_line not in profile_source:
+        anchor = "import androidx.compose.foundation.clickable\n"
+        if profile_source.count(anchor) != 1:
+            raise RuntimeError(f"{profile}: cannot place additional Compose imports")
+        profile_source = profile_source.replace(anchor, anchor + import_line, 1)
+
 profile_imports = [
     ("import androidx.compose.foundation.background\n", "import androidx.compose.foundation.clickable\n"),
     ("import androidx.compose.foundation.BorderStroke\n", "import androidx.compose.foundation.background\n"),
@@ -484,7 +500,6 @@ fun ProfileScreen(
     onSettingsButtonClicked: () -> Unit = {},
     onPhotoClicked: (url: String) -> Unit = {}
 ) {
-    val context = LocalContext.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -619,20 +634,11 @@ fun ProfileScreen(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.2.sp
                             )
-                            screenState.onlineLabel?.let { label ->
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Text(
-                                        label,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
+                            Text(
+                                "Профиль подключённого аккаунта VK",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
 
@@ -669,89 +675,44 @@ fun ProfileScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "ИНФОРМАЦИЯ VK",
+                            "ТВОЙ АККАУНТ",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp
                         )
-                        screenState.userId?.let { ProfileInfoRow("VK ID", it.toString()) }
-                        screenState.onlineLabel?.let { ProfileInfoRow("Статус", it) }
-                        screenState.birthday?.takeIf { it.isNotBlank() }?.let {
-                            ProfileInfoRow("День рождения", it)
-                        }
-                        if (screenState.userId == null && screenState.onlineLabel == null && screenState.birthday.isNullOrBlank()) {
-                            Text(
-                                "Дополнительные сведения не предоставлены VK для этого профиля.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+                        Text(
+                            screenState.fullName.orEmpty().ifBlank { "Имя не загружено" },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Аватар и имя отображаются из подключённого профиля VK. Здесь нет выдуманных данных или демонстрационной статистики.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
 
-                androidx.compose.foundation.layout.Row(
+                Button(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    onClick = onSettingsButtonClicked,
+                    shape = RoundedCornerShape(18.dp)
                 ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = onSettingsButtonClicked,
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text("Настройки")
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        enabled = screenState.userId != null,
-                        onClick = {
-                            screenState.userId?.let { id ->
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
-                                )
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text("Открыть VK")
-                    }
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings_round_24),
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.size(10.dp))
+                    Text("Настройки аккаунта")
                 }
-
-                Text(
-                    "Данные загружаются из подключённого аккаунта. Недоступные сведения не подменяются демонстрационными значениями.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
     }
-}
-
-@Composable
-private fun ProfileInfoRow(label: String, value: String) {
-    androidx.compose.foundation.layout.Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-    }
-}""""
-# Add missing imports needed by the complete profile composition.
-for import_line, after in [
-    ("import androidx.compose.foundation.border\n", "import androidx.compose.foundation.background\n"),
-    ("import androidx.compose.foundation.verticalScroll\n", "import androidx.compose.foundation.shape.RoundedCornerShape\n"),
-    ("import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n"),
-]:
-    if import_line not in profile_source:
-        if profile_source.count(after) != 1:
-            raise RuntimeError(f"{profile}: additional import anchor missing or ambiguous")
-        profile_source = profile_source.replace(after, after + import_line, 1)
-
+}"""
 profile_source = profile_source[:screen_start] + new_screen + "\n"
 profile_path.write_text(profile_source, encoding="utf-8")
 
