@@ -128,6 +128,7 @@ import coil.compose.AsyncImage
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.ui.components.YagodkaPageHeader
 import org.koin.compose.koinInject
 
 private data class YagodkaMediaEntry(
@@ -176,25 +177,11 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("Твоя медиатека", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Фотографии, видео и инструменты творчества.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Фото · ${photos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                }
-            }
-        }
+        YagodkaPageHeader(
+            eyebrow = "YAGODKA NEXT  /  MEDIA",
+            title = "Медиатека",
+            description = "Фотографии, видео и инструменты творчества."
+        )
         ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
             listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
                 Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
