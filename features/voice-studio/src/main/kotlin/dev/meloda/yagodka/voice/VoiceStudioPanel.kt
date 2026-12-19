@@ -44,6 +44,7 @@ fun VoiceStudioPanel() {
     var recording by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var seconds by remember { mutableIntStateOf(0) }
+    var elapsedDeciseconds by remember { mutableIntStateOf(0) }
     var peak by remember { mutableIntStateOf(0) }
     val waveform = remember { mutableStateListOf<Float>() }
     var status by remember { mutableStateOf("Локальная студия. Записи доступны только на этом устройстве.") }
@@ -115,7 +116,7 @@ fun VoiceStudioPanel() {
                 }
             }
             busy = false
-            result.onSuccess { recording = true; seconds = 0; waveform.clear(); status = "Запись началась." }
+            result.onSuccess { recording = true; seconds = 0; elapsedDeciseconds = 0; waveform.clear(); status = "Запись началась." }
                 .onFailure { status = "Ошибка записи: ${it.message ?: "микрофон недоступен"}" }
         }
     }
@@ -153,8 +154,9 @@ fun VoiceStudioPanel() {
 
     LaunchedEffect(recording) {
         while (recording) {
-            delay(1000)
-            seconds++
+            delay(100)
+            elapsedDeciseconds++
+            seconds = elapsedDeciseconds / 10
             peak = recorder.consumePeakAmplitude()
             waveform.add((peak / 32767f).coerceIn(0.04f, 1f))
             if (waveform.size > 48) waveform.removeAt(0)
@@ -287,6 +289,7 @@ fun VoiceStudioPanel() {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(timeLabel(position), style = MaterialTheme.typography.labelSmall)
                                 Text(timeLabel(duration), style = MaterialTheme.typography.labelSmall)
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = {
                                     val next = (position - 10_000).coerceAtLeast(0)
@@ -297,7 +300,6 @@ fun VoiceStudioPanel() {
                                     player?.seekTo(next); position = next
                                 }) { Text("+10 сек") }
                                 OutlinedButton(onClick = { stopPlayer(); status = "Плеер остановлен." }) { Text("Стоп") }
-                            }
                             }
                             Text("Обрезка фрагмента", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                             RangeSlider(
