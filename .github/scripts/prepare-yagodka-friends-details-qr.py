@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Friend quick profile cards and QR image scanner in the Friends screen."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def patch(relative: str, old: str, new: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one anchor, found {count}: {old[:100]!r}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+item = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
+patch(item,
+"""    onMessageClicked: (userid: Long) -> Unit
+""",
+"""    onMessageClicked: (userid: Long) -> Unit,
+    onProfileClicked: (UiFriend) -> Unit = {}
+""")
+patch(item,
+"""            modifier = Modifier.weight(1f)
+""",
+"""            modifier = Modifier.weight(1f).clickable { onProfileClicked(friend) }
+""")
+
+friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+patch(friends,
+"""import androidx.compose.foundation.layout.Column
+""",
+"""import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.common.HybridBinarizer
+""")
+patch(friends,
+"""    val coroutineScope = rememberCoroutineScope()
+
+    LazyColumn(
+""",
+"""    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var selectedFriend by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<UiFriend?>(null) }
+    var qrResult by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var qrError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val qrPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) {
+            qrError = "Изображение не выбрано."
+        } else {
+            runCatching {
+                val bitmap = context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+                    ?: error("Не удалось открыть изображение.")
+                val pixels = IntArray(bitmap.width * bitmap.height)
+                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+                MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source))).text
+            }.onSuccess {
+                qrResult = it
+                qrError = null
+            }.onFailure {
+                qrError = "QR-код не найден. Выбери чёткое изображение с QR-кодом."
+            }
+        }
+    }
+
+    selectedFriend?.let { friend ->
+        AlertDialog(
+            onDismissRequest = { selectedFriend = null },
+            title = { Text(friend.title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AsyncImage(
+                        model = friend.avatar?.extractUrl(),
+                        contentDescription = "Аватар \${friend.title}",
+                        modifier = Modifier.size(84.dp).clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                    Text("VK ID: \${friend.userId}")
+                    Text(
+                        if (friend.onlineStatus.isOnline()) "Сейчас в сети" else "Не в сети",
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onMessageClicked(friend.userId)
+                    selectedFriend = null
+                }) { Text("Написать") }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedFriend = null }) { Text("Закрыть") }
+            },
+            shape = RoundedCornerShape(24.dp)
+        )
+    }
+
+    qrResult?.let { value ->
+        val parsed = runCatching { Uri.parse(value) }.getOrNull()
+        val safeUrl = parsed?.scheme in listOf("https", "http") && !parsed?.host.isNullOrBlank()
+        AlertDialog(
+            onDismissRequest = { qrResult = null },
+            title = { Text("QR-код распознан") },
+            text = { Text(value) },
+            confirmButton = {
+                if (safeUrl) {
+                    TextButton(onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, parsed))
+                        qrResult = null
+                    }) { Text("Открыть ссылку") }
+                } else {
+                    TextButton(onClick = { qrResult = null }) { Text("Готово") }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { qrResult = null }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    qrError?.let { error ->
+        AlertDialog(
+            onDismissRequest = { qrError = null },
+            title = { Text("Не удалось считать QR") },
+            text = { Text(error) },
+            confirmButton = { TextButton(onClick = { qrError = null }) { Text("Понятно") } }
+        )
+    }
+
+    LazyColumn(
+""")
+patch(friends,
+"""        items(
+            items = uiFriends.toList(),
+""",
+"""        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Друзья", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { qrPicker.launch("image/*") }) {
+                        Text("Сканировать QR")
+                    }
+                    Button(onClick = { qrError = "Чтобы найти друга, используй поиск VK. QR из изображения можно считать кнопкой слева." }) {
+                        Text("Добавить друга")
+                    }
+                }
+            }
+        }
+
+        items(
+            items = uiFriends.toList(),
+""")
+patch(friends,
+"""                onMessageClicked = onMessageClicked
+""",
+"""                onMessageClicked = onMessageClicked,
+                onProfileClicked = { selectedFriend = it }
+""")
+
+gradle = root / "feature/friends/build.gradle.kts"
+g = gradle.read_text(encoding="utf-8")
+deps = [
+    '    implementation("androidx.activity:activity-compose:1.10.1")',
+    '    implementation("com.google.zxing:core:3.5.3")'
+]
+for dep in deps:
+    if dep not in g:
+        if g.count("dependencies {") != 1:
+            raise RuntimeError("friends Gradle dependencies block is not unique")
+        g = g.replace("dependencies {", "dependencies {\n" + dep, 1)
+gradle.write_text(g, encoding="utf-8")
+
+print("Friends quick profile dialog and QR image scanning installed.")
