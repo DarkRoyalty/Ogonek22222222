@@ -56,6 +56,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.meloda.fast.ui.components.YagodkaPageHeader
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
 import java.io.File
 import java.io.FileOutputStream
 
@@ -158,19 +161,12 @@ fun YagodkaEditorScreen() {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT  /  CREATIVE", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("Редактор фото", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Поворот, квадратная обрезка, цветовые фильтры и подписи. Оригинал остаётся без изменений.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        Button(onClick = { picker.launch("image/*") }) { Text("Выбрать фото") }
+        YagodkaPageHeader(
+            eyebrow = "YAGODKA NEXT  /  CREATIVE",
+            title = "Редактор фото",
+            description = "Поворот, квадратная обрезка, цветовые фильтры и подписи. Оригинал остаётся без изменений."
+        )
+        YagodkaPrimaryButton(text = "Выбрать фото", onClick = { picker.launch("image/*") })
         OutlinedTextField(
             value = overlayText,
             onValueChange = { overlayText = it.take(90) },
@@ -188,34 +184,40 @@ fun YagodkaEditorScreen() {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { rotation = (rotation + 90f) % 360f }) { Text("Повернуть") }
-                OutlinedButton(onClick = {
-                    val current = preview
-                    val side = minOf(current.width, current.height)
-                    val left = (current.width - side) / 2
-                    val top = (current.height - side) / 2
-                    source = Bitmap.createBitmap(current, left, top, side, side)
-                    rotation = 0f
-                    status = "Применена квадратная обрезка."
-                }) { Text("Квадрат") }
+                YagodkaSecondaryButton(text = "Повернуть", onClick = { rotation = (rotation + 90f) % 360f })
+                YagodkaSecondaryButton(
+                    text = "Квадрат",
+                    onClick = {
+                        val current = preview
+                        val side = minOf(current.width, current.height)
+                        val left = (current.width - side) / 2
+                        val top = (current.height - side) / 2
+                        source = Bitmap.createBitmap(current, left, top, side, side)
+                        rotation = 0f
+                        status = "Применена квадратная обрезка."
+                    }
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { filter = EditorFilter.Original }) { Text("Оригинал") }
-                OutlinedButton(onClick = { filter = EditorFilter.Mono }) { Text("Ч/Б") }
-                OutlinedButton(onClick = { filter = EditorFilter.Warm }) { Text("Тёплый") }
+                YagodkaSecondaryButton(text = "Оригинал", onClick = { filter = EditorFilter.Original })
+                YagodkaSecondaryButton(text = "Ч/Б", onClick = { filter = EditorFilter.Mono })
+                YagodkaSecondaryButton(text = "Тёплый", onClick = { filter = EditorFilter.Warm })
             }
-            Button(onClick = ::saveImage) { Text("Сохранить копию") }
-            OutlinedButton(onClick = {
-                runCatching {
-                    val draftFile = File(draftDirectory, "story-" + System.currentTimeMillis() + ".jpg")
-                    FileOutputStream(draftFile).use { output ->
-                        if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, output)) error("Не удалось сохранить черновик.")
-                    }
-                    File(draftDirectory, draftFile.nameWithoutExtension + ".txt").writeText(overlayText)
-                    draftsCount = draftDirectory.listFiles()?.count { it.extension == "jpg" } ?: 0
-                    status = "Черновик истории сохранён локально. Отправка в VK появится при подключении поддерживаемого API."
-                }.onFailure { status = it.message ?: "Не удалось сохранить черновик истории." }
-            }) { Text("Сохранить черновик истории") }
+            YagodkaPrimaryButton(text = "Сохранить копию", onClick = ::saveImage)
+            YagodkaSecondaryButton(
+                text = "Сохранить черновик истории",
+                onClick = {
+                    runCatching {
+                        val draftFile = File(draftDirectory, "story-" + System.currentTimeMillis() + ".jpg")
+                        FileOutputStream(draftFile).use { output ->
+                            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, output)) error("Не удалось сохранить черновик.")
+                        }
+                        File(draftDirectory, draftFile.nameWithoutExtension + ".txt").writeText(overlayText)
+                        draftsCount = draftDirectory.listFiles()?.count { it.extension == "jpg" } ?: 0
+                        status = "Черновик истории сохранён локально. Отправка в VK появится при подключении поддерживаемого API."
+                    }.onFailure { status = it.message ?: "Не удалось сохранить черновик истории." }
+                }
+            )
             Text("Локальных черновиков историй: " + draftsCount, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
