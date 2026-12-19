@@ -62,7 +62,11 @@ replace_once(
                     )
 """
 )
-replace_once("onRequestScrollToCmId(item.replyCmId!!)", "requestScrollToMessage(item.replyCmId!!)")
+reply_anchor = "onRequestScrollToCmId(item.replyCmId!!)"
+reply_count = source.count(reply_anchor)
+if reply_count != 2:
+    raise RuntimeError(f"{relative}: expected both incoming/outgoing reply callbacks, found {reply_count}")
+source = source.replace(reply_anchor, "requestScrollToMessage(item.replyCmId!!)")
 # Both incoming and outgoing reply-preview callbacks are intentionally updated.
 if source.count("requestScrollToMessage(item.replyCmId!!)") != 2:
     raise RuntimeError(f"{relative}: expected both incoming/outgoing reply callbacks to be connected")
