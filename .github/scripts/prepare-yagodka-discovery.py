@@ -197,8 +197,10 @@ fun YagodkaDiscoveryScreen() {
     var nextFeedCursor by remember { mutableStateOf<String?>(null) }
     var communitiesOffset by remember { mutableIntStateOf(0) }
     var canLoadMore by remember { mutableStateOf(false) }
+    var requestId by remember { mutableIntStateOf(0) }
 
     fun load(target: Int = tab, term: String = query, append: Boolean = false) {
+        val currentRequest = ++requestId
         scope.launch {
             if (append) loadingMore = true else loading = true
             error = null
@@ -336,14 +338,19 @@ fun YagodkaDiscoveryScreen() {
                         peopleRows + groupRows + postRows + messageRows
                     }
                 }
+                if (currentRequest != requestId) return@launch
                 rows = if (append) rows + pageRows else pageRows
                 loaded = true
             } catch (failure: Throwable) {
-                error = failure.message ?: "Не удалось загрузить данные VK."
-                if (!loaded && !append) rows = emptyList()
+                if (currentRequest == requestId) {
+                    error = failure.message ?: "Не удалось загрузить данные VK."
+                    if (!loaded && !append) rows = emptyList()
+                }
             } finally {
-                loading = false
-                loadingMore = false
+                if (currentRequest == requestId) {
+                    loading = false
+                    loadingMore = false
+                }
             }
         }
     }
@@ -359,6 +366,7 @@ fun YagodkaDiscoveryScreen() {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
+                    requestId++
                     rows = emptyList()
                     error = null
                     loaded = false
@@ -373,6 +381,7 @@ fun YagodkaDiscoveryScreen() {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, {
                     query = it
+                    requestId++
                     loaded = false
                     rows = emptyList()
                     error = null
