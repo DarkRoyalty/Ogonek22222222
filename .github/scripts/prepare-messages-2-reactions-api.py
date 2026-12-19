@@ -101,8 +101,8 @@ data class MessagesGetReactedPeersResponse(
 
 @JsonClass(generateAdapter = true)
 data class MessageReactedPeer(
-    @Json(name = "user_id") val userId: Long,
-    @Json(name = "reaction_id") val reactionId: Int
+    @Json(name = "user_id") val userId: Long = 0,
+    @Json(name = "reaction_id") val reactionId: Int = 0
 )
 ''', encoding="utf-8")
 
