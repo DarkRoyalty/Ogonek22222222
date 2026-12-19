@@ -193,16 +193,25 @@ fun YagodkaDiscoveryScreen() {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
+    var nextFeedCursor by remember { mutableStateOf<String?>(null) }
+    var communitiesOffset by remember { mutableIntStateOf(0) }
+    var canLoadMore by remember { mutableStateOf(false) }
 
-    fun load(target: Int = tab, term: String = query) {
+    fun load(target: Int = tab, term: String = query, append: Boolean = false) {
         scope.launch {
-            loading = true
+            if (append) loadingMore = true else loading = true
             error = null
+            if (!append) canLoadMore = false
             try {
-                rows = when (target) {
+                val pageRows = when (target) {
                     0 -> {
-                        val data = service.getFeed(mapOf("count" to "30", "filters" to "post,photo,video"))
+                        val feedParams = mutableMapOf("count" to "30", "filters" to "post,photo,video")
+                        if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
+                        val data = service.getFeed(feedParams)
                             .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        nextFeedCursor = data["next_from"] as? String
+                        canLoadMore = !nextFeedCursor.isNullOrBlank()
                         (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val post = item["post"] as? Map<*, *> ?: item
@@ -224,9 +233,15 @@ fun YagodkaDiscoveryScreen() {
                         }
                     }
                     1 -> {
-                        val data = service.getCommunities(mapOf("extended" to "1", "count" to "50", "fields" to "photo_100,activity"))
-                            .successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
-                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
+                        val offset = if (append) communitiesOffset else 0
+                        val data = service.getCommunities(mapOf(
+                            "extended" to "1", "count" to "50", "offset" to offset.toString(),
+                            "fields" to "photo_100,activity"
+                        )).successOrElse { throw IllegalStateException(it.errorMsg) }.requireResponse()
+                        val communityItems = (data["items"] as? List<*>).orEmpty()
+                        communitiesOffset = offset + communityItems.size
+                        canLoadMore = communityItems.size == 50
+                        communityItems.mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
@@ -311,12 +326,14 @@ fun YagodkaDiscoveryScreen() {
                         peopleRows + groupRows + postRows + messageRows
                     }
                 }
+                rows = if (append) rows + pageRows else pageRows
                 loaded = true
             } catch (failure: Throwable) {
                 error = failure.message ?: "Не удалось загрузить данные VK."
-                if (!loaded) rows = emptyList()
+                if (!loaded && !append) rows = emptyList()
             } finally {
                 loading = false
+                loadingMore = false
             }
         }
     }
@@ -332,7 +349,11 @@ fun YagodkaDiscoveryScreen() {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
-                    if (index == 3) { rows = emptyList(); error = null; loaded = false } else load(index)
+                    if (index == 3) {
+                        rows = emptyList(); error = null; loaded = false; canLoadMore = false
+                    } else {
+                        nextFeedCursor = null; communitiesOffset = 0; load(index)
+                    }
                 }, text = { Text(label, maxLines = 1) })
             }
         }
@@ -344,8 +365,8 @@ fun YagodkaDiscoveryScreen() {
             }
         }
         when {
-            loading -> CircularProgressIndicator(Modifier.padding(24.dp))
-            error != null -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            loading && rows.isEmpty() -> CircularProgressIndicator(Modifier.padding(24.dp))
+            error != null && rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Не удалось получить данные", style = MaterialTheme.typography.titleMedium)
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = { load() }) { Text("Повторить") }
@@ -383,6 +404,20 @@ fun YagodkaDiscoveryScreen() {
                             }
                         }
                     }
+                }
+                if (canLoadMore) {
+                    item {
+                        Button(
+                            onClick = { load(append = true) },
+                            enabled = !loadingMore && !loading,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (loadingMore) CircularProgressIndicator() else Text("Загрузить ещё")
+                        }
+                    }
+                }
+                if (error != null && rows.isNotEmpty()) {
+                    item { Text(error.orEmpty(), color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
