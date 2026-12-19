@@ -1602,9 +1602,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val YagodkaAccent = Color(0xFFFF789B)
-private val YagodkaMuted = Color(0xFFB9AABD)
-
 @Composable
 fun YagodkaHomeScreen(
     accountName: String?,
@@ -1626,8 +1623,8 @@ fun YagodkaHomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "ЯГОДКА",
-                    color = YagodkaAccent,
+                    text = "YAGODKA NEXT",
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.4.sp
@@ -1640,7 +1637,7 @@ fun YagodkaHomeScreen(
                 Text(
                     text = "Твоё пространство для общения и всего важного.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = YagodkaMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -1648,7 +1645,7 @@ fun YagodkaHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF2A1D2B),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(26.dp)
             ) {
                 Column(
@@ -1657,21 +1654,21 @@ fun YagodkaHomeScreen(
                 ) {
                     Text(
                         text = "ТВОЙ VK — В ОДНОМ МЕСТЕ",
-                        color = YagodkaAccent,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.2.sp
                     )
                     Text(
                         text = "Продолжай с того,\nна чём остановился",
-                        color = Color(0xFFFFF1F5),
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         lineHeight = 30.sp
                     )
                     Text(
                         text = "Быстрые переходы к друзьям, сообщениям и личной странице. Здесь не показываются выдуманные уведомления или события.",
-                        color = Color(0xFFD0C0D1),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1689,7 +1686,7 @@ fun YagodkaHomeScreen(
         item {
             Text(
                 text = "БЫСТРЫЙ ДОСТУП",
-                color = YagodkaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.5.sp
@@ -1725,7 +1722,7 @@ fun YagodkaHomeScreen(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Разделы открывают существующие экраны клиента и используют данные подключённого аккаунта.",
-                color = YagodkaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -1756,7 +1753,7 @@ private fun HomeShortcut(
         ) {
             Text(
                 text = marker,
-                color = YagodkaAccent,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 13.sp
             )
@@ -1769,7 +1766,7 @@ private fun HomeShortcut(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = YagodkaMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
