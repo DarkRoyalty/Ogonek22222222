@@ -145,6 +145,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -357,10 +358,26 @@ fun YagodkaDiscoveryScreen() {
 
     LaunchedEffect(service) { load(0) }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text("Обзор VK", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Лента, сообщества, уведомления и общий поиск.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Обзор VK", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Лента, сообщества, уведомления и общий поиск.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(
+                onClick = {
+                    loaded = false
+                    rows = emptyList()
+                    nextFeedCursor = null
+                    communitiesOffset = 0
+                    load()
+                },
+                enabled = !loading && (tab != 3 || query.trim().length >= 2)
+            ) { Text("Обновить") }
         }
         TabRow(selectedTabIndex = tab) {
             listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
