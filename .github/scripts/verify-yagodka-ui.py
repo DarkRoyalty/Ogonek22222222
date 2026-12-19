@@ -25,6 +25,8 @@ checks = {
     "Discovery glass hero": (".github/scripts/prepare-yagodka-discovery.py", ["Обзор VK", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "YAGODKA NEXT  /  VK"]),
     "Media glass hero with live counts": (".github/scripts/prepare-yagodka-media-hub.py", ["Твоя медиатека", "Фото · ${photos.size}", "Видео · ${videos.size}", "YAGODKA NEXT  /  MEDIA"]),
     "Two-factor glass confirmation panel": (".github/scripts/prepare-yagodka-auth-design.py", ["CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f))", "Подтверждение\\nвхода"]),
+    "Story Studio glass header": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YAGODKA NEXT  /  STORY", "Редактор историй", "surface.copy(alpha = 0.78f)"]),
+    "Video Studio glass header and scrollable layout": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YAGODKA NEXT  /  VIDEO", "fillMaxSize().verticalScroll(rememberScrollState())", "Видеостудия"]),
     "Validation screen Glass imports": (".github/scripts/prepare-yagodka-auth-design.py", ["import androidx.compose.material3.Card", "import androidx.compose.material3.CardDefaults"]),
     "friends screen": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["Поиск друзей", "Важные", "Остальные друзья", "important_ids", "Онлайн · $onlineCount"]),
     "friend quick profile and QR scanner": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["QR", "rememberLauncherForActivityResult", "MultiFormatReader", "QR-код распознан", "VK ID:", "Написать"]),
