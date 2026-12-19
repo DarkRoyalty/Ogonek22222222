@@ -136,4 +136,61 @@ if convos_source.count(scaffold_anchor) != 1:
 convos_source = convos_source.replace(scaffold_anchor, scaffold_replacement, 1)
 convos_path.write_text(convos_source, encoding="utf-8")
 
+
+# Friends: turn the live VK friend rows into compact, individually surfaced cards.
+friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+friends_path = root / friends
+friends_source = friends_path.read_text(encoding="utf-8")
+for anchor, insertion, label in [
+    (
+        "import androidx.compose.foundation.layout.Column\n",
+        "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.foundation.BorderStroke\n",
+        "friends shape and border imports"
+    ),
+    (
+        "import androidx.compose.material3.CircularProgressIndicator\n",
+        "import androidx.compose.material3.CircularProgressIndicator\nimport androidx.compose.material3.Surface\nimport androidx.compose.material3.MaterialTheme\n",
+        "friends glass surface imports"
+    ),
+]:
+    if insertion.splitlines()[1] not in friends_source:
+        if friends_source.count(anchor) != 1:
+            raise RuntimeError(f"{friends}: {label} anchor missing or ambiguous")
+        friends_source = friends_source.replace(anchor, insertion, 1)
+
+friend_anchor = """            FriendItem(
+                friend = friend,
+                maxLines = maxLines,
+                onPhotoClicked = onPhotoClicked,
+                onMessageClicked = onMessageClicked
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+"""
+friend_replacement = """            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
+                )
+            ) {
+                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+"""
+if friends_source.count(friend_anchor) != 1:
+    raise RuntimeError(f"{friends}: live friend row anchor missing or ambiguous")
+friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+friends_path.write_text(friends_source, encoding="utf-8")
+
 print("YAGODKA NEXT 2.0 conversation surfaces installed: glass dialog cards, berry unread wash and branded message-space toolbar.")
