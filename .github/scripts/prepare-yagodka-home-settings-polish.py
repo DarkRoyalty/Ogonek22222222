@@ -315,7 +315,10 @@ source = replace_once(
     "import androidx.compose.material3.Scaffold\n",
     "import androidx.compose.material3.Scaffold\n"
     "import androidx.compose.material3.Surface\n",
-    "Surface import"
+    "import androidx.compose.material3.Surface\n"
+    "import dev.meloda.fast.ui.components.YagodkaAccentLabel\n"
+    "import dev.meloda.fast.ui.components.YagodkaPageHeader\n",
+    "Surface and Yagodka design imports"
 )
 settings_header_anchor = """            item {
                 Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
@@ -327,40 +330,14 @@ settings_header_replacement = """            item {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "ТВОЯ ЯГОДКА",
-                        color = Color(0xFFFF8EAC),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    YagodkaPageHeader(
+                        eyebrow = "ТВОЯ ЯГОДКА",
+                        title = "Настрой всё под себя",
+                        description = "Внешний вид, приватность и поведение приложения"
                     )
-                    Text(
-                        text = "Настрой всё под себя",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    )
-                    Text(
-                        text = "Внешний вид, приватность и поведение приложения",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                        shape = MaterialTheme.shapes.large,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
-                        shadowElevation = 4.dp
-                    ) {
-                        Text(
-                            text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ",
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                            color = Color(0xFFFFB4C7),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                        )
-                    }
+                    YagodkaAccentLabel(text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ")
                 }
                 OutlinedTextField(
 """
