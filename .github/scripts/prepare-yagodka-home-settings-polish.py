@@ -31,6 +31,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -353,8 +354,10 @@ source = replace_once(
                     )
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFF241827),
-                        shape = MaterialTheme.shapes.large
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                        shape = MaterialTheme.shapes.large,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
+                        shadowElevation = 4.dp
                     ) {
                         Text(
                             text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ",
