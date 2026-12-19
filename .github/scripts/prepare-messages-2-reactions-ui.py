@@ -132,7 +132,9 @@ patch(vm, "        messages.setValue { newMessages }\n\n        syncUiMessages()
     private fun handleEditedMessage""")
 patch(vm, "                convo = screenState.value.convo,\n                isSelected = screenState.value.editCmId == message.cmId ||\n",
 """                convo = screenState.value.convo,
-                reactions = reactionCountersByCmId[message.cmId].orEmpty(),
+                reactions = reactionCountersByCmId[message.cmId].orEmpty().map { reaction ->
+                    reaction.copy(reactedPeers = reactedPeersByMessageReaction[message.cmId to reaction.reactionId].orEmpty())
+                },
                 availableReactions = availableReactionAssets,
                 isSelected = screenState.value.editCmId == message.cmId ||
 """)
