@@ -306,7 +306,7 @@ for imp in [
 # match. Upstream spacing and optional header copy can vary between revisions.
 import re
 friends_text, inserted = re.subn(
-    r'(LazyColumn\(.*?\)\s*\{\s*item\s*\{.*?\}\s*)items(',
+    r'(LazyColumn\(\s*modifier\s*=\s*modifier,\s*state\s*=\s*listState\s*\)\s*\{\s*item\s*\{.*?\}\s*)items(',
     r'''\1item {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
