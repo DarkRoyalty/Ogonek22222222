@@ -340,7 +340,7 @@ replace_once(
                             Text(
                                 text = "Всё важное — рядом",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFFFFF1F5)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
@@ -1975,7 +1975,7 @@ fun YagodkaHomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "YAGODKA NEXT",
-                    color = YagodkaAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.2.sp
@@ -1986,9 +1986,9 @@ fun YagodkaHomeScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Общение, контент и настройки — в одном пространстве.",
+                    text = "Общение, контент и твои инструменты — в одном пространстве.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = YagodkaMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -1996,7 +1996,7 @@ fun YagodkaHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = YagodkaPanel,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(26.dp)
             ) {
                 Column(
@@ -2019,7 +2019,7 @@ fun YagodkaHomeScreen(
                     )
                     Text(
                         text = "Быстро переходи к диалогам, друзьям и своей странице. Главная использует данные аккаунта и не показывает выдуманную активность.",
-                        color = Color(0xFFD0C0D1),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2080,14 +2080,14 @@ fun YagodkaHomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeActionCard(
                     modifier = Modifier.weight(1f),
-                    marker = "01",
+                    marker = "✉",
                     title = "Диалоги",
                     description = "Личные сообщения и беседы",
                     onClick = onOpenMessages
                 )
                 HomeActionCard(
                     modifier = Modifier.weight(1f),
-                    marker = "02",
+                    marker = "♡",
                     title = "Друзья",
                     description = "Контакты и список друзей",
                     onClick = onOpenFriends
@@ -2098,7 +2098,7 @@ fun YagodkaHomeScreen(
         item {
             HomeActionCard(
                 modifier = Modifier.fillMaxWidth(),
-                marker = "03",
+                marker = "◎",
                 title = "Моя страница",
                 description = "Профиль, информация и настройки аккаунта",
                 onClick = onOpenProfile
@@ -2122,7 +2122,7 @@ fun YagodkaHomeScreen(
                         fontSize = 11.sp
                     )
                     Text(
-                        text = "Главная будет расширяться виджетами, быстрыми действиями и персональными настройками. Каждый блок подключается к существующим экранам и реальным данным.",
+                        text = "Твоё пространство VK: диалоги, друзья и профиль собраны в одном месте. Все сведения берутся из подключённого аккаунта — без выдуманной активности.",
                         color = YagodkaMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -2147,18 +2147,25 @@ private fun HomeActionCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(15.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Text(
-                text = marker,
-                color = YagodkaAccent,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.sp
-            )
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = marker,
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp
+                )
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -2481,12 +2488,24 @@ replace_once(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
         ),
         titleMedium = typography.titleMedium.copy(
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            letterSpacing = 0.1.sp
         ),
+        titleSmall = typography.titleSmall.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+        ),
+        bodyLarge = typography.bodyLarge.copy(lineHeight = 26.sp),
+        bodyMedium = typography.bodyMedium.copy(lineHeight = 23.sp),
+        bodySmall = typography.bodySmall.copy(lineHeight = 19.sp),
         labelLarge = typography.labelLarge.copy(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             letterSpacing = 0.15.sp
-        )
+        ),
+        labelMedium = typography.labelMedium.copy(
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            letterSpacing = 0.3.sp
+        ),
+        labelSmall = typography.labelSmall.copy(letterSpacing = 0.25.sp)
     )
 
     val view = LocalView.current

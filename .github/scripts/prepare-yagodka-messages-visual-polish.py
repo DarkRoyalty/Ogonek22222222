@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Finish the YAGODKA NEXT conversation-list and chat-toolbar visual pass."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def replace_once(relative: str, old: str, new: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one {label} anchor, found {count}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+topbar = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
+topbar_path = root / topbar
+topbar_source = topbar_path.read_text(encoding="utf-8")
+if "import androidx.compose.material3.Surface\n" not in topbar_source:
+    anchor = "import androidx.compose.material3.TextButton\n"
+    if topbar_source.count(anchor) != 1:
+        raise RuntimeError(f"{topbar}: Surface import anchor missing or ambiguous")
+    topbar_source = topbar_source.replace(anchor, anchor + "import androidx.compose.material3.Surface\n", 1)
+search_button = '''                TextButton(onClick = onSearchClicked) {
+                    Text("Поиск", color = Color(0xFFFF8EAC))
+                }
+'''
+search_chip = '''                Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50.dp),
+                    color = Color(0xFF713451),
+                    contentColor = Color(0xFFFFEAF1)
+                ) {
+                    TextButton(onClick = onSearchClicked) {
+                        Text(
+                            "⌕  Поиск",
+                            color = Color(0xFFFFEAF1),
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                        )
+                    }
+                }
+'''
+if topbar_source.count(search_button) != 1:
+    raise RuntimeError(f"{topbar}: search action anchor missing or ambiguous")
+topbar_source = topbar_source.replace(search_button, search_chip, 1)
+topbar_path.write_text(topbar_source, encoding="utf-8")
+
+container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
+container_path = root / container
+container_source = container_path.read_text(encoding="utf-8")
+# The search field is already present from Messages 2.0. Give it a clearer branded result strip.
+result_anchor = '''                text = if (searchQuery.isBlank()) {
+                    "Поиск выполняется по уже загруженной истории"
+                } else {
+                    "Найдено сообщений: " + searchResultCount
+                },
+'''
+result_replacement = '''                text = if (searchQuery.isBlank()) {
+                    "ПОИСК ПО ЗАГРУЖЕННОЙ ИСТОРИИ"
+                } else {
+                    "НАЙДЕНО СООБЩЕНИЙ  ·  " + searchResultCount
+                },
+'''
+if container_source.count(result_anchor) != 1:
+    raise RuntimeError(f"{container}: search result label anchor missing or ambiguous")
+container_source = container_source.replace(result_anchor, result_replacement, 1)
+container_path.write_text(container_source, encoding="utf-8")
+
+# Make the conversation title area use the local alias and metadata already installed
+# by the organizer while retaining the original VK title as the fallback.
+convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+convo_path = root / convo_item
+convo_source = convo_path.read_text(encoding="utf-8")
+title_anchor = '''                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
+'''
+title_replacement = '''                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+'''
+if convo_source.count(title_anchor) != 1:
+    raise RuntimeError(f"{convo_item}: branded conversation title anchor missing or ambiguous")
+convo_source = convo_source.replace(title_anchor, title_replacement, 1)
+convo_path.write_text(convo_source, encoding="utf-8")
+
+print("YAGODKA NEXT conversation polish applied: plum search chip, compact branded search results and clearer conversation titles.")

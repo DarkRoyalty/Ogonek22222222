@@ -1,12 +1,10 @@
 name: Build Yagodka VK Client
-# Rebuild after the profile patch compatibility fix.
+# Final YAGODKA NEXT 2.0 verification and APK packaging.
 
 on:
   # Build automatically whenever the development branch receives a commit.
   push:
-    branches: [main, integration/yagodka-main]
-  pull_request:
-    branches: [main]
+    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +38,9 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Install YAGODKA NEXT left navigation drawer
+        run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
+
       - name: Install Yagodka NEXT local-data and backup foundations
         run: python3 .github/scripts/prepare-yagodka-systems.py vendor/fast-messenger
 
@@ -67,6 +68,9 @@ jobs:
 
       - name: Install Yagodka original photo editor
         run: python3 .github/scripts/prepare-yagodka-editor.py vendor/fast-messenger
+
+      - name: Install YAGODKA NEXT Story Studio and local Video Studio
+        run: python3 .github/scripts/prepare-yagodka-story-video-studio.py vendor/fast-messenger
 
       - name: Install Yagodka biometric privacy gate
         run: python3 .github/scripts/prepare-yagodka-privacy.py vendor/fast-messenger
@@ -107,11 +111,20 @@ jobs:
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT Home and Settings screens
+        run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
+
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
 
       - name: Add friend quick profiles and QR image scanning
         run: python3 .github/scripts/prepare-yagodka-friends-details-qr.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT Friends screen
+        run: python3 .github/scripts/prepare-yagodka-friends-visual-polish.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT Media Hub screen
+        run: python3 .github/scripts/prepare-yagodka-media-visual-polish.py vendor/fast-messenger
 
       - name: Install incoming and outgoing VK friend request center
         run: python3 .github/scripts/prepare-yagodka-friend-requests.py vendor/fast-messenger
@@ -121,6 +134,9 @@ jobs:
 
       - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT conversations and chat toolbar
+        run: python3 .github/scripts/prepare-yagodka-messages-visual-polish.py vendor/fast-messenger
 
       - name: Connect VK voice-message waveform playback
         run: python3 .github/scripts/prepare-yagodka-chat-voice.py vendor/fast-messenger
@@ -144,6 +160,15 @@ jobs:
 
       - name: Load older VK history when a reply target is not in memory
         run: python3 .github/scripts/prepare-yagodka-reply-history.py vendor/fast-messenger
+
+      - name: Apply YAGODKA NEXT Glass design system (compact + smooth)
+        run: python3 .github/scripts/prepare-yagodka-glass-design-system.py vendor/fast-messenger
+
+      - name: Install YAGODKA NEXT Onest variable typography
+        run: python3 .github/scripts/prepare-yagodka-onest-font.py vendor/fast-messenger
+
+      - name: Replace remaining stock conversation surfaces with YAGODKA NEXT 2.0
+        run: python3 .github/scripts/prepare-yagodka-full-surface-ui.py vendor/fast-messenger
 
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
