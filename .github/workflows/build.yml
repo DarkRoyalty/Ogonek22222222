@@ -52,9 +52,6 @@ jobs:
       - name: Install dedicated VK Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-hub.py vendor/fast-messenger
 
-      - name: Install YAGODKA NEXT Story Studio and local Video Studio
-        run: python3 .github/scripts/prepare-yagodka-story-video-studio.py vendor/fast-messenger
-
       - name: Install VK feed, communities, notifications and unified search
         run: python3 .github/scripts/prepare-yagodka-discovery.py vendor/fast-messenger
 
@@ -70,6 +67,9 @@ jobs:
 
       - name: Install Yagodka original photo editor
         run: python3 .github/scripts/prepare-yagodka-editor.py vendor/fast-messenger
+
+      - name: Install YAGODKA NEXT Story Studio and local Video Studio
+        run: python3 .github/scripts/prepare-yagodka-story-video-studio.py vendor/fast-messenger
 
       - name: Install Yagodka biometric privacy gate
         run: python3 .github/scripts/prepare-yagodka-privacy.py vendor/fast-messenger
