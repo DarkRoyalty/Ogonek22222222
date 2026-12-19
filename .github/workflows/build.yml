@@ -179,6 +179,9 @@ jobs:
       - name: Apply approved YAGODKA NEXT neon berry reference theme
         run: python3 .github/scripts/prepare-yagodka-neon-reference-theme.py vendor/fast-messenger
 
+      - name: Install approved YAGODKA NEXT berry and crown reference wallpaper
+        run: python3 .github/scripts/prepare-yagodka-reference-visual.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
