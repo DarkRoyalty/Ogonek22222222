@@ -118,8 +118,8 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
         ),
 ''')
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "import dev.meloda.fast.navigation.MainGraph\\n",
-    "import dev.meloda.fast.navigation.MainGraph\\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\\n")
+    "import dev.meloda.fast.navigation.MainGraph\n",
+    "import dev.meloda.fast.navigation.MainGraph\nimport dev.meloda.fast.navigation.YagodkaDiscoveryHub\n")
 replace_once("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
 '''                        composable<YagodkaSystems> {
                             YagodkaSystemsScreen()
