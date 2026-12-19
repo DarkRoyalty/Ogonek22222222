@@ -2,9 +2,7 @@ name: Build Yagodka VK Client
 # Rebuild after the profile patch compatibility fix.
 
 on:
-  push:
-    branches:
-      - feature/yagodka-audio-engine
+  # Builds are intentionally manual while the interface is still being expanded.
   workflow_dispatch:
 
 permissions:
@@ -43,6 +41,9 @@ jobs:
 
       - name: Install Yagodka NEXT Systems Hub screens
         run: python3 .github/scripts/prepare-yagodka-hub.py vendor/fast-messenger
+
+      - name: Install complete Voice Studio interface
+        run: python3 .github/scripts/prepare-voice-studio-center.py vendor/fast-messenger
 
       - name: Install dedicated VK Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-hub.py vendor/fast-messenger
