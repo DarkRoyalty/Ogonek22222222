@@ -24,7 +24,8 @@ data class MessageReactionUi(
     val count: Int,
     val selectedByMe: Boolean,
     val imageUrl: String?,
-    val reactedPeers: List<MessageReactedPeerUi> = emptyList()
+    val reactedPeers: List<MessageReactedPeerUi> = emptyList(),
+    val reactedPeersLoaded: Boolean = false
 )
 
 data class MessageReactionAssetUi(
