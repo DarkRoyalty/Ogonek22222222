@@ -55,6 +55,9 @@ jobs:
       - name: Install VK feed, communities, notifications and unified search
         run: python3 .github/scripts/prepare-yagodka-discovery.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT VK discovery glass interface
+        run: python3 .github/scripts/prepare-yagodka-discovery-visual.py vendor/fast-messenger
+
 
       - name: Install Yagodka local conversation organizer
         run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
@@ -183,6 +186,9 @@ jobs:
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
+
+      - name: Verify all eight approved YAGODKA NEXT reference screens
+        run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
       # Run verification and APK packaging in one Gradle invocation.
       # The Gradle daemon and build cache are reused across this workflow run.
