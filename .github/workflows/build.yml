@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 on:
   # Build automatically whenever the development branch receives a commit.
   push:
-    branches: [main, integration/yagodka-main]
+    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
   pull_request:
     branches: [main]
   workflow_dispatch:
