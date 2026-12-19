@@ -30,6 +30,13 @@ data class MessageReactionAssetUi(
     val reactionId: Int,
     val imageUrl: String?
 )
+
+data class MessageReactedPeerUi(
+    val userId: Long,
+    val reactionId: Int,
+    val fullName: String,
+    val avatarUrl: String?
+)
 """)
 patch(ui, "        val replySummary: AnnotatedString?\n",
 """        val replySummary: AnnotatedString?,
