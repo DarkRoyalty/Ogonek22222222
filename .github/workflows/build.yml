@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/yagodka-audio-engine
+      - feature/yagodka-final-polish
   # Keep manual запуск available from the Actions page too.
   workflow_dispatch:
 
