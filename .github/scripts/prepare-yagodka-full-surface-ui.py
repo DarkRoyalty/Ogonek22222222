@@ -331,4 +331,318 @@ if settings_source.count(settings_scaffold) != 1:
 settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
 settings_path.write_text(settings_source, encoding="utf-8")
 
+
+# Profile: replace the legacy avatar-and-name placeholder with a complete VK identity page.
+profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+profile_path = root / profile
+profile_source = profile_path.read_text(encoding="utf-8")
+profile_imports = [
+    ("import androidx.compose.foundation.background\n", "import androidx.compose.foundation.clickable\n"),
+    ("import androidx.compose.foundation.BorderStroke\n", "import androidx.compose.foundation.background\n"),
+    ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.shape.CircleShape\n"),
+    ("import androidx.compose.foundation.layout.Arrangement\n", "import androidx.compose.foundation.layout.Box\n"),
+    ("import androidx.compose.foundation.layout.fillMaxWidth\n", "import androidx.compose.foundation.layout.fillMaxSize\n"),
+    ("import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n"),
+    ("import androidx.compose.ui.text.font.FontWeight\n", "import androidx.compose.ui.unit.dp\n"),
+    ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
+    ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.Scaffold\n"),
+]
+for import_line, after in profile_imports:
+    if import_line not in profile_source:
+        if profile_source.count(after) != 1:
+            raise RuntimeError(f"{profile}: import anchor missing or ambiguous: {after.strip()}")
+        profile_source = profile_source.replace(after, after + import_line, 1)
+
+profile_header = """                title = {},
+"""
+profile_header_new = """                title = {
+                    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            "YAGODKA NEXT  /  IDENTITY",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.1.sp
+                        )
+                        Text(
+                            "Мой профиль",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+"""
+if profile_source.count(profile_header) != 1:
+    raise RuntimeError(f"{profile}: empty top-bar title anchor missing or ambiguous")
+profile_source = profile_source.replace(profile_header, profile_header_new, 1)
+
+screen_start = profile_source.index("@OptIn(ExperimentalMaterial3Api::class)")
+new_screen = """@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProfileScreen(
+    screenState: ProfileScreenState = ProfileScreenState.EMPTY,
+    onSettingsButtonClicked: () -> Unit = {},
+    onPhotoClicked: (url: String) -> Unit = {}
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            "YAGODKA NEXT  /  IDENTITY",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.1.sp
+                        )
+                        Text(
+                            "Мой профиль",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+                actions = {
+                    val items = buildImmutableList {
+                        add(SegmentedButtonItem("settings", R.drawable.ic_settings_round_24))
+                    }
+                    SegmentedButtonsRow(
+                        modifier = Modifier.padding(end = 8.dp),
+                        items = items,
+                        onClick = { index ->
+                            if (items[index].key == "settings") onSettingsButtonClicked()
+                        }
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f)
+                )
+            )
+        }
+    ) { padding ->
+        if (screenState.fullName == null && screenState.isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = padding.calculateStartPadding(LayoutDirection.Ltr),
+                        end = padding.calculateEndPadding(LayoutDirection.Ltr),
+                        bottom = padding.calculateBottomPadding()
+                    )
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(310.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(188.dp)
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.primary,
+                                        MaterialTheme.colorScheme.tertiary,
+                                        MaterialTheme.colorScheme.secondary
+                                    )
+                                )
+                            )
+                            .padding(22.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                "YOUR SPACE",
+                                color = Color.White.copy(alpha = 0.82f),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 2.sp
+                            )
+                            Text(
+                                "Твоя страница.\nТвои правила.",
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            "Y / N",
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                            color = Color.White.copy(alpha = 0.55f),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .padding(top = 72.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
+                        ),
+                        shadowElevation = 5.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 18.dp, end = 18.dp, top = 68.dp, bottom = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text(
+                                text = screenState.fullName.orEmpty().ifBlank { "Профиль VK" },
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2
+                            )
+                            Text(
+                                text = "ЛИЧНОЕ ПРОСТРАНСТВО",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp
+                            )
+                            Text(
+                                text = "Профиль и данные аккаунта VK",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+
+                    AsyncImage(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 142.dp)
+                            .size(112.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                screenState.avatarUrl?.let(onPhotoClicked)
+                            }
+                            .background(MaterialTheme.colorScheme.surface)
+                            .then(
+                                Modifier.border(
+                                    width = 4.dp,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    shape = CircleShape
+                                )
+                            ),
+                        model = screenState.avatarUrl,
+                        contentDescription = "Аватар профиля",
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            "АККАУНТ",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.2.sp
+                        )
+                        Text(
+                            "Подключённый профиль VK",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Имя и фотография загружаются из твоего аккаунта. Управление параметрами находится в настройках.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onSettingsButtonClicked),
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                    )
+                ) {
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_settings_round_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.size(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Настройки аккаунта",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Оформление, приватность и параметры",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+"""
+# Add missing imports needed by the complete profile composition.
+for import_line, after in [
+    ("import androidx.compose.foundation.border\n", "import androidx.compose.foundation.background\n"),
+    ("import androidx.compose.foundation.verticalScroll\n", "import androidx.compose.foundation.shape.RoundedCornerShape\n"),
+    ("import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n"),
+]:
+    if import_line not in profile_source:
+        if profile_source.count(after) != 1:
+            raise RuntimeError(f"{profile}: additional import anchor missing or ambiguous")
+        profile_source = profile_source.replace(after, after + import_line, 1)
+
+profile_source = profile_source[:screen_start] + new_screen + "\n"
+profile_path.write_text(profile_source, encoding="utf-8")
+
 print("YAGODKA NEXT 2.0 full surface pass installed: VK conversations, active chat, friends and settings now use the new branded interface.")
