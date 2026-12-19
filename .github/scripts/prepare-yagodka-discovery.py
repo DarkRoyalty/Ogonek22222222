@@ -187,7 +187,7 @@ fun YagodkaDiscoveryScreen() {
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val post = item["post"] as? Map<*, *> ?: item
                             val text = (post["text"] as? String).orEmpty()
-                            val source = (post["source_id"] as? Number)?.toLong()
+                            val source = ((item["source_id"] ?: post["source_id"]) as? Number)?.toLong()
                             DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
                                 text.ifBlank { "Публикация VK" }.take(180),
                                 source?.let { "Источник VK · $it" } ?: "Публикация VK",
@@ -237,12 +237,24 @@ fun YagodkaDiscoveryScreen() {
                         val peopleRows = people.mapNotNull { item ->
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             val name = listOfNotNull(item["first_name"] as? String, item["last_name"] as? String).joinToString(" ")
-                            DiscoveryRow("person_$id", name.ifBlank { "Пользователь VK" }, "Человек · VK", "https://vk.com/id$id")
+                            DiscoveryRow(
+                                key = "person_$id",
+                                title = name.ifBlank { "Пользователь VK" },
+                                subtitle = "Человек · VK",
+                                detail = if ((item["online"] as? Number)?.toInt() == 1) "Сейчас онлайн" else "",
+                                url = "https://vk.com/id$id"
+                            )
                         }
                         val groupRows = (groups["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                            DiscoveryRow("search_group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" }, "Сообщество · VK", "https://vk.com/club$id")
+                            DiscoveryRow(
+                                key = "search_group_$id",
+                                title = (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                subtitle = "Сообщество · VK",
+                                detail = (item["activity"] as? String).orEmpty(),
+                                url = "https://vk.com/club$id"
+                            )
                         }
                         val postRows = (posts["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
