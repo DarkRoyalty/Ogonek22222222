@@ -42,13 +42,10 @@ source = replace_gradle_block(
             // Keep the stable Yagodka application ID.
         }
         named("release") {
+            // Keep Release functionally equivalent to Debug; only the signing key differs.
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }'''
 )
