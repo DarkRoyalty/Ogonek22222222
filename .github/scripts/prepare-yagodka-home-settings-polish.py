@@ -22,7 +22,7 @@ source = replace_once(
     source,
     "import androidx.compose.material3.Scaffold\n",
     "import androidx.compose.material3.Scaffold\n"
-    "import androidx.compose.material3.Surface\n",
+    "import dev.meloda.fast.ui.components.YagodkaPanel\n",
     "Surface import"
 )
 settings_header_anchor = """            item {
@@ -54,17 +54,10 @@ settings_header_replacement = """            item {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                        shape = MaterialTheme.shapes.large,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
-                        shadowElevation = 4.dp
-                    ) {
+                    YagodkaPanel(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ",
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                            color = Color(0xFFFFB4C7),
+                            color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                         )
@@ -77,4 +70,4 @@ if source.count(settings_header_anchor) == 1:
 elif "ПЕРСОНАЛИЗАЦИЯ" not in source:
     raise RuntimeError(f"Expected existing settings intro or one insertion anchor in {settings_path}")
 settings.write_text(source, encoding="utf-8")
-print("YAGODKA NEXT Home and Settings visual polish applied.")
+print("YAGODKA NEXT Settings screen now uses the shared component system.")
