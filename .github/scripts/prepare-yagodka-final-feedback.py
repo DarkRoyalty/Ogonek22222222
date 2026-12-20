@@ -231,3 +231,403 @@ if s.count(a) != 1: raise RuntimeError("Settings folder composable anchor missin
 s = s.replace(a, folder + a, 1)
 p.write_text(s, encoding="utf-8")
 print("YAGODKA final feedback pass applied.")
+
+
+# 5) Native VK sticker favorites and sending.
+def patch_once(rel, old, new, label):
+    p = root / rel
+    s = p.read_text(encoding="utf-8")
+    if new in s:
+        print(label + ": already applied")
+        return
+    n = s.count(old)
+    if n != 1:
+        raise RuntimeError(f"{rel}: {label}: expected one anchor, found {n}: {old[:100]!r}")
+    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+
+def append_to_class(rel, addition, label):
+    p = root / rel
+    s = p.read_text(encoding="utf-8")
+    if label in s:
+        print(label + ": already applied")
+        return
+    i = s.rfind("}")
+    if i < 0:
+        raise RuntimeError(f"{rel}: class terminator missing for {label}")
+    p.write_text(s[:i] + "\n" + addition + "\n" + s[i:], encoding="utf-8")
+
+patch_once(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt",
+    "import dev.meloda.fast.model.api.data.VkUserData\n",
+    "import dev.meloda.fast.model.api.data.VkUserData\nimport dev.meloda.fast.model.api.data.VkStickerData\n",
+    "favorite sticker response import"
+)
+append_to_class(
+    "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt",
+    """@JsonClass(generateAdapter = true)
+data class StoreGetFavoriteStickersResponse(
+    val count: Int,
+    val items: List<VkStickerData>
+)""",
+    "StoreGetFavoriteStickersResponse"
+)
+patch_once(
+    "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt",
+    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\n",
+    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\nimport dev.meloda.fast.model.api.responses.StoreGetFavoriteStickersResponse\n",
+    "favorite sticker service import"
+)
+append_to_class(
+    "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt",
+    """@FormUrlEncoded
+    @POST("store.getFavoriteStickers")
+    suspend fun getFavoriteStickers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<StoreGetFavoriteStickersResponse>, RestApiError>""",
+    "getFavoriteStickers"
+)
+
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepository.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "favorite sticker repository import"
+)
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepository.kt",
+    "    suspend fun markAsRead(\n",
+    "    suspend fun getFavoriteStickers(): ApiResult<List<VkStickerDomain>, RestApiErrorDomain>\n\n    suspend fun markAsRead(\n",
+    "favorite sticker repository contract"
+)
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "favorite sticker repository implementation import"
+)
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+    "    override suspend fun markAsRead(\n",
+    """    override suspend fun getFavoriteStickers(): ApiResult<List<VkStickerDomain>, RestApiErrorDomain> =
+        withContext(Dispatchers.IO) {
+            messagesService.getFavoriteStickers(mapOf("count" to "200")).mapApiResult(
+                successMapper = { response ->
+                    response.requireResponse().items.map { it.toDomain() }
+                },
+                errorMapper = { error -> error?.toDomain() }
+            )
+        }
+
+    override suspend fun markAsRead(
+""",
+    "favorite sticker repository implementation"
+)
+
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepository.kt",
+    "        formatData: VkMessage.FormatData?\n    ): ApiResult<MessagesSendResponse, RestApiErrorDomain>\n",
+    "        formatData: VkMessage.FormatData?,\n        stickerId: Long? = null\n    ): ApiResult<MessagesSendResponse, RestApiErrorDomain>\n",
+    "repository sticker send contract"
+)
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+    "        formatData: VkMessage.FormatData?\n    ): ApiResult<MessagesSendResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {\n",
+    "        formatData: VkMessage.FormatData?,\n        stickerId: Long?\n    ): ApiResult<MessagesSendResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {\n",
+    "repository sticker send implementation signature"
+)
+patch_once(
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+    "            formatData = formatData\n        )\n\n        messagesService.send",
+    "            formatData = formatData,\n            stickerId = stickerId\n        )\n\n        messagesService.send",
+    "repository sticker send request"
+)
+
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCase.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "favorite sticker usecase import"
+)
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCase.kt",
+    "        formatData: VkMessage.FormatData?\n    ): Flow<State<MessagesSendResponse>>\n",
+    "        formatData: VkMessage.FormatData?,\n        stickerId: Long? = null\n    ): Flow<State<MessagesSendResponse>>\n",
+    "usecase sticker send contract"
+)
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCase.kt",
+    "    fun markAsRead(\n",
+    "    fun getFavoriteStickers(): Flow<State<List<VkStickerDomain>>>\n\n    fun markAsRead(\n",
+    "favorite sticker usecase contract"
+)
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCaseImpl.kt",
+    "        formatData: VkMessage.FormatData?\n    ): Flow<State<MessagesSendResponse>> = flowNewState {\n",
+    "        formatData: VkMessage.FormatData?,\n        stickerId: Long?\n    ): Flow<State<MessagesSendResponse>> = flowNewState {\n",
+    "usecase sticker send implementation signature"
+)
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCaseImpl.kt",
+    "            formatData = formatData\n        ).mapToState()\n",
+    "            formatData = formatData,\n            stickerId = stickerId\n        ).mapToState()\n",
+    "usecase sticker send request"
+)
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCaseImpl.kt",
+    "    override fun markAsRead(\n",
+    """    override fun getFavoriteStickers(): Flow<State<List<VkStickerDomain>>> = flowNewState {
+        repository.getFavoriteStickers().mapToState()
+    }
+
+    override fun markAsRead(
+""",
+    "favorite sticker usecase implementation"
+)
+
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "viewmodel sticker import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    "    val imagesToPreload: StateFlow<List<String>>\n",
+    "    val imagesToPreload: StateFlow<List<String>>\n    val favoriteStickers: StateFlow<List<VkStickerDomain>>\n",
+    "viewmodel sticker state contract"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    "    fun onEmojiButtonLongClicked()\n",
+    "    fun onEmojiButtonLongClicked()\n    fun onStickerSelected(sticker: VkStickerDomain)\n",
+    "viewmodel sticker callback contract"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "viewmodel sticker implementation import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "    override val imagesToPreload = MutableStateFlow<List<String>>(emptyList())\n",
+    "    override val imagesToPreload = MutableStateFlow<List<String>>(emptyList())\n    override val favoriteStickers = MutableStateFlow<List<VkStickerDomain>>(emptyList())\n",
+    "viewmodel sticker state"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "        eventsHandler.onMessageMarkAsNotSpam(::handleMessageMarkedAsNotSpam)\n",
+    "        eventsHandler.onMessageMarkAsNotSpam(::handleMessageMarkedAsNotSpam)\n        loadFavoriteStickers()\n",
+    "load favorite stickers at chat start"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    "    override fun onNavigationConsumed() {\n",
+    """    private fun loadFavoriteStickers() {
+        messagesUseCase.getFavoriteStickers().listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = { stickers -> favoriteStickers.setValue { stickers } }
+            )
+        }
+    }
+
+    override fun onStickerSelected(sticker: VkStickerDomain) {
+        messagesUseCase.sendMessage(
+            peerId = screenState.value.convoId,
+            randomId = Random.nextInt().toLong(),
+            message = null,
+            forward = null,
+            attachments = null,
+            formatData = null,
+            stickerId = sticker.id
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = { loadMessagesHistory(offset = 0) }
+            )
+        }
+    }
+
+    override fun onNavigationConsumed() {
+""",
+    "native VK sticker send callback"
+)
+
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "    onEmojiButtonLongClicked: () -> Unit = {},\n",
+    "    onEmojiButtonLongClicked: () -> Unit = {},\n    onEmojiButtonClicked: () -> Unit = {},\n",
+    "input bar VK sticker click callback"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    """                            onClick = {
+                                if (AppSettings.General.enableHaptic) {
+                                    view.performHapticFeedback(
+                                        HapticFeedbackConstantsCompat.REJECT
+                                    )
+                                }
+                            },
+                            onLongClick = {""",
+    """                            onClick = {
+                                onEmojiButtonClicked()
+                                if (AppSettings.General.enableHaptic) {
+                                    view.performHapticFeedback(
+                                        HapticFeedbackConstantsCompat.REJECT
+                                    )
+                                }
+                            },
+                            onLongClick = {""",
+    "wire VK sticker picker click"
+)
+
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "    val showKeyboard by viewModel.showKeyboard.collectAsStateWithLifecycle()\n",
+    "    val showKeyboard by viewModel.showKeyboard.collectAsStateWithLifecycle()\n    val favoriteStickers by viewModel.favoriteStickers.collectAsStateWithLifecycle()\n",
+    "route favorite sticker state"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "        showEmojiButton = AppSettings.General.showEmojiButton,\n",
+    "        showEmojiButton = true,\n",
+    "always show VK sticker button"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "        messages = messages.toImmutableList(),\n",
+    "        messages = messages.toImmutableList(),\n        favoriteStickers = favoriteStickers.toImmutableList(),\n",
+    "route favorite sticker list"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "        onEmojiButtonLongClicked = viewModel::onEmojiButtonLongClicked,\n",
+    "        onEmojiButtonLongClicked = viewModel::onEmojiButtonLongClicked,\n        onStickerSelected = viewModel::onStickerSelected,\n",
+    "route sticker selection callback"
+)
+
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Box\n",
+    "sticker picker clickable import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import androidx.compose.foundation.lazy.rememberLazyListState\n",
+    "import androidx.compose.foundation.lazy.rememberLazyListState\nimport androidx.compose.foundation.lazy.grid.GridCells\nimport androidx.compose.foundation.lazy.grid.LazyVerticalGrid\nimport androidx.compose.foundation.lazy.grid.items\n",
+    "sticker picker grid imports"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import androidx.compose.material3.MaterialTheme\n",
+    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.ModalBottomSheet\nimport androidx.compose.material3.Text\n",
+    "sticker picker material imports"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import androidx.compose.ui.unit.LayoutDirection\n",
+    "import androidx.compose.ui.layout.ContentScale\nimport androidx.compose.ui.unit.LayoutDirection\n",
+    "sticker picker content scale import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "sticker picker domain import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "import kotlinx.coroutines.launch\n",
+    "import kotlinx.coroutines.launch\nimport coil.compose.AsyncImage\n",
+    "sticker picker image import"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "    messages: ImmutableList<VkMessage> = emptyImmutableList(),\n",
+    "    messages: ImmutableList<VkMessage> = emptyImmutableList(),\n    favoriteStickers: ImmutableList<VkStickerDomain> = emptyImmutableList(),\n",
+    "sticker picker screen state"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "    onEmojiButtonLongClicked: () -> Unit = {},\n",
+    "    onEmojiButtonLongClicked: () -> Unit = {},\n    onStickerSelected: (VkStickerDomain) -> Unit = {},\n",
+    "sticker picker screen callback"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "    val hazeState = remember { HazeState(true) }\n",
+    "    val hazeState = remember { HazeState(true) }\n    var showStickerPicker by remember { mutableStateOf(false) }\n",
+    "sticker picker visibility state"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "                onEmojiButtonLongClicked = onEmojiButtonLongClicked,\n",
+    "                onEmojiButtonLongClicked = onEmojiButtonLongClicked,\n                onEmojiButtonClicked = { showStickerPicker = true },\n",
+    "input bar opens VK sticker picker"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    """            when {
+                screenState.isLoading && messages.values.isEmpty() -> {""",
+    """            if (showStickerPicker) {
+                ModalBottomSheet(onDismissRequest = { showStickerPicker = false }) {
+                    androidx.compose.foundation.layout.Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "Стикеры VK",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Избранное",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
+                        )
+                        if (favoriteStickers.values.isEmpty()) {
+                            Text(
+                                text = "В избранном VK пока нет стикеров. Добавьте наборы в избранное в своём аккаунте VK.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 24.dp)
+                            )
+                        } else {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(4),
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(favoriteStickers.values, key = { it.id }) { sticker ->
+                                    androidx.compose.foundation.layout.Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .clickable {
+                                                showStickerPicker = false
+                                                onStickerSelected(sticker)
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        AsyncImage(
+                                            model = sticker.getUrl(width = 128),
+                                            contentDescription = "Стикер VK",
+                                            contentScale = ContentScale.Fit,
+                                            modifier = Modifier.fillMaxSize().padding(4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            when {
+                screenState.isLoading && messages.values.isEmpty() -> {""",
+    "render VK favorite sticker picker"
+)
+
+print("Native VK sticker favorites, picker and sticker_id sending integration generated.")
