@@ -41,7 +41,7 @@ discovery_source = discovery_path.read_text(encoding="utf-8")
 if "private operator fun Map<*, *>.get(key: String): Any?" not in discovery_source:
     raise RuntimeError("YagodkaDiscoveryScreen.kt: safe VK map accessor is missing")
 discovery_path.write_text(discovery_source, encoding="utf-8")
-print(f"Discovery URL map extraction: normalized {url_cast_count} expression(s)")
+print("Discovery VK JSON map accessor: verified; heterogeneous map types preserved")
 
 
 media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
