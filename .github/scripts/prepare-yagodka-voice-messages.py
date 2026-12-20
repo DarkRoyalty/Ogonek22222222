@@ -57,16 +57,7 @@ class YagodkaVoiceRecorder(context: Context) {
                 setAudioChannels(1)
                 setAudioSamplingRate(24_000)
                 setAudioEncodingBitRate(24_000)
-                setMaxDuration(MAX_DURATION_MILLIS)
-                setMaxFileSize(MAX_FILE_BYTES)
                 setOutputFile(file.absolutePath)
-                setOnInfoListener { active, what, _ ->
-                    if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED ||
-                        what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED
-                    ) {
-                        runCatching { active.stop() }
-                    }
-                }
                 prepare()
                 start()
             }
