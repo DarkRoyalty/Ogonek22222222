@@ -50,4 +50,53 @@ source = source.replace(
     1
 )
 path.write_text(source, encoding="utf-8")
-print("Conversation list migrated to shared YagodkaPanel surfaces.")
+
+# Reuse the same section-heading component on the friends screen.
+friends_relative = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+friends_path = root / friends_relative
+friends_source = friends_path.read_text(encoding="utf-8")
+friends_import = "import dev.meloda.fast.ui.components.YagodkaSectionHeader\\n"
+if friends_import not in friends_source:
+    anchor = "import dev.meloda.fast.ui.components."
+    index = friends_source.find(anchor)
+    if index < 0:
+        raise RuntimeError(f"{friends_relative}: component import anchor missing")
+    friends_source = friends_source[:index] + friends_import + friends_source[index:]
+
+old_header = """            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    text = "YAGODKA NEXT",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.8.sp
+                )
+                Text(
+                    text = "Твои люди",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Друзья, важные контакты и быстрый переход к общению",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }"""
+new_header = """            YagodkaSectionHeader(
+                title = "Твои люди",
+                subtitle = "Друзья, важные контакты и быстрый переход к общению",
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+            )"""
+if friends_source.count(old_header) == 1:
+    friends_source = friends_source.replace(old_header, new_header, 1)
+elif "YagodkaSectionHeader(" not in friends_source:
+    raise RuntimeError(f"{friends_relative}: branded section header anchor missing or ambiguous")
+friends_path.write_text(friends_source, encoding="utf-8")
+
+print("Conversation rows and friends section migrated to shared YAGODKA NEXT components.")
