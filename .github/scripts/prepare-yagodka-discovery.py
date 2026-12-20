@@ -27,6 +27,10 @@ discovery_methods = """
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
     @FormUrlEncoded
+    @POST("groups.getCatalogInfo")
+    suspend fun getCommunityCatalogInfo(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
     @POST("users.search")
     suspend fun searchPeople(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
@@ -321,7 +325,8 @@ fun YagodkaDiscoveryScreen() {
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf("post,photo,video") }
-    var communityFilter by remember { mutableStateOf("all") }
+    var feedMode by remember { mutableStateOf("for_you") }
+    var communityFilter by remember { mutableStateOf("mine") }
     var query by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
     var storyRows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
@@ -348,7 +353,7 @@ fun YagodkaDiscoveryScreen() {
             error = null
             if (!append) canLoadMore = false
             try {
-                if (target == 0 && !append && rows.isEmpty()) {
+                if (target == 0 && feedMode == "for_you" && !append && rows.isEmpty()) {
                     val cached = runCatching { withContext(Dispatchers.IO) { feedRepository.getCachedSnapshot(feedFilter) } }.getOrDefault(emptyList())
                     if (cached.isNotEmpty() && currentRequest == requestId) {
                         rows = cached.map { item ->
@@ -370,7 +375,11 @@ fun YagodkaDiscoveryScreen() {
                 }
                 val pageRows = when (target) {
                     0 -> {
-                        val data = feedRepository.fetchFeed(feedFilter, if (append) nextFeedCursor else null)
+                        val data = if (feedMode == "subscriptions") {
+                            feedRepository.fetchSubscriptionsFeed(feedFilter, if (append) nextFeedCursor else null)
+                        } else {
+                            feedRepository.fetchFeed(feedFilter, if (append) nextFeedCursor else null)
+                        }
                         nextFeedCursor = data["next_from"] as? String
                         canLoadMore = !nextFeedCursor.isNullOrBlank()
                         val storiesData = runCatching {
@@ -457,25 +466,52 @@ fun YagodkaDiscoveryScreen() {
                         }
                     }
                     1 -> {
-                        val offset = if (append) communitiesOffset else 0
-                        val data = service.getCommunities(mapOf(
-                            "extended" to "1", "count" to "50", "offset" to offset.toString(),
-                            "fields" to "photo_100,activity"
-                        )).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
-                        val communityItems = (data["items"] as? List<*>).orEmpty()
-                        communitiesOffset = offset + communityItems.size
-                        canLoadMore = communityItems.size == 50
-                        communityItems.mapNotNull { raw ->
-                            val item = raw as? Map<*, *> ?: return@mapNotNull null
-                            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                            DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
-                                (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
-                                (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
-                                "https://vk.com/club$id",
-                                item["photo_100"] as? String,
-                                communityId = id,
-                                isMember = ((item["is_member"] as? Number)?.toInt() == 1),
-                                isAdmin = ((item["is_admin"] as? Number)?.toInt() == 1))
+                        if (communityFilter == "recommendations") {
+                            val catalog = service.getCommunityCatalogInfo(
+                                mapOf("extended" to "1", "subcategories" to "1")
+                            ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                            val categories = (catalog["categories"] as? List<*>).orEmpty()
+                            categories.flatMap { category ->
+                                val categoryMap = category as? Map<*, *> ?: return@flatMap emptyList()
+                                (categoryMap["page_previews"] as? List<*>).orEmpty().mapNotNull { raw ->
+                                    val item = raw as? Map<*, *> ?: return@mapNotNull null
+                                    val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                                    DiscoveryRow(
+                                        key = "recommended_group_$id",
+                                        title = (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                        subtitle = (item["activity"] as? String).orEmpty().ifBlank {
+                                            (categoryMap["name"] as? String).orEmpty().ifBlank { "Рекомендация VK" }
+                                        },
+                                        detail = (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
+                                        url = "https://vk.com/club$id",
+                                        imageUrl = item["photo_100"] as? String,
+                                        communityId = id,
+                                        isMember = ((item["is_member"] as? Number)?.toInt() == 1),
+                                        isAdmin = ((item["is_admin"] as? Number)?.toInt() == 1)
+                                    )
+                                }
+                            }.distinctBy { it.communityId }
+                        } else {
+                            val offset = if (append) communitiesOffset else 0
+                            val data = service.getCommunities(mapOf(
+                                "extended" to "1", "count" to "50", "offset" to offset.toString(),
+                                "fields" to "photo_100,activity"
+                            )).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                            val communityItems = (data["items"] as? List<*>).orEmpty()
+                            communitiesOffset = offset + communityItems.size
+                            canLoadMore = communityItems.size == 50
+                            communityItems.mapNotNull { raw ->
+                                val item = raw as? Map<*, *> ?: return@mapNotNull null
+                                val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                                DiscoveryRow("group_$id", (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                    (item["activity"] as? String).orEmpty().ifBlank { "Сообщество VK" },
+                                    (item["members_count"] as? Number)?.let { "Участников: " + it.toInt() }.orEmpty(),
+                                    "https://vk.com/club$id",
+                                    item["photo_100"] as? String,
+                                    communityId = id,
+                                    isMember = ((item["is_member"] as? Number)?.toInt() == 1),
+                                    isAdmin = ((item["is_admin"] as? Number)?.toInt() == 1))
+                            }
                         }
                     }
                     2 -> {
