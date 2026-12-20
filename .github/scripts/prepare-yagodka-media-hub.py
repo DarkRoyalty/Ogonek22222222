@@ -160,6 +160,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
 
     LaunchedEffect(service, accountId, refreshKey) {
         if (accountId == null) {
+            loading = false
             error = "Не удалось определить аккаунт VK."
             return@LaunchedEffect
         }
