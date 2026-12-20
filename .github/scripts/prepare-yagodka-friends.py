@@ -108,11 +108,9 @@ patch(friends,
 """,
 """        if (importantFriends.isNotEmpty()) {
             item {
-                Text(
-                    "Важные",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                YagodkaSectionHeader(
+                    title = "Важные",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
             items(
@@ -132,11 +130,9 @@ patch(friends,
         }
 
         item {
-            Text(
-                if (importantFriends.isEmpty()) "Все друзья" else "Остальные друзья",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            YagodkaSectionHeader(
+                title = if (importantFriends.isEmpty()) "Все друзья" else "Остальные друзья",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
             )
         }
 
@@ -163,6 +159,7 @@ patch(friends,
 """,
 """import androidx.compose.ui.platform.LocalContext
 import dev.meloda.fast.ui.components.YagodkaPanel
+import dev.meloda.fast.ui.components.YagodkaSectionHeader
 """)
 patch(friends,
 """                FriendItem(
