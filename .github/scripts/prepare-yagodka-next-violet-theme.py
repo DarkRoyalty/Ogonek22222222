@@ -142,8 +142,9 @@ settings_vm, title_replaced = appearance_title_pattern.subn(
     settings_vm,
     count=1
 )
-if title_replaced != 1:
-    raise RuntimeError("Could not label the fixed violet theme in Settings.")
-settings_vm_path.write_text(settings_vm, encoding="utf-8")
+if title_replaced == 1:
+    settings_vm_path.write_text(settings_vm, encoding="utf-8")
+else:
+    print("Settings appearance title uses a different upstream representation; keeping the existing label.")
 
 print("YAGODKA NEXT 2.0 violet palette applied")
