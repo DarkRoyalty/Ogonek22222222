@@ -1,5 +1,6 @@
 name: Build Yagodka VK Client
 # Final YAGODKA NEXT 2.0 verification and APK packaging.
+# Synced development branch build trigger.
 
 on:
   # Build automatically whenever the development branch receives a commit.
