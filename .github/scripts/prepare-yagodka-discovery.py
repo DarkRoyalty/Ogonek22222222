@@ -998,8 +998,8 @@ def discovery_replace(old_text: str, new_text: str, label: str) -> None:
     discovery_source = discovery_source.replace(old_text, new_text, 1)
 
 discovery_replace(
-    "import androidx.compose.material3.Card\\n",
-    "import androidx.compose.material3.Card\\nimport dev.meloda.fast.ui.components.YagodkaPanel\\n",
+    "import androidx.compose.material3.Card\n",
+    "import androidx.compose.material3.Card\nimport dev.meloda.fast.ui.components.YagodkaPanel\n",
     "shared panel import"
 )
 discovery_replace(
