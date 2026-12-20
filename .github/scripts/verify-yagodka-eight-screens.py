@@ -28,7 +28,7 @@ screens = {
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
-        ("VoiceRecorder", "fun VoiceStudioPanel(onClose: () -> Unit = {})", "Настройки Voice Studio", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
+        ("VoiceRecorder", "fun VoiceStudioPanel(onClose: () -> Unit = {})", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
@@ -89,9 +89,7 @@ if voice_path.is_file():
     voice_source = voice_path.read_text(encoding="utf-8")
     voice_contract = (
         'VoiceTab("Запись"', 'VoiceTab("Библиотека"', 'VoiceTab("Обработка"',
-        "LevelBars(", "WaveformTimeline(", "Настройки записи", "VoicePresets.forEach",
-        "Качество Opus:", 'SettingRow("Шумоподавление"', 'SettingRow("Подавление эха"',
-        'SettingRow("Автоусиление"', "Библиотека записей", "Импорт OGG",
+        "LevelBars(", "WaveformTimeline(", "Библиотека записей", "Импорт OGG",
         "trimStart", "trimEnd", "Экспорт", "Начать запись", "Завершить",
     )
     absent = [item for item in voice_contract if item not in voice_source]
@@ -99,6 +97,27 @@ if voice_path.is_file():
         missing.append("Voice Studio: incomplete reference controls: " + ", ".join(absent))
 else:
     missing.append("Voice Studio: source panel is missing")
+
+# Voice capture settings live in their own Settings folder and persist to AppSettings.Voice.
+voice_settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
+if voice_settings.is_file():
+    settings_source = voice_settings.read_text(encoding="utf-8")
+    settings_contract = (
+        "Voice Studio", "Профиль записи", "Качество Opus", "Шумоподавление",
+        "Подавление эха", "Автоматическая регулировка уровня",
+        "KEY_VOICE_PROFILE", "KEY_VOICE_BITRATE", "KEY_VOICE_NOISE_SUPPRESSION",
+        "KEY_VOICE_ECHO_CANCELLATION", "KEY_VOICE_AUTO_GAIN",
+        "AppSettings.Voice.profileId", "AppSettings.Voice.bitrateKbps",
+    )
+    absent = [item for item in settings_contract if item not in settings_source]
+    if absent:
+        missing.append("Voice Studio Settings: missing controls or persistence: " + ", ".join(absent))
+else:
+    missing.append("Voice Studio Settings: SettingsViewModel source is missing")
+
+# The recording screen must not duplicate capture settings.
+if voice_path.is_file() and ("Настройки записи" in voice_source or "showSettingsDialog" in voice_source):
+    missing.append("Voice Studio: capture settings still appear inside the recorder panel")
 
 # Chat attachments must expose all three pickers and route them through VK upload/save.
 attachment_route = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
