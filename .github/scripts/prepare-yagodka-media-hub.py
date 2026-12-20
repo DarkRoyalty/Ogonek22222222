@@ -222,7 +222,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                 val entries = if (selectedTab == 0) photos else videos
                 when {
                     loading -> androidx.compose.foundation.layout.Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator()
