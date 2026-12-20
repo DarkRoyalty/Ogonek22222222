@@ -63,7 +63,7 @@ checks = {
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Центр управления", "Резервное копирование", "backup.settings", "restoreConversationsSelected", "Подтвердить восстановление", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
     "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "contentPadding = PaddingValues(17.dp)"]),
     "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)"]),
-    "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "ConvoGraph -> \"Сообщения\"", "YagodkaDiscoveryHub -> \"Лента\"", "Profile -> \"Профиль\"", "Friends -> \"Друзья\"", "if (index !in bottomNavigationIndexes)", "onSettingsButtonClicked()", "\"АККАУНТ\""]),
+    "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "ConvoGraph -> \"Сообщения\"", "YagodkaDiscoveryHub -> \"Лента\"", "Profile -> \"Профиль\"", "Friends -> \"Друзья\"", "if (index !in bottomNavigationIndexes)", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["ТВОЯ БИБЛИОТЕКА", "Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос", "YagodkaMusicCenterScreen()", "YagodkaEditorScreen()", "YagodkaStoryStudioScreen()", "YagodkaVideoStudioScreen()", "YagodkaVoiceStudioScreen()", "ScrollableTabRow"]),
     "Story Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaStoryStudioScreen.kt", ["YagodkaStoryStudioScreen", "YAGODKA NEXT  /  STORY", "CreateDocument", "Сохранить черновик", "Экспортировать изображение", "не опубликован в VK"]),
     "local Video Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt", ["YagodkaVideoStudioScreen", "YAGODKA NEXT  /  VIDEO", "OpenDocument", "VideoView", "MediaController", "Открыть во внешнем плеере", "verticalScroll(rememberScrollState())"]),
@@ -123,6 +123,20 @@ for relative in [
 ]:
     if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
+
+main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
+navigation_order = [
+    "route = YagodkaHome",
+    "route = Friends",
+    "route = ConvoGraph",
+    "route = Profile",
+    "route = YagodkaDiscoveryHub",
+    "route = YagodkaMediaHub",
+    "route = YagodkaSystems",
+]
+navigation_positions = [main_graph.find(route) for route in navigation_order]
+if any(position < 0 for position in navigation_positions) or navigation_positions != sorted(navigation_positions):
+    missing.append("main navigation order must be Home, Friends, Messages, Profile, Feed, Media, Systems")
 
 theme = read("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt")
 if "maxWidth < 600.dp" not in theme or "maxWidth < 840.dp" not in theme:
