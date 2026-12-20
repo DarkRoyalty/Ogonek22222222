@@ -170,45 +170,60 @@ patch(
     override fun onMessageInputChanged(newText: TextFieldValue) {""",
     "viewmodel voice upload callback"
 )
-# The pinned upstream source declares this function exactly this way.
-# Change only its signature; keep the original body and its existing callers intact.
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """    private fun sendMessage() {""",
-    """    private fun sendMessage(
-        attachments: List<VkAttachment>? = null,
-        messageText: String? = screenState.value.message.text
-    ) {""",
-    "send message overload"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """        lastMessageText = screenState.value.message.text""",
-    """        lastMessageText = messageText""",
-    "send message text source"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """            text = lastMessageText,""",
-    """            text = messageText,""",
-    "optimistic voice message text"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """            attachments = null,
-            replyMessage = when {""",
-    """            attachments = attachments,
-            replyMessage = when {""",
-    "optimistic voice attachment"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """            attachments = null,
-            formatData = newMessage.formatData,""",
-    """            attachments = newMessage.attachments,
-            formatData = newMessage.formatData,""",
-    "messages send attachment forwarding"
-)
+# Patch the sendMessage body as a single region. Earlier ordered generators may
+# already have adjusted its signature, so do not depend on a pristine declaration.
+def patch_send_message() -> None:
+    import re
+    path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+    target = root / path
+    source = target.read_text(encoding="utf-8")
+    match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", source)
+    if not match:
+        raise RuntimeError("sendMessage declaration not found in " + path)
+
+    indent, params = match.group(1), match.group(2)
+    if "attachments:" not in params:
+        new_params = (
+            "attachments: List<VkAttachment>? = null,\\n"
+            + indent + "    messageText: String? = screenState.value.message.text"
+        )
+        source = source[:match.start(2)] + new_params + source[match.end(2):]
+        match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", source)
+        if not match:
+            raise RuntimeError("sendMessage declaration lost after signature update")
+
+    body_start = match.end()
+    next_function = re.search(r"(?m)^    private fun ", source[body_start:])
+    body_end = body_start + next_function.start() if next_function else len(source)
+    body = source[body_start:body_end]
+
+    body, count = re.subn(
+        r"lastMessageText = screenState\\.value\\.message\\.text",
+        "lastMessageText = messageText",
+        body,
+        count=1
+    )
+    if count != 1:
+        raise RuntimeError("sendMessage text source anchor not found")
+
+    body, count = re.subn(r"(?m)^(\\s*)text = lastMessageText,", r"\\1text = messageText,", body, count=1)
+    if count != 1:
+        raise RuntimeError("optimistic voice message text anchor not found")
+
+    body, count = re.subn(r"(?m)^(\\s*)attachments = null,(?=\\s*replyMessage = when)", r"\\1attachments = attachments,", body, count=1)
+    if count != 1:
+        raise RuntimeError("optimistic voice attachment anchor not found")
+
+    body, count = re.subn(r"(?m)^(\\s*)attachments = null,(?=\\s*formatData = newMessage\\.formatData)", r"\\1attachments = newMessage.attachments,", body, count=1)
+    if count != 1:
+        raise RuntimeError("messages.send attachment forwarding anchor not found")
+
+    source = source[:body_start] + body + source[body_end:]
+    target.write_text(source, encoding="utf-8")
+
+
+patch_send_message()
+
 
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
