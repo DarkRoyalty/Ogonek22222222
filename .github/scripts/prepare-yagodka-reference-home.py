@@ -202,6 +202,31 @@ else:
         raise RuntimeError("Home hero action row anchor missing")
 home_path.write_text(home_source, encoding="utf-8")
 
+# The live-image Box wraps the banner text Column, so close both scopes.
+close_anchor = """                    Text(
+                        text = "Твоя новая VK. Тут красиво. ♡",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+"""
+close_replacement = """                    Text(
+                        text = "Твоя новая VK. Тут красиво. ♡",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                }
+            }
+        }
+"""
+if home_source.count(close_anchor) != 1:
+    raise RuntimeError("Home banner closing scope anchor missing")
+home_source = home_source.replace(close_anchor, close_replacement, 1)
+home_path.write_text(home_source, encoding="utf-8")
+
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
 tile = """
