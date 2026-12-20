@@ -261,19 +261,24 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent""",
     "input bar permission imports"
 )
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    """import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement""",
-    """import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.ExperimentalTapGestureApi
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
-import androidx.compose.foundation.layout.Arrangement""",
-    "input bar gesture imports"
-)
+# Import insertion is tolerant of upstream import reordering and earlier UI patches.
+input_bar_path = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"
+input_bar_source = input_bar_path.read_text(encoding="utf-8")
+gesture_imports = [
+    "import androidx.compose.foundation.gestures.ExperimentalTapGestureApi",
+    "import androidx.compose.foundation.layout.Box",
+    "import androidx.compose.foundation.gestures.awaitEachGesture",
+    "import androidx.compose.foundation.gestures.awaitFirstDown",
+    "import androidx.compose.foundation.gestures.awaitLongPressOrCancellation",
+]
+missing_imports = [line for line in gesture_imports if line not in input_bar_source]
+if missing_imports:
+    package_end = input_bar_source.find("\\n")
+    if package_end < 0:
+        raise RuntimeError("InputBar.kt package declaration is missing")
+    input_bar_source = input_bar_source[:package_end + 1] + "\\n".join(missing_imports) + "\\n" + input_bar_source[package_end + 1:]
+    input_bar_path.write_text(input_bar_source, encoding="utf-8")
+
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """import androidx.compose.runtime.Composable
