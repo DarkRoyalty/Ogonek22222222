@@ -506,6 +506,12 @@ patch_once(
 )
 patch_once(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
+    "        showAttachmentButton = AppSettings.General.showAttachmentButton,\n",
+    "        showAttachmentButton = true,\n",
+    "always show chat attachment button"
+)
+patch_once(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        messages = messages.toImmutableList(),\n",
     "        messages = messages.toImmutableList(),\n        favoriteStickers = favoriteStickers.toImmutableList(),\n",
     "route favorite sticker list"
