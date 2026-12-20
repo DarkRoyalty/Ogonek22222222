@@ -1,7 +1,7 @@
 package com.vknofeelings.app
 
 import android.annotation.SuppressLint
-import android.net.Uri
+import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -25,11 +25,17 @@ private fun isVkHost(host: String?): Boolean {
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VkWebLoginScreen(\n    onBack: () -> Unit,\n    initialUrl: String = "https://vk.com/login",\n    pageTitle: String = "VK"\n) {
+fun VkWebLoginScreen(
+    onBack: () -> Unit,
+    initialUrl: String = "https://vk.com/login",
+    pageTitle: String = "VK"
+) {
     var canGoBack by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val webView = remember(context) {
         WebView(context).apply {
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.javaScriptCanOpenWindowsAutomatically = false
