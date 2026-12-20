@@ -427,4 +427,118 @@ patch(
     "Home quick-access navigation callbacks"
 )
 
+
+# Feed and Communities replace Services/Messages in the bottom bar while Discovery is open.
+patch(
+    main,
+    """                    bottomNavigationIndexes.sortedBy { index ->
+                        when (navigationItems[index].route) {
+                            YagodkaHome -> 0
+                            YagodkaSystems -> 1
+                            ConvoGraph -> 2
+                            Profile -> 3
+                            else -> 4
+                        }
+                    }.forEach { index ->
+""",
+    """                    val isDiscoveryContext = selectedItemIndex == discoveryIndex
+                    val visibleBottomIndexes = if (isDiscoveryContext) {
+                        listOf(homeIndex, discoveryIndex, discoveryIndex, profileIndex)
+                    } else {
+                        bottomNavigationIndexes.sortedBy { index ->
+                            when (navigationItems[index].route) {
+                                YagodkaHome -> 0
+                                YagodkaSystems -> 1
+                                ConvoGraph -> 2
+                                Profile -> 3
+                                else -> 4
+                            }
+                        }
+                    }
+                    visibleBottomIndexes.forEachIndexed { visibleIndex, index ->
+""",
+    "contextual bottom navigation destinations"
+)
+patch(
+    main,
+    """                        val label = when (item.route) {
+                            YagodkaHome -> "Главная"
+                            YagodkaSystems -> "Сервисы"
+                            ConvoGraph -> "Сообщения"
+                            Profile -> "Профиль"
+                            else -> stringResource(item.titleResId)
+                        }
+""",
+    """                        val isSelected = if (isDiscoveryContext) {
+                            when (visibleIndex) {
+                                1 -> discoveryStartTab == 0
+                                2 -> discoveryStartTab == 1
+                                else -> selectedItemIndex == index
+                            }
+                        } else {
+                            selectedItemIndex == index
+                        }
+                        val label = if (isDiscoveryContext) {
+                            when (visibleIndex) {
+                                0 -> "Главная"
+                                1 -> "Лента"
+                                2 -> "Сообщества"
+                                else -> "Профиль"
+                            }
+                        } else {
+                            when (item.route) {
+                                YagodkaHome -> "Главная"
+                                YagodkaSystems -> "Сервисы"
+                                ConvoGraph -> "Сообщения"
+                                Profile -> "Профиль"
+                                else -> stringResource(item.titleResId)
+                            }
+                        }
+""",
+    "contextual bottom navigation labels"
+)
+patch(
+    main,
+    "                            selected = selectedItemIndex == index,",
+    "                            selected = isSelected,",
+    "contextual bottom navigation selection"
+)
+patch(
+    main,
+    """                            onClick = {
+                                if (selectedItemIndex != index) {
+""",
+    """                            onClick = {
+                                if (isDiscoveryContext && visibleIndex in 1..2) {
+                                    val targetTab = visibleIndex - 1
+                                    if (discoveryStartTab != targetTab) {
+                                        discoveryStartTab = targetTab
+                                    } else {
+                                        tabReselected = tabReselected.toMutableMap().also {
+                                            it[YagodkaDiscoveryHub] = true
+                                        }
+                                    }
+                                } else if (selectedItemIndex != index) {
+""",
+    "contextual bottom navigation actions"
+)
+patch(
+    main,
+    "                                        id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId",
+    """                                        id = if (isDiscoveryContext && visibleIndex == 2) {
+                                            item.selectedIconResId
+                                        } else if (isSelected) {
+                                            item.selectedIconResId
+                                        } else {
+                                            item.unselectedIconResId
+                                        }""",
+    "contextual bottom navigation icons"
+)
+patch(
+    main,
+    "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium",
+    "                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium",
+    "contextual bottom navigation label weight"
+)
+
 print("YAGODKA NEXT Home now matches the six-shortcut reference grid and opens the correct VK sections.")
