@@ -171,7 +171,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
+import dev.meloda.fast.data.api.yagodka.YagodkaFeedCacheRepository
+import dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.koin.compose.koinInject
 
 private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
@@ -265,6 +270,7 @@ private data class DiscoveryRow(
 fun YagodkaDiscoveryScreen() {
     val context = LocalContext.current
     val service = koinInject<YagodkaDiscoveryService>()
+    val feedCache = koinInject<YagodkaFeedCacheRepository>()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf("post,photo,video") }
@@ -281,6 +287,7 @@ fun YagodkaDiscoveryScreen() {
     var communityDetailsError by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
+    var isShowingCachedFeed by remember { mutableStateOf(false) }
     var nextFeedCursor by remember { mutableStateOf<String?>(null) }
     var communitiesOffset by remember { mutableIntStateOf(0) }
     var canLoadMore by remember { mutableStateOf(false) }
@@ -293,6 +300,26 @@ fun YagodkaDiscoveryScreen() {
             error = null
             if (!append) canLoadMore = false
             try {
+                if (target == 0 && !append && rows.isEmpty()) {
+                    val cached = runCatching { withContext(Dispatchers.IO) { feedCache.getSnapshot() } }.getOrDefault(emptyList())
+                    if (cached.isNotEmpty() && currentRequest == requestId) {
+                        rows = cached.map { item ->
+                            val imageArray = runCatching { JSONArray(item.imageUrlsJson) }.getOrNull()
+                            val images = if (imageArray == null) emptyList() else
+                                (0 until imageArray.length()).mapNotNull { index -> imageArray.optString(index).takeIf(String::isNotBlank) }
+                            DiscoveryRow(
+                                key = item.cacheKey, title = item.text, subtitle = item.authorName,
+                                detail = item.detail,
+                                url = if (item.ownerId != null && item.postId != null) "https://vk.com/wall${item.ownerId}_${item.postId}" else null,
+                                imageUrls = images, authorAvatarUrl = item.authorAvatarUrl,
+                                publishedAt = item.publishedAt, postOwnerId = item.ownerId,
+                                postId = item.postId, isLiked = item.isLiked, likesCount = item.likesCount
+                            )
+                        }
+                        loaded = true
+                        isShowingCachedFeed = true
+                    }
+                }
                 val pageRows = when (target) {
                     0 -> {
                         val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter, "extended" to "1", "fields" to "photo_100")
@@ -500,12 +527,30 @@ fun YagodkaDiscoveryScreen() {
                     }
                 }
                 if (currentRequest != requestId) return@launch
-                rows = if (append) rows + pageRows else pageRows
+                val visibleRows = if (append) rows + pageRows else pageRows
+                if (target == 0 && visibleRows.isNotEmpty()) {
+                    val snapshot = visibleRows.mapNotNull { row ->
+                        val ownerId = row.postOwnerId ?: return@mapNotNull null
+                        val postId = row.postId ?: return@mapNotNull null
+                        YagodkaFeedPostCacheEntity(
+                            cacheKey = row.key, ownerId = ownerId, postId = postId,
+                            authorName = row.subtitle, authorAvatarUrl = row.authorAvatarUrl,
+                            publishedAt = row.publishedAt, text = row.title, detail = row.detail,
+                            imageUrlsJson = JSONArray(row.imageUrls).toString(),
+                            isLiked = row.isLiked, likesCount = row.likesCount ?: 0,
+                            cachedAt = System.currentTimeMillis()
+                        )
+                    }
+                    runCatching { withContext(Dispatchers.IO) { feedCache.replaceSnapshot(snapshot) } }
+                }
+                rows = visibleRows
+                isShowingCachedFeed = false
                 loaded = true
             } catch (failure: Throwable) {
                 if (currentRequest == requestId) {
                     error = failure.message ?: "Не удалось загрузить данные VK."
                     if (!loaded && !append) rows = emptyList()
+                    if (target == 0 && rows.isNotEmpty()) isShowingCachedFeed = true
                 }
             } finally {
                 if (currentRequest == requestId) {
@@ -564,6 +609,14 @@ fun YagodkaDiscoveryScreen() {
             }
         }
         if (tab == 0) {
+            if (isShowingCachedFeed) {
+                Text(
+                    "Показаны сохранённые публикации · обновление недоступно",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
