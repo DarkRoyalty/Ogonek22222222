@@ -12,7 +12,7 @@ screens = {
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
-        ("searchQuery", "filteredConvos", "pinned", "unread", "ConvoItem"),
+        ("searchQuery", "filteredConvos", "pinned", "unread", "ConvosList("),
     ),
     "03 Conversation": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
@@ -20,14 +20,14 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("YOUR SPACE", "screenState.avatarUrl", "screenState.fullName", "ЛИЧНОЕ ПРОСТРАНСТВО"),
+        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "Изменить данные", "Изменить аватар"),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
         ("getFeed", "feedFilter", "nextFeedCursor", "Лента"),
     ),
     "06 Voice recorder": (
-        "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
+        "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
         ("VoiceRecorder", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (

@@ -108,11 +108,9 @@ patch(friends,
 """,
 """        if (importantFriends.isNotEmpty()) {
             item {
-                Text(
-                    "Важные",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                YagodkaSectionHeader(
+                    title = "Важные",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
             items(
@@ -132,11 +130,9 @@ patch(friends,
         }
 
         item {
-            Text(
-                if (importantFriends.isEmpty()) "Все друзья" else "Остальные друзья",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            YagodkaSectionHeader(
+                title = if (importantFriends.isEmpty()) "Все друзья" else "Остальные друзья",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
             )
         }
 
@@ -156,4 +152,68 @@ patch(friends,
             Spacer(modifier = Modifier.height(16.dp))
         }
 """)
+
+# Use the canonical YAGODKA panel for every real VK friend row.
+patch(friends,
+"""import androidx.compose.ui.platform.LocalContext
+""",
+"""import androidx.compose.ui.platform.LocalContext
+import dev.meloda.fast.ui.components.YagodkaPanel
+import dev.meloda.fast.ui.components.YagodkaSectionHeader
+""")
+patch(friends,
+"""                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    isImportant = true,
+                    onToggleImportant = toggleImportant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+""",
+"""                YagodkaPanel(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) {
+                    FriendItem(
+                        friend = friend,
+                        maxLines = maxLines,
+                        onPhotoClicked = onPhotoClicked,
+                        onMessageClicked = onMessageClicked,
+                        isImportant = true,
+                        onToggleImportant = toggleImportant
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+""")
+patch(friends,
+"""            FriendItem(
+                friend = friend,
+                maxLines = maxLines,
+                onPhotoClicked = onPhotoClicked,
+                onMessageClicked = onMessageClicked,
+                isImportant = false,
+                onToggleImportant = toggleImportant
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+""",
+"""            YagodkaPanel(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+            ) {
+                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    isImportant = false,
+                    onToggleImportant = toggleImportant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+""")
+
 print("Friends screen enhanced: existing VK search/online filters retained; important contacts persist locally.")

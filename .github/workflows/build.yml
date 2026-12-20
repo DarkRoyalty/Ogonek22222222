@@ -1,9 +1,11 @@
 name: Build Yagodka VK Client
 # Final YAGODKA NEXT 2.0 verification and APK packaging.
+# Synced development branch build trigger.
 
 on:
-  # APK builds are paused while the full reference-matched interface is being implemented.
-  # Run manually only after the UI pass is complete and explicitly approved.
+  # Build automatically whenever the development branch receives a commit.
+  push:
+    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +39,7 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
-      - name: Install YAGODKA NEXT left navigation drawer
+      - name: Install four-tab YAGODKA NEXT navigation and secondary drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
       - name: Install Yagodka NEXT local-data and backup foundations
@@ -46,7 +48,7 @@ jobs:
       - name: Install Yagodka NEXT Systems Hub screens
         run: python3 .github/scripts/prepare-yagodka-hub.py vendor/fast-messenger
 
-      - name: Install complete Voice Studio interface
+      - name: Keep Voice Studio in the dedicated Media Hub
         run: python3 .github/scripts/prepare-voice-studio-center.py vendor/fast-messenger
 
       - name: Install dedicated VK Media Hub screen
@@ -113,11 +115,14 @@ jobs:
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
-      - name: Polish YAGODKA NEXT Home and Settings screens
+      - name: Polish YAGODKA NEXT Settings screen
         run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
 
       - name: Polish YAGODKA NEXT Home shortcut glass cards
         run: python3 .github/scripts/prepare-yagodka-home-visual.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT Profile screen
+        run: python3 .github/scripts/prepare-yagodka-profile.py vendor/fast-messenger
 
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
@@ -175,17 +180,20 @@ jobs:
       - name: Replace remaining stock conversation surfaces with YAGODKA NEXT 2.0
         run: python3 .github/scripts/prepare-yagodka-full-surface-ui.py vendor/fast-messenger
 
-      # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
-      # but remains uncompiled and unverified on a device or real account.
-
       - name: Apply YAGODKA NEXT adaptive glass and chat performance pass
         run: python3 .github/scripts/prepare-yagodka-adaptive-performance.py vendor/fast-messenger
 
-      - name: Apply approved YAGODKA NEXT neon berry reference theme
-        run: python3 .github/scripts/prepare-yagodka-neon-reference-theme.py vendor/fast-messenger
+      - name: Apply the approved YAGODKA NEXT 2.0 violet theme
+        run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
-      - name: Install approved YAGODKA NEXT berry and crown reference wallpaper
-        run: python3 .github/scripts/prepare-yagodka-reference-visual.py vendor/fast-messenger
+      - name: Generate canonical YAGODKA NEXT Compose design tokens
+        run: python3 .github/scripts/prepare-yagodka-design-tokens.py vendor/fast-messenger
+
+      - name: Match official VK message layout and install independent local profile
+        run: python3 .github/scripts/prepare-yagodka-official-profile-messages.py vendor/fast-messenger
+
+      # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
+      # but remains uncompiled and unverified on a device or real account.
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger

@@ -7,6 +7,12 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 source = path.read_text(encoding="utf-8")
 
+# The violet branch already replaces Home shortcut cards with the canonical shared
+# YagodkaPanel and action buttons. Do not apply the older berry-card patch twice.
+if "YagodkaPanel(" in source and "YagodkaPrimaryButton(" in source:
+    print("YAGODKA NEXT Home already uses canonical shared panels and buttons; visual patch skipped.")
+    raise SystemExit(0)
+
 old = """        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),

@@ -13,18 +13,20 @@ def read(relative: str) -> str:
     return candidate.read_text(encoding="utf-8")
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
-    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "Привет,", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"]),
-    "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA", "Твой VK.", "Войти через VK", "Телефон или e-mail", "Скопировать диагностику входа"]),
+    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "С возвращением", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "YagodkaPanel(", "Color(0xFFA463FF)"]),
+    "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "Ягодка", "ТВОЁ ПРОСТРАНСТВО В VK", "showYagodkaSplash", "delay(1400)"]),
+    "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA", "Твой VK.", "Войти через VK", "Телефон или e-mail", "Скопировать диагностику входа", "Color(0xFFA463FF)", "Color(0xFF241A38)"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS", "showExitAlert = true", "Прервать вход?"]),
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub", "YagodkaDiscoveryHub"]),
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["ModalNavigationDrawer", "NavigationDrawerItem", "LocalUser.current", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen", "YagodkaDiscoveryScreen", "yagodkaEnterTransition"]),
+    "shared YAGODKA violet accent tokens": ("core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt", ["val Accent = Color(0xFFA463FF)", "val AccentSoft = Color(0xFFD8C2FF)", "val RailIndicator = Color(0xFF4A2398)"]),
     "live VK discovery feed": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["YagodkaDiscoveryService", "getFeed", "feedFilter", "nextFeedCursor"]),
     "VK discovery feed service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["YagodkaDiscoveryService", "service(YagodkaDiscoveryService::class.java)"]),
     "VK photo and video catalog endpoints": (".github/scripts/prepare-yagodka.py", ["@POST(\"photos.getAll\")", "fun getMyPhotos(", "@POST(\"video.get\")", "fun getMyVideos("]),
     "VK discovery API contract": (".github/scripts/prepare-yagodka-discovery.py", ["newsfeed.get", "groups.get", "groups.getById", "notifications.get", "users.search", "newsfeed.search", "messages.search", "photos.search", "video.search", "likes.add", "likes.delete"]),
     "Discovery glass hero": (".github/scripts/prepare-yagodka-discovery.py", ["Обзор VK", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "YAGODKA NEXT  /  VK"]),
     "Media glass hero with live counts": (".github/scripts/prepare-yagodka-media-hub.py", ["Твоя медиатека", "Фото · ${photos.size}", "Видео · ${videos.size}", "YAGODKA NEXT  /  MEDIA"]),
-    "Media Moments banner": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["ТВОИ МОМЕНТЫ", "Воспоминания\\\\nв одном месте", "ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp)", "import androidx.compose.material3.Surface"]),
+    "Media Moments banner": (".github/scripts/prepare-yagodka-media-hub.py", ["ТВОИ МОМЕНТЫ", "ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp)", "YagodkaActionChip("]),
     "Music script respects scrollable media tabs": (".github/scripts/prepare-yagodka-music.py", ["import androidx.compose.material3.ScrollableTabRow", "import androidx.compose.material3.Slider"]),
     "Two-factor glass confirmation panel": (".github/scripts/prepare-yagodka-auth-design.py", ["CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f))", "Подтверждение\\nвхода"]),
     "Story Studio glass header": (".github/scripts/prepare-yagodka-story-video-studio.py", ["YAGODKA NEXT  /  STORY", "Редактор историй", "surface.copy(alpha = 0.78f)"]),
@@ -39,12 +41,12 @@ checks = {
     "VK friend request center": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["Заявки в друзья", "Входящие", "Исходящие", "Принять", "Отклонить", "Отменить", "loadFriendRequests", "handleFriendRequest"]),
     "VK friend request API": ("core/network/src/main/kotlin/dev/meloda/fast/network/service/yagodka/YagodkaDiscoveryService.kt", ["friends.getRequests", "friends.delete"]),
     "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
-    "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "В загруженной истории совпадений нет", "В загруженной истории совпадений нет"]),
+    "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "В загруженной истории совпадений нет"]),
     "Messages 2.0 per-dialog drafts": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["yagodka_message_drafts", "draftRestorePending", "putString(key, screenState.message.text.take(100_000))"]),
-    "Messages 2.0 toolbar search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt", ["onSearchClicked", "⌕  Поиск", "Surface("]),
+    "Messages 2.0 toolbar search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt", ["onSearchClicked", "⌕  Поиск", "YagodkaActionChip("]),
     "VK photo and document attachment upload": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["uploadAndSendAttachment", "getMessagesUploadServer", "saveMessagePhoto", "saveMessageFile", "sendMessage(attachments = listOf(attachment))", "MAX_ATTACHMENT_BYTES"]),
     "photo and document picker UI": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt", ["rememberLauncherForActivityResult", "photoPicker.launch(\"image/*\")", "documentPicker.launch(\"*/*\")", "onPhotoSelected", "onDocumentSelected"]),
-    "Messages 2.0 custom chat bubbles": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["Color(0xFF71334F)", "Color(0xFF29232D)", "Modifier.border", "RoundedCornerShape"]),
+    "Messages 2.0 custom chat bubbles": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["Color(0xFF45236F)", "Color(0xFF241A38)", "Color(0xFFC9B6F0)", "Modifier.border", "RoundedCornerShape"]),
     "Messages 2.0 reaction picker and counters": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["DropdownMenu", "onReactionSelected", "availableReactions", "AsyncImage"]),
     "Messages 2.0 reaction state and VK sync": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["loadReactionAssets", "refreshMessageReactions", "sendReaction(peerId, cmId, reactionId)", "deleteReaction(peerId, cmId)", "selectedByMe = UserConfig.userId in counter.userIds"]),
     "Messages 2.0 reaction UI models": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/model/vk/MessageUiItem.kt", ["data class MessageReactionUi", "data class MessageReactionAssetUi", "availableReactions: List<MessageReactionAssetUi>"]),
@@ -58,9 +60,12 @@ checks = {
 
     "local conversation metadata filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["local_archive", "localSearchText", "loadYagodkaLocalConvoMetadata"]),
     "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
-    "YAGODKA NEXT 2.0 profile identity page": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["YOUR SPACE", "ЛИЧНОЕ ПРОСТРАНСТВО", "ТВОЙ АККАУНТ", "YAGODKA NEXT  /  IDENTITY", "screenState.avatarUrl", "screenState.fullName", "onSettingsButtonClicked"]),
+    "YAGODKA NEXT independent editable local profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "Изменить данные", "Изменить аватар", "takePersistableUriPermission", "onSettingsButtonClicked"]),
     "searchable settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["settingsSearch", "Поиск по настройкам", "ПЕРСОНАЛИЗАЦИЯ", "Собери интерфейс под себя"]),
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Центр управления", "Резервное копирование", "backup.settings", "restoreConversationsSelected", "Подтвердить восстановление", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
+    "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "Локальные данные хранятся на этом устройстве", "HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)"]),
+    "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)", "Color(0xFFD8C2FF)", "Color(0xFFA463FF)"]),
+    "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "ConvoGraph -> \"Сообщения\"", "YagodkaDiscoveryHub -> \"Лента\"", "Profile -> \"Профиль\"", "Friends -> \"Друзья\"", "YagodkaMediaHub -> \"МЕДИА\"", "YagodkaSystems -> \"ИНСТРУМЕНТЫ\"", "if (index !in bottomNavigationIndexes)", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId", "Color(0xFF45236F)", "Color(0xFF4A2398)", "findStartDestination()", "saveState = true", "restoreState = true", "val homeIndex =", "val friendsIndex =", "val messagesIndex =", "val profileIndex =", "bottomNavigationIndexes.size == 4"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["ТВОЯ БИБЛИОТЕКА", "Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос", "YagodkaMusicCenterScreen()", "YagodkaEditorScreen()", "YagodkaStoryStudioScreen()", "YagodkaVideoStudioScreen()", "YagodkaVoiceStudioScreen()", "ScrollableTabRow"]),
     "Story Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaStoryStudioScreen.kt", ["YagodkaStoryStudioScreen", "YAGODKA NEXT  /  STORY", "CreateDocument", "Сохранить черновик", "Экспортировать изображение", "не опубликован в VK"]),
     "local Video Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt", ["YagodkaVideoStudioScreen", "YAGODKA NEXT  /  VIDEO", "OpenDocument", "VideoView", "MediaController", "Открыть во внешнем плеере", "verticalScroll(rememberScrollState())"]),
@@ -79,13 +84,25 @@ checks = {
     "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
-    "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFFB52D83", "0xFFFF63C4", "0xFFFFF6FC", "0xFF09050D", "surfaceContainerHighest"]),
+    "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFF8F3D68", "0xFFF0B0CF", "0xFFF7F1F8", "0xFF151019", "surfaceContainerHighest"]),
+    "approved violet dark palette (YAGODKA NEXT 2.0)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT 2.0 violet palette", "0xFFA463FF", "0xFF0C0813", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
+    "Settings hides inactive theme controls": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["appearanceList = listOf(", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage", "Внешний вид · фиолетовая тема"]),
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
+    "Canonical YAGODKA Compose components": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt", ["YagodkaPanel", "YagodkaSectionHeader", "YagodkaPrimaryButton", "YagodkaSecondaryButton", "YagodkaTextField", "YagodkaActionChip", "YagodkaTag"]),
+    "Home uses canonical components": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YagodkaPanel(", "YagodkaPrimaryButton(", "YagodkaSecondaryButton("]),
+    "Home module consumes core UI": (".github/scripts/prepare-yagodka.py", ["implementation(projects.core.ui)"]),
+    "Settings polish preserves live Home wiring": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["Home is generated and wired with live VK data", "Never replace that screen here"]),
     "reusable glass surface": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaGlassSurface.kt", ["YagodkaGlassSurface", "BorderStroke", "shadowElevation"]),
     "VK discovery service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["YagodkaDiscoveryService", "service(YagodkaDiscoveryService::class.java)"]),
     "VK community detail array response": (".github/scripts/prepare-yagodka-discovery.py", ["ApiResponse<List<Map<String, Any?>>>", "communityDetails = detail.firstOrNull()"]),
     "Glass treatment across all feature modules": (".github/scripts/prepare-yagodka-glass-design-system.py", ["root / \"app\"", "root / \"feature\"", "root / \"features\"", "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)", "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f)", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "BorderStroke(1.dp"]),
-    "Settings translucent glass header": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["surface.copy(alpha = 0.78f)", "BorderStroke(1.dp", "shadowElevation = 4.dp"]),
+    "Settings shared component header": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["YagodkaPanel(modifier = Modifier.fillMaxWidth())", "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ", "dev.meloda.fast.ui.components.YagodkaPanel"]),
+    "Friends use canonical panels": (".github/scripts/prepare-yagodka-friends.py", ["YagodkaPanel(", "YagodkaSectionHeader(", "importantFriends", "regularFriends"]),
+    "Media Hub uses canonical panels": (".github/scripts/prepare-yagodka-media-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel("]),
+    "Media Hub avoids duplicate hero": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["source.count(\"YagodkaPanel(\") < 3", "source.lower().count(\"медиатек\") != 1", "↻  Обновить", "refreshKey", "live VK photo/video counts"]),
+    "Messages search uses shared action chip": (".github/scripts/prepare-yagodka-messages-visual-polish.py", ["YagodkaActionChip(", "dev.meloda.fast.ui.components.YagodkaActionChip"]),
+    "Profile screen local identity installer": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["yagodka_local_profile_v1", "Изменить данные", "Изменить аватар", "takePersistableUriPermission"]),
+    "Official VK-inspired conversation and feed identity pass": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["MaterialTheme.colorScheme.onSurface", "MaterialTheme.colorScheme.onSurfaceVariant", "\"extended\" to \"1\"", "feedGroups", "Сообщество · $sourceName"]),
     "Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
     "Full YAGODKA NEXT 2.0 conversation surfaces": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["surface.copy(alpha = 0.78f)", "primary.copy(alpha = 0.075f)", "YAGODKA NEXT  /  MESSAGES", "containerColor = MaterialTheme.colorScheme.background", "FriendItem(", "onProfileClicked = { selectedFriend = it }", "RoundedCornerShape(22.dp)", "BorderStroke(", "YAGODKA NEXT  /  PERSONAL", "YAGODKA NEXT  /  CONVERSATION", "settings_rows", "RoundedCornerShape(20.dp)", "UiItem.Switch", "containerColor = MaterialTheme.colorScheme.background"]),
     "Full VK profile data retained in YAGODKA NEXT identity": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["screenState.avatarUrl", "screenState.fullName", "ProfileScreenState.EMPTY", "YOUR SPACE"]),
@@ -110,6 +127,41 @@ for relative in [
 ]:
     if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
+
+workflow_source = read(".github/workflows/build.yml")
+violet_step = workflow_source.find("prepare-yagodka-next-violet-theme.py")
+verify_step = workflow_source.find("verify-yagodka-ui.py")
+if violet_step < 0 or verify_step < 0 or violet_step > verify_step:
+    missing.append("approved violet theme must be installed before strict UI verification")
+
+systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
+if "VoiceStudioPanel" in systems_screen:
+    missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
+
+settings_view_model = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
+appearance_start = settings_view_model.find("val appearanceList = listOf(")
+appearance_end = settings_view_model.find("\n        )", appearance_start)
+if appearance_start < 0 or appearance_end < 0:
+    missing.append("Settings appearance list is missing")
+else:
+    appearance_block = settings_view_model[appearance_start:appearance_end]
+    inactive_theme_controls = ["appearanceColorScheme", "appearanceDarkTheme", "appearanceUseAmoledDarkTheme", "appearanceUseDynamicColors"]
+    if any(control in appearance_block for control in inactive_theme_controls):
+        missing.append("Settings must not expose controls overridden by the fixed violet theme")
+
+main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
+navigation_order = [
+    "route = YagodkaHome",
+    "route = Friends",
+    "route = ConvoGraph",
+    "route = Profile",
+    "route = YagodkaDiscoveryHub",
+    "route = YagodkaMediaHub",
+    "route = YagodkaSystems",
+]
+navigation_positions = [main_graph.find(route) for route in navigation_order]
+if any(position < 0 for position in navigation_positions) or navigation_positions != sorted(navigation_positions):
+    missing.append("main navigation order must be Home, Friends, Messages, Profile, Feed, Media, Systems")
 
 theme = read("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt")
 if "maxWidth < 600.dp" not in theme or "maxWidth < 840.dp" not in theme:

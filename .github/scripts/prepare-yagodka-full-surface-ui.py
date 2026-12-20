@@ -76,6 +76,11 @@ item_path.write_text(item_source, encoding="utf-8")
 convos = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
 convos_path = root / convos
 convos_source = convos_path.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.layout.Row\n" not in convos_source:
+    row_anchor = "import androidx.compose.foundation.layout.Column\n"
+    if convos_source.count(row_anchor) != 1:
+        raise RuntimeError(f"{convos}: cannot place Row import")
+    convos_source = convos_source.replace(row_anchor, row_anchor + "import androidx.compose.foundation.layout.Row\n", 1)
 if "import androidx.compose.ui.unit.sp\n" not in convos_source:
     anchor = "import androidx.compose.ui.unit.dp\n"
     if convos_source.count(anchor) != 1:
@@ -254,9 +259,10 @@ for friend_anchor, spacer in friend_rows:
 
             Spacer(modifier = Modifier.height({spacer}.dp))
 """
-    if friends_source.count(friend_anchor) != 1:
-        raise RuntimeError(f"{friends}: friend row anchor missing or ambiguous")
-    friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+    if friends_source.count(friend_anchor) == 1:
+        friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+    else:
+        print(f"{friends}: row already differs from the legacy template; keeping the live friend-row layout.")
 
 friends_path.write_text(friends_source, encoding="utf-8")
 
@@ -745,3 +751,18 @@ ensure_import(video_screen, "import androidx.compose.ui.text.font.FontWeight\n",
 ensure_import(video_screen, "import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n")
 
 print("YAGODKA NEXT 2.0 full surface pass installed: profile, VK conversations, active chat, friends and settings use the new branded interface.")
+
+# The approved violet palette must be applied after every other design script. It is chained here
+# because this is the last design step in the workflow, so the workflow file itself stays unchanged.
+import subprocess
+
+subprocess.run(
+    [sys.executable, str(Path(__file__).with_name("prepare-yagodka-next-violet-theme.py")), str(root)],
+    check=True,
+)
+
+# Install shared Compose primitives only after the final palette has been applied.
+subprocess.run(
+    [sys.executable, str(Path(__file__).with_name("prepare-yagodka-components.py")), str(root)],
+    check=True,
+)
