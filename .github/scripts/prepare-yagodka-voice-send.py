@@ -261,6 +261,7 @@ patch(
     """import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement""",
     """import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
@@ -300,16 +301,17 @@ patch(
 import dev.meloda.fast.ui.R""",
     """import dev.meloda.fast.messageshistory.model.ActionMode
 import dev.meloda.fast.messageshistory.voice.YagodkaVoiceRecorder
-import dev.meloda.fast.ui.R""",
+import dev.meloda.fast.ui.R
+import java.io.File""",
     "input bar recorder import"
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.view.HapticFeedbackConstantsCompat""",
     """import androidx.compose.ui.unit.dp
-import androidx.compose.ui.input.pointer.awaitPointerEvent
-import androidx.compose.ui.input.pointer.consume
+import androidx.core.content.ContextCompat
 import androidx.core.view.HapticFeedbackConstantsCompat""",
     "input bar pointer helpers"
 )
