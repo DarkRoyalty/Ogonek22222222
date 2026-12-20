@@ -177,17 +177,24 @@ def patch_send_message() -> None:
     path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
     target = root / path
     source = target.read_text(encoding="utf-8")
+
+    # The pinned upstream version declares sendMessage() without parameters.
+    # Earlier pipeline stages can alter formatting, so match the declaration
+    # independently of its current parameter list.
     match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", source)
     if not match:
         raise RuntimeError("sendMessage declaration not found in " + path)
 
     indent, params = match.group(1), match.group(2)
     if "attachments:" not in params:
-        new_params = (
-            "attachments: List<VkAttachment>? = null,\n"
-            + indent + "    messageText: String? = screenState.value.message.text"
+        declaration = (
+            indent
+            + "private fun sendMessage(\n"
+            + indent + "    attachments: List<VkAttachment>? = null,\n"
+            + indent + "    messageText: String? = screenState.value.message.text\n"
+            + indent + ") {"
         )
-        source = source[:match.start(2)] + new_params + source[match.end(2):]
+        source = source[:match.start()] + declaration + source[match.end():]
         match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", source)
         if not match:
             raise RuntimeError("sendMessage declaration lost after signature update")
@@ -198,7 +205,7 @@ def patch_send_message() -> None:
     body = source[body_start:body_end]
 
     body, count = re.subn(
-        r"lastMessageText = screenState\.value\.message\.text",
+        r"lastMessageText\s*=\s*screenState\.value\.message\.text",
         "lastMessageText = messageText",
         body,
         count=1
@@ -206,15 +213,30 @@ def patch_send_message() -> None:
     if count != 1:
         raise RuntimeError("sendMessage text source anchor not found")
 
-    body, count = re.subn(r"(?m)^(\s*)text = lastMessageText,", r"\1text = messageText,", body, count=1)
+    body, count = re.subn(
+        r"(?m)^(\s*)text\s*=\s*lastMessageText,",
+        r"\1text = messageText,",
+        body,
+        count=1
+    )
     if count != 1:
         raise RuntimeError("optimistic voice message text anchor not found")
 
-    body, count = re.subn(r"(?m)^(\s*)attachments = null,(?=\s*replyMessage = when)", r"\1attachments = attachments,", body, count=1)
+    body, count = re.subn(
+        r"attachments\s*=\s*null",
+        "attachments = attachments",
+        body,
+        count=1
+    )
     if count != 1:
         raise RuntimeError("optimistic voice attachment anchor not found")
 
-    body, count = re.subn(r"(?m)^(\s*)attachments = null,(?=\s*formatData = newMessage\.formatData)", r"\1attachments = newMessage.attachments,", body, count=1)
+    body, count = re.subn(
+        r"attachments\s*=\s*null",
+        "attachments = newMessage.attachments",
+        body,
+        count=1
+    )
     if count != 1:
         raise RuntimeError("messages.send attachment forwarding anchor not found")
 
@@ -223,7 +245,6 @@ def patch_send_message() -> None:
 
 
 patch_send_message()
-
 
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
