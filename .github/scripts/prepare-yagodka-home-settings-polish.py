@@ -33,6 +33,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
+import dev.meloda.fast.ui.components.YagodkaPanel
+import dev.meloda.fast.ui.components.YagodkaPrimaryButton
+import dev.meloda.fast.ui.components.YagodkaSecondaryButton
+import dev.meloda.fast.ui.components.YagodkaSectionHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -144,18 +148,14 @@ fun YagodkaHomeScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = onOpenMessages,
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text("Открыть сообщения", fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = onOpenFriends,
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text("Друзья")
-                        }
+                        YagodkaPrimaryButton(
+                            text = "Открыть сообщения",
+                            onClick = onOpenMessages
+                        )
+                        YagodkaSecondaryButton(
+                            text = "Друзья",
+                            onClick = onOpenFriends
+                        )
                     }
                 }
             }
@@ -167,13 +167,7 @@ fun YagodkaHomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "БЫСТРЫЙ ДОСТУП",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.5.sp
-                )
+                YagodkaSectionHeader(title = "БЫСТРЫЙ ДОСТУП")
                 Text(
                     text = "3 раздела",
                     color = BerryPink,
@@ -211,15 +205,10 @@ fun YagodkaHomeScreen(
         }
 
         item {
-            Surface(
+            YagodkaPanel(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(20.dp)
+                contentPadding = PaddingValues(horizontal = 17.dp, vertical = 15.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 17.dp, vertical = 15.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
                     Text(
                         text = "YAGODKA NEXT",
                         color = BerryPink,
@@ -247,32 +236,26 @@ private fun HomeShortcut(
     description: String,
     onClick: () -> Unit
 ) {
-    Card(
+    YagodkaPanel(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(23.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
                 modifier = Modifier.size(48.dp),
-                color = PlumSoft,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = symbol,
-                        color = BerryPink,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -295,82 +278,10 @@ private fun HomeShortcut(
             }
             Text(
                 text = marker,
-                color = BerryPink,
+                color = MaterialTheme.colorScheme.primary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
     }
 }
-''', encoding="utf-8")
-
-settings_path = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
-settings = root / settings_path
-source = settings.read_text(encoding="utf-8")
-
-def replace_once(text: str, old: str, new: str, label: str) -> str:
-    count = text.count(old)
-    if count != 1:
-        raise RuntimeError(f"Expected one {label} anchor in {settings_path}, found {count}")
-    return text.replace(old, new, 1)
-
-source = replace_once(
-    source,
-    "import androidx.compose.material3.Scaffold\n",
-    "import androidx.compose.material3.Scaffold\n"
-    "import androidx.compose.material3.Surface\n",
-    "Surface import"
-)
-settings_header_anchor = """            item {
-                Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
-                OutlinedTextField(
-"""
-settings_header_replacement = """            item {
-                Spacer(modifier = Modifier.height(padding.calculateTopPadding()))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "ТВОЯ ЯГОДКА",
-                        color = Color(0xFFFF8EAC),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    )
-                    Text(
-                        text = "Настрой всё под себя",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    )
-                    Text(
-                        text = "Внешний вид, приватность и поведение приложения",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                        shape = MaterialTheme.shapes.large,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
-                        shadowElevation = 4.dp
-                    ) {
-                        Text(
-                            text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ",
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                            color = Color(0xFFFFB4C7),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                        )
-                    }
-                }
-                OutlinedTextField(
-"""
-if source.count(settings_header_anchor) == 1:
-    source = source.replace(settings_header_anchor, settings_header_replacement, 1)
-elif "ПЕРСОНАЛИЗАЦИЯ" not in source:
-    raise RuntimeError(f"Expected existing settings intro or one insertion anchor in {settings_path}")
-settings.write_text(source, encoding="utf-8")
-print("YAGODKA NEXT Home and Settings visual polish applied.")
