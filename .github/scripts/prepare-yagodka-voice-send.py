@@ -113,10 +113,8 @@ patch(
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """import dev.meloda.fast.data.State
-import dev.meloda.fast.data.UserConfig""",
-    """import dev.meloda.fast.data.State
-import dev.meloda.fast.data.UserConfig
+    """import dev.meloda.fast.data.UserConfig""",
+    """import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.api.files.FilesRepository""",
     "viewmodel files repository import"
 )
@@ -330,38 +328,6 @@ import kotlinx.coroutines.delay""",
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    """                    placeholder = {
-                        if (isRecordingVoice) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                amplitudeSamples.forEach { sample ->
-                                    val barHeight = (4f + sample.coerceIn(0, 32767) / 32767f * 14f).dp
-                                    Box(
-                                        modifier = Modifier
-                                            .padding(end = 2.dp)
-                                            .width(2.dp)
-                                            .height(barHeight)
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary)
-                                    )
-                                }
-                                Text(
-                                    text = "Запись " + formatVoiceDuration(recordingElapsedMillis) + " · ← отмена",
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        } else {
-                            Text(
-                                text = stringResource(id = R.string.message_input_hint),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    },""",
-    "input bar recording hint"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """                    RippledClickContainer(
                         modifier = Modifier.size(36.dp),
                         shape = CircleShape,
@@ -452,6 +418,8 @@ patch(
                         AnimatedContent(""",
     "input bar press hold recorder"
 )
+
+
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """                                tint = MaterialTheme.colorScheme.primary
