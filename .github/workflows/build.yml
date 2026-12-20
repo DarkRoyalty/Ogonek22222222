@@ -138,8 +138,9 @@ jobs:
       - name: Polish YAGODKA NEXT Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-visual-polish.py vendor/fast-messenger
 
-      - name: Install incoming and outgoing VK friend request center
-        run: python3 .github/scripts/prepare-yagodka-friend-requests.py vendor/fast-messenger
+      # Friend-request center deferred: current upstream exposes FriendsService/FriendsList,
+      # while the experimental generator targets a non-existent YagodkaDiscoveryService.
+      # Re-enable after adapting the feature to the pinned upstream architecture.
 
       - name: Apply Yagodka Messages 2.0 search and drafts
         run: python3 .github/scripts/prepare-messages-2.py vendor/fast-messenger
