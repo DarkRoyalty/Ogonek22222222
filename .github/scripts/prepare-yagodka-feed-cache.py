@@ -128,6 +128,28 @@ class YagodkaFeedRepository(
             .requireResponse()
     }
 
+    suspend fun fetchSubscriptionsFeed(filterKey: String, cursor: String? = null): Map<String, Any?> {
+        val groups = service.getCommunities(
+            mapOf("extended" to "1", "count" to "1000", "fields" to "photo_100")
+        ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+        val sourceIds = (groups["items"] as? List<*>).orEmpty().mapNotNull { item ->
+            val id = ((item as? Map<*, *>)?.get("id") as? Number)?.toLong()
+            id?.let { "-$it" }
+        }
+        if (sourceIds.isEmpty()) return mapOf("items" to emptyList<Map<String, Any?>>())
+        val params = mutableMapOf(
+            "count" to "30",
+            "filters" to filterKey,
+            "source_ids" to sourceIds.joinToString(","),
+            "extended" to "1",
+            "fields" to "photo_100"
+        )
+        if (!cursor.isNullOrBlank()) params["start_from"] = cursor
+        return service.getNewsfeed(params)
+            .successOrElse { throw IllegalStateException(it.toString()) }
+            .requireResponse()
+    }
+
     suspend fun getCachedSnapshot(filterKey: String): List<YagodkaFeedPostCacheEntity> =
         cache.getSnapshot(filterKey)
 
