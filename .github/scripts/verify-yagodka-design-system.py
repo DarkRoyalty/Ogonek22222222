@@ -10,7 +10,7 @@ components = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/Yagod
 checks = {
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
