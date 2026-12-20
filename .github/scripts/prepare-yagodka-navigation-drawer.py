@@ -296,11 +296,30 @@ fun MainScreen(
                         )
                     }
                     Text(
-                        "ДОПОЛНИТЕЛЬНО",
+                        "НАСТРОЙКИ",
                         modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Все настройки", fontWeight = FontWeight.SemiBold) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onSettingsButtonClicked()
+                            }
+                        },
+                        icon = {
+                            Text("⚙", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     Text(
                         "БЫСТРЫЙ ДОСТУП",
@@ -320,25 +339,6 @@ fun MainScreen(
                         },
                         icon = {
                             Text("♫", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-                    NavigationDrawerItem(
-                        label = { Text("Настройки", fontWeight = FontWeight.Medium) },
-                        selected = false,
-                        onClick = {
-                            scope.launch {
-                                drawerState.close()
-                                onSettingsButtonClicked()
-                            }
-                        },
-                        icon = {
-                            Text("⚙", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
