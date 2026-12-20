@@ -130,12 +130,15 @@ fun MainScreen(
     }
 
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }
+    var showVoiceStudio by rememberSaveable { mutableStateOf(false) }
     var tabReselected by remember {
         mutableStateOf(navigationItems.associate { it.route to false })
     }
 
-    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != homeIndex) {
-        if (drawerState.isOpen) {
+    BackHandler(enabled = drawerState.isOpen || showVoiceStudio || selectedItemIndex != homeIndex) {
+        if (showVoiceStudio) {
+            showVoiceStudio = false
+        } else if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
             selectedItemIndex = homeIndex
@@ -298,6 +301,32 @@ fun MainScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "БЫСТРЫЙ ДОСТУП",
+                        modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Voice Studio", fontWeight = FontWeight.SemiBold) },
+                        selected = showVoiceStudio,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                showVoiceStudio = true
+                            }
+                        },
+                        icon = {
+                            Text("♫", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     NavigationDrawerItem(
                         label = { Text("Настройки", fontWeight = FontWeight.Medium) },
@@ -476,6 +505,10 @@ fun MainScreen(
                             )
                         }
                     }
+                }
+
+                if (showVoiceStudio) {
+                    YagodkaVoiceStudioScreen(onClose = { showVoiceStudio = false })
                 }
 
                 Surface(
