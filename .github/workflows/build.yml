@@ -38,6 +38,9 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT Home and Settings screens
+        run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
+
       - name: Install YAGODKA NEXT left navigation drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
@@ -110,9 +113,6 @@ jobs:
 
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
-
-      - name: Polish YAGODKA NEXT Home and Settings screens
-        run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
 
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
