@@ -59,6 +59,16 @@ def main() -> int:
         if positions[before] >= positions[after]:
             raise RuntimeError(f"Invalid generator order: {before} must run before {after}")
 
+    # SettingsScreen has one generator owner. Other generators must not mutate it.
+    settings_target = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+    settings_owner = ROOT / ".github/scripts/prepare-yagodka-settings-groups.py"
+    if not settings_owner.is_file() or settings_target not in settings_owner.read_text(encoding="utf-8"):
+        raise RuntimeError("SettingsScreen owner generator is missing or does not declare its target.")
+    for non_owner in ("prepare-yagodka.py", "prepare-yagodka-full-surface-ui.py"):
+        source = (ROOT / ".github/scripts" / non_owner).read_text(encoding="utf-8")
+        if settings_target in source:
+            raise RuntimeError(f"SettingsScreen ownership violation: {non_owner} still references the screen.")
+
     digest = hashlib.sha256()
     for index, relative in enumerate(scripts, start=1):
         path = ROOT / relative
