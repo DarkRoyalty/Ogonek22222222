@@ -97,6 +97,7 @@ fun VoiceStudioPanel() {
     var elapsedDeciseconds by remember { mutableIntStateOf(0) }
     var peak by remember { mutableIntStateOf(0) }
     val waveform = remember { mutableStateListOf<Float>() }
+    var playbackWaveform by remember { mutableStateOf(emptyList<Float>()) }
     var status by remember { mutableStateOf("Локальная студия. Записи доступны только на этом устройстве.") }
     var files by remember { mutableStateOf(emptyList<File>()) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -124,9 +125,18 @@ fun VoiceStudioPanel() {
         runCatching { player?.release() }
         player = null; playing = null; prepared = false; paused = false
         position = 0; duration = 0; trimPreview = false
+        playbackWaveform = emptyList()
     }
     fun startPlayback(file: File) {
         stopPlayer()
+        scope.launch {
+            playbackWaveform = withContext(Dispatchers.IO) {
+                val sidecar = File(file.parentFile, file.nameWithoutExtension + ".wave")
+                runCatching {
+                    sidecar.readLines().mapNotNull { it.toFloatOrNull()?.coerceIn(0.04f, 1f) }
+                }.getOrDefault(emptyList())
+            }
+        }
         try {
             player = MediaPlayer().apply {
                 setDataSource(file.absolutePath)
@@ -159,12 +169,21 @@ fun VoiceStudioPanel() {
     fun finishRecording(note: String? = null) {
         if (!recording || busy) return
         busy = true
+        val capturedWaveform = waveform.toList()
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { recorder.stop() } }
             recording = false; recPaused = false; busy = false
             peak = 0; seconds = 0; elapsedDeciseconds = 0
-            result.onSuccess { refresh(); status = note ?: "Запись сохранена." }
-                .onFailure { status = "Не удалось завершить запись: ${it.message ?: "ошибка"}" }
+            result.onSuccess { saved ->
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        File(saved.parentFile, saved.nameWithoutExtension + ".wave")
+                            .writeText(capturedWaveform.joinToString("\n") { String.format(Locale.US, "%.4f", it) })
+                    }
+                }
+                refresh()
+                status = note ?: "Запись сохранена."
+            }.onFailure { status = "Не удалось завершить запись: ${it.message ?: "ошибка"}" }
         }
     }
     fun cancelRecording() {
@@ -238,8 +257,8 @@ fun VoiceStudioPanel() {
             elapsedDeciseconds++
             seconds = elapsedDeciseconds / 10
             peak = recorder.consumePeakAmplitude()
-            waveform.add(sqrt((peak / 32767f).coerceIn(0f, 1f)).coerceIn(0.07f, 1f))
-            if (waveform.size > 24) waveform.removeAt(0)
+            waveform.add(sqrt((peak / 32767f).coerceIn(0f, 1f)).coerceIn(0.04f, 1f))
+            if (waveform.size > MAX_RECORD_SECONDS * 10) waveform.removeAt(0)
             if (seconds >= MAX_RECORD_SECONDS) {
                 finishRecording("Достигнут лимит записи, файл сохранён.")
                 break
@@ -282,6 +301,15 @@ fun VoiceStudioPanel() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(timeLabel(position), color = TextMuted, fontSize = 12.sp)
                 Text(timeLabel(duration), color = TextMuted, fontSize = 12.sp)
+            }
+            if (playbackWaveform.isNotEmpty()) {
+                WaveformTimeline(
+                    levels = playbackWaveform,
+                    progress = position.toFloat() / duration.coerceAtLeast(1),
+                    selectionStart = trimStart.toFloat() / duration.coerceAtLeast(1),
+                    selectionEnd = trimEnd.toFloat() / duration.coerceAtLeast(1),
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChipButton("−10 сек") {
@@ -635,6 +663,45 @@ fun VoiceStudioPanel() {
         }
 
         Text(status, color = TextMuted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun WaveformTimeline(
+    levels: List<Float>,
+    progress: Float,
+    selectionStart: Float = 0f,
+    selectionEnd: Float = 1f,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.semantics { contentDescription = "Звуковая дорожка записи" }) {
+        if (levels.isEmpty()) return@Canvas
+        val count = minOf(levels.size, 96)
+        val step = size.width / count
+        val barWidth = (step * 0.56f).coerceAtLeast(1.5.dp.toPx())
+        val centerY = size.height / 2f
+        val playedUntil = progress.coerceIn(0f, 1f)
+        val start = selectionStart.coerceIn(0f, 1f)
+        val end = selectionEnd.coerceIn(start, 1f)
+        for (index in 0 until count) {
+            val sourceIndex = if (count == 1) 0 else
+                ((index.toFloat() / (count - 1)) * (levels.size - 1)).toInt()
+            val amplitude = levels[sourceIndex].coerceIn(0.04f, 1f)
+            val barHeight = (size.height * 0.88f * amplitude).coerceAtLeast(3.dp.toPx())
+            val fraction = (index + 0.5f) / count
+            val inSelection = fraction in start..end
+            val color = when {
+                fraction <= playedUntil -> AccentSoft
+                inSelection -> Accent
+                else -> TextMuted.copy(alpha = 0.42f)
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(index * step + (step - barWidth) / 2f, centerY - barHeight / 2f),
+                size = Size(barWidth, barHeight),
+                cornerRadius = CornerRadius(barWidth / 2f),
+            )
+        }
     }
 }
 
