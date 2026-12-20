@@ -171,7 +171,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
-import dev.meloda.fast.data.api.yagodka.YagodkaFeedCacheRepository
+import dev.meloda.fast.data.api.yagodka.YagodkaFeedRepository
 import dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -270,7 +270,7 @@ private data class DiscoveryRow(
 fun YagodkaDiscoveryScreen() {
     val context = LocalContext.current
     val service = koinInject<YagodkaDiscoveryService>()
-    val feedCache = koinInject<YagodkaFeedCacheRepository>()
+    val feedRepository = koinInject<YagodkaFeedRepository>()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf("post,photo,video") }
@@ -301,7 +301,7 @@ fun YagodkaDiscoveryScreen() {
             if (!append) canLoadMore = false
             try {
                 if (target == 0 && !append && rows.isEmpty()) {
-                    val cached = runCatching { withContext(Dispatchers.IO) { feedCache.getSnapshot(feedFilter) } }.getOrDefault(emptyList())
+                    val cached = runCatching { withContext(Dispatchers.IO) { feedRepository.getCachedSnapshot(feedFilter) } }.getOrDefault(emptyList())
                     if (cached.isNotEmpty() && currentRequest == requestId) {
                         rows = cached.map { item ->
                             val imageArray = runCatching { JSONArray(item.imageUrlsJson) }.getOrNull()
@@ -322,10 +322,7 @@ fun YagodkaDiscoveryScreen() {
                 }
                 val pageRows = when (target) {
                     0 -> {
-                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter, "extended" to "1", "fields" to "photo_100")
-                        if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
-                        val data = service.getFeed(feedParams)
-                            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        val data = feedRepository.fetchFeed(feedFilter, if (append) nextFeedCursor else null)
                         nextFeedCursor = data["next_from"] as? String
                         canLoadMore = !nextFeedCursor.isNullOrBlank()
                         val peopleById = (data["profiles"] as? List<*>).orEmpty()
@@ -541,7 +538,7 @@ fun YagodkaDiscoveryScreen() {
                             cachedAt = System.currentTimeMillis()
                         )
                     }
-                    runCatching { withContext(Dispatchers.IO) { feedCache.replaceSnapshot(snapshot) } }
+                    runCatching { withContext(Dispatchers.IO) { feedRepository.replaceCachedSnapshot(snapshot) } }
                 }
                 rows = visibleRows
                 isShowingCachedFeed = false
