@@ -226,14 +226,14 @@ def patch_send_message() -> None:
     # one on the optimistic VkMessage and one on messagesUseCase.sendMessage.
     # Both must receive the optional attachment list. Keep the operation idempotent.
     body, replaced = re.subn(
-        r"attachments\\s*=\\s*null",
+        r"attachments\s*=\s*null",
         "attachments = attachments",
         body
     )
-    remaining_nulls = len(re.findall(r"attachments\\s*=\\s*null", body))
+    remaining_nulls = len(re.findall(r"attachments\s*=\s*null", body))
     if remaining_nulls:
         raise RuntimeError("sendMessage still contains null attachment arguments")
-    attachment_assignments = len(re.findall(r"attachments\\s*=\\s*attachments", body))
+    attachment_assignments = len(re.findall(r"attachments\s*=\s*attachments", body))
     if attachment_assignments < 2:
         raise RuntimeError(
             "sendMessage must forward attachments to both optimistic message and VK request; "
