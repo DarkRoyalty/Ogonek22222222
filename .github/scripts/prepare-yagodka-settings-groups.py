@@ -66,12 +66,12 @@ import dev.meloda.fast.settings.presentation.item.TextFieldItem
 import dev.meloda.fast.ui.R
 
 private object SettingsReferencePalette {
-    val Background = Color(0xFF1B1B1B)
-    val Card = Color(0xFF303030)
-    val Accent = Color(0xFFAFC1FF)
-    val PrimaryText = Color(0xFFF4F4F4)
-    val SecondaryText = Color(0xFFA6A6A6)
-    val Divider = Color(0xFF454545)
+    val Background = Color(0xFF0C0813)
+    val Card = Color(0xFF1B1529)
+    val Accent = Color(0xFFB58AFF)
+    val PrimaryText = Color(0xFFF4EEFF)
+    val SecondaryText = Color(0xFFB9AECE)
+    val Divider = Color(0xFF3A2D57)
 }
 
 private data class SettingsSection(
