@@ -98,6 +98,10 @@ class YagodkaVoiceRecorder(context: Context) {
         return file
     }
 
+    fun elapsedMillis(): Long = if (recorder != null) System.currentTimeMillis() - startedAtMillis else 0L
+
+    fun readAmplitude(): Int = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
+
     fun cancel() {
         val active = recorder
         val file = outputFile
@@ -113,7 +117,7 @@ class YagodkaVoiceRecorder(context: Context) {
     }
 
     companion object {
-        const val MAX_DURATION_MILLIS = 180_000
+        const val MAX_DURATION_MILLIS = 60_000
         const val MAX_FILE_BYTES = 5L * 1024L * 1024L
         const val MIN_DURATION_MILLIS = 500L
     }
