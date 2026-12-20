@@ -27,6 +27,10 @@ discovery_methods = """
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
     @FormUrlEncoded
+    @POST("friends.get")
+    suspend fun getFriends(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
     @POST("groups.getCatalogInfo")
     suspend fun getCommunityCatalogInfo(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
