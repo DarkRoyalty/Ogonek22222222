@@ -204,6 +204,9 @@ jobs:
       - name: Fix YAGODKA NEXT Home insets, grouped Settings and contrast
         run: python3 .github/scripts/prepare-yagodka-next-feedback-fixes.py vendor/fast-messenger
 
+      - name: Group YAGODKA NEXT Settings into branded category cards
+        run: python3 .github/scripts/prepare-yagodka-settings-groups.py vendor/fast-messenger
+
       - name: Generate canonical YAGODKA NEXT Compose design tokens
         run: python3 .github/scripts/prepare-yagodka-design-tokens.py vendor/fast-messenger
 
