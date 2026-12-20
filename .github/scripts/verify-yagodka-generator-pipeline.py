@@ -79,6 +79,17 @@ def main() -> int:
         if profile_target in source:
             raise RuntimeError(f"ProfileScreen ownership violation: {non_owner} still references the screen.")
 
+
+    # YagodkaHomeScreen has one final writer. The main generator prepares an intermediate source.
+    home_target = "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+    home_owner = ROOT / ".github/scripts/prepare-yagodka-home-screen.py"
+    if not home_owner.is_file() or home_target not in home_owner.read_text(encoding="utf-8"):
+        raise RuntimeError("YagodkaHomeScreen owner generator is missing or does not declare its target.")
+    for non_owner in ("prepare-yagodka.py", "prepare-yagodka-next-feedback-fixes.py", "prepare-yagodka-home-visual.py", "prepare-yagodka-full-surface-ui.py"):
+        source = (ROOT / ".github/scripts" / non_owner).read_text(encoding="utf-8")
+        if home_target in source:
+            raise RuntimeError(f"YagodkaHomeScreen ownership violation: {non_owner} still references the screen.")
+
     digest = hashlib.sha256()
     for index, relative in enumerate(scripts, start=1):
         path = ROOT / relative
