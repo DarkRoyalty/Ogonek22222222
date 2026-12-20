@@ -355,7 +355,7 @@ fun YagodkaDiscoveryScreen() {
                                     .format(java.util.Date(timestamp * 1000L))
                             }.orEmpty()
                             DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
-                                text.ifBlank { "Публикация VK" }.take(180),
+                                text.ifBlank { "Публикация VK" },
                                 authorName,
                                 buildString {
                                     val likes = (post["likes"] as? Map<*, *>)?.get("count") as? Number
