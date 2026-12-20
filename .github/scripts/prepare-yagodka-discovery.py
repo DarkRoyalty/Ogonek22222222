@@ -1095,6 +1095,37 @@ fun YagodkaDiscoveryScreen() {
                                 }
                             }
                         }
+                        if (row.communityId != null) {
+                            TextButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = row.communityId !in busyCommunityIds,
+                                onClick = {
+                                    val communityId = row.communityId
+                                    busyCommunityIds = busyCommunityIds + communityId
+                                    scope.launch {
+                                        try {
+                                            val wasMember = row.isMember
+                                            val result = if (wasMember) {
+                                                service.leaveCommunity(mapOf("group_id" to communityId.toString()))
+                                            } else {
+                                                service.joinCommunity(mapOf("group_id" to communityId.toString()))
+                                            }
+                                            result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                            rows = rows.map { current ->
+                                                if (current.communityId == communityId) current.copy(isMember = !wasMember) else current
+                                            }
+                                            error = null
+                                        } catch (failure: Throwable) {
+                                            error = failure.message ?: "Не удалось изменить подписку на сообщество."
+                                        } finally {
+                                            busyCommunityIds = busyCommunityIds - communityId
+                                        }
+                                    }
+                                }
+                            ) {
+                                Text(if (row.isMember) "✓  Вы подписаны · Отписаться" else "＋  Подписаться")
+                            }
+                        }
                     }
                 }
                 if (canLoadMore) {
