@@ -15,6 +15,16 @@ def patch(path: str, old: str, new: str, label: str) -> None:
     target.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
+def patch_regex(path: str, pattern: str, replacement: str, label: str) -> None:
+    import re
+    target = root / path
+    source = target.read_text(encoding="utf-8")
+    updated, count = re.subn(pattern, lambda _: replacement, source, count=1)
+    if count != 1:
+        raise RuntimeError(f"{label}: expected one regex anchor in {path}, found {count}")
+    target.write_text(updated, encoding="utf-8")
+
+
 patch(
     "core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
     """import dev.meloda.fast.network.service.files.FilesService
@@ -160,34 +170,10 @@ patch(
     override fun onMessageInputChanged(newText: TextFieldValue) {""",
     "viewmodel voice upload callback"
 )
-patch(
+# Match the method declaration independent of whitespace/line-ending differences.
+patch_regex(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """    override fun onMessageInputChanged(newText: TextFieldValue) {""",
-    """    override fun onVoiceMessageRecorded(file: File) {
-        val peerId = screenState.value.convoId
-        viewModelScope.launch {
-            try {
-                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
-                sendMessage(attachments = listOf(voiceMessage), messageText = null)
-            } catch (error: Exception) {
-                Toast.makeText(
-                    applicationContext,
-                    "Не удалось отправить голосовое сообщение. Проверьте подключение и повторите попытку.",
-                    Toast.LENGTH_LONG
-                ).show()
-            } finally {
-                file.delete()
-            }
-        }
-    }
-
-    override fun onMessageInputChanged(newText: TextFieldValue) {""",
-    "viewmodel voice upload callback"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """    private fun sendMessage() {
-        lastMessageText = screenState.value.message.text""",
+    r"(?m)^\s*private\s+fun\s+sendMessage\s*\(\s*\)\s*\{\s*lastMessageText\s*=\s*screenState\.value\.message\.text",
     """    private fun sendMessage(
         attachments: List<VkAttachment>? = null,
         messageText: String? = screenState.value.message.text
