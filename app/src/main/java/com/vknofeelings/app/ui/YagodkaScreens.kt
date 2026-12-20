@@ -172,6 +172,7 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
         item { ProfileRow("Видео", Icons.Default.VideoLibrary) { onOpen(YagodkaPage.VIDEO) } }
         item { ProfileRow("Музыка", Icons.Default.MusicNote) { onOpen(YagodkaPage.MUSIC) } }
         item { ProfileRow("Голосовые сообщения", Icons.Default.Mic) { onOpen(YagodkaPage.VOICE) } }
+        item { ProfileRow("Проверка VK API", Icons.Default.Cloud) { onOpen(YagodkaPage.API_STATUS) } }
         item { ProfileRow("Настройки", Icons.Default.Settings) { onOpen(YagodkaPage.SETTINGS) } }
     }
 }
@@ -336,5 +337,5 @@ enum class YagodkaPage(val title: String) {
     SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
-    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK")
+    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"), API_STATUS("Проверка VK API")
 }
