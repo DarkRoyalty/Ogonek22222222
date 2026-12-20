@@ -248,6 +248,9 @@ jobs:
       - name: "Apply final YAGODKA NEXT feedback: contrast, privacy and nested settings"
         run: python3 .github/scripts/prepare-yagodka-final-feedback.py vendor/fast-messenger
 
+      - name: Install categorized in-chat VK emoji and sticker picker
+        run: python3 .github/scripts/prepare-yagodka-chat-picker.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
