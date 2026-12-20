@@ -754,3 +754,9 @@ subprocess.run(
     [sys.executable, str(Path(__file__).with_name("prepare-yagodka-next-violet-theme.py")), str(root)],
     check=True,
 )
+
+# Install shared Compose primitives only after the final palette has been applied.
+subprocess.run(
+    [sys.executable, str(Path(__file__).with_name("prepare-yagodka-components.py")), str(root)],
+    check=True,
+)
