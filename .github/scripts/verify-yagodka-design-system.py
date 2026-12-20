@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Verify the generated YAGODKA NEXT design tokens and reusable Compose components."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTokens.kt"
+components = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt"
+
+checks = {
+    theme: (
+        "object Colors", "object Spacing", "object Radius", "object Sizes",
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget"
+    ),
+    components: (
+        "fun YagodkaPanel(", "fun YagodkaActionChip(",
+        "fun YagodkaSectionHeader(", "fun YagodkaCell(",
+        "fun YagodkaButton(", "YagodkaDesignTokens"
+    ),
+}
+errors = []
+for path, required in checks.items():
+    if not path.is_file():
+        errors.append(f"missing generated source: {path}")
+        continue
+    content = path.read_text(encoding="utf-8")
+    absent = [value for value in required if value not in content]
+    if absent:
+        errors.append(f"{path}: missing " + ", ".join(absent))
+
+if errors:
+    raise RuntimeError("YAGODKA design-system verification failed:\n- " + "\n- ".join(errors))
+
+print("YAGODKA design-system contract passed: tokens and five shared Compose components.")
