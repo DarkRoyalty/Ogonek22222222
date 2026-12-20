@@ -265,6 +265,48 @@ fun MainScreen(
                         fontWeight = FontWeight.Bold
                     )
                     NavigationDrawerItem(
+                        label = {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    LocalUser.current?.fullName?.takeIf { it.isNotBlank() } ?: "Мой профиль VK",
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    LocalUser.current?.id?.let { "VK ID · $it" } ?: "Открыть профиль",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFBFAABD),
+                                    maxLines = 1
+                                )
+                            }
+                        },
+                        selected = selectedItemIndex == profileIndex,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                if (selectedItemIndex != profileIndex) {
+                                    selectedItemIndex = profileIndex
+                                    navController.navigate(navigationItems[profileIndex].route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            }
+                        },
+                        icon = {
+                            Text("◎", color = Color(0xFFD8C2FF), style = MaterialTheme.typography.titleMedium)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Color(0xFF4A2398),
+                            selectedTextColor = Color(0xFFFFEAF0),
+                            unselectedTextColor = Color(0xFFE6D9E3)
+                        )
+                    )
+                    NavigationDrawerItem(
                         label = { Text("Настройки", fontWeight = FontWeight.Medium) },
                         selected = false,
                         onClick = {
