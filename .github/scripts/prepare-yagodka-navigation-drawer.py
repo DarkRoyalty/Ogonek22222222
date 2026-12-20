@@ -413,7 +413,8 @@ fun MainScreen(
                                             launchSingleTop = true
                                             restoreState = true
                                         }
-                                    }
+                                    },
+                                    onOpenStory = onPhotoClicked
                                 )
                             }
                             composable<YagodkaSystems> {
