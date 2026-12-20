@@ -3,10 +3,8 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
-  push:
-    branches:
-      - main
-  # Temporary verification trigger; restore workflow_dispatch-only immediately.
+  # Builds are intentionally manual during active UI implementation.
+  # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
 
 permissions:
