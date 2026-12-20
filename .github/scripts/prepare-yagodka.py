@@ -5,6 +5,26 @@ import shutil
 import sys
 
 root = Path(sys.argv[1]).resolve()
+
+# Normalize the Koin Compose accessor in the pinned vendor module before Gradle
+# configures projects. Some source snapshots use the shortened accessor even
+# though the version catalog exposes the canonical koin-androidx-compose alias.
+profile_gradle = root / "feature/profile/build.gradle.kts"
+if profile_gradle.is_file():
+    profile_text = profile_gradle.read_text(encoding="utf-8")
+    normalized_profile_text = profile_text.replace(
+        "libs.koin.compose",
+        "libs.koin.androidx.compose"
+    )
+    if normalized_profile_text != profile_text:
+        profile_gradle.write_text(normalized_profile_text, encoding="utf-8")
+        print("Normalized profile Koin Compose dependency accessor.")
+
+catalog_path = root / "gradle/libs.versions.toml"
+if catalog_path.is_file():
+    catalog_text = catalog_path.read_text(encoding="utf-8")
+    if "koin-androidx-compose =" not in catalog_text:
+        raise RuntimeError("Koin Compose alias is missing from gradle/libs.versions.toml")
 app_gradle = root / "app/build.gradle.kts"
 source = app_gradle.read_text(encoding="utf-8")
 
