@@ -289,7 +289,9 @@ new_info = """            item {
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        ProfileInfoRow("День рождения", birthday)
+                        Column(Modifier.padding(16.dp)) {
+                            ProfileInfoRow("День рождения", birthday)
+                        }
                     }
                 }
             }
