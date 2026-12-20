@@ -691,7 +691,7 @@ fun YagodkaDiscoveryScreen() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
-            else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(displayRows, key = { it.key }) { row ->
                     Card(Modifier.fillMaxWidth().then(
                         if (row.communityId != null) Modifier.clickable {
