@@ -20,7 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +43,10 @@ fun YagodkaFeedPostCard(
     authorName: String, authorAvatarUrl: String?, publishedAt: String,
     text: String, detail: String, imageUrls: List<String>,
     likesCount: Int, isLiked: Boolean, onLike: () -> Unit,
-    onOpen: () -> Unit, onShare: () -> Unit, modifier: Modifier = Modifier
+    onOpen: () -> Unit, onShare: () -> Unit, onAuthorClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
     YagodkaPanel(
         modifier = modifier.fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -66,12 +74,29 @@ fun YagodkaFeedPostCard(
                     Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(authorName.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurface,
+            Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.001f))
+                .then(Modifier), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(authorName.ifBlank { "Публикация VK" }, modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .then(Modifier), color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(publishedAt.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
+            }
+            androidx.compose.foundation.layout.Box {
+                TextButton(onClick = { menuExpanded = true }) { Text("⋮", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(text = { Text("Открыть публикацию") }, onClick = {
+                        menuExpanded = false
+                        onOpen()
+                    })
+                    DropdownMenuItem(text = { Text("Поделиться ссылкой") }, onClick = {
+                        menuExpanded = false
+                        onShare()
+                    })
+                }
             }
         }
         if (text.isNotBlank() && text != "Публикация VK") {
