@@ -20,7 +20,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "YagodkaPanel", "Изменить данные", "Изменить аватар"),
+        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
