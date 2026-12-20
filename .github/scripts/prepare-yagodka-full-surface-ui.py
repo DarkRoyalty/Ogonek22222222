@@ -322,12 +322,12 @@ if "YAGODKA NEXT  /  PERSONAL" not in settings_source:
 
 settings_scaffold = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets.statusBars,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
 """
 settings_scaffold_new = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.statusBars,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
 """
 if settings_source.count(settings_scaffold) != 1:
     raise RuntimeError(f"{settings}: scaffold surface anchor missing or ambiguous")
