@@ -97,7 +97,7 @@ checks = {
     "Settings shared component header": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["YagodkaPanel(modifier = Modifier.fillMaxWidth())", "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ", "dev.meloda.fast.ui.components.YagodkaPanel"]),
     "Friends use canonical panels": (".github/scripts/prepare-yagodka-friends.py", ["YagodkaPanel(", "YagodkaSectionHeader(", "importantFriends", "regularFriends"]),
     "Media Hub uses one canonical panel": (".github/scripts/prepare-yagodka-media-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel("]),
-    "Media Hub avoids duplicate hero": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["source.count(\"YagodkaPanel(\") != 1", "live VK photo/video counts"]),
+    "Media Hub avoids duplicate hero": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["source.count(\"YagodkaPanel(\") < 2", "Твоя медиатека", "↻  Обновить", "refreshKey", "live VK photo/video counts"]),
     "Messages search uses shared action chip": (".github/scripts/prepare-yagodka-messages-visual-polish.py", ["YagodkaActionChip(", "dev.meloda.fast.ui.components.YagodkaActionChip"]),
     "Profile screen uses shared panel and live VK identity": (".github/scripts/prepare-yagodka-profile.py", ["YagodkaPanel(", "screenState.fullName.orEmpty()", "screenState.avatarUrl"]),
     "Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
