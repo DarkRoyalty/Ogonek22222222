@@ -1,276 +1,316 @@
 #!/usr/bin/env python3
-"""Install the YAGODKA NEXT settings catalog and dedicated category pages."""
+"""Generate the reference-matched YAGODKA NEXT settings screen."""
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-relative = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
-path = root / relative
-source = path.read_text(encoding="utf-8")
+path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+path.parent.mkdir(parents=True, exist_ok=True)
 
-# Add only the imports used by the category catalogue and grouped setting rows.
-imports = [
-    "import androidx.compose.foundation.clickable\n",
-    "import androidx.compose.foundation.layout.Arrangement\n",
-    "import androidx.compose.foundation.layout.Column\n",
-    "import androidx.compose.foundation.shape.RoundedCornerShape\n",
-    "import androidx.compose.foundation.BorderStroke\n",
-    "import androidx.compose.material3.HorizontalDivider\n",
-    "import androidx.compose.material3.Surface\n",
-    "import androidx.compose.ui.text.font.FontWeight\n",
-]
-anchor = "import androidx.compose.foundation.layout.Spacer\n"
-if source.count(anchor) != 1:
-    raise RuntimeError("SettingsScreen import anchor missing or ambiguous")
-for imp in imports:
-    if imp not in source:
-        source = source.replace(anchor, anchor + imp, 1)
-        anchor = imp
+source = r'''package dev.meloda.fast.settings.presentation
 
-dp_import = "import androidx.compose.ui.unit.dp\n"
-if dp_import not in source:
-    source = source.replace("import androidx.compose.ui.Modifier\n", "import androidx.compose.ui.Modifier\n" + dp_import, 1)
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BasicTextField
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.meloda.fast.settings.model.SettingsIntent
+import dev.meloda.fast.settings.model.SettingsScreenState
+import dev.meloda.fast.settings.model.UiItem
+import dev.meloda.fast.settings.presentation.item.ListItem
+import dev.meloda.fast.settings.presentation.item.SwitchItem
+import dev.meloda.fast.settings.presentation.item.TextFieldItem
+import dev.meloda.fast.ui.R
 
-# Existing settings are grouped by their real UiItem.Title markers. No setting
-# values or handlers are recreated: all controls keep the original intents.
-state_anchor = "    val themeConfig = LocalThemeConfig.current\n"
-if source.count(state_anchor) != 1:
-    raise RuntimeError("SettingsScreen theme state anchor missing or ambiguous")
-state = r'''    var selectedSectionKey by remember { mutableStateOf<String?>(null) }
-    val settingsSections = remember(screenState.settings) {
-        val sections = mutableListOf<SettingsSection>()
-        var currentTitle: UiItem.Title? = null
-        var currentItems = mutableListOf<UiItem>()
-        screenState.settings.forEach { item ->
-            if (item is UiItem.Title) {
-                if (currentTitle != null || currentItems.isNotEmpty()) {
-                    sections += SettingsSection(currentTitle, currentItems.toList())
-                }
-                currentTitle = item
-                currentItems = mutableListOf()
-            } else {
-                currentItems += item
-            }
-        }
-        if (currentTitle != null || currentItems.isNotEmpty()) {
-            sections += SettingsSection(currentTitle, currentItems.toList())
-        }
-        sections
-    }
-    val selectedSection = settingsSections.firstOrNull { it.title?.key == selectedSectionKey }
-    val visibleSections = remember(settingsSections, settingsSearch) {
-        val query = settingsSearch.trim()
-        settingsSections.filter { section ->
-            val visibleItems = section.items.filter(::settingsItemVisible)
-            visibleItems.isNotEmpty() && (
-                query.isBlank() ||
-                    section.title?.title?.contains(query, ignoreCase = true) == true ||
-                    visibleItems.any { settingsItemMatches(it, query) }
-                )
-        }
-    }
-    val selectedSettings = remember(selectedSection, settingsSearch) {
-        selectedSection?.items
-            ?.filter(::settingsItemVisible)
-            ?.filter {
-                val query = settingsSearch.trim()
-                query.isBlank() ||
-                    settingsSectionLabel(selectedSection.title?.key.orEmpty(), selectedSection.title?.title.orEmpty())
-                        .contains(query, ignoreCase = true) ||
-                    settingsItemMatches(it, query)
-            }
-            .orEmpty()
-    }
-
-'''
-source = source.replace(state_anchor, state + state_anchor, 1)
-
-# The main app bar becomes a real in-category navigation bar.
-source = source.replace(
-    "text = stringResource(id = R.string.title_settings),",
-    "text = selectedSection?.title?.title ?: stringResource(id = R.string.title_settings),",
-    1
-)
-back_anchor = "IconButton(onClick = { handleIntent(SettingsIntent.BackClick) }) {"
-if source.count(back_anchor) != 1:
-    raise RuntimeError("Settings back-button anchor missing or ambiguous")
-source = source.replace(
-    back_anchor,
-    """IconButton(onClick = {
-                        if (selectedSectionKey != null) selectedSectionKey = null
-                        else handleIntent(SettingsIntent.BackClick)
-                    }) {""",
-    1
-)
-source = source.replace(
-    'placeholder = { Text("Поиск по настройкам") },',
-    'placeholder = { Text(if (selectedSectionKey == null) "Поиск по разделам и настройкам" else "Поиск в разделе") },',
-    1
-)
-
-start_anchor = "            items(\n                items = visibleSettings,"
-start = source.find(start_anchor)
-if start < 0:
-    # Compatibility fallback for the upstream screen before the search pass.
-    start_anchor = "            items(\n                items = screenState.settings,"
-    start = source.find(start_anchor)
-end_anchor = """            item {
-                Spacer(modifier = Modifier.navigationBarsPadding())
-            }"""
-end = source.find(end_anchor, start)
-if start < 0 or end < 0:
-    raise RuntimeError("Settings list rendering block could not be located")
-
-replacement = r'''            if (selectedSectionKey == null) {
-                items(items = visibleSections, key = { it.title?.key ?: "settings-uncategorized" }) { section ->
-                    SettingsCategoryCard(
-                        section = section,
-                        onClick = { section.title?.key?.let { selectedSectionKey = it } }
-                    )
-                }
-            } else if (selectedSection != null) {
-                item {
-                    Text(
-                        text = settingsSectionDescription(selectedSection.title?.key.orEmpty()),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
-                    ) {
-                        Column {
-                            selectedSettings.forEachIndexed { index, item ->
-                                SettingsRow(
-                                    item = item,
-                                    onClick = onSettingsItemClicked,
-                                    onLongClick = onSettingsItemLongClicked,
-                                    onChanged = onSettingsItemValueChanged
-                                )
-                                if (index != selectedSettings.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-'''
-source = source[:start] + replacement + source[end:]
-
-source += r'''
+private object SettingsReferencePalette {
+    val Background = Color(0xFF1B1B1B)
+    val Card = Color(0xFF303030)
+    val Accent = Color(0xFFAFC1FF)
+    val PrimaryText = Color(0xFFF4F4F4)
+    val SecondaryText = Color(0xFFA6A6A6)
+    val Divider = Color(0xFF454545)
+}
 
 private data class SettingsSection(
     val title: UiItem.Title?,
     val items: List<UiItem>
 )
 
-private fun settingsItemVisible(item: UiItem): Boolean = when (item) {
-    is UiItem.Title -> item.isVisible
-    is UiItem.TitleText -> item.isVisible
-    is UiItem.Switch -> item.isVisible
-    is UiItem.TextField -> item.isVisible
-    is UiItem.List<*> -> item.isVisible
-}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    handleIntent: (SettingsIntent) -> Unit,
+    screenState: SettingsScreenState = SettingsScreenState.EMPTY,
+) {
+    var settingsSearch by rememberSaveable { mutableStateOf("") }
+    var overflowExpanded by rememberSaveable { mutableStateOf(false) }
 
-private fun settingsItemMatches(item: UiItem, query: String): Boolean {
-    val searchable = when (item) {
-        is UiItem.Title -> listOf(item.title, item.key)
-        is UiItem.TitleText -> listOfNotNull(item.title, item.text, item.key)
-        is UiItem.Switch -> listOfNotNull(item.title, item.text, item.key)
-        is UiItem.TextField -> listOfNotNull(item.title, item.text, item.key, item.fieldText)
-        is UiItem.List<*> -> listOfNotNull(item.title, item.text, item.key) + item.titles
+    val onSettingsItemClicked: (String) -> Unit = { key ->
+        handleIntent(SettingsIntent.ItemClick(key))
     }
-    return searchable.any { it.contains(query, ignoreCase = true) }
-}
-
-private fun settingsSectionLabel(key: String, fallback: String): String = when (key) {
-    "account" -> "АККАУНТ"
-    "general" -> "ОБЩИЕ НАСТРОЙКИ"
-    "appearance" -> "ОФОРМЛЕНИЕ"
-    "features" -> "ФУНКЦИИ"
-    "activity" -> "ПРИВАТНОСТЬ И УВЕДОМЛЕНИЯ"
-    "experimental" -> "СИСТЕМА"
-    "debug" -> "ДЛЯ РАЗРАБОТЧИКОВ"
-    else -> fallback.uppercase()
-}
-
-private fun settingsCountLabel(count: Int): String {
-    val lastTwo = count % 100
-    val last = count % 10
-    return when {
-        lastTwo in 11..14 -> "$count настроек"
-        last == 1 -> "$count настройка"
-        last in 2..4 -> "$count настройки"
-        else -> "$count настроек"
+    val onSettingsItemLongClicked: (String) -> Unit = { key ->
+        handleIntent(SettingsIntent.ItemLongClick(key))
     }
-}
+    val onSettingsItemValueChanged: (String, Any?) -> Unit = { key, newValue ->
+        handleIntent(SettingsIntent.ItemValueChanged(key, newValue))
+    }
 
-private fun settingsSectionDescription(key: String): String = when (key) {
-    "account" -> "Управление подключённым аккаунтом VK."
-    "general" -> "Поведение приложения, интерфейс сообщений и быстрые действия."
-    "appearance" -> "Настройка внешнего вида и отображения приложения."
-    "features" -> "Дополнительные инструменты и персональные функции."
-    "activity" -> "Настройки видимости, приватности и активности."
-    "experimental" -> "Фоновые процессы и дополнительные возможности."
-    "debug" -> "Служебные инструменты и диагностика приложения."
-    else -> "Параметры этого раздела."
+    val sections = remember(screenState.settings) {
+        groupSettings(screenState.settings)
+    }
+    val visibleSections = remember(sections, settingsSearch) {
+        val query = settingsSearch.trim()
+        sections.mapNotNull { section ->
+            val sectionMatches = query.isNotEmpty() &&
+                section.title?.title?.contains(query, ignoreCase = true) == true
+            val matchingItems = section.items.filter { item ->
+                settingsItemVisible(item) &&
+                    (query.isEmpty() || sectionMatches || settingsItemMatches(item, query))
+            }
+            if (matchingItems.isEmpty()) null else section.copy(items = matchingItems)
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = SettingsReferencePalette.Background,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(id = R.string.title_settings),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SettingsReferencePalette.PrimaryText
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { handleIntent(SettingsIntent.BackClick) }) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_back_round_24),
+                            contentDescription = "Назад",
+                            tint = SettingsReferencePalette.PrimaryText
+                        )
+                    }
+                },
+                actions = {
+                    Box {
+                        IconButton(onClick = { overflowExpanded = true }) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_more_vert_round_24),
+                                contentDescription = "Дополнительные действия",
+                                tint = SettingsReferencePalette.PrimaryText
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = overflowExpanded,
+                            onDismissRequest = { overflowExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Очистить поиск") },
+                                enabled = settingsSearch.isNotBlank(),
+                                onClick = {
+                                    settingsSearch = ""
+                                    overflowExpanded = false
+                                }
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = SettingsReferencePalette.Background,
+                    titleContentColor = SettingsReferencePalette.PrimaryText,
+                    navigationIconContentColor = SettingsReferencePalette.PrimaryText,
+                    actionIconContentColor = SettingsReferencePalette.PrimaryText
+                )
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(bottom = 16.dp)
+        ) {
+            item {
+                SettingsSearchField(
+                    value = settingsSearch,
+                    onValueChange = { settingsSearch = it }
+                )
+            }
+
+            items(items = visibleSections) { section ->
+                section.title?.takeIf { it.isVisible }?.let { title ->
+                    Text(
+                        text = title.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
+                        color = SettingsReferencePalette.Accent,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                SettingsSectionCard(
+                    items = section.items,
+                    onClick = onSettingsItemClicked,
+                    onLongClick = onSettingsItemLongClicked,
+                    onChanged = onSettingsItemValueChanged
+                )
+            }
+
+            if (visibleSections.isEmpty()) {
+                item {
+                    Text(
+                        text = "Ничего не найдено",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 28.dp),
+                        color = SettingsReferencePalette.SecondaryText,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.navigationBarsPadding())
+            }
+        }
+    }
 }
 
 @Composable
-private fun SettingsCategoryCard(
-    section: SettingsSection,
-    onClick: () -> Unit
+private fun SettingsSearchField(
+    value: String,
+    onValueChange: (String) -> Unit
 ) {
-    val title = section.title ?: return
-    val count = section.items.count(::settingsItemVisible)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.46f))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = SettingsReferencePalette.Card
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = settingsSectionLabel(title.key, title.title),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
+                text = "⌕",
+                color = SettingsReferencePalette.SecondaryText,
+                fontSize = 29.sp,
+                lineHeight = 29.sp
             )
-            Text(
-                text = settingsSectionDescription(title.key),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text(
-                text = settingsCountLabel(count),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold
+            Spacer(modifier = Modifier.width(14.dp))
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = SettingsReferencePalette.PrimaryText,
+                    fontSize = 16.sp
+                ),
+                cursorBrush = SolidColor(SettingsReferencePalette.Accent),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (value.isBlank()) {
+                            Text(
+                                text = "Поиск настроек",
+                                color = SettingsReferencePalette.SecondaryText,
+                                fontSize = 16.sp
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
             )
         }
     }
 }
 
 @Composable
-private fun SettingsRow(
+private fun SettingsSectionCard(
+    items: List<UiItem>,
+    onClick: (String) -> Unit,
+    onLongClick: (String) -> Unit,
+    onChanged: (String, Any?) -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = SettingsReferencePalette.Card
+    ) {
+        Column {
+            items.forEachIndexed { index, item ->
+                SettingsItemRow(
+                    item = item,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onChanged = onChanged
+                )
+                if (index != items.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 62.dp, end = 8.dp),
+                        color = SettingsReferencePalette.Divider,
+                        thickness = 1.dp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsItemRow(
     item: UiItem,
     onClick: (String) -> Unit,
     onLongClick: (String) -> Unit,
@@ -278,7 +318,11 @@ private fun SettingsRow(
 ) {
     when (item) {
         is UiItem.Title -> Unit
-        is UiItem.TitleText -> TitleTextItem(item = item, onClick = onClick, onLongClick = onLongClick)
+        is UiItem.TitleText -> SettingsNavigationRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) }
+        )
         is UiItem.Switch -> SwitchItem(
             item = item,
             onClick = { onClick(item.key) },
@@ -299,12 +343,163 @@ private fun SettingsRow(
         )
     }
 }
-'''
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsNavigationRow(
+    item: UiItem.TitleText,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    if (!item.isVisible) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                enabled = item.isEnabled,
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+            .padding(horizontal = 18.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = settingsIconResource(item)),
+            contentDescription = null,
+            modifier = Modifier.size(25.dp),
+            tint = SettingsReferencePalette.Accent
+        )
+        Spacer(modifier = Modifier.width(28.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            item.title?.let { title ->
+                Text(
+                    text = title,
+                    color = SettingsReferencePalette.PrimaryText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            item.text?.takeIf { it.isNotBlank() }?.let { description ->
+                Text(
+                    text = description,
+                    color = SettingsReferencePalette.SecondaryText,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = SettingsReferencePalette.SecondaryText
+        )
+    }
+}
+
+private fun settingsIconResource(item: UiItem.TitleText): Int {
+    val value = "\${item.key} \${item.title.orEmpty()} \${item.text.orEmpty()}".lowercase()
+    return when {
+        "музык" in value || "music" in value || "audio" in value ->
+            R.drawable.ic_music_note_round_24
+        "видео" in value || "video" in value || "клип" in value ->
+            R.drawable.ic_video_fill_round_24
+        "голос" in value || "круж" in value || "voice" in value || "mic" in value ->
+            R.drawable.ic_mic_round_24
+        "приват" in value || "privacy" in value || "секрет" in value ->
+            R.drawable.ic_visibility_off_round_24
+        "друз" in value || "профил" in value || "friend" in value || "profile" in value ->
+            R.drawable.ic_person_round_24
+        "уведом" in value || "push" in value || "notification" in value ->
+            R.drawable.ic_perm_phone_msg_fill_round_24
+        "хранилищ" in value || "загруз" in value || "storage" in value || "download" in value ->
+            R.drawable.ic_archive_fill_round_24
+        "сет" in value || "network" in value || "proxy" in value ->
+            R.drawable.ic_language_round_24
+        "производ" in value || "performance" in value || "fps" in value ->
+            R.drawable.ic_insert_chart_fill_round_24
+        "резерв" in value || "backup" in value ->
+            R.drawable.ic_refresh_round_24
+        "обнов" in value || "update" in value ->
+            R.drawable.ic_restart_alt_round_24
+        "сообществ" in value || "community" in value || "group" in value ->
+            R.drawable.ic_group_round_24
+        "рекоменд" in value || "recommend" in value ->
+            R.drawable.ic_star_round_24
+        "стикер" in value || "sticker" in value ->
+            R.drawable.ic_sticker_fill_round_24
+        "архив" in value || "archive" in value ->
+            R.drawable.ic_archive_round_24
+        "чат" in value || "сообщ" in value || "message" in value || "chat" in value ->
+            R.drawable.ic_sms_round_24
+        "лент" in value || "feed" in value || "новост" in value ->
+            R.drawable.ic_image_fill_round_24
+        "тем" in value || "цвет" in value || "theme" in value || "color" in value ->
+            R.drawable.ic_widgets_fill_round_24
+        "значок" in value || "застав" in value || "icon" in value || "splash" in value ->
+            R.drawable.ic_fast_logo
+        "faq" in value || "о моде" in value || "about" in value ->
+            R.drawable.ic_info_round_24
+        else -> R.drawable.ic_settings_round_24
+    }
+}
+
+private fun groupSettings(items: List<UiItem>): List<SettingsSection> {
+    val result = mutableListOf<SettingsSection>()
+    var currentTitle: UiItem.Title? = null
+    var currentItems = mutableListOf<UiItem>()
+
+    items.forEach { item ->
+        if (item is UiItem.Title) {
+            if (currentTitle != null || currentItems.isNotEmpty()) {
+                result += SettingsSection(currentTitle, currentItems.toList())
+            }
+            currentTitle = item
+            currentItems = mutableListOf()
+        } else {
+            currentItems += item
+        }
+    }
+
+    if (currentTitle != null || currentItems.isNotEmpty()) {
+        result += SettingsSection(currentTitle, currentItems.toList())
+    }
+    return result
+}
+
+private fun settingsItemVisible(item: UiItem): Boolean = when (item) {
+    is UiItem.Title -> item.isVisible
+    is UiItem.TitleText -> item.isVisible
+    is UiItem.Switch -> item.isVisible
+    is UiItem.TextField -> item.isVisible
+    is UiItem.List<*> -> item.isVisible
+}
+
+private fun settingsItemMatches(item: UiItem, query: String): Boolean {
+    val searchable = when (item) {
+        is UiItem.Title -> listOf(item.title, item.key)
+        is UiItem.TitleText -> listOfNotNull(item.title, item.text, item.key)
+        is UiItem.Switch -> listOfNotNull(item.title, item.text, item.key)
+        is UiItem.TextField -> listOfNotNull(item.title, item.text, item.key, item.fieldText)
+        is UiItem.List<*> -> listOfNotNull(item.title, item.text, item.key) + item.titles
+    }
+    return searchable.any { it.contains(query, ignoreCase = true) }
+}
+'''
 path.write_text(source, encoding="utf-8")
 
-generated = path.read_text(encoding="utf-8")
-for token in ["settingsSections", "SettingsSection", "SettingsCategoryCard", "SettingsRow", "selectedSectionKey"]:
-    if token not in generated:
-        raise RuntimeError("Settings category navigation contract missing: " + token)
-print("YAGODKA NEXT settings now use a category catalog and separate live settings pages.")
+required = (
+    "SettingsReferencePalette", "settingsSearch", "Поиск настроек",
+    "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked",
+    "onSettingsItemValueChanged", "ic_music_note_round_24",
+    "ic_arrow_forward_round_24", "Ничего не найдено"
+)
+missing = [token for token in required if token not in source]
+if missing:
+    raise RuntimeError("Reference settings contract missing: " + ", ".join(missing))
+print("Reference-matched YAGODKA NEXT SettingsScreen.kt generated.")
