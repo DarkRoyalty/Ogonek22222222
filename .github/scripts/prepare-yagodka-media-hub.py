@@ -123,6 +123,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -132,6 +133,7 @@ import coil.compose.AsyncImage
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.ui.components.YagodkaActionChip
 import dev.meloda.fast.ui.components.YagodkaPanel
 import org.koin.compose.koinInject
 
@@ -150,12 +152,13 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     val accountId = LocalUser.current?.id
     val service = koinInject<NewsfeedService>()
     var selectedTab by remember { mutableIntStateOf(0) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     var photos by remember { mutableStateOf<List<YagodkaMediaEntry>>(emptyList()) }
     var videos by remember { mutableStateOf<List<YagodkaMediaEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(service, accountId) {
+    LaunchedEffect(service, accountId, refreshKey) {
         if (accountId == null) {
             error = "Не удалось определить аккаунт VK."
             return@LaunchedEffect
@@ -192,9 +195,20 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                 Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Text("Твоя медиатека", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                 Text("Фотографии, видео и инструменты творчества.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Фото · ${photos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Фото · ${photos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                    }
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    YagodkaActionChip(
+                        text = "↻  Обновить",
+                        onClick = { refreshKey++ }
+                    )
                 }
             }
         }
@@ -207,13 +221,33 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
             0, 1 -> {
                 val entries = if (selectedTab == 0) photos else videos
                 when {
-                    loading -> CircularProgressIndicator(modifier = Modifier.padding(24.dp))
-                    entries.isEmpty() -> Column(
-                        modifier = Modifier.padding(22.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    loading -> androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(if (selectedTab == 0) "Фотографии не найдены" else "Видеозаписи не найдены", style = MaterialTheme.typography.titleMedium)
-                        Text(error ?: "VK не вернул доступных элементов для этого раздела.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CircularProgressIndicator()
+                    }
+                    entries.isEmpty() -> YagodkaPanel(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        contentPadding = PaddingValues(20.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "ТВОИ МОМЕНТЫ",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                if (selectedTab == 0) "Фотографии пока не найдены" else "Видео пока не найдены",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                error ?: "Когда VK вернёт элементы, они появятся здесь.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     else -> LazyColumn(
                         contentPadding = PaddingValues(14.dp),
