@@ -222,29 +222,23 @@ def patch_send_message() -> None:
     if count != 1:
         raise RuntimeError("optimistic voice message text anchor not found")
 
-    # Keep the patch idempotent and tolerate upstream/earlier patches
-    # that already changed one or both attachment expressions.
-    if re.search(r"attachments\s*=\s*null", body):
-        body = re.sub(
-            r"attachments\s*=\s*null",
-            "attachments = attachments",
-            body,
-            count=1
+    # The pinned upstream method has two attachment=null arguments:
+    # one on the optimistic VkMessage and one on messagesUseCase.sendMessage.
+    # Both must receive the optional attachment list. Keep the operation idempotent.
+    body, replaced = re.subn(
+        r"attachments\\s*=\\s*null",
+        "attachments = attachments",
+        body
+    )
+    remaining_nulls = len(re.findall(r"attachments\\s*=\\s*null", body))
+    if remaining_nulls:
+        raise RuntimeError("sendMessage still contains null attachment arguments")
+    attachment_assignments = len(re.findall(r"attachments\\s*=\\s*attachments", body))
+    if attachment_assignments < 2:
+        raise RuntimeError(
+            "sendMessage must forward attachments to both optimistic message and VK request; "
+            f"found {attachment_assignments} attachment assignments"
         )
-    elif not re.search(r"attachments\s*=\s*attachments", body):
-        raise RuntimeError("optimistic attachment field has an unexpected structure")
-
-    if re.search(r"attachments\s*=\s*null", body):
-        body = re.sub(
-            r"attachments\s*=\s*null",
-            "attachments = newMessage.attachments",
-            body,
-            count=1
-        )
-    elif not re.search(r"attachments\s*=\s*newMessage\.attachments", body):
-        # The send call may already forward attachments under a named argument.
-        if not re.search(r"attachments\s*=\s*newMessage\.attachments", body):
-            raise RuntimeError("sendMessage attachment forwarding has an unexpected structure")
 
     source = source[:body_start] + body + source[body_end:]
     target.write_text(source, encoding="utf-8")
