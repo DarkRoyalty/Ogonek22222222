@@ -20,7 +20,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "YagodkaPanel", "Твой профиль", "Изменить данные", "Изменить аватар"),
+        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "YagodkaPanel", "Изменить данные", "Изменить аватар"),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -56,15 +56,15 @@ screens = {
     ),
     "13 Navigation drawer": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "selectedItemIndex == profileIndex", "bottomNavigationIndexes"),
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "bottomNavigationIndexes"),
     ),
     "14 Systems Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
-        ("YagodkaPanel", "Инструменты", "Резервное копирование", "Приватность и память", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create"),
+        ("YagodkaPanel", "Резервное копирование", "Приватность и память", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create"),
     ),
     "15 Media Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
-        ("YagodkaPanel", "Твоя медиатека", "Фото · ${photos.size}", "Видео · ${videos.size}", "↻  Обновить", "refreshKey"),
+        ("YagodkaPanel", "Фото · ${photos.size}", "Видео · ${videos.size}", "↻  Обновить", "refreshKey"),
     ),
     "16 Settings design": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
