@@ -10,6 +10,7 @@ path.parent.mkdir(parents=True, exist_ok=True)
 source = r'''package dev.meloda.fast.settings.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
