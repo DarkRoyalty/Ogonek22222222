@@ -50,12 +50,9 @@ patch(profile,
 """Text("Профиль VK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)""",
 """Text("Профиль VK", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)""")
-patch(profile,
-"""                            overflow = TextOverflow.Ellipsis
-                        )""",
-"""                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )""")
+profile_source = (root / profile).read_text(encoding="utf-8")
+if "screenState.fullName?.takeIf" not in profile_source or "color = Color.White" not in profile_source:
+    raise RuntimeError("Profile cover name must retain high-contrast white text.")
 
 # 3) Persistent YAGODKA privacy preferences.
 patch("core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
