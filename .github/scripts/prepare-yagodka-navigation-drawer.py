@@ -114,26 +114,30 @@ fun MainScreen(
         initialValue = androidx.compose.material3.DrawerValue.Closed
     )
     val scope = rememberCoroutineScope()
+    val homeIndex = navigationItems.indexOfFirst { it.route == YagodkaHome }
+    val friendsIndex = navigationItems.indexOfFirst { it.route == Friends }
+    val messagesIndex = navigationItems.indexOfFirst { it.route == ConvoGraph }
+    val profileIndex = navigationItems.indexOfFirst { it.route == Profile }
     val bottomNavigationIndexes = remember(navigationItems) {
-        listOf(
-            navigationItems.indexOfFirst { it.route == ConvoGraph },
-            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub },
-            navigationItems.indexOfFirst { it.route == Profile },
-            navigationItems.indexOfFirst { it.route == Friends }
-        ).filter { it in navigationItems.indices }.toSet()
+        listOf(messagesIndex, navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub }, profileIndex, friendsIndex)
+            .filter { it in navigationItems.indices }
+            .toSet()
+    }
+    check(homeIndex >= 0 && bottomNavigationIndexes.size == 4) {
+        "YAGODKA NEXT navigation requires Home and all four primary tabs."
     }
 
-    var selectedItemIndex by rememberSaveable { mutableIntStateOf(0.coerceAtMost(navigationItems.lastIndex)) }
+    var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }
     var tabReselected by remember {
         mutableStateOf(navigationItems.associate { it.route to false })
     }
 
-    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != 0) {
+    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != homeIndex) {
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
-            selectedItemIndex = 0.coerceAtMost(navigationItems.lastIndex)
-            navController.navigate(navigationItems[selectedItemIndex].route) {
+            selectedItemIndex = homeIndex
+            navController.navigate(navigationItems[homeIndex].route) {
                 popUpTo(navController.graph.findStartDestination().id) {
                     saveState = true
                 }
@@ -383,24 +387,24 @@ fun MainScreen(
                                 YagodkaHomeScreen(
                                     accountName = LocalUser.current?.fullName,
                                     onOpenFriends = {
-                                        selectedItemIndex = 1
-                                        navController.navigate(navigationItems[1].route) {
+                                        selectedItemIndex = friendsIndex
+                                        navController.navigate(navigationItems[friendsIndex].route) {
                                             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                             launchSingleTop = true
                                             restoreState = true
                                         }
                                     },
                                     onOpenMessages = {
-                                        selectedItemIndex = 2
-                                        navController.navigate(navigationItems[2].route) {
+                                        selectedItemIndex = messagesIndex
+                                        navController.navigate(navigationItems[messagesIndex].route) {
                                             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                             launchSingleTop = true
                                             restoreState = true
                                         }
                                     },
                                     onOpenProfile = {
-                                        selectedItemIndex = 3
-                                        navController.navigate(navigationItems[3].route) {
+                                        selectedItemIndex = profileIndex
+                                        navController.navigate(navigationItems[profileIndex].route) {
                                             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                             launchSingleTop = true
                                             restoreState = true
