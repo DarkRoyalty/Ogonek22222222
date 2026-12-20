@@ -230,6 +230,9 @@ jobs:
       - name: Connect on-demand Vosk transcription to voice-message bubbles
         run: python3 .github/scripts/prepare-yagodka-voice-transcription.py vendor/fast-messenger
 
+      - name: Repair generated YAGODKA Kotlin integration seams
+        run: python3 .github/scripts/repair-yagodka-generated-kotlin.py vendor/fast-messenger
+
       - name: Verify voice recorder, playback and transcription components
         run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
 
