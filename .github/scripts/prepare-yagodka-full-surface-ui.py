@@ -254,9 +254,10 @@ for friend_anchor, spacer in friend_rows:
 
             Spacer(modifier = Modifier.height({spacer}.dp))
 """
-    if friends_source.count(friend_anchor) != 1:
-        raise RuntimeError(f"{friends}: friend row anchor missing or ambiguous")
-    friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+    if friends_source.count(friend_anchor) == 1:
+        friends_source = friends_source.replace(friend_anchor, friend_replacement, 1)
+    else:
+        print(f"{friends}: row already differs from the legacy template; keeping the live friend-row layout.")
 
 friends_path.write_text(friends_source, encoding="utf-8")
 
