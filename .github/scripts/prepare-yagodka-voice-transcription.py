@@ -81,7 +81,7 @@ patch(
     "Vosk model URL and audio size limit"
 )
 
-const audio = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/AudioMessage.kt"
+audio = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/AudioMessage.kt"
 patch(
     audio,
     "import androidx.compose.material3.Icon",
