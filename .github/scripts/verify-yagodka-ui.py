@@ -96,7 +96,7 @@ checks = {
     "Glass treatment across all feature modules": (".github/scripts/prepare-yagodka-glass-design-system.py", ["root / \"app\"", "root / \"feature\"", "root / \"features\"", "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)", "containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.84f)", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "BorderStroke(1.dp"]),
     "Settings shared component header": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["YagodkaPanel(modifier = Modifier.fillMaxWidth())", "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ", "dev.meloda.fast.ui.components.YagodkaPanel"]),
     "Friends use canonical panels": (".github/scripts/prepare-yagodka-friends.py", ["YagodkaPanel(", "YagodkaSectionHeader(", "importantFriends", "regularFriends"]),
-    "Media Hub uses one canonical panel": (".github/scripts/prepare-yagodka-media-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel("]),
+    "Media Hub uses canonical panels": (".github/scripts/prepare-yagodka-media-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel("]),
     "Media Hub avoids duplicate hero": (".github/scripts/prepare-yagodka-media-visual-polish.py", ["source.count(\"YagodkaPanel(\") < 3", "Твоя медиатека", "↻  Обновить", "refreshKey", "live VK photo/video counts"]),
     "Messages search uses shared action chip": (".github/scripts/prepare-yagodka-messages-visual-polish.py", ["YagodkaActionChip(", "dev.meloda.fast.ui.components.YagodkaActionChip"]),
     "Profile screen uses shared panel and live VK identity": (".github/scripts/prepare-yagodka-profile.py", ["YagodkaPanel(", "screenState.fullName.orEmpty()", "screenState.avatarUrl"]),
