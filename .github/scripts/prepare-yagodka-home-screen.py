@@ -12,8 +12,8 @@ if not staged.is_file():
 source = staged.read_text(encoding="utf-8")
 
 # The Home route is hosted below a Scaffold without a top app bar.
-status_import = "import androidx.compose.foundation.layout.statusBarsPadding\\n"
-padding_import = "import androidx.compose.foundation.layout.padding\\n"
+status_import = "import androidx.compose.foundation.layout.statusBarsPadding" + chr(10)
+padding_import = "import androidx.compose.foundation.layout.padding" + chr(10)
 if status_import not in source:
     if source.count(padding_import) != 1:
         raise RuntimeError("Home status-bar import anchor is missing or ambiguous.")
