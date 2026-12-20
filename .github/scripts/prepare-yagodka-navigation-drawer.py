@@ -132,10 +132,13 @@ fun MainScreen(
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
-            val currentRoute = navigationItems[selectedItemIndex].route
             selectedItemIndex = 0.coerceAtMost(navigationItems.lastIndex)
             navController.navigate(navigationItems[selectedItemIndex].route) {
-                popUpTo(route = currentRoute) { inclusive = true }
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
             }
         }
     }
