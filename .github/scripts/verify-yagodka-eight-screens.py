@@ -12,7 +12,7 @@ screens = {
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
-        ("searchQuery", "filteredConvos", "pinned", "unread", "ConvoItem"),
+        ("searchQuery", "filteredConvos", "pinned", "unread", "ConvosList("),
     ),
     "03 Conversation": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
@@ -27,7 +27,7 @@ screens = {
         ("getFeed", "feedFilter", "nextFeedCursor", "Лента"),
     ),
     "06 Voice recorder": (
-        "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
+        "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
         ("VoiceRecorder", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
