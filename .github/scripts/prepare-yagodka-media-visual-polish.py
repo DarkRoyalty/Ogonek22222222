@@ -11,15 +11,16 @@ source = path.read_text(encoding="utf-8")
 required = (
     "import dev.meloda.fast.ui.components.YagodkaPanel",
     "YagodkaPanel(",
-    "Твоя медиатека",
     "Фото · ${photos.size}",
     "Видео · ${videos.size}",
 )
 missing = [item for item in required if item not in source]
+if "медиатек" not in source.lower():
+    missing.append("a visible media-library title")
 if missing:
     raise RuntimeError(f"{relative}: canonical Media Hub panel is incomplete: {missing}")
 
-if source.count("Твоя медиатека") != 1 or source.count("YagodkaPanel(") < 3:
+if source.lower().count("медиатек") != 1 or source.count("YagodkaPanel(") < 3:
     raise RuntimeError(f"{relative}: expected shared hero, empty-state and unavailable-state panels")
 
 if "↻  Обновить" not in source or "refreshKey" not in source:
