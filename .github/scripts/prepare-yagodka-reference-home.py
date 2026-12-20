@@ -557,7 +557,7 @@ nav_item_source = nav_item_source.replace(
     1
 )
 click_pattern = re.compile(
-    r"onClick\\s*=\\s*\\{\\s*if\\s*\\(selectedItemIndex\\s*!=\\s*index\\)\\s*\\{",
+    r"onClick\s*=\s*\{\s*if\s*\(selectedItemIndex\s*!=\s*index\)\s*\{",
     re.MULTILINE
 )
 click_replacement = """onClick = {
