@@ -113,6 +113,7 @@ checks = {
         "YagodkaSectionHeader(", "Твои люди"
     ),
 }
+base_generator = read(".github/scripts/prepare-yagodka.py")
 for fixed_color in ("containerColor = Color(0xFF100D17)", "color = Color(0xFF241827)", "color = Color(0xFFC7B5C9)"):
     if fixed_color in base_generator:
         errors.append("Profile and settings must use shared Material theme tokens: " + fixed_color)
