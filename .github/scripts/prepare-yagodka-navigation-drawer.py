@@ -272,7 +272,6 @@ fun MainScreen(
                         )
                     )
                 }
-                Spacer(Modifier.weight(1f))
                 HorizontalDivider(color = Color(0xFF493348))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
