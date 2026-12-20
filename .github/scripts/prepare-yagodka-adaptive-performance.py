@@ -256,11 +256,11 @@ root_screen.write_text(root_source, encoding="utf-8")
 root_source = root_screen.read_text(encoding="utf-8")
 root_source = ensure_import(root_screen, "import androidx.compose.ui.platform.LocalConfiguration")
 root_source = root_screen.read_text(encoding="utf-8")
-if "val configuration = LocalConfiguration.current" not in root_source:
+if "val configuration = androidx.compose.ui.platform.LocalConfiguration.current" not in root_source:
     anchor = "    val deviceWidthDp = remember(true) {"
     if root_source.count(anchor) != 1:
         raise RuntimeError("RootScreen: window-size calculation anchor not found")
-    root_source = root_source.replace(anchor, "    val configuration = LocalConfiguration.current\n\n" + anchor, 1)
+    root_source = root_source.replace(anchor, "    val configuration = androidx.compose.ui.platform.LocalConfiguration.current\n\n" + anchor, 1)
 root_source = root_source.replace(
     "val deviceWidthDp = remember(true) {\n        resources.displayMetrics.widthPixels.pxToDp()\n    }",
     "val deviceWidthDp = remember(configuration.screenWidthDp) {\n        configuration.screenWidthDp.toFloat()\n    }"
