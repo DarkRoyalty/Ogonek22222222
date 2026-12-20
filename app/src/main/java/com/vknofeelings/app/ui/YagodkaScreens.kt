@@ -319,7 +319,7 @@ private fun SearchField(hint: String) {
 @Composable
 private fun EmptyPanel(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, message: String) {
     Column(
-        Modifier.fillMaxWidth().weight(1f).padding(26.dp),
+        Modifier.fillMaxWidth().padding(26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
