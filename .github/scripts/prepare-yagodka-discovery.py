@@ -931,8 +931,12 @@ fun YagodkaDiscoveryScreen() {
             ?: "Сообщество VK"
         val description = (community?.get("description") as? String).orEmpty()
         val members = (community?.get("members_count") as? Number)?.toInt()
-        val cover = (community?.get("cover") as? Map<String, Any?>)?.get("images") as? List<*>
-        val coverUrl = cover?.mapNotNull { (it as? Map<String, Any?>)?.get("url") as? String }?.lastOrNull()
+        val coverContainer = community?.get("cover") as? Map<*, *>
+        val cover = coverContainer?.entries?.firstOrNull { it.key == "images" }?.value as? List<*>
+        val coverUrl = cover?.mapNotNull { raw ->
+            val image = raw as? Map<*, *>
+            image?.entries?.firstOrNull { it.key == "url" }?.value as? String
+        }?.lastOrNull()
         val currentMembership = rows.firstOrNull { it.communityId == detailId }?.isMember == true
         AlertDialog(
             onDismissRequest = { selectedCommunityId = null },
