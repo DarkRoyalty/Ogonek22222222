@@ -609,17 +609,20 @@ main_path.write_text(main_source, encoding="utf-8")
 
 label_weight_old = "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium"
 label_weight_new = "                                    fontWeight = if ((isDiscoveryContext && visibleIndex in 1..2 && visibleIndex == discoveryStartTab + 1) || (!isDiscoveryContext && selectedItemIndex == index)) FontWeight.Bold else FontWeight.Medium"
-# Only the bottom NavigationBarItem is inside the contextual
-# forEachIndexed scope. A second matching label may belong to another
-# navigation surface, where visibleIndex/isDiscoveryContext are not defined.
-# Patch the first occurrence only; never leak loop-local variables elsewhere.
-label_weight_count = main_source.count(label_weight_old)
-if label_weight_count < 1:
+# Scope the label-weight edit to the exact NavigationBarItem already located
+# inside visibleBottomIndexes.forEachIndexed. A global first-match replacement
+# can hit a different navigation surface and leak loop-local variables.
+if nav_item_source.count(label_weight_old) != 1:
     raise RuntimeError(
-        "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt: "
-        "contextual bottom navigation label weight anchor missing"
+        "Contextual bottom NavigationBarItem: expected one label-weight anchor, "
+        f"found {nav_item_source.count(label_weight_old)}"
     )
-main_source = main_source.replace(label_weight_old, label_weight_new, 1)
+nav_item_source = nav_item_source.replace(label_weight_old, label_weight_new, 1)
+main_source = (
+    main_source[:nav_item_start]
+    + nav_item_source
+    + main_source[nav_item_end:]
+)
 main_path.write_text(main_source, encoding="utf-8")
 
 print("YAGODKA NEXT Home now matches the six-shortcut reference grid and opens the correct VK sections.")
