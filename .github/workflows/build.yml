@@ -131,9 +131,6 @@ jobs:
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
-      - name: Polish YAGODKA NEXT Home shortcut glass cards
-        run: python3 .github/scripts/prepare-yagodka-home-visual.py vendor/fast-messenger
-
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
 
@@ -198,6 +195,9 @@ jobs:
 
       - name: Apply the approved YAGODKA NEXT 2.0 violet theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
+
+      - name: Generate canonical YAGODKA NEXT Home screen
+        run: python3 .github/scripts/prepare-yagodka-home-screen.py vendor/fast-messenger
 
       - name: Fix YAGODKA NEXT Home insets, grouped Settings and contrast
         run: python3 .github/scripts/prepare-yagodka-next-feedback-fixes.py vendor/fast-messenger
