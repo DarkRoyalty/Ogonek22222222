@@ -47,7 +47,7 @@ jobs:
       - name: Install Yagodka NEXT Systems Hub screens
         run: python3 .github/scripts/prepare-yagodka-hub.py vendor/fast-messenger
 
-      - name: Install complete Voice Studio interface
+      - name: Keep Voice Studio in the dedicated Media Hub
         run: python3 .github/scripts/prepare-voice-studio-center.py vendor/fast-messenger
 
       - name: Install dedicated VK Media Hub screen
