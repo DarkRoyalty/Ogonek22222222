@@ -135,11 +135,11 @@ if any(control in appearance_match.group(0) for control in (
 settings_vm_path.write_text(settings_vm, encoding="utf-8")
 
 appearance_title_pattern = re.compile(
-    r'(val appearanceTitle = SettingsItem\\.Title\\(.*?title = )UiText\\.Resource\\(R\\.string\\.settings_appearance_title\\)',
+    r'(val appearanceTitle = SettingsItem\.Title\(.*?title = )UiText\.Resource\(R\.string\.settings_appearance_title\)',
     re.S
 )
 settings_vm, title_replaced = appearance_title_pattern.subn(
-    r'\\1UiText.Simple("Внешний вид · фиолетовая тема")',
+    r'\1UiText.Simple("Внешний вид · фиолетовая тема")',
     settings_vm,
     count=1
 )
