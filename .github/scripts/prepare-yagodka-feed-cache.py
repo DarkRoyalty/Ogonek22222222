@@ -109,10 +109,10 @@ feed_repository = r'''package dev.meloda.fast.data.api.yagodka
 
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity
-import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
+import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 
 class YagodkaFeedRepository(
-    private val service: YagodkaDiscoveryService,
+    private val service: NewsfeedService,
     private val cache: YagodkaFeedCacheRepository
 ) {
     suspend fun fetchFeed(filterKey: String, cursor: String? = null): Map<String, Any?> {
@@ -123,7 +123,7 @@ class YagodkaFeedRepository(
             "fields" to "photo_100"
         )
         if (!cursor.isNullOrBlank()) params["start_from"] = cursor
-        return service.getFeed(params)
+        return service.getNewsfeed(params)
             .successOrElse { throw IllegalStateException(it.toString()) }
             .requireResponse()
     }

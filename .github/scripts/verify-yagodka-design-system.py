@@ -8,6 +8,22 @@ theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTo
 components = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt"
 
 checks = {
+    Path(".github/scripts/prepare-yagodka-navigation-drawer.py"): (
+        "MaterialTheme.colorScheme.primaryContainer",
+        "MaterialTheme.colorScheme.surfaceVariant",
+        "MaterialTheme.colorScheme.onSurfaceVariant",
+        "selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer",
+        "MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)",
+        "MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)",
+        "MaterialTheme.colorScheme.onPrimaryContainer"
+    ),
+    Path(".github/scripts/prepare-yagodka.py"): (
+        "selectedIconColor = MaterialTheme.colorScheme.primary",
+        "unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant",
+        "indicatorColor = MaterialTheme.colorScheme.secondaryContainer",
+        "containerColor = MaterialTheme.colorScheme.surface",
+        "background(MaterialTheme.colorScheme.background)"
+    ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
         "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator"
@@ -45,11 +61,23 @@ checks = {
         "singleOf(::YagodkaFeedCacheRepository)", "singleOf(::YagodkaFeedRepository)", "YagodkaFeedRepository"
     ),
     root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedRepository.kt": (
-        "class YagodkaFeedRepository", "service.getFeed(params)", "cache.getSnapshot(filterKey)",
+        "class YagodkaFeedRepository", "service.getNewsfeed(params)", "cache.getSnapshot(filterKey)",
         "cache.replaceSnapshot(posts)", "start_from"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
+    ),
+    root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt": (
+        "YAGODKA NEXT  /  MESSAGES", "MaterialTheme.colorScheme.primary",
+        "stringResource(id = when", "Scaffold("
+    ),
+    root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
+        "YAGODKA NEXT  /  CONVERSATION", "Modifier.animateContentSize()",
+        "MaterialTheme.typography.titleMedium", "YagodkaActionChip("
+    ),
+    root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
+        "YAGODKA NEXT  /  PERSONAL", "title_settings", "onSettingsItemClicked",
+        "onSettingsItemValueChanged", "MaterialTheme.colorScheme"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
         "YagodkaPanel(", "Твоя медиатека", "Фото", "Видео", "YagodkaActionChip("
@@ -73,6 +101,11 @@ checks = {
         "YagodkaSectionHeader(", "Твои люди"
     ),
 }
+base_generator = read(".github/scripts/prepare-yagodka.py")
+for fixed_color in ("containerColor = Color(0xFF100D17)", "color = Color(0xFF241827)", "color = Color(0xFFC7B5C9)"):
+    if fixed_color in base_generator:
+        errors.append("Profile and settings must use shared Material theme tokens: " + fixed_color)
+
 errors = []
 for path, required in checks.items():
     if not path.is_file():
@@ -83,7 +116,11 @@ for path, required in checks.items():
     if absent:
         errors.append(f"{path}: missing " + ", ".join(absent))
 
+settings_polish = read(".github/scripts/prepare-yagodka-home-settings-polish.py")
+if "Color(0xFFA463FF)" in settings_polish:
+    errors.append("Settings header must use the shared Material theme accent, not a fixed color")
+
 if errors:
     raise RuntimeError("YAGODKA design-system verification failed:\n- " + "\n- ".join(errors))
 
-print("YAGODKA design-system contract passed: tokens and five shared Compose components.")
+print("YAGODKA design-system contract passed: shared tokens, reusable components, VK feed, conversations, profile, friends, media and settings surfaces.")

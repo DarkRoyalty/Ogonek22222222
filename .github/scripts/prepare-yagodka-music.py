@@ -151,7 +151,6 @@ import androidx.compose.material3.IconButton
 patch(screen, '''import androidx.compose.runtime.Composable
 ''', '''import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 ''')
 patch(screen, '''import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 ''', '''import dev.meloda.fast.network.service.newsfeed.NewsfeedService
@@ -211,10 +210,12 @@ private fun YagodkaMusicCenterScreen() {
                 else -> playing = false
             }
         }
-        next.setOnErrorListener { _, what, extra ->
+        next.setOnErrorListener { media, what, extra ->
             loading = false
             playing = false
             error = "Источник не удалось воспроизвести (код " + what + "/" + extra + "). Проверь прямую ссылку."
+            runCatching { media.release() }
+            if (player.value === media) player.value = null
             true
         }
         runCatching {
@@ -225,6 +226,7 @@ private fun YagodkaMusicCenterScreen() {
             playing = false
             error = it.message ?: "Не удалось открыть аудиоисточник."
             runCatching { next.release() }
+            if (player.value === next) player.value = null
         }
     }
 

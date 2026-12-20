@@ -458,6 +458,18 @@ for old_row, new_row in settings_rows:
 settings_path.write_text(settings_source, encoding="utf-8")
 
 
+# The live profile counters use the shared authenticated VK Retrofit service.
+profile_gradle_path = root / "feature/profile/build.gradle.kts"
+profile_gradle = profile_gradle_path.read_text(encoding="utf-8")
+for dependency in [
+    "    implementation(projects.core.network)\n",
+    "    implementation(libs.eithernet)\n",
+    "    implementation(libs.koin.compose)\n"
+]:
+    if dependency.strip() not in profile_gradle:
+        profile_gradle = profile_gradle.replace("dependencies {\n", "dependencies {\n" + dependency, 1)
+profile_gradle_path.write_text(profile_gradle, encoding="utf-8")
+
 # Profile: replace the legacy avatar-and-name placeholder with a complete VK identity page.
 profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 profile_path = root / profile
@@ -467,6 +479,7 @@ profile_extra_imports = [
     "import androidx.compose.foundation.border\n",
     "import androidx.compose.foundation.verticalScroll\n",
     "import androidx.compose.foundation.layout.fillMaxSize\n",
+    "import androidx.compose.foundation.layout.heightIn\n",
     "import androidx.compose.foundation.layout.calculateStartPadding\n",
     "import androidx.compose.foundation.layout.calculateEndPadding\n",
     "import androidx.compose.ui.unit.LayoutDirection\n",
@@ -474,6 +487,28 @@ profile_extra_imports = [
     "import androidx.compose.material3.Button\n",
     "import androidx.compose.material3.Icon\n",
     "import androidx.compose.material3.IconButton\n",
+    "import androidx.compose.material3.AlertDialog\n",
+    "import androidx.compose.material3.TextButton\n",
+    "import androidx.compose.material3.OutlinedTextField\n",
+    "import androidx.compose.material3.OutlinedButton\n",
+    "import androidx.compose.foundation.layout.PaddingValues\n",
+    "import androidx.compose.runtime.rememberCoroutineScope\n",
+    "import kotlinx.coroutines.launch\n",
+    "import androidx.compose.ui.window.Dialog\n",
+    "import java.text.SimpleDateFormat\n",
+    "import java.util.Date\n",
+    "import java.util.Locale\n",
+    "import androidx.compose.ui.platform.LocalContext\n",
+    "import android.content.Intent\n",
+    "import android.net.Uri\n",
+    "import androidx.compose.runtime.LaunchedEffect\n",
+    "import androidx.compose.runtime.getValue\n",
+    "import androidx.compose.runtime.mutableStateOf\n",
+    "import androidx.compose.runtime.remember\n",
+    "import androidx.compose.runtime.setValue\n",
+    "import dev.meloda.fast.network.service.newsfeed.NewsfeedService\n",
+    "import com.slack.eithernet.successOrElse\n",
+    "import org.koin.compose.koinInject\n",
 ]
 for import_line in profile_extra_imports:
     if import_line not in profile_source:
@@ -500,13 +535,264 @@ for import_line, after in profile_imports:
         profile_source = profile_source.replace(after, after + import_line, 1)
 
 screen_start = profile_source.index("@OptIn(ExperimentalMaterial3Api::class)")
-new_screen = """@OptIn(ExperimentalMaterial3Api::class)
+new_screen = """@Composable
+private fun ProfileInfoRow(label: String, value: String?) {
+    if (value.isNullOrBlank()) return
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.size(12.dp))
+        Text(value, color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold, maxLines = 2)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     screenState: ProfileScreenState = ProfileScreenState.EMPTY,
     onSettingsButtonClicked: () -> Unit = {},
     onPhotoClicked: (url: String) -> Unit = {}
 ) {
+    val newsfeedService = koinInject<NewsfeedService>()
+    var profileStats by remember(screenState.userId) { mutableStateOf<Map<String, Long?>>(emptyMap()) }
+    var wallPosts by remember(screenState.userId) { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var statsLoading by remember(screenState.userId) { mutableStateOf(false) }
+    var statsError by remember(screenState.userId) { mutableStateOf<String?>(null) }
+    var wallLoading by remember(screenState.userId) { mutableStateOf(false) }
+    var wallLoadingMore by remember(screenState.userId) { mutableStateOf(false) }
+    var wallTotal by remember(screenState.userId) { mutableIntStateOf(0) }
+    var wallOffset by remember(screenState.userId) { mutableIntStateOf(0) }
+    var wallError by remember(screenState.userId) { mutableStateOf<String?>(null) }
+    var selectedPost by remember(screenState.userId) { mutableStateOf<Map<String, Any?>?>(null) }
+    var selectedImageUrls by remember { mutableStateOf<List<String>>(emptyList()) }
+    var selectedImageIndex by remember { mutableStateOf(0) }
+    var postComments by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var totalPostComments by remember { mutableStateOf(0) }
+    var loadingMoreComments by remember { mutableStateOf(false) }
+    var commentProfiles by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var commentsLoading by remember { mutableStateOf(false) }
+    var commentsError by remember { mutableStateOf<String?>(null) }
+    var commentDraft by remember { mutableStateOf("") }
+    var replyToCommentId by remember { mutableStateOf<Long?>(null) }
+    var replyToAuthor by remember { mutableStateOf<String?>(null) }
+    var commentSending by remember { mutableStateOf(false) }
+    var profileLikeStates by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
+    var profileLikeCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var likingItems by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var likeUsersTitle by remember { mutableStateOf("Кто оценил") }
+    var likeUsers by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var likeUsersLoading by remember { mutableStateOf(false) }
+    var likeUsersError by remember { mutableStateOf<String?>(null) }
+    var showLikeUsers by remember { mutableStateOf(false) }
+    var profilePeopleTitle by remember { mutableStateOf("Друзья") }
+    var profilePeopleQuery by remember { mutableStateOf("") }
+    var profilePeopleKind by remember { mutableStateOf("friends") }
+    var profilePeopleOwnerId by remember { mutableStateOf<Long?>(null) }
+    var profilePeople by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var profilePeopleTotal by remember { mutableStateOf(0) }
+    var profilePeopleOffset by remember { mutableIntStateOf(0) }
+    var profilePeopleLoading by remember { mutableStateOf(false) }
+    var profilePeopleError by remember { mutableStateOf<String?>(null) }
+    var showProfilePeople by remember { mutableStateOf(false) }
+    var commentSendError by remember { mutableStateOf<String?>(null) }
+    val profileScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    fun loadProfilePeoplePage(reset: Boolean = false) {
+        val ownerId = profilePeopleOwnerId ?: return
+        if (profilePeopleLoading) return
+        val requestOffset = if (reset) 0 else profilePeopleOffset
+        profilePeopleLoading = true
+        profilePeopleError = null
+        profileScope.launch {
+            val result = runCatching {
+                val params = mapOf(
+                    "user_id" to ownerId.toString(),
+                    "count" to "1000",
+                    "offset" to requestOffset.toString(),
+                    "fields" to "photo_100,online,city",
+                    "order" to "hints",
+                    "extended" to "1"
+                )
+                val response = if (profilePeopleKind == "friends") {
+                    newsfeedService.getProfileFriends(params)
+                } else {
+                    newsfeedService.getProfileFollowers(params)
+                }.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                val rawItems = response["items"] as? List<*> ?: emptyList<Any>()
+                val users = rawItems.mapNotNull { raw ->
+                    (raw as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+                (response["count"] as? Number)?.toInt()?.let { it to users } ?: (requestOffset + users.size to users)
+            }
+            result.onSuccess { (total, users) ->
+                profilePeopleTotal = total
+                profilePeople = if (reset) users else (profilePeople + users).distinctBy { it["id"] }
+                profilePeopleOffset = requestOffset + users.size
+                if (profilePeople.isEmpty()) {
+                    profilePeopleError = "Список пуст или скрыт настройками приватности VK."
+                } else if (users.isEmpty() && profilePeopleOffset < profilePeopleTotal) {
+                    profilePeopleError = "VK не вернул следующую страницу списка."
+                }
+            }.onFailure {
+                profilePeopleError = it.message ?: "Не удалось загрузить список из VK."
+            }
+            profilePeopleLoading = false
+        }
+    }
+
+    fun openProfilePeople(kind: String, ownerId: Long) {
+        profilePeopleTitle = if (kind == "friends") "Друзья" else "Подписчики"
+        profilePeopleQuery = ""
+        profilePeopleKind = kind
+        profilePeopleOwnerId = ownerId
+        profilePeople = emptyList()
+        profilePeopleTotal = 0
+        profilePeopleOffset = 0
+        profilePeopleError = null
+        showProfilePeople = true
+        loadProfilePeoplePage(reset = true)
+    }
+
+    fun loadMoreWall() {
+        val ownerId = screenState.userId ?: return
+        if (wallLoadingMore || wallOffset >= wallTotal) return
+        wallLoadingMore = true
+        wallError = null
+        profileScope.launch {
+            val result = runCatching {
+                val response = newsfeedService.getProfileWall(
+                    mapOf("owner_id" to ownerId.toString(), "count" to "10", "offset" to wallOffset.toString(), "filter" to "owner")
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                val rawItems = response["items"] as? List<*> ?: emptyList<Any>()
+                val page = rawItems.mapNotNull { raw ->
+                    (raw as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+                (response["count"] as? Number)?.toInt()?.let { it to page } ?: (wallOffset + page.size to page)
+            }
+            result.onSuccess { (total, page) ->
+                wallTotal = total
+                wallPosts = (wallPosts + page).distinctBy { it["id"] }
+                wallOffset += page.size
+                if (page.isEmpty() && wallOffset < wallTotal) wallError = "VK не вернул следующую страницу записей."
+            }.onFailure { wallError = it.message ?: "Не удалось загрузить следующие записи." }
+            wallLoadingMore = false
+        }
+    }
+
+    fun openLikeUsers(type: String, ownerId: Long, itemId: Long, title: String) {
+        likeUsersTitle = title
+        likeUsers = emptyList()
+        likeUsersError = null
+        likeUsersLoading = true
+        showLikeUsers = true
+        profileScope.launch {
+            val result = runCatching {
+                newsfeedService.getProfileLikeUsers(
+                    mapOf(
+                        "type" to type,
+                        "owner_id" to ownerId.toString(),
+                        "item_id" to itemId.toString(),
+                        "count" to "100",
+                        "extended" to "1"
+                    )
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+            }
+            result.onSuccess { response ->
+                val profiles = response["profiles"] as? List<*> ?: emptyList<Any>()
+                likeUsers = profiles.mapNotNull { raw ->
+                    (raw as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+                if (likeUsers.isEmpty()) likeUsersError = "Пока никто не поставил отметку."
+            }.onFailure {
+                likeUsersError = it.message ?: "Не удалось загрузить список отметок."
+            }
+            likeUsersLoading = false
+        }
+    }
+
+    LaunchedEffect(selectedPost) {
+        val post = selectedPost
+        if (post != null) {
+            commentsLoading = true
+            commentsError = null
+            commentSendError = null
+            commentDraft = ""
+            replyToCommentId = null
+            replyToAuthor = null
+            val result = runCatching {
+                val ownerId = (post["owner_id"] as? Number)?.toLong()
+                    ?: screenState.userId ?: error("Не удалось определить автора записи")
+                val postId = (post["id"] as? Number)?.toLong()
+                    ?: error("Не удалось определить ID записи")
+                val response = newsfeedService.getProfileWallComments(
+                    mapOf("owner_id" to ownerId.toString(), "post_id" to postId.toString(),
+                        "count" to "20", "sort" to "asc", "extended" to "1", "need_likes" to "1")
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                totalPostComments = (response["count"] as? Number)?.toInt() ?: 0
+                val raw = response["items"] as? List<*> ?: emptyList<Any>()
+                postComments = raw.mapNotNull { item ->
+                    (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+                val rawProfiles = response["profiles"] as? List<*> ?: emptyList<Any>()
+                commentProfiles = rawProfiles.mapNotNull { item ->
+                    (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+            }
+            commentsError = result.exceptionOrNull()?.message
+            commentsLoading = false
+        } else {
+            postComments = emptyList()
+            totalPostComments = 0
+            loadingMoreComments = false
+        }
+    }
+
+    LaunchedEffect(screenState.userId) {
+        val ownerId = screenState.userId
+        if (ownerId != null) {
+            statsLoading = true
+            statsError = null
+            val countersAttempt = runCatching {
+                val users = newsfeedService.getProfileCounters(
+                    mapOf("user_ids" to ownerId.toString(), "fields" to "counters")
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                val counters = users.firstOrNull()?.get("counters") as? Map<*, *> ?: emptyMap<Any, Any>()
+                listOf("friends", "photos", "videos", "audios", "followers", "groups")
+                    .associateWith { key -> (counters[key] as? Number)?.toLong() }
+            }
+            wallLoading = true
+            wallOffset = 0
+            wallTotal = 0
+            wallPosts = emptyList()
+            val wallAttempt = runCatching {
+                val wall = newsfeedService.getProfileWall(
+                    mapOf("owner_id" to ownerId.toString(), "count" to "10", "offset" to "0", "filter" to "owner")
+                ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                val rawItems = wall["items"] as? List<*> ?: emptyList<Any>()
+                val page = rawItems.mapNotNull { raw ->
+                    (raw as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                }
+                wallTotal = (wall["count"] as? Number)?.toInt() ?: page.size
+                wallPosts = page.distinctBy { it["id"] }
+                wallOffset = page.size
+                wallTotal.toLong()
+            }
+            profileStats = countersAttempt.getOrDefault(emptyMap()) +
+                ("wall" to wallAttempt.getOrNull())
+            statsError = countersAttempt.exceptionOrNull()?.message ?: wallAttempt.exceptionOrNull()?.message
+            wallError = wallAttempt.exceptionOrNull()?.message
+            wallLoading = false
+            statsLoading = false
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -593,7 +879,7 @@ fun ProfileScreen(
                                 letterSpacing = 2.sp
                             )
                             Text(
-                                "Твоя страница.\\nТвои правила.",
+                                "Твоя страница.\nТвои правила.",
                                 color = Color.White,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold
@@ -646,6 +932,39 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (screenState.userId != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                                    ) {
+                                        Text(
+                                            "VK ID  ${screenState.userId}",
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                                if (!screenState.onlineLabel.isNullOrBlank()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
+                                    ) {
+                                        Text(
+                                            screenState.onlineLabel.orEmpty(),
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -674,6 +993,286 @@ fun ProfileScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "СТАТИСТИКА VK",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.1.sp
+                            )
+                            if (statsLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        }
+                        val statItems = listOf(
+                            "Друзья" to "friends",
+                            "Записи" to "wall",
+                            "Фото" to "photos",
+                            "Видео" to "videos",
+                            "Аудио" to "audios",
+                            "Подписчики" to "followers",
+                            "Группы" to "groups"
+                        )
+                        statItems.chunked(2).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                rowItems.forEach { (label, key) ->
+                                    Surface(
+                                        modifier = Modifier.weight(1f).clickable(
+                                            enabled = key == "friends" || key == "followers"
+                                        ) {
+                                            screenState.userId?.let { openProfilePeople(key, it) }
+                                        },
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 13.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                profileStats[key]?.toString() ?: if (statsLoading) "…" else "—",
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(label, style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                                if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                        if (statsError != null) {
+                            Text(
+                                "Часть статистики недоступна через VK: " + statsError.orEmpty(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Text(
+                            "Показатели загружаются напрямую из VK.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("МОЯ СТЕНА", color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                Text("Последние записи из VK", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (wallLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        }
+                        if (wallPosts.isEmpty() && !wallLoading) {
+                            Text(wallError?.let { "Не удалось загрузить стену: $it" } ?: "Пока нет доступных записей.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        wallPosts.forEach { post ->
+                            val postText = post["text"] as? String
+                            val likes = post["likes"] as? Map<*, *>
+                            val comments = post["comments"] as? Map<*, *>
+                            val reposts = post["reposts"] as? Map<*, *>
+                            val likesCount = (likes?.get("count") as? Number)?.toLong()
+                            val postLikeKey = "post_${post["id"]}"
+                            val postLiked = profileLikeStates[postLikeKey]
+                                ?: ((likes?.get("user_likes") as? Number)?.toInt() == 1)
+                            val commentsCount = (comments?.get("count") as? Number)?.toLong()
+                            val repostsCount = (reposts?.get("count") as? Number)?.toLong()
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clickable { selectedPost = post },
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = RoundedCornerShape(18.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    val postDate = (post["date"] as? Number)?.toLong()
+                                    val formattedDate = postDate?.let {
+                                        SimpleDateFormat("d MMM yyyy, HH:mm", Locale("ru")).format(Date(it * 1000L))
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Вы", color = MaterialTheme.colorScheme.primary,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold)
+                                        Text(formattedDate ?: "Дата не указана",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    Text(postText?.takeIf { it.isNotBlank() } ?: "Запись без текста",
+                                        style = MaterialTheme.typography.bodyMedium)
+                                    val attachments = (post["attachments"] as? List<*>)?.mapNotNull { rawAttachment ->
+                                        val attachment = rawAttachment as? Map<*, *> ?: return@mapNotNull null
+                                        val type = attachment["type"] as? String ?: return@mapNotNull null
+                                        val media = attachment[type] as? Map<*, *> ?: return@mapNotNull null
+                                        val previewUrl = when (type) {
+                                            "photo" -> {
+                                                val sizes = media["sizes"] as? List<*>
+                                                sizes?.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }?.lastOrNull()
+                                            }
+                                            "video" -> {
+                                                val images = media["image"] as? List<*>
+                                                images?.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }?.lastOrNull()
+                                                    ?: media["photo_800"] as? String
+                                            }
+                                            else -> null
+                                        }
+                                        previewUrl?.let { type to it }
+                                    }.orEmpty()
+                                    attachments.forEach { (type, url) ->
+                                        AsyncImage(
+                                            model = url,
+                                            contentDescription = if (type == "video") "Превью видео" else "Фотография в записи",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxWidth()
+                                                .height(190.dp)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable(enabled = type == "photo") {
+                                                    selectedImageUrls = attachments.filter { it.first == "photo" }.map { it.second }
+                                                    selectedImageIndex = selectedImageUrls.indexOf(url).coerceAtLeast(0)
+                                                }
+                                        )
+                                        if (type == "video") {
+                                            Text("ВИДЕО", color = MaterialTheme.colorScheme.primary,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            TextButton(
+                                                onClick = {
+                                                    val itemId = (post["id"] as? Number)?.toLong()
+                                                    val postOwnerId = (post["owner_id"] as? Number)?.toLong()
+                                                        ?: screenState.userId
+                                                    if (itemId != null && postOwnerId != null && postLikeKey !in likingItems) {
+                                                        profileScope.launch {
+                                                            likingItems = likingItems + postLikeKey
+                                                            val nextLiked = !postLiked
+                                                            val result = runCatching {
+                                                                val params = mapOf(
+                                                                    "type" to "post",
+                                                                    "owner_id" to postOwnerId.toString(),
+                                                                    "item_id" to itemId.toString()
+                                                                )
+                                                                (if (nextLiked) newsfeedService.addProfileLike(params)
+                                                                 else newsfeedService.deleteProfileLike(params))
+                                                                    .successOrElse { throw IllegalStateException(it.toString()) }
+                                                                    .requireResponse()
+                                                            }
+                                                            result.onSuccess { count ->
+                                                                profileLikeStates = profileLikeStates + (postLikeKey to nextLiked)
+                                                                profileLikeCounts = profileLikeCounts +
+                                                                    (postLikeKey to ((count as? Number)?.toInt()
+                                                                        ?: ((profileLikeCounts[postLikeKey]
+                                                                            ?: likesCount?.toInt() ?: 0) +
+                                                                            if (nextLiked) 1 else -1).coerceAtLeast(0)))
+                                                            }
+                                                            result.onFailure {
+                                                                wallError = it.message ?: "Не удалось изменить отметку"
+                                                            }
+                                                            likingItems = likingItems - postLikeKey
+                                                        }
+                                                    }
+                                                },
+                                                enabled = postLikeKey !in likingItems,
+                                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    (if (postLiked) "♥ " else "♡ ") +
+                                                        (profileLikeCounts[postLikeKey] ?: likesCount?.toInt() ?: 0),
+                                                    color = if (postLiked) MaterialTheme.colorScheme.primary
+                                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            TextButton(
+                                                enabled = ((post["id"] as? Number)?.toLong()) != null &&
+                                                    ((post["owner_id"] as? Number)?.toLong() ?: screenState.userId) != null,
+                                                onClick = {
+                                                    val itemId = ((post["id"] as? Number)?.toLong())
+                                                    val postOwnerId = (post["owner_id"] as? Number)?.toLong()
+                                                        ?: screenState.userId
+                                                    if (itemId != null && postOwnerId != null) {
+                                                        openLikeUsers("post", postOwnerId, itemId, "Кто оценил запись")
+                                                    }
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) { Text("Кто оценил") }
+                                        Text("Комментарии " + (commentsCount?.toString() ?: "—"),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelMedium)
+                                            Text("Репосты " + (repostsCount?.toString() ?: "—"),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.labelMedium)
+                                        }
+                                        Text("Открыть", color = MaterialTheme.colorScheme.primary,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                        if (wallPosts.isNotEmpty()) {
+                            Text("Показано " + wallPosts.size + " из " + wallTotal + " записей.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall)
+                            if (wallOffset < wallTotal || wallLoadingMore) {
+                                OutlinedButton(
+                                    onClick = { loadMoreWall() },
+                                    enabled = !wallLoadingMore,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (wallLoadingMore) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    else Text("Загрузить ещё записи")
+                                }
+                            }
+                        }
+                        if (!wallError.isNullOrBlank()) {
+                            Text(wallError.orEmpty(), color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
                     border = BorderStroke(
                         1.dp,
@@ -685,21 +1284,20 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "ТВОЙ АККАУНТ",
+                            "ИНФОРМАЦИЯ ОБ АККАУНТЕ",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp
                         )
+                        ProfileInfoRow("Имя", screenState.fullName)
+                        ProfileInfoRow("VK ID", screenState.userId?.toString())
+                        ProfileInfoRow("Дата рождения", screenState.birthday)
+                        ProfileInfoRow("Статус", screenState.onlineLabel)
                         Text(
-                            screenState.fullName.orEmpty().ifBlank { "Имя не загружено" },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "Аватар и имя отображаются из подключённого профиля VK. Здесь нет выдуманных данных или демонстрационной статистики.",
+                            "Данные получены из подключённого профиля VK.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
                 }
@@ -715,6 +1313,542 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.size(10.dp))
                     Text("Настройки аккаунта")
+                }
+            }
+        }
+    }
+
+    selectedPost?.let { post ->
+        val ownerId = (post["owner_id"] as? Number)?.toLong() ?: screenState.userId
+        val postId = (post["id"] as? Number)?.toLong()
+        AlertDialog(
+            onDismissRequest = { selectedPost = null },
+            title = { Text("Запись VK") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text((post["text"] as? String).orEmpty().ifBlank { "Запись без текста" })
+                    if (commentsLoading) CircularProgressIndicator(modifier = Modifier.size(22.dp))
+                    commentsError?.let {
+                        Text("Комментарии недоступны: $it", color = MaterialTheme.colorScheme.error)
+                    }
+                    if (postComments.isEmpty() && !commentsLoading && commentsError == null) {
+                        Text("Комментариев пока нет или VK не вернул их.")
+                    }
+                    postComments.forEach { comment ->
+                        val commentId = (comment["id"] as? Number)?.toLong()
+                        val commentLikeKey = "comment_${commentId}"
+                        val commentLikes = comment["likes"] as? Map<*, *>
+                        val commentLiked = profileLikeStates[commentLikeKey]
+                            ?: ((commentLikes?.get("user_likes") as? Number)?.toInt() == 1)
+                        val fromId = (comment["from_id"] as? Number)?.toLong()
+                        val parentCommentId = (comment["reply_to_comment"] as? Number)?.toLong()
+                        val parentComment = parentCommentId?.let { parentId ->
+                            postComments.firstOrNull {
+                                (it["id"] as? Number)?.toLong() == parentId
+                            }
+                        }
+                        val parentAuthorId = (parentComment?.get("from_id") as? Number)?.toLong()
+                        val parentProfile = parentAuthorId?.let { parentId ->
+                            commentProfiles.firstOrNull {
+                                (it["id"] as? Number)?.toLong() == parentId
+                            }
+                        }
+                        val parentAuthor = listOfNotNull(
+                            parentProfile?.get("first_name"), parentProfile?.get("last_name")
+                        ).joinToString(" ").ifBlank {
+                            parentAuthorId?.let { "VK ID $it" } ?: "комментарию"
+                        }
+                        val profile = commentProfiles.firstOrNull {
+                            (it["id"] as? Number)?.toLong() == fromId
+                        }
+                        val author = listOfNotNull(profile?.get("first_name"), profile?.get("last_name"))
+                            .joinToString(" ").ifBlank {
+                                fromId?.let { "VK ID $it" } ?: "Пользователь VK"
+                            }
+                        val avatarUrl = profile?.get("photo_100") as? String
+                            ?: profile?.get("photo_50") as? String
+                        val commentDate = (comment["date"] as? Number)?.toLong()?.let {
+                            SimpleDateFormat("d MMM, HH:mm", Locale("ru")).format(Date(it * 1000L))
+                        }
+                        Surface(
+                            modifier = Modifier.padding(start = if (parentCommentId != null) 18.dp else 0.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = if (parentCommentId != null) 0.42f else 0.58f
+                            ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                if (!avatarUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = avatarUrl,
+                                        contentDescription = "Аватар $author",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(42.dp).clip(CircleShape)
+                                    )
+                                } else {
+                                    Surface(
+                                        modifier = Modifier.size(42.dp),
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(author.take(1).uppercase(),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(author, fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            modifier = Modifier.weight(1f))
+                                        commentDate?.let {
+                                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                    if (parentCommentId != null) {
+                                        Text(
+                                            "↳ Ответ $parentAuthor",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Text((comment["text"] as? String).orEmpty(),
+                                        style = MaterialTheme.typography.bodyMedium)
+                                    TextButton(
+                                        onClick = {
+                                            if (commentId != null && ownerId != null && commentLikeKey !in likingItems) {
+                                                profileScope.launch {
+                                                    likingItems = likingItems + commentLikeKey
+                                                    val nextLiked = !commentLiked
+                                                    val result = runCatching {
+                                                        val params = mapOf(
+                                                            "type" to "comment",
+                                                            "owner_id" to ownerId.toString(),
+                                                            "item_id" to commentId.toString()
+                                                        )
+                                                        (if (nextLiked) newsfeedService.addProfileLike(params)
+                                                         else newsfeedService.deleteProfileLike(params))
+                                                            .successOrElse { throw IllegalStateException(it.toString()) }
+                                                            .requireResponse()
+                                                    }
+                                                    result.onSuccess { count ->
+                                                        profileLikeStates = profileLikeStates + (commentLikeKey to nextLiked)
+                                                        profileLikeCounts = profileLikeCounts +
+                                                            (commentLikeKey to ((count as? Number)?.toInt()
+                                                                ?: ((profileLikeCounts[commentLikeKey]
+                                                                    ?: (commentLikes?.get("count") as? Number)?.toInt() ?: 0) +
+                                                                    if (nextLiked) 1 else -1).coerceAtLeast(0)))
+                                                    }
+                                                    result.onFailure {
+                                                        commentSendError = it.message ?: "Не удалось изменить отметку"
+                                                    }
+                                                    likingItems = likingItems - commentLikeKey
+                                                }
+                                            }
+                                        },
+                                        enabled = commentId != null && commentLikeKey !in likingItems,
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                                    ) {
+                                        Text(
+                                            (if (commentLiked) "♥ " else "♡ ") +
+                                                (profileLikeCounts[commentLikeKey]
+                                                    ?: (commentLikes?.get("count") as? Number)?.toInt() ?: 0),
+                                            color = if (commentLiked) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    TextButton(
+                                        enabled = commentId != null && ownerId != null,
+                                        onClick = {
+                                            if (commentId != null && ownerId != null) {
+                                                openLikeUsers("comment", ownerId, commentId, "Кто оценил комментарий")
+                                            }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                    ) { Text("Кто оценил") }
+                                    TextButton(
+                                        onClick = {
+                                            replyToCommentId = (comment["id"] as? Number)?.toLong()
+                                            replyToAuthor = author
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)
+                                    ) { Text("Ответить") }
+                                }
+                            }
+                        }
+                    }
+                    if (postComments.size < totalPostComments) {
+                        OutlinedButton(
+                            onClick = {
+                                if (!loadingMoreComments && ownerId != null && postId != null) {
+                                    profileScope.launch {
+                                        loadingMoreComments = true
+                                        val moreResult = runCatching {
+                                            val response = newsfeedService.getProfileWallComments(
+                                                mapOf(
+                                                    "owner_id" to ownerId.toString(),
+                                                    "post_id" to postId.toString(),
+                                                    "count" to "20",
+                                                    "offset" to postComments.size.toString(),
+                                                    "sort" to "asc",
+                                                    "extended" to "1", "need_likes" to "1"
+                                                )
+                                            ).successOrElse { throw IllegalStateException(it.toString()) }
+                                                .requireResponse()
+                                            val rawItems = response["items"] as? List<*> ?: emptyList<Any>()
+                                            val moreComments = rawItems.mapNotNull { item ->
+                                                (item as? Map<*, *>)?.entries?.associate {
+                                                    it.key.toString() to it.value
+                                                }
+                                            }
+                                            val rawProfiles = response["profiles"] as? List<*> ?: emptyList<Any>()
+                                            val moreProfiles = rawProfiles.mapNotNull { item ->
+                                                (item as? Map<*, *>)?.entries?.associate {
+                                                    it.key.toString() to it.value
+                                                }
+                                            }
+                                            postComments = (postComments + moreComments)
+                                                .distinctBy { it["id"] }
+                                            commentProfiles = (commentProfiles + moreProfiles)
+                                                .distinctBy { it["id"] }
+                                        }
+                                        moreResult.onFailure {
+                                            commentsError = it.message ?: "Не удалось загрузить комментарии"
+                                        }
+                                        loadingMoreComments = false
+                                    }
+                                }
+                            },
+                            enabled = !loadingMoreComments && !commentsLoading && !commentSending,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (loadingMoreComments) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp)
+                            } else {
+                                Text("Загрузить ещё (${(totalPostComments - postComments.size).coerceAtLeast(0)})")
+                            }
+                        }
+                    }
+                    if (commentSendError != null) {
+                        Text(commentSendError.orEmpty(), color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    replyToAuthor?.let { target ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Ответ для $target", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary)
+                            TextButton(onClick = {
+                                replyToCommentId = null
+                                replyToAuthor = null
+                            }) { Text("Отмена") }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = commentDraft,
+                        onValueChange = { commentDraft = it; commentSendError = null },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !commentSending,
+                        label = { Text(if (replyToCommentId != null) "Ваш ответ" else "Ваш комментарий") },
+                        maxLines = 4
+                    )
+                    Button(
+                        onClick = {
+                            val message = commentDraft.trim()
+                            if (message.isNotEmpty() && ownerId != null && postId != null) {
+                                profileScope.launch {
+                                    commentSending = true
+                                    commentSendError = null
+                                    val sendResult = runCatching {
+                                        val commentParams = mutableMapOf(
+                                            "owner_id" to ownerId.toString(),
+                                            "post_id" to postId.toString(),
+                                            "message" to message
+                                        )
+                                        replyToCommentId?.let {
+                                            commentParams["reply_to_comment"] = it.toString()
+                                        }
+                                        newsfeedService.createProfileWallComment(commentParams)
+                                            .successOrElse { throw IllegalStateException(it.toString()) }
+                                            .requireResponse()
+                                        val refreshed = newsfeedService.getProfileWallComments(
+                                            mapOf("owner_id" to ownerId.toString(),
+                                                "post_id" to postId.toString(),
+                                                "count" to maxOf(20, postComments.size).toString(),
+                                                "sort" to "asc", "extended" to "1", "need_likes" to "1")
+                                        ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                        totalPostComments = (refreshed["count"] as? Number)?.toInt() ?: totalPostComments
+                                        val rawItems = refreshed["items"] as? List<*> ?: emptyList<Any>()
+                                        postComments = rawItems.mapNotNull { item ->
+                                            (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                                        }
+                                        val rawProfiles = refreshed["profiles"] as? List<*> ?: emptyList<Any>()
+                                        commentProfiles = rawProfiles.mapNotNull { item ->
+                                            (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                                        }
+                                    }
+                                    sendResult.onSuccess {
+                                        commentDraft = ""
+                                        replyToCommentId = null
+                                        replyToAuthor = null
+                                    }
+                                    sendResult.onFailure { commentSendError = it.message ?: "Не удалось отправить комментарий" }
+                                    commentSending = false
+                                }
+                            }
+                        },
+                        enabled = commentDraft.isNotBlank() && !commentSending,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (commentSending) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp),
+                                color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                        } else {
+                            Text("Отправить комментарий")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (ownerId != null && postId != null) {
+                        val url = "https://vk.com/wall" + ownerId + "_" + postId
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                }) { Text("Открыть в VK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedPost = null }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    if (showProfilePeople) {
+        AlertDialog(
+            onDismissRequest = { showProfilePeople = false },
+            title = { Text(profilePeopleTitle) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(max = 440.dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (profilePeopleLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                    profilePeopleError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(
+                        "Загружено ${profilePeople.size} из ${profilePeopleTotal}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    OutlinedTextField(
+                        value = profilePeopleQuery,
+                        onValueChange = { profilePeopleQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("Поиск по имени или VK ID") },
+                        placeholder = { Text("Начни вводить имя…") }
+                    )
+                    val filteredProfilePeople = profilePeople.filter { user ->
+                        val firstName = user["first_name"] as? String ?: ""
+                        val lastName = user["last_name"] as? String ?: ""
+                        val userId = (user["id"] as? Number)?.toString() ?: ""
+                        val searchable = "$firstName $lastName $userId"
+                        searchable.contains(profilePeopleQuery.trim(), ignoreCase = true)
+                    }
+                    if (filteredProfilePeople.isEmpty() && profilePeople.isNotEmpty()) {
+                        Text(
+                            "По запросу ничего не найдено.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    filteredProfilePeople.forEach { user ->
+                        val userId = (user["id"] as? Number)?.toLong()
+                        val name = listOf(
+                            user["first_name"] as? String ?: "",
+                            user["last_name"] as? String ?: ""
+                        ).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Пользователь VK" }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = userId != null) {
+                                userId?.let { id ->
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id$id"))
+                                    )
+                                }
+                            }.padding(vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            AsyncImage(
+                                model = user["photo_100"] as? String,
+                                contentDescription = "Аватар $name",
+                                modifier = Modifier.size(44.dp).clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(name, style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.SemiBold)
+                                userId?.let { Text("VK ID $it", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                Text("Открыть профиль", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary)
+                            }
+                            Text("↗", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    if (profilePeople.size < profilePeopleTotal) {
+                        OutlinedButton(
+                            onClick = { loadProfilePeoplePage() },
+                            enabled = !profilePeopleLoading,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (profilePeopleLoading) "Загрузка…" else "Загрузить ещё")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showProfilePeople = false }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    if (showLikeUsers) {
+        AlertDialog(
+            onDismissRequest = { showLikeUsers = false },
+            title = { Text(likeUsersTitle) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (likeUsersLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                    likeUsersError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    likeUsers.forEach { user ->
+                        val firstName = user["first_name"] as? String ?: ""
+                        val lastName = user["last_name"] as? String ?: ""
+                        val fullName = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ")
+                            .ifBlank { "Пользователь VK" }
+                        val likedUserId = (user["id"] as? Number)?.toLong()
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(enabled = likedUserId != null) {
+                                    likedUserId?.let { id ->
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id$id"))
+                                        )
+                                    }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            AsyncImage(
+                                model = user["photo_100"] as? String ?: user["photo_50"] as? String,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(40.dp).clip(CircleShape)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(fullName, style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold)
+                                likedUserId?.let {
+                                    Text("VK ID $it", style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(
+                                    "Открыть профиль",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Text("↗", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLikeUsers = false }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    if (selectedImageUrls.isNotEmpty()) {
+        val safeImageIndex = selectedImageIndex.coerceIn(0, selectedImageUrls.lastIndex)
+        Dialog(onDismissRequest = { selectedImageUrls = emptyList() }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AsyncImage(
+                        model = selectedImageUrls[safeImageIndex],
+                        contentDescription = "Фотография ${safeImageIndex + 1} из ${selectedImageUrls.size}",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            enabled = safeImageIndex > 0,
+                            onClick = { selectedImageIndex = (safeImageIndex - 1).coerceAtLeast(0) }
+                        ) { Text("Назад") }
+                        Text(
+                            "${safeImageIndex + 1} / ${selectedImageUrls.size}",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        TextButton(
+                            enabled = safeImageIndex < selectedImageUrls.lastIndex,
+                            onClick = {
+                                selectedImageIndex = (safeImageIndex + 1).coerceAtMost(selectedImageUrls.lastIndex)
+                            }
+                        ) { Text("Далее") }
+                    }
+                    TextButton(
+                        onClick = { selectedImageUrls = emptyList() },
+                        modifier = Modifier.align(Alignment.End)
+                    ) { Text("Закрыть") }
                 }
             }
         }

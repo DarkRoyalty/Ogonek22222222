@@ -57,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -154,15 +153,15 @@ fun MainScreen(
         gesturesEnabled = true,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = Color(0xE6130E1F),
-                drawerContentColor = Color(0xFFFFF3F7)
+                drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                drawerContentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF45236F), Color(0xFF241A38), Color(0xFF130E1F))
+                                listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surface)
                             )
                         )
                         .padding(start = 18.dp, end = 14.dp, top = 18.dp, bottom = 13.dp),
@@ -171,17 +170,50 @@ fun MainScreen(
                     Surface(
                         modifier = Modifier.size(42.dp),
                         shape = RoundedCornerShape(17.dp),
-                        color = Color(0xFF5B2AB8)
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("Я", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                            Text("Я", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                         }
                     }
                     Spacer(Modifier.height(2.dp))
-                    Text("YAGODKA NEXT 2.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
-                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD8C2FF))
+                    Text("YAGODKA NEXT 2.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    LocalUser.current?.fullName?.firstOrNull()?.uppercase() ?: "Я",
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                LocalUser.current?.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                            Text(
+                                LocalUser.current?.id?.let { "VK ID · $it" } ?: "Аккаунт не подключён",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
-                HorizontalDivider(color = Color(0xFF493348))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 Column(
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -190,13 +222,16 @@ fun MainScreen(
                         "РАЗДЕЛЫ",
                         modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 7.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFBFAABD),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
                     navigationItems.forEachIndexed { index, item ->
-                        if (index !in bottomNavigationIndexes) {
                         val sectionTitle = when (item.route) {
-                            YagodkaHome -> "СТАРТ"
+                            YagodkaHome -> "НАЧАЛО"
+                            ConvoGraph -> "ОБЩЕНИЕ"
+                            YagodkaDiscoveryHub -> "СОЦИАЛЬНОЕ"
+                            Friends -> "КОНТАКТЫ"
+                            Profile -> "АККАУНТ"
                             YagodkaMediaHub -> "МЕДИА"
                             YagodkaSystems -> "ИНСТРУМЕНТЫ"
                             else -> null
@@ -206,7 +241,7 @@ fun MainScreen(
                                 sectionTitle,
                                 modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFBFAABD),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -243,68 +278,25 @@ fun MainScreen(
                                         id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId
                                     ),
                                     contentDescription = null,
-                                    tint = if (selectedItemIndex == index) Color(0xFFD8C2FF) else Color(0xFFD0BCCA)
+                                    tint = if (selectedItemIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                                selectedContainerColor = Color(0xFF4A2398),
-                                selectedIconColor = Color(0xFFD8C2FF),
-                                selectedTextColor = Color(0xFFFFEAF0),
-                                unselectedIconColor = Color(0xFFD0BCCA),
-                                unselectedTextColor = Color(0xFFE6D9E3)
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
-                        }
                     }
                     Text(
-                        "АККАУНТ",
+                        "ДОПОЛНИТЕЛЬНО",
                         modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFBFAABD),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
-                    )
-                    NavigationDrawerItem(
-                        label = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    LocalUser.current?.fullName?.takeIf { it.isNotBlank() } ?: "Мой профиль VK",
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    LocalUser.current?.id?.let { "VK ID · $it" } ?: "Открыть профиль",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFBFAABD),
-                                    maxLines = 1
-                                )
-                            }
-                        },
-                        selected = selectedItemIndex == profileIndex,
-                        onClick = {
-                            scope.launch {
-                                drawerState.close()
-                                if (selectedItemIndex != profileIndex) {
-                                    selectedItemIndex = profileIndex
-                                    navController.navigate(navigationItems[profileIndex].route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            }
-                        },
-                        icon = {
-                            Text("◎", color = Color(0xFFD8C2FF), style = MaterialTheme.typography.titleMedium)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Color(0xFF4A2398),
-                            selectedTextColor = Color(0xFFFFEAF0),
-                            unselectedTextColor = Color(0xFFE6D9E3)
-                        )
                     )
                     NavigationDrawerItem(
                         label = { Text("Настройки", fontWeight = FontWeight.Medium) },
@@ -316,24 +308,15 @@ fun MainScreen(
                             }
                         },
                         icon = {
-                            Text("⚙", color = Color(0xFFD0BCCA), style = MaterialTheme.typography.titleMedium)
+                            Text("⚙", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Color(0xFF4A2398),
-                            selectedTextColor = Color(0xFFFFEAF0),
-                            unselectedTextColor = Color(0xFFE6D9E3)
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
-                }
-                HorizontalDivider(color = Color(0xFF493348))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text("✦", color = Color(0xFFA463FF))
-                    Text("Твоя Ягодка", color = Color(0xFFDCCAD8), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -398,8 +381,8 @@ fun MainScreen(
                             alwaysShowLabel = true,
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -499,9 +482,9 @@ fun MainScreen(
                         .align(Alignment.CenterStart)
                         .padding(start = 4.dp),
                     shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
-                    color = Color(0xD9241A38),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                     shadowElevation = 9.dp,
-                    border = BorderStroke(1.dp, Color(0x80FFFFFF))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
                 ) {
                     IconButton(
                         onClick = { scope.launch { drawerState.open() } },
@@ -509,7 +492,7 @@ fun MainScreen(
                     ) {
                         Text(
                             text = "☰",
-                            color = Color(0xFFFFB4C8),
+                            color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.titleLarge
                         )
                     }

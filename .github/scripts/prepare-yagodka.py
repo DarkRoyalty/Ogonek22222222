@@ -194,8 +194,8 @@ replace_once(
     """                containerColor = if (theme.enableBlur) Color.Transparent
                 else NavigationBarDefaults.containerColor
 """,
-    """                containerColor = if (theme.enableBlur) Color(0xCC17131F)
-                else Color(0xFF17131F)
+    """                containerColor = if (theme.enableBlur) MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
+                else MaterialTheme.colorScheme.surface
 """
 )
 replace_once(
@@ -204,9 +204,9 @@ replace_once(
 """,
     """                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFFA463FF),
-                            unselectedIconColor = Color(0xFFB9AECE),
-                            indicatorColor = Color(0xFF4A2398)
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer
                         )
 """
 )
@@ -256,10 +256,10 @@ replace_once(
                     ),
 """,
     """                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFF1B1521),
-                        titleContentColor = Color(0xFFFFF3F7),
-                        navigationIconContentColor = Color(0xFFD8C2FF),
-                        actionIconContentColor = Color(0xFFD8C2FF)
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.primary,
+                        actionIconContentColor = MaterialTheme.colorScheme.primary
                     ),
 """
 )
@@ -314,7 +314,7 @@ replace_once(
     """            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF100D17))
+                    .background(MaterialTheme.colorScheme.background)
             ) {
                 TopAppBar(
 """
@@ -328,7 +328,7 @@ replace_once(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 6.dp),
-                        color = Color(0xFF241827),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Row(
@@ -390,7 +390,7 @@ replace_once(
         topBar = {
 """,
     """    Scaffold(
-        containerColor = Color(0xFF100D17),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
 """
 )
@@ -421,7 +421,7 @@ replace_once(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 18.dp),
-                    color = Color(0xFF241827),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(28.dp)
                 ) {
                     Column(
@@ -456,18 +456,18 @@ replace_once(
                         Text(
                             text = "Профиль VK",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFC7B5C9)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         Surface(
-                            color = Color(0xFF3A2439),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                             shape = RoundedCornerShape(50.dp)
                         ) {
                             Text(
                                 text = "ЛИЧНЫЙ ПРОФИЛЬ",
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFD8C2FF)
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
@@ -579,9 +579,9 @@ replace_once(
                 ),
 """,
     """                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF100D17),
-                    titleContentColor = Color(0xFFFFF1F5),
-                    navigationIconContentColor = Color(0xFFD8C2FF)
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.primary
                 ),
 """
 )
@@ -2711,6 +2711,60 @@ interface NewsfeedService {
     suspend fun getMyGroups(
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("users.get")
+    suspend fun getProfileCounters(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<List<Map<String, Any?>>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("wall.get")
+    suspend fun getProfileWall(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("wall.getComments")
+    suspend fun getProfileWallComments(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("wall.createComment")
+    suspend fun createProfileWallComment(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("likes.add")
+    suspend fun addProfileLike(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("likes.delete")
+    suspend fun deleteProfileLike(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("likes.getList")
+    suspend fun getProfileLikeUsers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("friends.get")
+    suspend fun getProfileFriends(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
+    @POST("users.getFollowers")
+    suspend fun getProfileFollowers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 }
 ''', encoding="utf-8")
 
@@ -4121,6 +4175,12 @@ service_replacement = """    @FormUrlEncoded
     ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
     @FormUrlEncoded
+    @POST("docs.get")
+    suspend fun getMyDocuments(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+
+    @FormUrlEncoded
     @POST("stories.get")"""
 if service_text.count(service_anchor) != 1:
     raise RuntimeError("Could not locate NewsfeedService media method insertion point")
@@ -5360,16 +5420,32 @@ replace_once(
         if (query.isBlank()) {
             screenState.settings
         } else {
-            screenState.settings.filter { item ->
-                val searchable = when (item) {
-                    is UiItem.Title -> item.title
-                    is UiItem.TitleText -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
-                    is UiItem.Switch -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
-                    is UiItem.TextField -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
-                    is UiItem.List<*> -> listOfNotNull(item.title, item.text, item.key, item.titles.joinToString(" ")).joinToString(" ")
+            val matches = mutableListOf<UiItem>()
+            var currentSection: UiItem.Title? = null
+            var appendedSectionKey: String? = null
+            screenState.settings.forEach { item ->
+                if (item is UiItem.Title) {
+                    currentSection = item
+                } else {
+                    val searchable = when (item) {
+                        is UiItem.TitleText -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                        is UiItem.Switch -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                        is UiItem.TextField -> listOfNotNull(item.title, item.text, item.key).joinToString(" ")
+                        is UiItem.List<*> -> listOfNotNull(item.title, item.text, item.key, item.titles.joinToString(" ")).joinToString(" ")
+                        is UiItem.Title -> item.title
+                    }
+                    if (searchable.contains(query, ignoreCase = true)) {
+                        currentSection?.let { section ->
+                            if (appendedSectionKey != section.key) {
+                                matches += section
+                                appendedSectionKey = section.key
+                            }
+                        }
+                        matches += item
+                    }
                 }
-                searchable.contains(query, ignoreCase = true)
             }
+            matches
         }
     }
 """
@@ -5395,6 +5471,17 @@ replace_once(
                     placeholder = { Text("Поиск по настройкам") },
                     shape = MaterialTheme.shapes.large
                 )
+            }
+
+            if (settingsSearch.isNotBlank() && visibleSettings.isEmpty()) {
+                item {
+                    Text(
+                        text = "Ничего не найдено",
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
 
             items(

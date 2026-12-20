@@ -39,7 +39,7 @@ settings_header_replacement = """            item {
                 ) {
                     Text(
                         text = "ТВОЯ ЯГОДКА",
-                        color = Color(0xFFA463FF),
+                        color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
@@ -67,8 +67,68 @@ settings_header_replacement = """            item {
 """
 if source.count(settings_header_anchor) == 1:
     source = source.replace(settings_header_anchor, settings_header_replacement, 1)
-elif "ПЕРСОНАЛИЗАЦИЯ" not in source:
-    raise RuntimeError(f"Expected existing settings intro or one insertion anchor in {settings_path}")
+else:
+    # strict-ui runs immediately before this pass and inserts a compact intro.
+    # Upgrade that exact intro into the shared YagodkaPanel composition.
+    settings_strict_header_anchor = """                Text(
+                    "ПЕРСОНАЛИЗАЦИЯ",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                Text(
+                    "Собери интерфейс под себя",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                Text(
+                    "Внешний вид, поведение, приватность и инструменты Ягодки.",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+"""
+    settings_strict_header_replacement = """                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "ТВОЯ ЯГОДКА",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Text(
+                        text = "Настрой всё под себя",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Text(
+                        text = "Внешний вид, приватность и поведение приложения",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    YagodkaPanel(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                    }
+                }
+"""
+    if source.count(settings_strict_header_anchor) != 1:
+        raise RuntimeError(
+            f"Expected one strict Settings intro to upgrade in {settings_path}, "
+            f"found {source.count(settings_strict_header_anchor)}"
+        )
+    source = source.replace(settings_strict_header_anchor, settings_strict_header_replacement, 1)
 settings.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT Settings screen now uses the shared component system.")
 

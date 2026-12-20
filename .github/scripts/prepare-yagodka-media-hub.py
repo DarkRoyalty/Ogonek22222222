@@ -122,6 +122,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,13 +138,15 @@ import dev.meloda.fast.ui.theme.LocalUser
 import dev.meloda.fast.ui.components.YagodkaActionChip
 import dev.meloda.fast.ui.components.YagodkaPanel
 import org.koin.compose.koinInject
+import kotlinx.coroutines.launch
 
 private data class YagodkaMediaEntry(
     val key: String,
     val id: Long,
     val ownerId: Long,
     val title: String,
-    val previewUrl: String?
+    val previewUrl: String?,
+    val openUrl: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,33 +159,123 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     var refreshKey by remember { mutableIntStateOf(0) }
     var photos by remember { mutableStateOf<List<YagodkaMediaEntry>>(emptyList()) }
     var videos by remember { mutableStateOf<List<YagodkaMediaEntry>>(emptyList()) }
+    var documents by remember { mutableStateOf<List<YagodkaMediaEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var photoError by remember { mutableStateOf<String?>(null) }
+    var videoError by remember { mutableStateOf<String?>(null) }
+    var documentError by remember { mutableStateOf<String?>(null) }
+    var photoOffset by remember { mutableIntStateOf(0) }
+    var videoOffset by remember { mutableIntStateOf(0) }
+    var documentOffset by remember { mutableIntStateOf(0) }
+    var photoTotal by remember { mutableIntStateOf(0) }
+    var videoTotal by remember { mutableIntStateOf(0) }
+    var documentTotal by remember { mutableIntStateOf(0) }
+    var photoLoadingMore by remember { mutableStateOf(false) }
+    var videoLoadingMore by remember { mutableStateOf(false) }
+    var documentLoadingMore by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(service, accountId, refreshKey) {
         if (accountId == null) {
             loading = false
-            error = "Не удалось определить аккаунт VK."
+            photoError = "Не удалось определить аккаунт VK."
+            videoError = "Не удалось определить аккаунт VK."
+            documentError = "Не удалось определить аккаунт VK."
             return@LaunchedEffect
         }
         loading = true
-        error = null
+        photos = emptyList()
+        videos = emptyList()
+        documents = emptyList()
+        photoOffset = 0
+        videoOffset = 0
+        documentOffset = 0
+        photoTotal = 0
+        videoTotal = 0
+        documentTotal = 0
+        photoError = null
+        videoError = null
+        documentError = null
         val photoResult = runCatching {
             val payload = service.getMyPhotos(
-                mapOf("owner_id" to accountId.toString(), "count" to "60", "extended" to "1")
+                mapOf("owner_id" to accountId.toString(), "count" to "60", "offset" to "0", "extended" to "1")
             ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+            photoTotal = (payload["count"] as? Number)?.toInt() ?: 0
             parseMediaEntries(payload, accountId, false)
         }
         val videoResult = runCatching {
             val payload = service.getMyVideos(
-                mapOf("owner_id" to accountId.toString(), "count" to "40")
+                mapOf("owner_id" to accountId.toString(), "count" to "40", "offset" to "0")
             ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+            videoTotal = (payload["count"] as? Number)?.toInt() ?: 0
             parseMediaEntries(payload, accountId, true)
         }
-        photos = photoResult.getOrDefault(emptyList())
-        videos = videoResult.getOrDefault(emptyList())
-        error = photoResult.exceptionOrNull()?.message ?: videoResult.exceptionOrNull()?.message
+        val documentResult = runCatching {
+            val payload = service.getMyDocuments(
+                mapOf("owner_id" to accountId.toString(), "count" to "100", "offset" to "0")
+            ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+            documentTotal = (payload["count"] as? Number)?.toInt() ?: 0
+            parseDocumentEntries(payload, accountId)
+        }
+        photos = photoResult.getOrDefault(emptyList()).distinctBy { it.key }
+        videos = videoResult.getOrDefault(emptyList()).distinctBy { it.key }
+        documents = documentResult.getOrDefault(emptyList()).distinctBy { it.key }
+        photoOffset = photos.size
+        videoOffset = videos.size
+        documentOffset = documents.size
+        photoError = photoResult.exceptionOrNull()?.message
+        videoError = videoResult.exceptionOrNull()?.message
+        documentError = documentResult.exceptionOrNull()?.message
         loading = false
+    }
+
+    fun loadMorePhotos() {
+        if (accountId == null || photoLoadingMore || photoOffset >= photoTotal) return
+        scope.launch {
+            photoLoadingMore = true
+            photoError = null
+            runCatching {
+                val page = service.getMyPhotos(mapOf("owner_id" to accountId.toString(), "count" to "60", "offset" to photoOffset.toString(), "extended" to "1"))
+                    .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                photoTotal = (page["count"] as? Number)?.toInt() ?: photoTotal
+                val next = parseMediaEntries(page, accountId, false)
+                photos = (photos + next).distinctBy { it.key }
+                photoOffset += (page["items"] as? List<*>)?.size ?: next.size
+            }.onFailure { photoError = it.message ?: "Не удалось загрузить фотографии." }
+            photoLoadingMore = false
+        }
+    }
+    fun loadMoreVideos() {
+        if (accountId == null || videoLoadingMore || videoOffset >= videoTotal) return
+        scope.launch {
+            videoLoadingMore = true
+            videoError = null
+            runCatching {
+                val page = service.getMyVideos(mapOf("owner_id" to accountId.toString(), "count" to "40", "offset" to videoOffset.toString()))
+                    .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                videoTotal = (page["count"] as? Number)?.toInt() ?: videoTotal
+                val next = parseMediaEntries(page, accountId, true)
+                videos = (videos + next).distinctBy { it.key }
+                videoOffset += (page["items"] as? List<*>)?.size ?: next.size
+            }.onFailure { videoError = it.message ?: "Не удалось загрузить видео." }
+            videoLoadingMore = false
+        }
+    }
+    fun loadMoreDocuments() {
+        if (accountId == null || documentLoadingMore || documentOffset >= documentTotal) return
+        scope.launch {
+            documentLoadingMore = true
+            documentError = null
+            runCatching {
+                val page = service.getMyDocuments(mapOf("owner_id" to accountId.toString(), "count" to "100", "offset" to documentOffset.toString()))
+                    .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                documentTotal = (page["count"] as? Number)?.toInt() ?: documentTotal
+                val next = parseDocumentEntries(page, accountId)
+                documents = (documents + next).distinctBy { it.key }
+                documentOffset += (page["items"] as? List<*>)?.size ?: next.size
+            }.onFailure { documentError = it.message ?: "Не удалось загрузить документы." }
+            documentLoadingMore = false
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -246,7 +339,8 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                error ?: "Когда VK вернёт элементы, они появятся здесь.",
+                                (if (selectedTab == 0) photoError else videoError)
+                                    ?: "Когда VK вернёт элементы, они появятся здесь.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -290,11 +384,70 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                                 }
                             }
                         }
+                        val canLoadMore = if (selectedTab == 0) photoOffset < photoTotal else videoOffset < videoTotal
+                        val isLoadingMore = if (selectedTab == 0) photoLoadingMore else videoLoadingMore
+                        if (canLoadMore || isLoadingMore) {
+                            item {
+                                OutlinedButton(
+                                    onClick = { if (selectedTab == 0) loadMorePhotos() else loadMoreVideos() },
+                                    enabled = !isLoadingMore,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (isLoadingMore) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    else Text("Загрузить ещё")
+                                }
+                            }
+                        }
+                        val pageError = if (selectedTab == 0) photoError else videoError
+                        if (!pageError.isNullOrBlank()) item {
+                            Text(pageError.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(8.dp))
+                        }
                     }
                 }
             }
             2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
-            else -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
+            else -> {
+                when {
+                    loading -> androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    documents.isEmpty() -> YagodkaPanel(modifier = Modifier.fillMaxWidth().padding(16.dp), contentPadding = PaddingValues(20.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("ТВОИ ФАЙЛЫ", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Документы пока не найдены", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(documentError ?: "Когда VK вернёт документы, они появятся здесь.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(documents, key = { it.key }) { entry ->
+                            YagodkaPanel(modifier = Modifier.fillMaxWidth().clickable {
+                                entry.openUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                            }, contentPadding = PaddingValues(14.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("▤", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(entry.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                        Text("Документ VK · открыть файл", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                        if (documentOffset < documentTotal || documentLoadingMore) {
+                            item {
+                                OutlinedButton(
+                                    onClick = { loadMoreDocuments() },
+                                    enabled = !documentLoadingMore,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (documentLoadingMore) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    else Text("Загрузить ещё")
+                                }
+                            }
+                        }
+                        if (!documentError.isNullOrBlank()) item {
+                            Text(documentError.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(8.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -344,6 +497,25 @@ private fun parseMediaEntries(
                 ownerId = ownerId,
                 title = if (isVideo) (item["title"] as? String ?: "Видео VK") else "Фотография",
                 previewUrl = preview
+            )
+        }
+}
+
+ 
+private fun parseDocumentEntries(payload: Map<String, Any?>, accountId: Long): List<YagodkaMediaEntry> {
+    return (payload["items"] as? List<*>).orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { item ->
+            val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val ownerId = (item["owner_id"] as? Number)?.toLong() ?: accountId
+            val url = item["url"] as? String ?: return@mapNotNull null
+            YagodkaMediaEntry(
+                key = "doc_" + ownerId + "_" + id,
+                id = id,
+                ownerId = ownerId,
+                title = item["title"] as? String ?: "Документ VK",
+                previewUrl = null,
+                openUrl = url
             )
         }
 }

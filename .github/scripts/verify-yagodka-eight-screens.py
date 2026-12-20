@@ -24,7 +24,7 @@ screens = {
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("getFeed", "feedFilter", "nextFeedCursor", "YagodkaPanel", "Лента"),
+        ("feedRepository.fetchFeed", "feedFilter", "nextFeedCursor", "YagodkaPanel", "Лента"),
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
@@ -56,7 +56,7 @@ screens = {
     ),
     "13 Navigation drawer": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "bottomNavigationIndexes"),
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "selectedItemIndex == profileIndex", "bottomNavigationIndexes"),
     ),
     "14 Systems Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
@@ -68,7 +68,7 @@ screens = {
     ),
     "16 Settings design": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("settingsSearch", "Поиск по настройкам", "ТВОЯ ЯГОДКА", "Настрой всё под себя", "YagodkaPanel(", "ПЕРСОНАЛИЗАЦИЯ"),
+        ("settingsSearch", "Поиск по настройкам", 'text = "ТВОЯ ЯГОДКА"', 'text = "Настрой всё под себя"', "YagodkaPanel(modifier = Modifier.fillMaxWidth())", "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ"),
     ),
 }
 
@@ -83,7 +83,60 @@ for name, (relative, anchors) in screens.items():
     if absent:
         missing.append(f"{name}: missing required UI/behavior anchors: {', '.join(absent)}")
 
-if missing:
-    raise RuntimeError("Eight-screen reference verification failed:\n- " + "\n- ".join(missing))
+# The navigation drawer must expose every existing destination and live account identity.
+drawer_generator = root.parent.parent / ".github/scripts/prepare-yagodka-navigation-drawer.py"
+if drawer_generator.is_file():
+    drawer_source = drawer_generator.read_text(encoding="utf-8")
+    for route in ("YagodkaHome", "ConvoGraph", "YagodkaDiscoveryHub", "Friends", "Profile", "YagodkaMediaHub", "YagodkaSystems"):
+        if route not in drawer_source:
+            missing.append("Navigation drawer: missing destination " + route)
+    if "LocalUser.current?.fullName" not in drawer_source or "LocalUser.current?.id" not in drawer_source:
+        missing.append("Navigation drawer: VK account identity is not shown")
+    if "if (index !in bottomNavigationIndexes)" in drawer_source:
+        missing.append("Navigation drawer: primary destinations are hidden from the menu")
+else:
+    missing.append("Navigation drawer: generator script not found")
 
-print("YAGODKA NEXT screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings, Communities, Friends, shared chat surfaces, navigation drawer, Systems Hub and Media Hub.")
+# All VK discovery and media operations must share the authenticated Retrofit service.
+service_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt"
+if not service_path.is_file():
+    missing.append("VK integration: shared NewsfeedService was not generated")
+else:
+    service_source = service_path.read_text(encoding="utf-8")
+    required_api_methods = (
+        "getNewsfeed", "getStories", "getNotifications", "getMyPhotos", "getMyVideos",
+        "getCommunities", "searchPeople", "searchCommunities",
+        "getCommunityById", "joinCommunity", "leaveCommunity",
+        "searchPosts", "searchMessages", "searchPhotos", "searchVideos",
+        "addLike", "deleteLike", "getFriendSuggestions", "addFriend",
+    )
+    absent = [method for method in required_api_methods if f"suspend fun {method}(" not in service_source]
+    if absent:
+        missing.append("VK integration: NewsfeedService missing methods: " + ", ".join(absent))
+
+network_module = root / "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
+if network_module.is_file():
+    network_source = network_module.read_text(encoding="utf-8")
+    if "YagodkaDiscoveryService" in network_source:
+        missing.append("VK integration: NetworkModule still registers a parallel discovery service")
+    if network_source.count("service(NewsfeedService::class.java)") != 1:
+        missing.append("VK integration: NewsfeedService must have exactly one Koin registration")
+legacy_service = root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/yagodka/YagodkaDiscoveryService.kt"
+if legacy_service.exists():
+    missing.append("VK integration: obsolete YagodkaDiscoveryService source still exists")
+
+discovery_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
+if discovery_screen.is_file():
+    source = discovery_screen.read_text(encoding="utf-8")
+    if "YagodkaDiscoveryService" in source:
+        missing.append("VK integration: discovery screen still uses a parallel service")
+feed_repository = root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedRepository.kt"
+if feed_repository.is_file():
+    source = feed_repository.read_text(encoding="utf-8")
+    if "YagodkaDiscoveryService" in source or "service.getFeed(" in source:
+        missing.append("VK integration: feed repository is not using NewsfeedService.getNewsfeed")
+
+if missing:
+    raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
+
+print("YAGODKA NEXT screen and VK service contract passed: screens, shared NewsfeedService, live feed, discovery, media and navigation.")
