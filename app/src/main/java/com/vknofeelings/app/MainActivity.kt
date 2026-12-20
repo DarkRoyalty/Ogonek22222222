@@ -111,6 +111,7 @@ private fun YagodkaRoot() {
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.API_STATUS -> YagodkaApiStatusScreen()
                 YagodkaPage.AUTH -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/login", pageTitle = "Вход в VK")
                 YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
