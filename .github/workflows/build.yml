@@ -186,6 +186,9 @@ jobs:
       - name: Apply the approved YAGODKA NEXT 2.0 violet theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
+      - name: Match official VK message layout and install independent local profile
+        run: python3 .github/scripts/prepare-yagodka-official-profile-messages.py vendor/fast-messenger
+
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
 
