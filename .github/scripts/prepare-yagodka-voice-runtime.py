@@ -193,7 +193,7 @@ class YagodkaVoskTranscriber(context: Context) {
             connection.instanceFollowRedirects = true
             connection.connect()
             if (connection.responseCode !in 200..299) {
-                throw IOException("Не удалось загрузить языковую модель: HTTP \${connection.responseCode}.")
+                throw IOException("Не удалось загрузить языковую модель: ошибка HTTP.")
             }
             connection.inputStream.use { input ->
                 FileOutputStream(archive).use { output ->
