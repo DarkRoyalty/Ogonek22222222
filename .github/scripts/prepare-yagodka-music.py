@@ -342,11 +342,11 @@ private fun formatMusicTime(milliseconds: Int): String {
     # Keep the substantial Compose player in its own Kotlin file. This prevents
     # the Media Hub screen's nested navigation branches from being affected by
     # player-local declarations and makes compilation boundaries predictable.
-    marker = "\\n\\n@Composable\\nprivate fun YagodkaMusicCenterScreen()"
+    marker = "\n\n@Composable\nprivate fun YagodkaMusicCenterScreen()"
     if marker not in src:
         raise RuntimeError("Media Hub music composable anchor missing")
     media_source, music_body = src.split(marker, 1)
-    path.write_text(media_source.rstrip() + "\\n", encoding="utf-8")
+    path.write_text(media_source.rstrip() + "\n", encoding="utf-8")
     music_file = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"
     music_file.write_text(r'''package dev.meloda.fast.presentation
 
