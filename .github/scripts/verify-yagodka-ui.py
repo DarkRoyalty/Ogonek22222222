@@ -13,12 +13,13 @@ def read(relative: str) -> str:
     return candidate.read_text(encoding="utf-8")
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
-    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "Привет,", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"]),
+    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "Привет,", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)", "Color(0xFFA463FF)"]),
     "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "Ягодка", "ТВОЁ ПРОСТРАНСТВО В VK", "showYagodkaSplash", "delay(1400)"]),
     "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA", "Твой VK.", "Войти через VK", "Телефон или e-mail", "Скопировать диагностику входа", "Color(0xFFA463FF)", "Color(0xFF241A38)"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS", "showExitAlert = true", "Прервать вход?"]),
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub", "YagodkaDiscoveryHub"]),
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["ModalNavigationDrawer", "NavigationDrawerItem", "LocalUser.current", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen", "YagodkaDiscoveryScreen", "yagodkaEnterTransition"]),
+    "shared YAGODKA violet accent tokens": ("core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt", ["val Accent = Color(0xFFA463FF)", "val AccentSoft = Color(0xFFD8C2FF)", "val RailIndicator = Color(0xFF4A2398)"]),
     "live VK discovery feed": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["YagodkaDiscoveryService", "getFeed", "feedFilter", "nextFeedCursor"]),
     "VK discovery feed service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["YagodkaDiscoveryService", "service(YagodkaDiscoveryService::class.java)"]),
     "VK photo and video catalog endpoints": (".github/scripts/prepare-yagodka.py", ["@POST(\"photos.getAll\")", "fun getMyPhotos(", "@POST(\"video.get\")", "fun getMyVideos("]),
