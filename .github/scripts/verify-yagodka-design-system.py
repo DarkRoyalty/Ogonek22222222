@@ -26,6 +26,9 @@ checks = {
     root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
         "YagodkaActionChip(", "Поиск"
     ),
+    root / "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt": (
+        "YagodkaSectionHeader(", "Твои люди"
+    ),
 }
 errors = []
 for path, required in checks.items():
