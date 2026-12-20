@@ -693,7 +693,7 @@ fun YagodkaDiscoveryScreen() {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("YAGODKA NEXT  /  VK", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                     Text(when (tab) { 0 -> "Лента"; 1 -> "Сообщества"; 2 -> "Уведомления"; else -> "Поиск VK" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                    Text(when (tab) { 0 -> "Публикации друзей и сообществ"; 1 -> "Ваши сообщества и управление ими"; 2 -> "События вашего аккаунта"; else -> "Поиск людей, сообществ и публикаций" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(when (tab) { 0 -> "Публикации друзей и сообществ"; 1 -> "Ваши сообщества и рекомендации"; 2 -> "События вашего аккаунта"; else -> "Поиск людей, сообществ и публикаций" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(
                     onClick = {
