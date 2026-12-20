@@ -383,7 +383,7 @@ media_lines[when_end:when_end] = [
     indent + "    5 -> YagodkaStoryStudioScreen()",
     indent + "    else -> YagodkaVideoStudioScreen()"
 ]
-media_source = "\\n".join(media_lines) + "\\n"
+media_source = "\n".join(media_lines) + "\n"
 (root / media).write_text(media_source, encoding="utf-8")
 
 print("YAGODKA NEXT Story Studio and local Video Studio installed.")
