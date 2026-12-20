@@ -406,7 +406,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                 }
             }
             2 -> MediaUnavailable("Музыка", "Общий каталог аудиозаписей пока не подключён. Доступные аудиовложения можно открывать в материалах конкретной беседы.")
-            else -> {
+            3 -> {
                 when {
                     loading -> androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     documents.isEmpty() -> YagodkaPanel(modifier = Modifier.fillMaxWidth().padding(16.dp), contentPadding = PaddingValues(20.dp)) {
