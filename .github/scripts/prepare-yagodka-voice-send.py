@@ -222,23 +222,29 @@ def patch_send_message() -> None:
     if count != 1:
         raise RuntimeError("optimistic voice message text anchor not found")
 
-    body, count = re.subn(
-        r"attachments\s*=\s*null",
-        "attachments = attachments",
-        body,
-        count=1
-    )
-    if count != 1:
-        raise RuntimeError("optimistic voice attachment anchor not found")
+    # Keep the patch idempotent and tolerate upstream/earlier patches
+    # that already changed one or both attachment expressions.
+    if re.search(r"attachments\s*=\s*null", body):
+        body = re.sub(
+            r"attachments\s*=\s*null",
+            "attachments = attachments",
+            body,
+            count=1
+        )
+    elif not re.search(r"attachments\s*=\s*attachments", body):
+        raise RuntimeError("optimistic attachment field has an unexpected structure")
 
-    body, count = re.subn(
-        r"attachments\s*=\s*null",
-        "attachments = newMessage.attachments",
-        body,
-        count=1
-    )
-    if count != 1:
-        raise RuntimeError("messages.send attachment forwarding anchor not found")
+    if re.search(r"attachments\s*=\s*null", body):
+        body = re.sub(
+            r"attachments\s*=\s*null",
+            "attachments = newMessage.attachments",
+            body,
+            count=1
+        )
+    elif not re.search(r"attachments\s*=\s*newMessage\.attachments", body):
+        # The send call may already forward attachments under a named argument.
+        if not re.search(r"attachments\s*=\s*newMessage\.attachments", body):
+            raise RuntimeError("sendMessage attachment forwarding has an unexpected structure")
 
     source = source[:body_start] + body + source[body_end:]
     target.write_text(source, encoding="utf-8")
