@@ -225,6 +225,28 @@ fun YagodkaVoiceScreen(onBack: () -> Unit) {
 }
 
 @Composable
+fun YagodkaAuthScreen(onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Default.Lock, null, tint = PinkSoft, modifier = Modifier.size(48.dp))
+        Spacer(Modifier.height(18.dp))
+        Text("Подключение VK", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "Экран авторизации подготовлен. Для безопасного входа через официальный OAuth VK нужно настроить ID приложения и разрешённый redirect URI. Пароль VK приложение запрашивать не будет.",
+            color = Muted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(22.dp))
+        Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Pink)) {
+            Text("Вернуться")
+        }
+    }
+}
+
+@Composable
 fun YagodkaSettingsScreen() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("Настройки", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
@@ -314,5 +336,5 @@ enum class YagodkaPage(val title: String) {
     SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
-    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка")
+    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK")
 }
