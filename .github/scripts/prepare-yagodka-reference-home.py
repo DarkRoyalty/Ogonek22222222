@@ -499,8 +499,8 @@ patch(
 )
 patch(
     main,
-    "                            selected = selectedItemIndex == index,",
-    "                            selected = isSelected,",
+    """                        NavigationBarItem(\n                            selected = selectedItemIndex == index,""",
+    """                        NavigationBarItem(\n                            selected = isSelected,""",
     "contextual bottom navigation selection"
 )
 patch(
