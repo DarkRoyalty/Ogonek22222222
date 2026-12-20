@@ -15,18 +15,16 @@ def ensure_import(line: str, anchor: str) -> None:
         if source.count(anchor) == 1:
             source = source.replace(anchor, anchor + line, 1)
             return
-        first_import = source.find("\\nimport ")
+        first_import = source.find("import ")
         if first_import >= 0:
-            insert_at = first_import + 1
+            insert_at = source.rfind("\n", 0, first_import) + 1
             source = source[:insert_at] + line + source[insert_at:]
             return
-        package_end = source.find("\\n")
+        package_end = source.find("\n")
         if package_end >= 0:
-            source = source[:package_end + 1] + "\\n" + line + source[package_end + 1:]
+            source = source[:package_end + 1] + "\n" + line + source[package_end + 1:]
             return
         raise RuntimeError(f"{relative}: cannot safely add {line.strip()}")
-
-
 ensure_import(
     "import androidx.compose.foundation.layout.PaddingValues\n",
     "import androidx.compose.foundation.layout.Column\n"
