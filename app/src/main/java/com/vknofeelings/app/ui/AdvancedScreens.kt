@@ -322,32 +322,19 @@ private fun PreferenceToggle(title: String, subtitle: String, checked: Boolean, 
 
 @Composable
 fun EditableGuestProfile(preferences: AppPreferences) {
-    var name by remember { mutableStateOf(preferences.profileName) }
-    var bio by remember { mutableStateOf(preferences.profileBio) }
-    var editOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        PageTitle("Профиль", "Локальный профиль этого устройства")
-        Spacer(Modifier.height(8.dp)); NFAvatar(name.trim().firstOrNull()?.uppercase() ?: "N", 92)
-        Text(name, color = NFText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text(bio, color = NFMuted, fontSize = 13.sp)
-        Button(onClick = { editOpen = true }) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Изменить профиль") }
-        Surface(color = NFSurface, shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Гостевой режим", color = NFText, fontWeight = FontWeight.Bold)
-                Text("Имя и описание сохраняются только на этом устройстве. Это не профиль VK.", color = NFMuted, fontSize = 12.sp, lineHeight = 18.sp)
-            }
-        }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        PageTitle("Профиль", "Ваш аккаунт VK")
+        Spacer(Modifier.height(18.dp))
+        Icon(Icons.Default.AccountCircle, contentDescription = null, tint = NFViolet, modifier = Modifier.size(72.dp))
+        Spacer(Modifier.height(14.dp))
+        Text("Профиль загрузится из VK", color = NFText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text(
+            "Здесь будут ваше фото, имя, статус, друзья и подписчики. Никаких вымышленных данных.",
+            color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp
+        )
     }
-    if (editOpen) AlertDialog(
-        onDismissRequest = { editOpen = false }, title = { Text("Редактировать профиль") },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Имя") }, singleLine = true)
-            OutlinedTextField(value = bio, onValueChange = { bio = it.take(120) }, label = { Text("О себе") }, minLines = 2)
-        } },
-        confirmButton = { Button(onClick = {
-            val safeName = name.trim().ifBlank { "No Feelings" }; name = safeName
-            preferences.profileName = safeName; preferences.profileBio = bio.trim(); bio = bio.trim(); editOpen = false
-        }) { Text("Сохранить") } },
-        dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Отмена") } }
-    )
 }
