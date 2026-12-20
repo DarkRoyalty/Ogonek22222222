@@ -527,13 +527,13 @@ patch(
 # placeholder uses the same icon expression. Select the middle matching icon block:
 # profile placeholder (first), ordinary bottom navigation (second), navigation rail (last).
 icon_pattern = re.compile(
-    r"(?m)^([ \\t]*)Icon\\(\\n"
-    r"[ \\t]*painter = painterResource\\(\\n"
-    r"[ \\t]*id = if \\(selectedItemIndex == index\\) item\\.selectedIconResId\\n"
-    r"[ \\t]*else item\\.unselectedIconResId\\n"
-    r"[ \\t]*\\),\\n"
-    r"[ \\t]*contentDescription = null\\n"
-    r"[ \\t]*\\)"
+    r"(?m)^([ \t]*)Icon\(\n"
+    r"[ \t]*painter = painterResource\(\n"
+    r"[ \t]*id = if \(selectedItemIndex == index\) item\.selectedIconResId\n"
+    r"[ \t]*else item\.unselectedIconResId\n"
+    r"[ \t]*\),\n"
+    r"[ \t]*contentDescription = null\n"
+    r"[ \t]*\)"
 )
 icon_matches = list(icon_pattern.finditer(main_source))
 if len(icon_matches) < 2:
@@ -541,19 +541,19 @@ if len(icon_matches) < 2:
         f"Expected profile and bottom navigation icon anchors, found {len(icon_matches)}"
     )
 icon_match = icon_matches[1]
-indent = re.match(r"[ \\t]*", icon_match.group(0)).group(0)
+indent = re.match(r"[ \t]*", icon_match.group(0)).group(0)
 icon_replacement = (
-    f"{indent}Icon(\\n"
-    f"{indent}    painter = painterResource(\\n"
-    f"{indent}        id = if (isDiscoveryContext && visibleIndex == 2) {{\\n"
-    f"{indent}            item.selectedIconResId\\n"
-    f"{indent}        }} else if (isSelected) {{\\n"
-    f"{indent}            item.selectedIconResId\\n"
-    f"{indent}        }} else {{\\n"
-    f"{indent}            item.unselectedIconResId\\n"
-    f"{indent}        }}\\n"
-    f"{indent}    ),\\n"
-    f"{indent}    contentDescription = null\\n"
+    f"{indent}Icon(\n"
+    f"{indent}    painter = painterResource(\n"
+    f"{indent}        id = if (isDiscoveryContext && visibleIndex == 2) {{\n"
+    f"{indent}            item.selectedIconResId\n"
+    f"{indent}        }} else if (isSelected) {{\n"
+    f"{indent}            item.selectedIconResId\n"
+    f"{indent}        }} else {{\n"
+    f"{indent}            item.unselectedIconResId\n"
+    f"{indent}        }}\n"
+    f"{indent}    ),\n"
+    f"{indent}    contentDescription = null\n"
     f"{indent})"
 )
 main_source = (
