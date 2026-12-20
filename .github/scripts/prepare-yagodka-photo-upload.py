@@ -37,7 +37,7 @@ patch(interface,
     "package dev.meloda.fast.messageshistory\n\nimport android.net.Uri\n")
 patch(interface,
     "    fun onAttachmentButtonClicked()\n",
-    "    fun onAttachmentButtonClicked()\n    fun onPhotoSelected(uri: Uri)\n    fun onDocumentSelected(uri: Uri)\n")
+    "    fun onAttachmentButtonClicked()\n    fun onPhotoSelected(uri: Uri)\n    fun onVideoSelected(uri: Uri)\n    fun onDocumentSelected(uri: Uri)\n")
 
 view_model = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
 patch(view_model,
@@ -48,16 +48,16 @@ patch(view_model,
     "import android.provider.OpenableColumns\nimport com.slack.eithernet.successOrElse\n")
 patch(view_model,
     "import dev.meloda.fast.data.UserConfig\n",
-    "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.data.api.photos.PhotosRepository\n")
+    "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.data.api.photos.PhotosRepository\nimport dev.meloda.fast.data.api.videos.VideosRepository\n")
 patch(view_model,
     "import dev.meloda.fast.model.api.domain.VkMessage\n",
-    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.requests.PhotosSaveMessagePhotoRequest\n")
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkVideoDomain\nimport dev.meloda.fast.model.api.requests.PhotosSaveMessagePhotoRequest\n")
 patch(view_model,
     "import kotlinx.coroutines.withContext\n",
     "import kotlinx.coroutines.withContext\nimport okhttp3.MediaType.Companion.toMediaTypeOrNull\nimport okhttp3.MultipartBody\nimport okhttp3.RequestBody.Companion.toRequestBody\nimport java.io.ByteArrayOutputStream\n")
 patch(view_model,
     "    private val messagesUseCase: MessagesUseCase,\n",
-    "    private val messagesUseCase: MessagesUseCase,\n    private val photosRepository: PhotosRepository,\n")
+    "    private val messagesUseCase: MessagesUseCase,\n    private val photosRepository: PhotosRepository,\n    private val videosRepository: VideosRepository,\n")
 
 patch(view_model,
     """    override fun onAttachmentButtonClicked() {
@@ -74,6 +74,82 @@ patch(view_model,
 
     override fun onDocumentSelected(uri: Uri) {
         uploadAndSendAttachment(uri, isPhoto = false)
+    }
+
+    override fun onVideoSelected(uri: Uri) {
+        uploadAndSendVideo(uri)
+    }
+
+    private fun uploadAndSendVideo(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val resolver = applicationContext.contentResolver
+                val mimeType = resolver.getType(uri) ?: "video/mp4"
+                val fileName = resolver.query(
+                    uri,
+                    arrayOf(OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }?.takeIf { it.isNotBlank() } ?: "yagodka_video.mp4"
+
+                val bytes = withContext(Dispatchers.IO) {
+                    resolver.openInputStream(uri)?.use { input ->
+                        val output = ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_ATTACHMENT_BYTES) {
+                                throw IllegalStateException("Видео превышает лимит 50 МБ.")
+                            }
+                            output.write(buffer, 0, count)
+                        }
+                        output.toByteArray()
+                    } ?: throw IllegalStateException("Не удалось прочитать выбранное видео.")
+                }
+                if (bytes.isEmpty()) throw IllegalStateException("Выбранное видео пустое.")
+
+                val saveResponse = videosRepository.save().successOrElse {
+                    throw IllegalStateException(it.toString())
+                }.requireResponse()
+
+                val part = MultipartBody.Part.createFormData(
+                    "video_file",
+                    fileName,
+                    bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+                )
+                val uploaded = videosRepository.upload(saveResponse.uploadUrl, part).successOrElse {
+                    throw IllegalStateException(it.toString())
+                }
+                if (!uploaded.error.isNullOrBlank()) {
+                    throw IllegalStateException(uploaded.error)
+                }
+
+                val video = VkVideoDomain(
+                    id = uploaded.videoid,
+                    ownerId = uploaded.ownerid,
+                    images = emptyList(),
+                    firstFrames = null,
+                    accessKey = saveResponse.accessKey,
+                    title = saveResponse.title.ifBlank { fileName },
+                    views = 0,
+                    duration = 0,
+                    isShortVideo = false
+                )
+                sendMessage(attachments = listOf(video))
+            } catch (error: Exception) {
+                baseError.setValue {
+                    BaseError.SimpleError(
+                        message = error.message ?: "Не удалось загрузить видео в VK."
+                    )
+                }
+            }
+        }
     }
 
     private fun uploadAndSendAttachment(uri: Uri, isPhoto: Boolean) {
@@ -234,6 +310,11 @@ patch(route,
     ) { uri ->
         uri?.let(viewModel::onDocumentSelected)
     }
+    val videoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let(viewModel::onVideoSelected)
+    }
 """)
 patch(route,
     "        onAttachmentButtonClicked = viewModel::onAttachmentButtonClicked,\n",
@@ -256,6 +337,14 @@ patch(route,
                         }
                     ) {
                         Text("Фото")
+                    }
+                    TextButton(
+                        onClick = {
+                            showAttachmentOptions = false
+                            videoPicker.launch("video/*")
+                        }
+                    ) {
+                        Text("Видео")
                     }
                     TextButton(
                         onClick = {
