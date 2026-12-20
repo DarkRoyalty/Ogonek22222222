@@ -106,11 +106,9 @@ import java.io.File""",
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt",
+    """    fun onAttachmentButtonClicked()""",
     """    fun onAttachmentButtonClicked()
-    fun onMessageInputChanged(newText: TextFieldValue)""",
-    """    fun onAttachmentButtonClicked()
-    fun onVoiceMessageRecorded(file: File)
-    fun onMessageInputChanged(newText: TextFieldValue)""",
+    fun onVoiceMessageRecorded(file: File)""",
     "viewmodel voice callback contract"
 )
 patch(
