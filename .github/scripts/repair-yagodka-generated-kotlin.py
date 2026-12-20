@@ -44,7 +44,7 @@ media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHub
 source = media.read_text(encoding="utf-8")
 # The music generator replaces the original unavailable placeholder with the local Music Center.
 match = re.search(
-    r'(?m)^([ \\t]*)2 -> (?:MediaUnavailable\\("Музыка",|YagodkaMusicCenterScreen\\(\\))',
+    r'(?m)^([ \t]*)2 -> (?:MediaUnavailable\("Музыка",|YagodkaMusicCenterScreen\(\))',
     source
 )
 if not match:
@@ -53,14 +53,14 @@ indent = match.group(1)
 prefix_lines = source[:match.start()].splitlines()
 closing_count = 0
 for line in reversed(prefix_lines):
-    if line.strip() == "}" and len(line) - len(line.lstrip(" \\t")) == len(indent):
+    if line.strip() == "}" and len(line) - len(line.lstrip(" \t")) == len(indent):
         closing_count += 1
     else:
         break
 if closing_count >= 2:
     print("Media Hub outer when branch closure: already present")
 elif closing_count == 1:
-    source = source[:match.start()] + indent + "}\\n" + source[match.start():]
+    source = source[:match.start()] + indent + "}\n" + source[match.start():]
     media.write_text(source, encoding="utf-8")
     print("Media Hub outer when branch closure: repaired")
 else:
