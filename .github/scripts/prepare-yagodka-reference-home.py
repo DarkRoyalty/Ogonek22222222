@@ -498,31 +498,6 @@ patch(
 """,
     "contextual bottom navigation labels"
 )
-patch(
-    main,
-    """                        NavigationBarItem(\n                            selected = selectedItemIndex == index,""",
-    """                        NavigationBarItem(\n                            selected = if (isDiscoveryContext && visibleIndex in 1..2) visibleIndex == discoveryStartTab + 1 else selectedItemIndex == index,""",
-    "contextual bottom navigation selection"
-)
-patch(
-    main,
-    """                            onClick = {
-                                if (selectedItemIndex != index) {
-""",
-    """                            onClick = {
-                                if (isDiscoveryContext && visibleIndex in 1..2) {
-                                    val targetTab = visibleIndex - 1
-                                    if (discoveryStartTab != targetTab) {
-                                        discoveryStartTab = targetTab
-                                    } else {
-                                        tabReselected = tabReselected.toMutableMap().also {
-                                            it[YagodkaDiscoveryHub] = true
-                                        }
-                                    }
-                                } else if (selectedItemIndex != index) {
-""",
-    "contextual bottom navigation actions"
-)
 main_path = root / main
 main_source = main_path.read_text(encoding="utf-8")
 
@@ -573,6 +548,33 @@ if nav_item_end < 0:
     raise RuntimeError("Could not find matching end of bottom NavigationBarItem")
 
 nav_item_source = main_source[nav_item_start:nav_item_end]
+selected_anchor = "selected = selectedItemIndex == index"
+if nav_item_source.count(selected_anchor) != 1:
+    raise RuntimeError("Could not locate selected state in contextual bottom-navigation item")
+nav_item_source = nav_item_source.replace(
+    selected_anchor,
+    "selected = if (isDiscoveryContext && visibleIndex in 1..2) visibleIndex == discoveryStartTab + 1 else selectedItemIndex == index",
+    1
+)
+click_anchor = """onClick = {
+                            if (selectedItemIndex != index) {"""
+if nav_item_source.count(click_anchor) != 1:
+    raise RuntimeError("Could not locate click action in contextual bottom-navigation item")
+nav_item_source = nav_item_source.replace(
+    click_anchor,
+    """onClick = {
+                            if (isDiscoveryContext && visibleIndex in 1..2) {
+                                val targetTab = visibleIndex - 1
+                                if (discoveryStartTab != targetTab) {
+                                    discoveryStartTab = targetTab
+                                } else {
+                                    tabReselected = tabReselected.toMutableMap().also {
+                                        it[YagodkaDiscoveryHub] = true
+                                    }
+                                }
+                            } else if (selectedItemIndex != index) {""",
+    1
+)
 icon_expression = re.compile(
     r"id\s*=\s*if\s*\(selectedItemIndex\s*==\s*index\)\s*"
     r"item\.selectedIconResId\s*else\s*item\.unselectedIconResId",
