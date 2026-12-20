@@ -365,6 +365,13 @@ patch_once(
 )
 patch_once(
     "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCaseImpl.kt",
+    "import dev.meloda.fast.model.api.domain.VkMessage\n",
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkStickerDomain\n",
+    "favorite sticker usecase implementation import"
+)
+
+patch_once(
+    "core/domain/src/main/kotlin/dev/meloda/fast/domain/MessagesUseCaseImpl.kt",
     "        formatData: VkMessage.FormatData?\n    ): Flow<State<MessagesSendResponse>> = flowNewState {\n",
     "        formatData: VkMessage.FormatData?,\n        stickerId: Long?\n    ): Flow<State<MessagesSendResponse>> = flowNewState {\n",
     "usecase sticker send implementation signature"
