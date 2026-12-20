@@ -38,6 +38,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -106,6 +108,10 @@ fun MainScreen(
         initialValue = androidx.compose.material3.DrawerValue.Closed
     )
     val scope = rememberCoroutineScope()
+    val bottomNavigationIndexes = remember(navigationItems) {
+        listOf(2, navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub }, 3, 1)
+            .filter { it in navigationItems.indices }.toSet()
+    }
 
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(0.coerceAtMost(navigationItems.lastIndex)) }
     var tabReselected by remember {
@@ -169,6 +175,7 @@ fun MainScreen(
                         fontWeight = FontWeight.Bold
                     )
                     navigationItems.forEachIndexed { index, item ->
+                        if (index !in bottomNavigationIndexes) {
                         val sectionTitle = when (index) {
                             0 -> "СТАРТ"
                             1 -> "ОБЩЕНИЕ"
@@ -225,6 +232,7 @@ fun MainScreen(
                                 unselectedTextColor = Color(0xFFE6D9E3)
                             )
                         )
+                        }
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -241,7 +249,53 @@ fun MainScreen(
         }
     ) {
         Scaffold(
-            bottomBar = {},
+            bottomBar = {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                    tonalElevation = 0.dp
+                ) {
+                    bottomNavigationIndexes.sortedBy { index ->
+                        when (index) {
+                            2 -> 0
+                            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub } -> 1
+                            3 -> 2
+                            1 -> 3
+                            else -> 4
+                        }
+                    }.forEach { index ->
+                        val item = navigationItems[index]
+                        val (label, glyph) = when (index) {
+                            2 -> "Сообщения" to "✉"
+                            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub } -> "Лента" to "⌂"
+                            3 -> "Профиль" to "●"
+                            1 -> "Друзья" to "♡"
+                            else -> stringResource(item.titleResId) to "•"
+                        }
+                        NavigationBarItem(
+                            selected = selectedItemIndex == index,
+                            onClick = {
+                                if (selectedItemIndex != index) {
+                                    val currentRoute = navigationItems[selectedItemIndex].route
+                                    selectedItemIndex = index
+                                    navController.navigate(item.route) {
+                                        popUpTo(route = currentRoute) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                } else {
+                                    tabReselected = tabReselected.toMutableMap().also {
+                                        it[item.route] = true
+                                    }
+                                }
+                            },
+                            icon = {
+                                Text(glyph, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            },
+                            label = { Text(label, maxLines = 1) },
+                            alwaysShowLabel = true
+                        )
+                    }
+                }
+            },
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize()) {
