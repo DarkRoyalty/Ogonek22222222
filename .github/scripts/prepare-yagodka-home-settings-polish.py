@@ -144,8 +144,8 @@ def home_replace(old_text: str, new_text: str, label: str) -> None:
     home_source = home_source.replace(old_text, new_text, 1)
 
 home_replace(
-    "import androidx.compose.material3.Surface\\n",
-    "import androidx.compose.material3.Surface\\nimport dev.meloda.fast.ui.components.YagodkaPanel\\n",
+    "import androidx.compose.material3.Surface\n",
+    "import androidx.compose.material3.Surface\nimport dev.meloda.fast.ui.components.YagodkaPanel\n",
     "shared panel import"
 )
 home_replace(
