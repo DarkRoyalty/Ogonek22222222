@@ -177,7 +177,7 @@ fun MainScreen(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text("YAGODKA NEXT 2.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
-                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB5C9))
+                    Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD8C2FF))
                 }
                 HorizontalDivider(color = Color(0xFF493348))
                 Column(
@@ -241,13 +241,13 @@ fun MainScreen(
                                         id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId
                                     ),
                                     contentDescription = null,
-                                    tint = if (selectedItemIndex == index) Color(0xFFFFA9C1) else Color(0xFFD0BCCA)
+                                    tint = if (selectedItemIndex == index) Color(0xFFD8C2FF) else Color(0xFFD0BCCA)
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
                                 selectedContainerColor = Color(0xFF4A2398),
-                                selectedIconColor = Color(0xFFFFA9C1),
+                                selectedIconColor = Color(0xFFD8C2FF),
                                 selectedTextColor = Color(0xFFFFEAF0),
                                 unselectedIconColor = Color(0xFFD0BCCA),
                                 unselectedTextColor = Color(0xFFE6D9E3)
@@ -288,7 +288,7 @@ fun MainScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("✦", color = Color(0xFFFF91B1))
+                    Text("✦", color = Color(0xFFA463FF))
                     Text("Твоя Ягодка", color = Color(0xFFDCCAD8), style = MaterialTheme.typography.labelMedium)
                 }
             }
