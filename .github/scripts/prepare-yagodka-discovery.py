@@ -98,7 +98,7 @@ icons = root / "core/ui/src/main/res/drawable"
 icons.mkdir(parents=True, exist_ok=True)
 (icons / "ic_yagodka_discovery_24.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-<path android:fillColor="#FF000000" android:pathData="M12,3a9,9 0,1 0,0 18a9,9 0,0 0,0 -18M11,7h2v6h-2zM11,15h2v2h-2z"/>
+<path android:fillColor="#FF000000" android:pathData="M4,4h16v16H4zM7,7h4v4H7zM13,7h4v1h-4zM13,9h4v1h-4zM7,13h10v1H7zM7,16h10v1H7z"/>
 </vector>
 ''', encoding="utf-8")
 
