@@ -21,6 +21,7 @@ import androidx.room.RoomDatabase
 @Entity(tableName = "feed_posts")
 data class YagodkaFeedPostCacheEntity(
     @PrimaryKey val cacheKey: String,
+    val filterKey: String,
     val ownerId: Long?,
     val postId: Long?,
     val authorName: String,
@@ -36,8 +37,8 @@ data class YagodkaFeedPostCacheEntity(
 
 @Dao
 abstract class YagodkaFeedCacheDao {
-    @Query("SELECT * FROM feed_posts ORDER BY cachedAt DESC")
-    abstract suspend fun getLatest(): List<YagodkaFeedPostCacheEntity>
+    @Query("SELECT * FROM feed_posts WHERE filterKey = :filterKey ORDER BY cachedAt DESC")
+    abstract suspend fun getLatest(filterKey: String): List<YagodkaFeedPostCacheEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAll(posts: List<YagodkaFeedPostCacheEntity>)
@@ -88,7 +89,7 @@ if "YagodkaFeedDatabase" not in content:
 
 repository = root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedCacheRepository.kt"
 repository.parent.mkdir(parents=True, exist_ok=True)
-repository.write_text("package dev.meloda.fast.data.api.yagodka\n\nimport dev.meloda.fast.database.yagodka.YagodkaFeedCacheDao\nimport dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity\n\nclass YagodkaFeedCacheRepository(\n    private val cacheDao: YagodkaFeedCacheDao\n) {\n    suspend fun getSnapshot(): List<YagodkaFeedPostCacheEntity> = cacheDao.getLatest()\n\n    suspend fun replaceSnapshot(posts: List<YagodkaFeedPostCacheEntity>) {\n        cacheDao.replaceSnapshot(posts)\n    }\n\n    suspend fun pruneOlderThan(timestampMillis: Long) {\n        cacheDao.deleteOlderThan(timestampMillis)\n    }\n}\n", encoding="utf-8")
+repository.write_text("package dev.meloda.fast.data.api.yagodka\n\nimport dev.meloda.fast.database.yagodka.YagodkaFeedCacheDao\nimport dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity\n\nclass YagodkaFeedCacheRepository(\n    private val cacheDao: YagodkaFeedCacheDao\n) {\n    suspend fun getSnapshot(filterKey: String): List<YagodkaFeedPostCacheEntity> = cacheDao.getLatest(filterKey)\n\n    suspend fun replaceSnapshot(posts: List<YagodkaFeedPostCacheEntity>) {\n        cacheDao.replaceSnapshot(posts)\n    }\n\n    suspend fun pruneOlderThan(timestampMillis: Long) {\n        cacheDao.deleteOlderThan(timestampMillis)\n    }\n}\n", encoding="utf-8")
 
 data_module = root / "core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt"
 content = data_module.read_text(encoding="utf-8")
