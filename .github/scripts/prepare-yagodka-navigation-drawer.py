@@ -93,6 +93,8 @@ import dev.meloda.fast.ui.theme.LocalReselectedTab
 import dev.meloda.fast.ui.theme.LocalThemeConfig
 import dev.meloda.fast.ui.theme.LocalUser
 import dev.meloda.fast.common.ImmutableList
+import dev.meloda.fast.network.service.newsfeed.NewsfeedService
+import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -385,7 +387,9 @@ fun MainScreen(
                         ) {
                             composable<YagodkaHome> {
                                 YagodkaHomeScreen(
+                                    newsfeedService = koinInject<NewsfeedService>(),
                                     accountName = LocalUser.current?.fullName,
+                                    accountId = LocalUser.current?.id,
                                     onOpenFriends = {
                                         selectedItemIndex = friendsIndex
                                         navController.navigate(navigationItems[friendsIndex].route) {
