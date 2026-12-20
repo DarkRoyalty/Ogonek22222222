@@ -60,18 +60,12 @@ patch(profile,
 # 3) Persistent YAGODKA privacy preferences.
 patch("core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
 '    const val KEY_GENERAL = "general"\n',
-'    const val KEY_YAGODKA_PRIVACY = "yagodka_privacy"\n'
-'    const val KEY_YAGODKA_UNREAD_MODE = "yagodka_unread_mode"\n'
-'    const val DEFAULT_YAGODKA_UNREAD_MODE = false\n'
 '    const val KEY_YAGODKA_NO_TYPING = "yagodka_no_typing"\n'
 '    const val DEFAULT_YAGODKA_NO_TYPING = true\n'
 '    const val KEY_GENERAL = "general"\n')
 patch("core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
 "    object General {\n",
 """    object YagodkaPrivacy {
-        var unreadMode: Boolean
-            get() = get(SettingsKeys.KEY_YAGODKA_UNREAD_MODE, SettingsKeys.DEFAULT_YAGODKA_UNREAD_MODE)
-            set(value) = put(SettingsKeys.KEY_YAGODKA_UNREAD_MODE, value)
         var noTypingIndicator: Boolean
             get() = get(SettingsKeys.KEY_YAGODKA_NO_TYPING, SettingsKeys.DEFAULT_YAGODKA_NO_TYPING)
             set(value) = put(SettingsKeys.KEY_YAGODKA_NO_TYPING, value)
@@ -80,45 +74,21 @@ patch("core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt",
     object General {
 """)
 patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-"        val generalTitle = SettingsItem.Title(\n",
-"""        val yagodkaPrivacyTitle = SettingsItem.Title(
-            key = SettingsKeys.KEY_YAGODKA_PRIVACY,
-            title = UiText.Simple("Приватность Ягодки")
-        )
-        val yagodkaUnreadMode = SettingsItem.Switch(
-            key = SettingsKeys.KEY_YAGODKA_UNREAD_MODE,
-            defaultValue = SettingsKeys.DEFAULT_YAGODKA_UNREAD_MODE,
-            title = UiText.Simple("Нечиталка"),
-            text = UiText.Simple("Не отправлять отметку о прочтении при ручной команде «Прочитать».")
-        )
-        val yagodkaNoTyping = SettingsItem.Switch(
+"        val privacyList = listOf(privacyTitle, privacyReadMode)",
+"""        val yagodkaNoTyping = SettingsItem.Switch(
             key = SettingsKeys.KEY_YAGODKA_NO_TYPING,
             defaultValue = SettingsKeys.DEFAULT_YAGODKA_NO_TYPING,
             title = UiText.Simple("Неписалка"),
-            text = UiText.Simple("Не показывать собеседнику индикатор набора текста, если он используется.")
+            text = UiText.Simple("Настройка отключения индикатора набора; будет применяться к отправке статуса набора.")
         )
-        val yagodkaPrivacyList = listOf(yagodkaPrivacyTitle, yagodkaUnreadMode, yagodkaNoTyping)
-
-        val generalTitle = SettingsItem.Title(
-""")
-patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-"            generalList,\n            appearanceList,\n",
-"            yagodkaPrivacyList,\n            generalList,\n            appearanceList,\n")
+        val privacyList = listOf(privacyTitle, privacyReadMode, yagodkaNoTyping)""")
 patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
 "            SettingsKeys.KEY_USE_CONTACT_NAMES -> {",
-"""            SettingsKeys.KEY_YAGODKA_UNREAD_MODE -> {
-                AppSettings.YagodkaPrivacy.unreadMode =
-                    newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_UNREAD_MODE
-            }
-            SettingsKeys.KEY_YAGODKA_NO_TYPING -> {
+"""            SettingsKeys.KEY_YAGODKA_NO_TYPING -> {
                 AppSettings.YagodkaPrivacy.noTypingIndicator =
                     newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_NO_TYPING
             }
             SettingsKeys.KEY_USE_CONTACT_NAMES -> {""")
-patch("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-"    private fun readMessage(message: VkMessage) {\n",
-"    private fun readMessage(message: VkMessage) {\n        if (AppSettings.YagodkaPrivacy.unreadMode) return\n")
-
 # 4) Settings categories become navigable folders with a dedicated detail page.
 rel = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 p = root / rel
