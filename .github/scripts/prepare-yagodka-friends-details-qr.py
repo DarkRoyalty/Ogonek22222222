@@ -308,22 +308,23 @@ patch(friends,
 
         if (importantFriends.isNotEmpty()) {
 """)
-patch(friends,
-"""                    isImportant = true,
-                    onToggleImportant = toggleImportant
-""",
-"""                    isImportant = true,
-                    onToggleImportant = toggleImportant,
-                    onProfileClicked = { selectedFriend = it }
-""")
-patch(friends,
-"""                isImportant = false,
-                onToggleImportant = toggleImportant
-""",
-"""                isImportant = false,
-                onToggleImportant = toggleImportant,
-                onProfileClicked = { selectedFriend = it }
-""")
+friends_path = root / friends
+friends_source = friends_path.read_text(encoding="utf-8")
+callback_anchor = "onToggleImportant = toggleImportant"
+callback_count = friends_source.count(callback_anchor)
+profile_callback = "onProfileClicked = { selectedFriend = it }"
+if callback_count == 2:
+    friends_source = friends_source.replace(
+        callback_anchor,
+        callback_anchor + ",\n                    " + profile_callback,
+    )
+elif callback_count == 0 and friends_source.count(profile_callback) >= 2:
+    print("Friend profile callbacks are already installed; skipping duplicate wiring.")
+else:
+    raise RuntimeError(
+        f"{friends}: expected two friend item callbacks or existing profile callbacks, found {callback_count}"
+    )
+friends_path.write_text(friends_source, encoding="utf-8")
 
 gradle = root / "feature/friends/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
