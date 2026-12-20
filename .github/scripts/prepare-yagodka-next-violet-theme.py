@@ -35,10 +35,10 @@ if "ForceBrandDarkTheme" not in tokens:
         "object YagodkaGlassTokens {\n"
         "    /** The approved YAGODKA NEXT 2.0 design is dark-only; keep the brand palette on every device. */\n"
         "    val ForceBrandDarkTheme: Boolean = true\n", "tokens object")
-    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFF8E3BFF)", tokens, count=1)
-    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFB77CFF)\n    val AccentPink = Color(0xFFFF7BB5)\n    val PanelDark = Color(0xFF110C1C)\n    val CardDark = Color(0xFF1B1529)", tokens, count=1)
-    tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xCC1A1230)", tokens, count=1)
-    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x55B77CFF)", tokens, count=1)
+    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFFF68B4)", tokens, count=1)
+    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFC79AFF)\n    val AccentPink = Color(0xFFFFA0D0)\n    val PanelDark = Color(0xFF120B18)\n    val CardDark = Color(0xFF24172B)", tokens, count=1)
+    tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xCC25172F)", tokens, count=1)
+    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x66D5A8FF)", tokens, count=1)
     tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
     tokens_path.write_text(tokens, encoding="utf-8")
 
@@ -51,9 +51,9 @@ if not palette_old:
 presets = presets.replace(palette_old.group(0), '''object YagodkaPalette {
     val Accent = Color(0xFFA463FF)
     val AccentSoft = Color(0xFFC39BFF)
-    val Muted = Color(0xFFB4A9C9)
-    val Surface = Color(0xFF130E1F)
-    val RailIndicator = Color(0xFF4A2398)
+    val Muted = Color(0xFFD8C8E4)
+    val Surface = Color(0xFF1B1120)
+    val RailIndicator = Color(0xFF66365F)
 }''', 1)
 presets_path.write_text(presets, encoding="utf-8")
 
@@ -73,23 +73,23 @@ if MARKER not in app_theme:
     )
     if len(dark_block.findall(app_theme)) != 1:
         raise RuntimeError("AppTheme dark scheme block not found exactly once")
-    violet = '''            // ''' + MARKER + ''': plum-black surfaces, violet accent, strawberry-pink highlights.
+    violet = '''            // ''' + MARKER + ''': velvet-plum surfaces, strawberry-pink accent, lilac highlights.
             scheme.copy(
-                primary = Color(0xFFB58AFF), onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFF5B2AB8), onPrimaryContainer = Color(0xFFF4EEFF),
+                primary = Color(0xFFFFA0D0), onPrimary = Color(0xFF351327),
+                primaryContainer = Color(0xFF66365F), onPrimaryContainer = Color(0xFFFFE5F3),
                 inversePrimary = Color(0xFF6A2BD9),
-                secondary = Color(0xFFC9B6F0), onSecondary = Color(0xFF2A1B47),
-                secondaryContainer = Color(0xFF4A2398), onSecondaryContainer = Color(0xFFF4EEFF),
-                tertiary = Color(0xFFFF7BB5), onTertiary = Color(0xFF45102B),
-                tertiaryContainer = Color(0xFF5A1E48), onTertiaryContainer = Color(0xFFFFD9EA),
-                background = Color(0xFF0C0813), onBackground = Color(0xFFF4EEFF),
-                surface = Color(0xFF130E1F), onSurface = Color(0xFFF4EEFF),
-                surfaceVariant = Color(0xFF241A38), onSurfaceVariant = Color(0xFFB9AECE),
+                secondary = Color(0xFFD5B9F0), onSecondary = Color(0xFF2D1A35),
+                secondaryContainer = Color(0xFF50304F), onSecondaryContainer = Color(0xFFFFEAF7),
+                tertiary = Color(0xFFFFB0D8), onTertiary = Color(0xFF35152B),
+                tertiaryContainer = Color(0xFF61334F), onTertiaryContainer = Color(0xFFFFE3F0),
+                background = Color(0xFF100916), onBackground = Color(0xFFFFF5FB),
+                surface = Color(0xFF1B1120), onSurface = Color(0xFFFFF5FB),
+                surfaceVariant = Color(0xFF35243A), onSurfaceVariant = Color(0xFFE0CDE0),
                 surfaceDim = Color(0xFF0C0813), surfaceBright = Color(0xFF30244A),
                 surfaceContainerLowest = Color(0xFF09060F), surfaceContainerLow = Color(0xFF110C1C),
                 surfaceContainer = Color(0xFF171024), surfaceContainerHigh = Color(0xFF1F1730),
                 surfaceContainerHighest = Color(0xFF281E3D),
-                outline = Color(0xFF7A6B99), outlineVariant = Color(0xFF3A2D57),
+                outline = Color(0xFFB69BB8), outlineVariant = Color(0xFF60445F),
                 scrim = Color(0xFF050009),
                 inverseSurface = Color(0xFFF4EEFF), inverseOnSurface = Color(0xFF21182F)
             )
