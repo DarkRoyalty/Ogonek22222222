@@ -25,7 +25,7 @@ private fun isVkHost(host: String?): Boolean {
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VkWebLoginScreen(onBack: () -> Unit) {
+fun VkWebLoginScreen(\n    onBack: () -> Unit,\n    initialUrl: String = "https://vk.com/login",\n    pageTitle: String = "VK"\n) {
     var canGoBack by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val webView = remember(context) {
@@ -48,7 +48,7 @@ fun VkWebLoginScreen(onBack: () -> Unit) {
                     canGoBack = view.canGoBack()
                 }
             }
-            loadUrl("https://vk.com/login")
+            loadUrl(initialUrl)
         }
     }
 
@@ -71,7 +71,7 @@ fun VkWebLoginScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Вход на сайт VK") },
+                title = { Text(pageTitle) },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (webView.canGoBack()) webView.goBack() else onBack()
@@ -88,7 +88,7 @@ fun VkWebLoginScreen(onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        "Это официальный сайт VK внутри WebView. Приложение не читает пароль, cookies или сессию. Вход на сайт сам по себе не выдаёт этому клиенту доступ к VK API.",
+                        "Официальный сайт VK открыт внутри приложения. Вход сохраняется средствами WebView; пароль и данные сессии приложение не извлекает.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
