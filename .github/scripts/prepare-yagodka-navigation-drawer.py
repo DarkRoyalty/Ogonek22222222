@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -221,10 +223,12 @@ fun MainScreen(
                                 }
                             },
                             icon = {
-                                Text(
-                                    text = if (selectedItemIndex == index) "●" else "○",
-                                    color = if (selectedItemIndex == index) Color(0xFFFFA9C1) else Color(0xFFD0BCCA),
-                                    style = MaterialTheme.typography.labelLarge
+                                Icon(
+                                    painter = painterResource(
+                                        id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId
+                                    ),
+                                    contentDescription = null,
+                                    tint = if (selectedItemIndex == index) Color(0xFFFFA9C1) else Color(0xFFD0BCCA)
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -292,12 +296,12 @@ fun MainScreen(
                         }
                     }.forEach { index ->
                         val item = navigationItems[index]
-                        val (label, glyph) = when (item.route) {
-                            ConvoGraph -> "Сообщения" to "✉"
-                            YagodkaDiscoveryHub -> "Лента" to "⌂"
-                            Profile -> "Профиль" to "●"
-                            Friends -> "Друзья" to "♡"
-                            else -> stringResource(item.titleResId) to "•"
+                        val label = when (item.route) {
+                            ConvoGraph -> "Сообщения"
+                            YagodkaDiscoveryHub -> "Лента"
+                            Profile -> "Профиль"
+                            Friends -> "Друзья"
+                            else -> stringResource(item.titleResId)
                         }
                         NavigationBarItem(
                             selected = selectedItemIndex == index,
@@ -316,7 +320,12 @@ fun MainScreen(
                                 }
                             },
                             icon = {
-                                Text(glyph, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Icon(
+                                    painter = painterResource(
+                                        id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId
+                                    ),
+                                    contentDescription = null
+                                )
                             },
                             label = { Text(label, maxLines = 1) },
                             alwaysShowLabel = true
