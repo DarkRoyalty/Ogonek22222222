@@ -119,8 +119,9 @@ fun MainScreen(
     val friendsIndex = navigationItems.indexOfFirst { it.route == Friends }
     val messagesIndex = navigationItems.indexOfFirst { it.route == ConvoGraph }
     val profileIndex = navigationItems.indexOfFirst { it.route == Profile }
+    val systemsIndex = navigationItems.indexOfFirst { it.route == YagodkaSystems }
     val bottomNavigationIndexes = remember(navigationItems) {
-        listOf(messagesIndex, navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub }, profileIndex, friendsIndex)
+        listOf(homeIndex, systemsIndex, messagesIndex, profileIndex)
             .filter { it in navigationItems.indices }
             .toSet()
     }
@@ -329,19 +330,19 @@ fun MainScreen(
                 ) {
                     bottomNavigationIndexes.sortedBy { index ->
                         when (navigationItems[index].route) {
-                            ConvoGraph -> 0
-                            YagodkaDiscoveryHub -> 1
-                            Profile -> 2
-                            Friends -> 3
+                            YagodkaHome -> 0
+                            YagodkaSystems -> 1
+                            ConvoGraph -> 2
+                            Profile -> 3
                             else -> 4
                         }
                     }.forEach { index ->
                         val item = navigationItems[index]
                         val label = when (item.route) {
+                            YagodkaHome -> "Главная"
+                            YagodkaSystems -> "Сервисы"
                             ConvoGraph -> "Сообщения"
-                            YagodkaDiscoveryHub -> "Лента"
                             Profile -> "Профиль"
-                            Friends -> "Друзья"
                             else -> stringResource(item.titleResId)
                         }
                         NavigationBarItem(
