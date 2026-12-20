@@ -48,16 +48,16 @@ patch(view_model,
     "import android.provider.OpenableColumns\nimport com.slack.eithernet.successOrElse\n")
 patch(view_model,
     "import dev.meloda.fast.data.UserConfig\n",
-    "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.data.api.files.FilesRepository\nimport dev.meloda.fast.data.api.photos.PhotosRepository\n")
+    "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.data.api.photos.PhotosRepository\n")
 patch(view_model,
     "import dev.meloda.fast.model.api.domain.VkMessage\n",
-    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.domain.VkAttachment\nimport dev.meloda.fast.model.api.requests.PhotosSaveMessagePhotoRequest\n")
+    "import dev.meloda.fast.model.api.domain.VkMessage\nimport dev.meloda.fast.model.api.requests.PhotosSaveMessagePhotoRequest\n")
 patch(view_model,
     "import kotlinx.coroutines.withContext\n",
     "import kotlinx.coroutines.withContext\nimport okhttp3.MediaType.Companion.toMediaTypeOrNull\nimport okhttp3.MultipartBody\nimport okhttp3.RequestBody.Companion.toRequestBody\nimport java.io.ByteArrayOutputStream\n")
 patch(view_model,
     "    private val messagesUseCase: MessagesUseCase,\n",
-    "    private val messagesUseCase: MessagesUseCase,\n    private val photosRepository: PhotosRepository,\n    private val filesRepository: FilesRepository,\n")
+    "    private val messagesUseCase: MessagesUseCase,\n    private val photosRepository: PhotosRepository,\n")
 
 patch(view_model,
     """    override fun onAttachmentButtonClicked() {
