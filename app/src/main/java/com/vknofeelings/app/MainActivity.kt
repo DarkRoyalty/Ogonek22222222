@@ -53,7 +53,9 @@ private fun YagodkaRoot() {
         YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.CHAT,
         YagodkaPage.PROFILE, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
-        YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH
+        YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
+        YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
+        YagodkaPage.ANSWERS, YagodkaPage.FULL_PROFILE
     )
     BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages) { goBack() }
 
@@ -120,6 +122,11 @@ private fun YagodkaRoot() {
                 YagodkaPage.MEDIA -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/clips", pageTitle = "Клипы")
                 YagodkaPage.NOTIFICATIONS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/notifications", pageTitle = "Уведомления")
                 YagodkaPage.SEARCH -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/search", pageTitle = "Поиск")
+                YagodkaPage.WALL -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/id0?section=wall", pageTitle = "Стена")
+                YagodkaPage.BOOKMARKS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/bookmarks", pageTitle = "Закладки")
+                YagodkaPage.GIFTS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/gifts", pageTitle = "Подарки")
+                YagodkaPage.ANSWERS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/feed?section=notifications", pageTitle = "Ответы")
+                YagodkaPage.FULL_PROFILE -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/id0", pageTitle = "Полный профиль")
                 else -> YagodkaGenericScreen(page)
             }
         }
