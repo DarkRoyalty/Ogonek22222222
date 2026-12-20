@@ -122,11 +122,9 @@ import dev.meloda.fast.data.api.files.FilesRepository""",
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """import dev.meloda.fast.model.api.domain.VkMessage
-import dev.meloda.fast.model.api.domain.VkPhotoDomain""",
+    """import dev.meloda.fast.model.api.domain.VkMessage""",
     """import dev.meloda.fast.model.api.domain.VkAttachment
-import dev.meloda.fast.model.api.domain.VkMessage
-import dev.meloda.fast.model.api.domain.VkPhotoDomain""",
+import dev.meloda.fast.model.api.domain.VkMessage""",
     "viewmodel attachment import"
 )
 patch(
