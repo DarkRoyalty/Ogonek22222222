@@ -122,7 +122,10 @@ appearance_replacement = """        val appearanceList = listOf(
             appearanceUseSystemFont,
             appearanceLanguage
         )"""
-if "appearanceColorScheme" in appearance_pattern.search(settings_vm).group(0):
+appearance_match = appearance_pattern.search(settings_vm)
+if not appearance_match:
+    raise RuntimeError("Settings appearance list was not found.")
+if "appearanceColorScheme" in appearance_match.group(0):
     settings_vm, replaced = appearance_pattern.subn(appearance_replacement, settings_vm, count=1)
     if replaced != 1:
         raise RuntimeError("Could not lock non-functional theme controls in Settings.")
@@ -132,7 +135,7 @@ settings_screen_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/
 settings_screen = read(settings_screen_path)
 settings_screen = settings_screen.replace(
     "Внешний вид, приватность и поведение приложения",
-    "Фирменная фиолетовая тема закреплена. Размер текста, плотность и поведение можно настроить ниже."
+    "Фиолетовая тема закреплена. Ниже можно настроить размер текста, плотность и поведение."
 )
 settings_screen_path.write_text(settings_screen, encoding="utf-8")
 
