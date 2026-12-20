@@ -49,7 +49,13 @@ private fun YagodkaRoot() {
         page = if (history.isNotEmpty()) history.removeAt(history.lastIndex) else YagodkaPage.HOME
     }
 
-    BackHandler(enabled = page != YagodkaPage.HOME) { goBack() }
+    val webPages = setOf(
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.CHAT,
+        YagodkaPage.PROFILE, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
+        YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH
+    )
+    BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages) { goBack() }
 
     val rootTabs = remember(page) {
         val secondTab = when (page) {
@@ -97,18 +103,22 @@ private fun YagodkaRoot() {
                     onOpen = { target -> navigate(target) },
                     onSignIn = { navigate(YagodkaPage.AUTH) }
                 )
-                YagodkaPage.FEED -> YagodkaFeedScreen()
-                YagodkaPage.MESSAGES -> YagodkaMessagesScreen { navigate(YagodkaPage.CHAT) }
+                YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
+                YagodkaPage.MESSAGES -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/im", pageTitle = "Сообщения")
                 YagodkaPage.CHAT -> YagodkaChatScreen(onBack = { goBack() })
-                YagodkaPage.PROFILE -> YagodkaProfileScreen(
-                    onSignIn = { navigate(YagodkaPage.AUTH) },
-                    onOpen = { target -> navigate(target) }
-                )
+                YagodkaPage.PROFILE -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/id0", pageTitle = "Профиль")
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
-                YagodkaPage.COMMUNITIES -> YagodkaCommunitiesScreen()
+                YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
-                YagodkaPage.AUTH -> YagodkaAuthScreen(onBack = ::goBack)
+                YagodkaPage.AUTH -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/login", pageTitle = "Вход в VK")
+                YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
+                YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
+                YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/video", pageTitle = "Видео")
+                YagodkaPage.MUSIC -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/audio", pageTitle = "Музыка")
+                YagodkaPage.MEDIA -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/clips", pageTitle = "Клипы")
+                YagodkaPage.NOTIFICATIONS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/notifications", pageTitle = "Уведомления")
+                YagodkaPage.SEARCH -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/search", pageTitle = "Поиск")
                 else -> YagodkaGenericScreen(page)
             }
         }
