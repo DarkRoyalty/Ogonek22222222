@@ -35,6 +35,14 @@ else:
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 discovery_path = root / discovery
 discovery_source = discovery_path.read_text(encoding="utf-8")
+# VK JSON objects use string keys. Normalize every star-projected object map
+# before Kotlin compilation so expressions such as map["id"] have a valid key type.
+discovery_source, star_map_count = re.subn(
+    r"Map<\\*, \\*>",
+    "Map<String, Any?>",
+    discovery_source
+)
+print(f"Discovery object-map key types: normalized {star_map_count} star-projected map(s)")
 # Star-projected Map<*, *> has key type Nothing? in Kotlin; normalize every URL lookup.
 # Kotlin star-projected maps cannot be indexed with a String key.
 # Normalize both named map variables and lambda receivers such as `it`.
