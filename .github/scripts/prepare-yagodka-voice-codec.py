@@ -40,6 +40,7 @@ class YagodkaVoiceRecorder(context: Context) {
     @Volatile private var worker: Thread? = null
     @Volatile private var workerError: Throwable? = null
     @Volatile private var latestAmplitude: Int = 0
+    @Volatile private var stoppedAtMillis: Long = 0L
 
     private var outputFile: File? = null
     private var startedAtMillis: Long = 0L
@@ -97,6 +98,7 @@ class YagodkaVoiceRecorder(context: Context) {
             workerError = null
             latestAmplitude = 0
             startedAtMillis = System.currentTimeMillis()
+            stoppedAtMillis = 0L
             running.set(true)
 
             worker = Thread({ encodeLoop() }, "YagodkaVoiceOpusEncoder").apply {
@@ -165,6 +167,7 @@ class YagodkaVoiceRecorder(context: Context) {
 
                             if (System.currentTimeMillis() - startedAtMillis >= MAX_DURATION_MILLIS) {
                                 running.set(false)
+                                stoppedAtMillis = System.currentTimeMillis()
                                 runCatching { record.stop() }
                             }
                         } else {
@@ -232,14 +235,19 @@ class YagodkaVoiceRecorder(context: Context) {
         latestAmplitude = peak.coerceIn(0, 32_767)
     }
 
-    fun elapsedMillis(): Long =
-        if (startedAtMillis > 0L) (System.currentTimeMillis() - startedAtMillis).coerceAtLeast(0L) else 0L
+    fun elapsedMillis(): Long {
+        if (startedAtMillis <= 0L) return 0L
+        val endTime = stoppedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
+        return (endTime - startedAtMillis).coerceAtLeast(0L)
+    }
 
     fun readAmplitude(): Int = latestAmplitude
 
     suspend fun stop(): File? = withContext(Dispatchers.IO) {
         val file = outputFile ?: return@withContext null
-        running.set(false)
+        if (running.getAndSet(false) && stoppedAtMillis == 0L) {
+            stoppedAtMillis = System.currentTimeMillis()
+        }
         runCatching { audioRecord?.stop() }
         worker?.join(WORKER_JOIN_TIMEOUT_MILLIS)
 
@@ -248,6 +256,7 @@ class YagodkaVoiceRecorder(context: Context) {
         releaseAudioRecord()
         outputFile = null
         startedAtMillis = 0L
+        stoppedAtMillis = 0L
         latestAmplitude = 0
 
         if (
@@ -280,6 +289,7 @@ class YagodkaVoiceRecorder(context: Context) {
             if (worker === activeWorker) worker = null
             if (outputFile === file) outputFile = null
             startedAtMillis = 0L
+            stoppedAtMillis = 0L
             latestAmplitude = 0
         }, "YagodkaVoiceCancelCleanup").apply {
             isDaemon = true
