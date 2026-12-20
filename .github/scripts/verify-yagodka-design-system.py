@@ -28,7 +28,7 @@ checks = {
         '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt",
         "YagodkaFeedCacheRepository", "getSnapshot(feedFilter)", "replaceSnapshot(snapshot)",
         "isShowingCachedFeed", "сохранённые публикации",
-        "https://vk.com/club", "https://vk.com/id"
+        "https://vk.com/club", "https://vk.com/id", "stories.get", "YagodkaStoryStrip", "yagodka_real_stories", "storyRows"
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
         "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest(filterKey: String)",
