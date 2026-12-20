@@ -184,7 +184,7 @@ def patch_send_message() -> None:
     indent, params = match.group(1), match.group(2)
     if "attachments:" not in params:
         new_params = (
-            "attachments: List<VkAttachment>? = null,\\n"
+            "attachments: List<VkAttachment>? = null,\n"
             + indent + "    messageText: String? = screenState.value.message.text"
         )
         source = source[:match.start(2)] + new_params + source[match.end(2):]
@@ -198,7 +198,7 @@ def patch_send_message() -> None:
     body = source[body_start:body_end]
 
     body, count = re.subn(
-        r"lastMessageText = screenState\\.value\\.message\\.text",
+        r"lastMessageText = screenState\.value\.message\.text",
         "lastMessageText = messageText",
         body,
         count=1
@@ -206,15 +206,15 @@ def patch_send_message() -> None:
     if count != 1:
         raise RuntimeError("sendMessage text source anchor not found")
 
-    body, count = re.subn(r"(?m)^(\\s*)text = lastMessageText,", r"\\1text = messageText,", body, count=1)
+    body, count = re.subn(r"(?m)^(\s*)text = lastMessageText,", r"\1text = messageText,", body, count=1)
     if count != 1:
         raise RuntimeError("optimistic voice message text anchor not found")
 
-    body, count = re.subn(r"(?m)^(\\s*)attachments = null,(?=\\s*replyMessage = when)", r"\\1attachments = attachments,", body, count=1)
+    body, count = re.subn(r"(?m)^(\s*)attachments = null,(?=\s*replyMessage = when)", r"\1attachments = attachments,", body, count=1)
     if count != 1:
         raise RuntimeError("optimistic voice attachment anchor not found")
 
-    body, count = re.subn(r"(?m)^(\\s*)attachments = null,(?=\\s*formatData = newMessage\\.formatData)", r"\\1attachments = newMessage.attachments,", body, count=1)
+    body, count = re.subn(r"(?m)^(\s*)attachments = null,(?=\s*formatData = newMessage\.formatData)", r"\1attachments = newMessage.attachments,", body, count=1)
     if count != 1:
         raise RuntimeError("messages.send attachment forwarding anchor not found")
 
