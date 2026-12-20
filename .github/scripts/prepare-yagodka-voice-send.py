@@ -261,6 +261,7 @@ patch(
     """import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement""",
     """import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ExperimentalTapGestureApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -546,6 +547,13 @@ patch(
         onVoiceMessageRecorded = viewModel::onVoiceMessageRecorded,
         onEmojiButtonLongClicked = viewModel::onEmojiButtonLongClicked,""",
     "route voice callback"
+)
+
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class)",
+    "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class, ExperimentalTapGestureApi::class)",
+    "input bar gesture API opt-in"
 )
 
 print("Installed VK voice-message upload, attachment serialization, hold-to-record composer, swipe cancellation, and message sending.")
