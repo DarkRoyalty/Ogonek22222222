@@ -62,6 +62,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
@@ -212,11 +213,13 @@ fun MainScreen(
                                 scope.launch {
                                     drawerState.close()
                                     if (selectedItemIndex != index) {
-                                        val currentRoute = navigationItems[selectedItemIndex].route
                                         selectedItemIndex = index
                                         navController.navigate(item.route) {
-                                            popUpTo(route = currentRoute) { inclusive = true }
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
                                             launchSingleTop = true
+                                            restoreState = true
                                         }
                                     } else {
                                         tabReselected = tabReselected.toMutableMap().also {
@@ -311,11 +314,13 @@ fun MainScreen(
                             selected = selectedItemIndex == index,
                             onClick = {
                                 if (selectedItemIndex != index) {
-                                    val currentRoute = navigationItems[selectedItemIndex].route
                                     selectedItemIndex = index
                                     navController.navigate(item.route) {
-                                        popUpTo(route = currentRoute) { inclusive = true }
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
                                         launchSingleTop = true
+                                        restoreState = true
                                     }
                                 } else {
                                     tabReselected = tabReselected.toMutableMap().also {
@@ -376,15 +381,27 @@ fun MainScreen(
                                     accountName = LocalUser.current?.fullName,
                                     onOpenFriends = {
                                         selectedItemIndex = 1
-                                        navController.navigate(navigationItems[1].route) { launchSingleTop = true }
+                                        navController.navigate(navigationItems[1].route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     },
                                     onOpenMessages = {
                                         selectedItemIndex = 2
-                                        navController.navigate(navigationItems[2].route) { launchSingleTop = true }
+                                        navController.navigate(navigationItems[2].route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     },
                                     onOpenProfile = {
                                         selectedItemIndex = 3
-                                        navController.navigate(navigationItems[3].route) { launchSingleTop = true }
+                                        navController.navigate(navigationItems[3].route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 )
                             }
