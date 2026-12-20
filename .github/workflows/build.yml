@@ -5,6 +5,8 @@ name: Build Yagodka VK Client
 on:
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
