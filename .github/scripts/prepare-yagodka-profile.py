@@ -129,8 +129,24 @@ new = """                Spacer(modifier = Modifier.statusBarsPadding())
                         )
                     }
                 }"""
-if source.count(old) != 1:
-    raise RuntimeError(f"{relative}: expected one live profile content block, found {source.count(old)}")
-source = source.replace(old, new, 1)
+if source.count(old) == 1:
+    source = source.replace(old, new, 1)
+elif "YagodkaPanel(" not in source:
+    legacy_surface = """                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp),
+                    color = Color(0xFF241827),
+                    shape = RoundedCornerShape(28.dp)
+                ) {"""
+    shared_surface = """                YagodkaPanel(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {"""
+    if source.count(legacy_surface) != 1:
+        raise RuntimeError(f"{relative}: expected one legacy profile card or an existing shared panel, found {source.count(legacy_surface)}")
+    source = source.replace(legacy_surface, shared_surface, 1)
 path.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT profile screen polished using live VK account data and shared components.")
