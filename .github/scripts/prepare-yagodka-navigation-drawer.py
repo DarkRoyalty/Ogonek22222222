@@ -169,7 +169,7 @@ fun MainScreen(
                         }
                     }
                     Spacer(Modifier.height(2.dp))
-                    Text("YAGODKA NEXT", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
+                    Text("YAGODKA NEXT 2.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
                     Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB5C9))
                 }
                 HorizontalDivider(color = Color(0xFF493348))
