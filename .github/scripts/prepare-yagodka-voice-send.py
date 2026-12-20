@@ -86,42 +86,7 @@ patch(
     "files repository voice upload"
 )
 
-patch(
-    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
-    """import dev.meloda.fast.model.api.domain.VkAttachment
-import dev.meloda.fast.model.api.domain.VkMessage""",
-    """import dev.meloda.fast.model.api.domain.VkAttachment
-import dev.meloda.fast.model.api.domain.VkAudioMessageDomain
-import dev.meloda.fast.model.api.domain.VkMessage""",
-    "messages request imports"
-)
-patch(
-    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt",
-    """            // TODO: 05/05/2024, Danil Nikolaev: add attachments
-//            attachments?.let {
-//                this["attachment"] = it.joinToString() { attachment ->
-//                    attachment.asString(true)
-//                }
-//            }""",
-    """            attachments
-                ?.mapNotNull { attachment ->
-                    (attachment as? VkAudioMessageDomain)?.let { audio ->
-                        buildString {
-                            append("audio_message")
-                            append(audio.ownerId)
-                            append('_')
-                            append(audio.id)
-                            if (audio.accessKey.isNotBlank()) {
-                                append('_')
-                                append(audio.accessKey)
-                            }
-                        }
-                    }
-                }
-                ?.takeIf { it.isNotEmpty() }
-                ?.let { this["attachment"] = it.joinToString(",") }""",
-    "messages.send audio attachment serialization"
-)
+# MessagesRequest audio_message serialization is installed once by prepare-yagodka.py.
 
 patch(
     "feature/messageshistory/build.gradle.kts",
