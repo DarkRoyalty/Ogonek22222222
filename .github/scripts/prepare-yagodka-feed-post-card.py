@@ -34,7 +34,8 @@ import dev.meloda.fast.ui.theme.YagodkaDesignTokens
 
 @Composable
 fun YagodkaFeedPostCard(
-    authorName: String, text: String, detail: String, imageUrls: List<String>,
+    authorName: String, authorAvatarUrl: String?, publishedAt: String,
+    text: String, detail: String, imageUrls: List<String>,
     likesCount: Int, isLiked: Boolean, onLike: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, modifier: Modifier = Modifier
 ) {
@@ -58,13 +59,18 @@ fun YagodkaFeedPostCard(
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                if (!authorAvatarUrl.isNullOrBlank()) {
+                    AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
+                        modifier = Modifier.size(44.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                } else {
+                    Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(authorName.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("VK · публикация", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(publishedAt.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -103,7 +109,8 @@ anchor = "                    Card(Modifier.fillMaxWidth().then(\n"
 if source.count(anchor) == 1 and "YagodkaFeedPostCard(" not in source:
     replacement = r'''                    if (row.key.startsWith("feed_") && row.postOwnerId != null && row.postId != null) {
                         YagodkaFeedPostCard(
-                            authorName = row.subtitle, text = row.title, detail = row.detail,
+                            authorName = row.subtitle, authorAvatarUrl = row.authorAvatarUrl,
+                            publishedAt = row.publishedAt, text = row.title, detail = row.detail,
                             imageUrls = row.imageUrls, likesCount = row.likesCount ?: 0, isLiked = row.isLiked,
                             onLike = {
                                 if (row.key !in busyLikeKeys) {
