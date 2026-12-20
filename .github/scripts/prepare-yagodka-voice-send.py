@@ -177,7 +177,7 @@ def patch_send_message() -> None:
     path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
     target = root / path
     source = target.read_text(encoding="utf-8")
-    match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", source)
+    match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", source)
     if not match:
         raise RuntimeError("sendMessage declaration not found in " + path)
 
@@ -188,7 +188,7 @@ def patch_send_message() -> None:
             + indent + "    messageText: String? = screenState.value.message.text"
         )
         source = source[:match.start(2)] + new_params + source[match.end(2):]
-        match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", source)
+        match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", source)
         if not match:
             raise RuntimeError("sendMessage declaration lost after signature update")
 
