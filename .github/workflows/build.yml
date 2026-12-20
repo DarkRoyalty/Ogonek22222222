@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    # Every push that matches the workflow path filters runs full verification and APK packaging.
+    # Full verification and APK packaging are intentionally manual during active interface work.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Yagodka and licensed source
