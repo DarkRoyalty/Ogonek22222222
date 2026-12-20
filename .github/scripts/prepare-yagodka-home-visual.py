@@ -9,7 +9,7 @@ source = path.read_text(encoding="utf-8")
 
 # The violet branch already replaces Home shortcut cards with the canonical shared
 # YagodkaPanel and action buttons. Do not apply the older berry-card patch twice.
-if "YagodkaPanel(" in source and "YagodkaPrimaryButton(" in source:
+if "YagodkaPanel(" in source:
     print("YAGODKA NEXT Home already uses canonical shared panels and buttons; visual patch skipped.")
     raise SystemExit(0)
 
