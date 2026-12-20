@@ -731,6 +731,39 @@ fun YagodkaDiscoveryScreen() {
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = feedMode == "for_you",
+                    onClick = {
+                        if (feedMode != "for_you") {
+                            feedMode = "for_you"
+                            rows = emptyList()
+                            loaded = false
+                            nextFeedCursor = null
+                            isShowingCachedFeed = false
+                            load(0)
+                        }
+                    },
+                    label = { Text("Для вас") }
+                )
+                FilterChip(
+                    selected = feedMode == "subscriptions",
+                    onClick = {
+                        if (feedMode != "subscriptions") {
+                            feedMode = "subscriptions"
+                            rows = emptyList()
+                            loaded = false
+                            nextFeedCursor = null
+                            isShowingCachedFeed = false
+                            load(0)
+                        }
+                    },
+                    label = { Text("Подписки") }
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
@@ -761,14 +794,30 @@ fun YagodkaDiscoveryScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
-                    selected = communityFilter == "all",
-                    onClick = { communityFilter = "all" },
+                    selected = communityFilter == "mine",
+                    onClick = {
+                        if (communityFilter != "mine") {
+                            communityFilter = "mine"
+                            rows = emptyList()
+                            loaded = false
+                            communitiesOffset = 0
+                            load(1)
+                        }
+                    },
                     label = { Text("Ваши") }
                 )
                 FilterChip(
-                    selected = communityFilter == "admin",
-                    onClick = { communityFilter = "admin" },
-                    label = { Text("Управляю") }
+                    selected = communityFilter == "recommendations",
+                    onClick = {
+                        if (communityFilter != "recommendations") {
+                            communityFilter = "recommendations"
+                            rows = emptyList()
+                            loaded = false
+                            communitiesOffset = 0
+                            load(1)
+                        }
+                    },
+                    label = { Text("Рекомендации") }
                 )
             }
         }
@@ -787,7 +836,7 @@ fun YagodkaDiscoveryScreen() {
                 Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
             }
         }
-        val displayRows = if (tab == 1 && communityFilter == "admin") rows.filter { it.isAdmin } else rows
+        val displayRows = rows
         when {
             loading && rows.isEmpty() -> CircularProgressIndicator(Modifier.padding(24.dp))
             error != null && rows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -798,11 +847,16 @@ fun YagodkaDiscoveryScreen() {
             displayRows.isEmpty() -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(when (tab) {
                     0 -> "Лента пока пуста"
-                    1 -> if (communityFilter == "admin") "Нет сообществ, которыми вы управляете" else "Сообщества не найдены"
+                    1 -> if (communityFilter == "recommendations") "Рекомендации VK пока недоступны" else "У вас пока нет сообществ"
                     2 -> "Уведомлений нет"
                     else -> if (loaded) "Ничего не найдено" else "Начни поиск по VK"
                 }, style = MaterialTheme.typography.titleMedium)
-                Text(if (tab == 3 && loaded) "По запросу «$query» нет доступных результатов." else if (tab == 3) "Поиск охватывает людей, сообщества, публикации и сообщения VK." else "Попробуй обновить данные позже.",
+                Text(
+                    if (tab == 3 && loaded) "По запросу «$query» нет доступных результатов."
+                    else if (tab == 3) "Поиск охватывает людей, сообщества, публикации и сообщения VK."
+                    else if (tab == 1 && communityFilter == "recommendations") "Каталог рекомендаций VK может быть отключён для аккаунта."
+                    else if (tab == 0 && feedMode == "subscriptions") "Публикации сообществ, на которые ты подписан."
+                    else "Попробуй обновить данные позже.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
