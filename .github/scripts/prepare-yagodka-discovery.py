@@ -528,7 +528,7 @@ fun YagodkaDiscoveryScreen() {
                 }
                 if (currentRequest != requestId) return@launch
                 val visibleRows = if (append) rows + pageRows else pageRows
-                if (target == 0 && visibleRows.isNotEmpty()) {
+                if (target == 0) {
                     val snapshot = visibleRows.mapNotNull { row ->
                         val ownerId = row.postOwnerId ?: return@mapNotNull null
                         val postId = row.postId ?: return@mapNotNull null
