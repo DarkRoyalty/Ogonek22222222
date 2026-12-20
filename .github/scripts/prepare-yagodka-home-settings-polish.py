@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Polish the YAGODKA NEXT Home and Settings destinations after the shared UI pass."""
+"""Polish Settings after the shared YAGODKA NEXT UI pass."""
 from pathlib import Path
 import sys
 
