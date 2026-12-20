@@ -89,6 +89,21 @@ patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewMod
                     newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_NO_TYPING
             }
             SettingsKeys.KEY_USE_CONTACT_NAMES -> {""")
+# 3b) The composer already follows IME insets. Do not apply IME padding
+# a second time to the reverse LazyColumn spacer (it creates a keyboard-sized gap).
+patch("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt",
+"""                    .navigationBarsPadding()
+                    .imePadding()
+            )
+        }
+
+        items(""",
+"""                    .navigationBarsPadding()
+            )
+        }
+
+        items(""")
+ 
 # 4) Settings categories become navigable folders with a dedicated detail page.
 rel = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 p = root / rel
