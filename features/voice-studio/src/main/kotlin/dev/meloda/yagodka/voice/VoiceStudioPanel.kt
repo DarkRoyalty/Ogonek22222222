@@ -16,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -80,7 +82,7 @@ private val VoicePresets = listOf(
 )
 
 @Composable
-fun VoiceStudioPanel() {
+fun VoiceStudioPanel(onClose: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val recorder = remember { VoiceRecorder() }
@@ -115,6 +117,7 @@ fun VoiceStudioPanel() {
     var exportFile by remember { mutableStateOf<File?>(null) }
     var recPaused by remember { mutableStateOf(false) }
     var tab by remember { mutableIntStateOf(0) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
 
     fun refresh() {
         files = folder.listFiles()?.filter { it.isFile && it.extension.lowercase() in setOf("ogg", "m4a") }
@@ -335,12 +338,20 @@ fun VoiceStudioPanel() {
                 Brush.verticalGradient(listOf(Accent.copy(alpha = 0.6f), Accent.copy(alpha = 0.12f))),
                 RoundedCornerShape(28.dp),
             )
-            .padding(14.dp),
+            .padding(14.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconButton(onClick = onClose) {
+                Text("‹", color = AccentSoft, fontSize = 30.sp, fontWeight = FontWeight.Light)
+            }
             VIcon(VIconKind.Mic, Accent, 22.dp)
             Text("Voice Studio", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { showSettingsDialog = true }) {
+                Text("⚙", color = AccentSoft, fontSize = 21.sp)
+            }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -351,11 +362,11 @@ fun VoiceStudioPanel() {
 
         when (tab) {
             0 -> {
-                Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(164.dp), contentAlignment = Alignment.Center) {
                     LevelBars(waveform.toList(), recording && !recPaused, Modifier.fillMaxSize())
                     Box(
                         Modifier
-                            .size(112.dp)
+                            .size(144.dp)
                             .drawBehind {
                                 drawCircle(
                                     brush = Brush.radialGradient(
@@ -486,6 +497,42 @@ fun VoiceStudioPanel() {
                 SettingRow("Шумоподавление", noise) { noise = it; prefs.noiseSuppression = it }
                 SettingRow("Подавление эха", echo) { echo = it; prefs.echoCancellation = it }
                 SettingRow("Автоусиление", agc) { agc = it; prefs.automaticGainControl = it }
+
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Библиотека записей", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "Все записи (${files.size}) ›",
+                        color = AccentSoft,
+                        fontSize = 12.sp,
+                        modifier = Modifier.clickable { tab = 1 }
+                    )
+                }
+                files.firstOrNull()?.let { latest ->
+                    val date = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(latest.lastModified()))
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        RoundButton(44.dp, "Слушать последнюю запись", AccentBrush, onClick = { startPlayback(latest) }) {
+                            VIcon(VIconKind.Play, Color.White, 18.dp)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(prefs.title(latest.name), color = TextMain, fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${(latest.length() / 1024).coerceAtLeast(1)} КБ · $date",
+                                color = TextMuted, fontSize = 11.sp)
+                        }
+                        TextAction("Обрезать") {
+                            if (playing != latest.name) startPlayback(latest)
+                            tab = 2
+                        }
+                    }
+                } ?: Text("Записей пока нет", color = TextMuted, fontSize = 13.sp)
             }
 
             1 -> {
@@ -663,6 +710,28 @@ fun VoiceStudioPanel() {
         }
 
         Text(status, color = TextMuted, fontSize = 12.sp)
+    }
+
+    if (showSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showSettingsDialog = false },
+            title = { Text("Настройки Voice Studio", color = TextMain) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Профиль: ${profile.name}", color = TextMain, fontSize = 14.sp)
+                    Text("Качество Opus: $bitrate кбит/с", color = TextMuted, fontSize = 13.sp)
+                    SettingRow("Шумоподавление", noise) { noise = it; prefs.noiseSuppression = it }
+                    SettingRow("Подавление эха", echo) { echo = it; prefs.echoCancellation = it }
+                    SettingRow("Автоусиление", agc) { agc = it; prefs.automaticGainControl = it }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSettingsDialog = false }) {
+                    Text("Готово", color = AccentSoft)
+                }
+            },
+            containerColor = CardBg
+        )
     }
 }
 
