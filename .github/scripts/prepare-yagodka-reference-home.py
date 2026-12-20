@@ -131,6 +131,49 @@ patch(
     'text = "Твоя новая VK. Тут красиво. ♡",',
     "Home welcome banner subtitle"
 )
+patch(
+    home,
+    """            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(26.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+""",
+    """            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(26.dp)
+            ) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
+                    mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->
+                        AsyncImage(
+                            model = imageUrl,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .align(androidx.compose.ui.Alignment.CenterEnd)
+                                .padding(10.dp)
+                                .size(width = 136.dp, height = 176.dp)
+                                .clip(RoundedCornerShape(20.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    } ?: Text(
+                        "🍓",
+                        modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = 24.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontSize = 54.sp
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(0.72f).padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+""",
+    "Home banner live VK image"
+)
+
 hero_actions = """                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         YagodkaPrimaryButton(
                             text = "Сообщения",
