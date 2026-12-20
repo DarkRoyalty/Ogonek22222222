@@ -20,7 +20,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "Изменить данные", "Изменить аватар"),
+        ("ТВОЁ ПРОСТРАНСТВО", "yagodka_local_profile_v1", "first_name", "last_name", "avatar_uri", "YagodkaPanel", "Твой профиль", "Изменить данные", "Изменить аватар"),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -38,6 +38,22 @@ screens = {
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
         ("getCommunities", "communityFilter", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
     ),
+    "09 Friends": (
+        "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
+        ("Твои люди", "importantFriends", "regularFriends", "YagodkaPanel", "toggleImportant"),
+    ),
+    "10 Friend row": (
+        "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt",
+        ("isImportant", "onToggleImportant", "onMessageClicked"),
+    ),
+    "11 Conversation row": (
+        "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+        ("localMeta?.alias", "titleMedium.copy(fontWeight = FontWeight.Bold)"),
+    ),
+    "12 Chat toolbar": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
+        ("YagodkaActionChip", "⌕  Поиск", "onSearchClicked"),
+    ),
 }
 
 missing = []
@@ -54,4 +70,4 @@ for name, (relative, anchors) in screens.items():
 if missing:
     raise RuntimeError("Eight-screen reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT eight-screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings and Communities.")
+print("YAGODKA NEXT screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings, Communities, Friends and shared chat surfaces.")
