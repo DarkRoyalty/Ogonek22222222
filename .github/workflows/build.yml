@@ -153,6 +153,9 @@ jobs:
       - name: Install native Opus voice-message recorder foundation
         run: python3 .github/scripts/prepare-yagodka-voice-messages.py vendor/fast-messenger
 
+      - name: Upload and send recorded VK audio_message attachments
+        run: python3 .github/scripts/prepare-yagodka-voice-send.py vendor/fast-messenger
+
       - name: Connect VK voice-message waveform playback
         run: python3 .github/scripts/prepare-yagodka-chat-voice.py vendor/fast-messenger
 
