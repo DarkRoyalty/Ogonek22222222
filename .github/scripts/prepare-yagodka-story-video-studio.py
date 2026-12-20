@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.io.FileOutputStream
+import dev.meloda.fast.ui.components.YagodkaPanel
 
 private val storyBackgrounds = listOf("#24132F", "#401B35", "#182B42", "#26352B")
 private val storyStickers = listOf("✨", "💜", "🍓", "🌙", "🫧", "⭐")
@@ -154,20 +155,21 @@ fun YagodkaStoryStudioScreen() {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
+        YagodkaPanel(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("YAGODKA NEXT  /  STORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Text("Редактор историй", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                 Text("Вертикальные макеты, подписи и стикеры. Черновики остаются на устройстве.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
         Button(onClick = { picker.launch("image/*") }) { Text("Добавить фотографию") }
-        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        YagodkaPanel(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)
+        ) {
             Image(
                 bitmap = preview.asImageBitmap(),
                 contentDescription = "Предпросмотр истории",
@@ -245,6 +247,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.meloda.fast.ui.components.YagodkaPanel
 
 @Composable
 fun YagodkaVideoStudioScreen() {
@@ -269,13 +272,11 @@ fun YagodkaVideoStudioScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
+        YagodkaPanel(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("YAGODKA NEXT  /  VIDEO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Text("Видеостудия", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                 Text("Локальный просмотр видео с системным управлением. Исходный файл не изменяется.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -283,7 +284,10 @@ fun YagodkaVideoStudioScreen() {
         }
         Button(onClick = { picker.launch(arrayOf("video/*")) }) { Text("Выбрать видео") }
         selectedVideo?.let { uri ->
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            YagodkaPanel(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)
+            ) {
                 AndroidView(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp, max = 420.dp).padding(8.dp),
                     factory = { viewContext ->
