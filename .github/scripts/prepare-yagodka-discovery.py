@@ -396,11 +396,12 @@ fun YagodkaDiscoveryScreen() {
                             val ownerId = (story["owner_id"] as? Number)?.toLong() ?: return@mapNotNull null
                             val storyId = (story["id"] as? Number)?.toLong() ?: return@mapNotNull null
                             val owner = if (ownerId < 0L) storyGroups[-ownerId] else storyPeople[ownerId]
-                            val name = if (ownerId < 0L) (owner?.get("name") as? String) else {
-                                listOf(owner?.get("first_name"), owner?.get("last_name"))
+                            val ownerData = owner as? Map<String, Any?>
+                            val name = if (ownerId < 0L) (ownerData?.get("name") as? String) else {
+                                listOf(ownerData?.get("first_name"), ownerData?.get("last_name"))
                                     .filterIsInstance<String>().filter { it.isNotBlank() }.joinToString(" ")
                             }
-                            val avatar = owner?.get("photo_100") as? String
+                            val avatar = ownerData?.get("photo_100") as? String
                             DiscoveryRow(
                                 key = "story_" + ownerId + "_" + storyId,
                                 title = name?.takeIf { it.isNotBlank() } ?: "История VK",
