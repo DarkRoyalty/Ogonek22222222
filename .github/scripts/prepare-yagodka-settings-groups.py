@@ -403,7 +403,7 @@ private fun SettingsNavigationRow(
 }
 
 private fun settingsIconResource(item: UiItem.TitleText): Int {
-    val value = "\${item.key} \${item.title.orEmpty()} \${item.text.orEmpty()}".lowercase()
+    val value = "${item.key} ${item.title.orEmpty()} ${item.text.orEmpty()}".lowercase()
     return when {
         "музык" in value || "music" in value || "audio" in value ->
             R.drawable.ic_music_note_round_24
