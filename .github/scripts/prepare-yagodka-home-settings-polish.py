@@ -39,7 +39,7 @@ settings_header_replacement = """            item {
                 ) {
                     Text(
                         text = "ТВОЯ ЯГОДКА",
-                        color = Color(0xFFFF8EAC),
+                        color = Color(0xFFA463FF),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
