@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 on:
   # Build automatically whenever the development branch receives a commit.
   push:
-    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
+    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified, work/yagodka-ui-unification]
   workflow_dispatch:
 
 permissions:
@@ -55,6 +55,9 @@ jobs:
 
       - name: Install VK feed, communities, notifications and unified search
         run: python3 .github/scripts/prepare-yagodka-discovery.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT VK discovery glass interface
+        run: python3 .github/scripts/prepare-yagodka-discovery-visual.py vendor/fast-messenger
 
 
       - name: Install Yagodka local conversation organizer
@@ -113,6 +116,9 @@ jobs:
 
       - name: Polish YAGODKA NEXT Settings screen
         run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
+
+      - name: Polish YAGODKA NEXT Home shortcut glass cards
+        run: python3 .github/scripts/prepare-yagodka-home-visual.py vendor/fast-messenger
 
       - name: Polish YAGODKA NEXT Profile screen
         run: python3 .github/scripts/prepare-yagodka-profile.py vendor/fast-messenger
@@ -173,6 +179,9 @@ jobs:
       - name: Replace remaining stock conversation surfaces with YAGODKA NEXT 2.0
         run: python3 .github/scripts/prepare-yagodka-full-surface-ui.py vendor/fast-messenger
 
+      - name: Apply YAGODKA NEXT adaptive glass and chat performance pass
+        run: python3 .github/scripts/prepare-yagodka-adaptive-performance.py vendor/fast-messenger
+
       - name: Apply the approved YAGODKA NEXT 2.0 violet theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
@@ -181,6 +190,9 @@ jobs:
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
+
+      - name: Verify all eight approved YAGODKA NEXT reference screens
+        run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
       # Run verification and APK packaging in one Gradle invocation.
       # The Gradle daemon and build cache are reused across this workflow run.
