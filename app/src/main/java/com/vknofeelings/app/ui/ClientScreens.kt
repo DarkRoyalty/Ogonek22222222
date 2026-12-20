@@ -210,38 +210,14 @@ fun HomeScreen(onOpen: (String) -> Unit) {
 
 @Composable
 fun FeedScreen(posts: List<FeedPost>) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            PageTitle("Лента", "Публикации и обновления")
-            Surface(color = NFSurface, shape = RoundedCornerShape(16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null, tint = NFViolet); Spacer(Modifier.width(10.dp))
-                    Text("Сейчас отображаются демонстрационные записи.", color = NFMuted, fontSize = 12.sp)
-                }
-            }
-        }
-        items(posts, key = { it.id }) { post ->
-            Surface(color = NFSurface, shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar(post.author.take(1), 42); Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(post.author, color = NFText, fontWeight = FontWeight.Bold)
-                            Text("${post.handle} · ${post.time}", color = NFMuted, fontSize = 11.sp)
-                        }
-                        IconButton(onClick = {}) { Icon(Icons.Default.MoreHoriz, null, tint = NFMuted) }
-                    }
-                    Text(post.text, color = NFText, fontSize = 14.sp, lineHeight = 21.sp)
-                    HorizontalDivider(color = NFLine)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = {}) { Icon(Icons.Default.FavoriteBorder, null); Spacer(Modifier.width(5.dp)); Text(post.likes.toString()) }
-                        TextButton(onClick = {}) { Icon(Icons.Default.ChatBubbleOutline, null); Spacer(Modifier.width(5.dp)); Text(post.comments.toString()) }
-                        Spacer(Modifier.weight(1f))
-                        IconButton(onClick = {}) { Icon(Icons.Default.BookmarkBorder, null, tint = NFMuted) }
-                    }
-                }
-            }
-        }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        PageTitle("Лента", "Публикации VK")
+        Spacer(Modifier.height(16.dp))
+        Text("Публикации появятся после подключения VK.", color = NFMuted, fontSize = 13.sp)
     }
 }
 
