@@ -144,7 +144,7 @@ fun MainScreen(
         gesturesEnabled = true,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = Color(0xE6211725),
+                drawerContainerColor = Color(0xE6130E1F),
                 drawerContentColor = Color(0xFFFFF3F7)
             ) {
                 Column(
@@ -152,7 +152,7 @@ fun MainScreen(
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF55283F), Color(0xFF2B1C32), Color(0xFF211725))
+                                listOf(Color(0xFF45236F), Color(0xFF241A38), Color(0xFF130E1F))
                             )
                         )
                         .padding(start = 18.dp, end = 14.dp, top = 18.dp, bottom = 13.dp),
@@ -161,7 +161,7 @@ fun MainScreen(
                     Surface(
                         modifier = Modifier.size(42.dp),
                         shape = RoundedCornerShape(17.dp),
-                        color = Color(0xFF8F3D61)
+                        color = Color(0xFF5B2AB8)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text("Я", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
@@ -236,7 +236,7 @@ fun MainScreen(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                                selectedContainerColor = Color(0xFF59334D),
+                                selectedContainerColor = Color(0xFF4A2398),
                                 selectedIconColor = Color(0xFFFFA9C1),
                                 selectedTextColor = Color(0xFFFFEAF0),
                                 unselectedIconColor = Color(0xFFD0BCCA),
@@ -266,7 +266,7 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Color(0xFF59334D),
+                            selectedContainerColor = Color(0xFF4A2398),
                             selectedTextColor = Color(0xFFFFEAF0),
                             unselectedTextColor = Color(0xFFE6D9E3)
                         )
@@ -428,7 +428,7 @@ fun MainScreen(
                         .align(Alignment.CenterStart)
                         .padding(start = 4.dp),
                     shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
-                    color = Color(0xD9382437),
+                    color = Color(0xD9241A38),
                     shadowElevation = 9.dp,
                     border = BorderStroke(1.dp, Color(0x80FFFFFF))
                 ) {
