@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -48,6 +52,7 @@ fun YagodkaFeedPostCard(
     modifier: Modifier = Modifier
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    var selectedImage by remember { mutableStateOf<String?>(null) }
     YagodkaPanel(
         modifier = modifier.fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -105,7 +110,7 @@ fun YagodkaFeedPostCard(
                 horizontalArrangement = Arrangement.spacedBy(YagodkaDesignTokens.Spacing.Sm)) {
                 imageUrls.take(8).forEachIndexed { index, url ->
                     AsyncImage(model = url, contentDescription = "Вложение к публикации",
-                        modifier = Modifier.size(188.dp).clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium)),
+                        modifier = Modifier.size(188.dp).clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium)).clickable { selectedImage = url },
                         contentScale = ContentScale.Crop)
                 }
             }
@@ -122,6 +127,20 @@ fun YagodkaFeedPostCard(
             TextButton(onClick = onOpen) { Text("Комментарии", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             TextButton(onClick = onShare) { Text("Поделиться", color = MaterialTheme.colorScheme.primary) }
         }
+    }
+    selectedImage?.let { imageUrl ->
+        AlertDialog(
+            onDismissRequest = { selectedImage = null },
+            confirmButton = { TextButton(onClick = { selectedImage = null }) { Text("Закрыть") } },
+            text = {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = "Оригинал изображения публикации",
+                    modifier = Modifier.fillMaxWidth().height(420.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
+        )
     }
 }
 '''
