@@ -33,12 +33,18 @@ else:
     print("MainScreen Color import: already present")
 
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
-patch(
-    discovery,
-    'val coverUrl = cover?.mapNotNull { (it as? Map<*, *>)?.get("url") as? String }?.lastOrNull()',
-    'val coverUrl = cover?.mapNotNull { image -> (image as? Map<String, Any?>)?.get("url") as? String }?.lastOrNull()',
-    "Discovery cover URL extraction"
+discovery_path = root / discovery
+discovery_source = discovery_path.read_text(encoding="utf-8")
+# Star-projected Map<*, *> has key type Nothing? in Kotlin; normalize every URL lookup.
+discovery_source, url_cast_count = re.subn(
+    r'\((\w+) as\? Map<\*, \*>\)\?\.get\("url"\) as\? String',
+    r'(\1 as? Map<String, Any?>)?.get("url") as? String',
+    discovery_source
 )
+if url_cast_count == 0 and 'Map<String, Any?>)?.get("url")' not in discovery_source:
+    raise RuntimeError("YagodkaDiscoveryScreen.kt: URL map extraction anchors missing")
+discovery_path.write_text(discovery_source, encoding="utf-8")
+print(f"Discovery URL map extraction: normalized {url_cast_count} expression(s)")
 
 
 media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
