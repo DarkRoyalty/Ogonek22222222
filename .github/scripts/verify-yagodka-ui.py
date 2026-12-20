@@ -138,6 +138,8 @@ if "VoiceStudioPanel" in systems_screen:
     missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
 
 settings_view_model = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
+if "Внешний вид · фиолетовая тема" not in settings_view_model:
+    missing.append("Settings must identify the fixed YAGODKA violet theme")
 appearance_start = settings_view_model.find("val appearanceList = listOf(")
 appearance_end = settings_view_model.find("\n        )", appearance_start)
 if appearance_start < 0 or appearance_end < 0:
