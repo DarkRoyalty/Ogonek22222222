@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import dev.meloda.fast.yagodka.data.BackupValidation
 import dev.meloda.fast.yagodka.data.YagodkaBackup
 import dev.meloda.fast.yagodka.data.YagodkaBackupCodec
+import dev.meloda.fast.ui.components.YagodkaPanel
 import dev.meloda.fast.yagodka.data.YagodkaConversationStore
 import dev.meloda.fast.yagodka.privacy.YagodkaPrivacyCenter
 import java.time.Instant
@@ -180,8 +181,12 @@ fun YagodkaSystemsScreen() {
 
 @Composable
 private fun HubCard(title: String, subtitle: String, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    YagodkaPanel(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        contentPadding = PaddingValues(17.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
