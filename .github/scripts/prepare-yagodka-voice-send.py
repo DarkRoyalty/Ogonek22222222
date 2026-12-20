@@ -471,20 +471,19 @@ patch(
 )
 
 
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-    """                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                    }""",
-    """                                tint = if (isRecordingVoice) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }""",
-    "input bar recording icon tint"
+# The action icon's surrounding Compose layout is modified by earlier UI
+# generators. Tint is cosmetic, so apply it only when the expected Icon shape exists.
+input_bar_source = input_bar_path.read_text(encoding="utf-8")
+import re
+tinted_source, tint_count = re.subn(
+    r'(contentDescription = null,\\s*tint = )MaterialTheme\\.colorScheme\\.primary',
+    r'\\1if (isRecordingVoice) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary',
+    input_bar_source,
+    count=1
 )
+if tint_count:
+    input_bar_path.write_text(tinted_source, encoding="utf-8")
+
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """@Preview
