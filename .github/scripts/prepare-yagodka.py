@@ -4426,6 +4426,59 @@ home_text = home_text.replace(
 )
 
 home_source_path.write_text(home_text, encoding="utf-8")
+
+# Apply shared YAGODKA components after all live Home data and media wiring is complete.
+home_text = home_source_path.read_text(encoding="utf-8")
+component_imports = (
+    "import dev.meloda.fast.ui.components.YagodkaPanel\\n"
+    "import dev.meloda.fast.ui.components.YagodkaPrimaryButton\\n"
+    "import dev.meloda.fast.ui.components.YagodkaSecondaryButton\\n"
+)
+if "import dev.meloda.fast.ui.components.YagodkaPanel" not in home_text:
+    import_anchor = "import androidx.compose.material3.Text\\n"
+    if home_text.count(import_anchor) != 1:
+        raise RuntimeError("Could not locate Home imports for shared component integration")
+    home_text = home_text.replace(import_anchor, import_anchor + component_imports, 1)
+
+home_actions_old = """                        Button(onClick = onOpenMessages) {
+                            Text("Сообщения")
+                        }
+                        OutlinedButton(onClick = onOpenFriends) {
+                            Text("Друзья")
+                        }"""
+home_actions_new = """                        YagodkaPrimaryButton(
+                            text = "Сообщения",
+                            onClick = onOpenMessages
+                        )
+                        YagodkaSecondaryButton(
+                            text = "Друзья",
+                            onClick = onOpenFriends
+                        )"""
+if home_text.count(home_actions_old) == 1:
+    home_text = home_text.replace(home_actions_old, home_actions_new, 1)
+
+shortcut_old = """    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {"""
+shortcut_new = """    YagodkaPanel(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        contentPadding = PaddingValues(0.dp)
+    ) {"""
+if home_text.count(shortcut_old) == 1:
+    home_text = home_text.replace(shortcut_old, shortcut_new, 1)
+elif home_text.count(shortcut_new) != 1:
+    raise RuntimeError("Could not safely locate the Home shortcut card for shared component integration")
+
+home_source_path.write_text(home_text, encoding="utf-8")
+print("YAGODKA NEXT Home now uses shared components without replacing live VK data wiring.")
 print("Yagodka NEXT photo viewer and VK video opening applied.")
 
 # --- YAGODKA NEXT / Module 14: persisted Theme Engine presets ---
