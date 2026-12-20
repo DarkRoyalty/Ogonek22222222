@@ -24,7 +24,7 @@ screens = {
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("feedRepository.fetchFeed", "fetchSubscriptionsFeed", "getFriends", "feedMode", "Для вас", "Подписки", "feedFilter", "nextFeedCursor", "row.authorAvatarUrl", "row.publishedAt", "Фото публикации", "row.communityId", "Вы администратор", "Вы подписаны · Отписаться", "YagodkaPanel", "Лента"),
+        ("feedRepository.fetchFeed", "fetchSubscriptionsFeed", "feedMode", "Для вас", "Подписки", "feedFilter", "nextFeedCursor", "row.authorAvatarUrl", "row.publishedAt", "Фото публикации", "row.communityId", "Вы администратор", "Вы подписаны · Отписаться", "YagodkaPanel", "Лента"),
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
@@ -189,6 +189,8 @@ if feed_repository.is_file():
     source = feed_repository.read_text(encoding="utf-8")
     if "YagodkaDiscoveryService" in source or "service.getFeed(" in source:
         missing.append("VK integration: feed repository is not using NewsfeedService.getNewsfeed")
+    if "fetchSubscriptionsFeed" not in source or "service.getFriends(" not in source:
+        missing.append("VK integration: subscriptions feed must combine friends and communities through NewsfeedService")
 
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
