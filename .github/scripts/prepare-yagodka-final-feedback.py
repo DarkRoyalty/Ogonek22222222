@@ -105,9 +105,8 @@ patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewMod
 "            generalList,\n            appearanceList,\n",
 "            yagodkaPrivacyList,\n            generalList,\n            appearanceList,\n")
 patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt",
-"        when (key) {\n            SettingsKeys.KEY_USE_CONTACT_NAMES -> {\n",
-"""        when (key) {
-            SettingsKeys.KEY_YAGODKA_UNREAD_MODE -> {
+"            SettingsKeys.KEY_USE_CONTACT_NAMES -> {",
+"""            SettingsKeys.KEY_YAGODKA_UNREAD_MODE -> {
                 AppSettings.YagodkaPrivacy.unreadMode =
                     newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_UNREAD_MODE
             }
@@ -115,8 +114,7 @@ patch("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewMod
                 AppSettings.YagodkaPrivacy.noTypingIndicator =
                     newValue as? Boolean ?: SettingsKeys.DEFAULT_YAGODKA_NO_TYPING
             }
-            SettingsKeys.KEY_USE_CONTACT_NAMES -> {
-""")
+            SettingsKeys.KEY_USE_CONTACT_NAMES -> {""")
 patch("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
 "    private fun readMessage(message: VkMessage) {\n",
 "    private fun readMessage(message: VkMessage) {\n        if (AppSettings.YagodkaPrivacy.unreadMode) return\n")
