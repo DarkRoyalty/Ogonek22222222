@@ -383,12 +383,14 @@ fun YagodkaDiscoveryScreen() {
                                 val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
                                 id to ((group["name"] as? String).orEmpty() to (group["photo_100"] as? String))
                             }.toMap()
-                        val storyPeople = (storiesData?.get("profiles") as? List<*>).orEmpty()
+                        val storyPeople: Map<Long, Map<*, *>> = (storiesData?.get("profiles") as? List<*>).orEmpty()
                             .mapNotNull { it as? Map<*, *> }
-                            .associateBy { (it["id"] as? Number)?.toLong() ?: 0L }
-                        val storyGroups = (storiesData?.get("groups") as? List<*>).orEmpty()
+                            .mapNotNull { profile -> (profile["id"] as? Number)?.toLong()?.let { it to profile } }
+                            .toMap()
+                        val storyGroups: Map<Long, Map<*, *>> = (storiesData?.get("groups") as? List<*>).orEmpty()
                             .mapNotNull { it as? Map<*, *> }
-                            .associateBy { (it["id"] as? Number)?.toLong() ?: 0L }
+                            .mapNotNull { group -> (group["id"] as? Number)?.toLong()?.let { it to group } }
+                            .toMap()
                         storyRows = (storiesData?.get("items") as? List<*>).orEmpty().mapNotNull { rawStory ->
                             val story = rawStory as? Map<*, *> ?: return@mapNotNull null
                             val ownerId = (story["owner_id"] as? Number)?.toLong() ?: return@mapNotNull null
