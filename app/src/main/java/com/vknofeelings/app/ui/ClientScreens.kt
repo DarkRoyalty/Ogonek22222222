@@ -223,28 +223,14 @@ fun FeedScreen(posts: List<FeedPost>) {
 
 @Composable
 fun MessagesScreen(chats: List<ChatPreview>) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { PageTitle("Сообщения", "Ваши диалоги") }
-        item {
-            OutlinedTextField(value = "", onValueChange = {}, modifier = Modifier.fillMaxWidth(), enabled = false,
-                placeholder = { Text("Поиск по диалогам — скоро") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(15.dp))
-        }
-        items(chats, key = { it.id }) { chat ->
-            Surface(color = NFSurface, shape = RoundedCornerShape(17.dp)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    NFAvatar(chat.title.take(1), 46); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(chat.title, color = NFText, fontWeight = FontWeight.SemiBold)
-                        Text(chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(chat.time, color = NFMuted, fontSize = 10.sp)
-                        if (chat.unread > 0) Text(chat.unread.toString(), color = NFViolet, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-        item { Text("Диалоги пока демонстрационные. Онлайн-обмен сообщениями требует серверной части.", color = NFMuted, fontSize = 11.sp) }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        PageTitle("Сообщения", "Ваши диалоги VK")
+        Spacer(Modifier.height(16.dp))
+        Text("Диалоги появятся после подключения VK.", color = NFMuted, fontSize = 13.sp)
     }
 }
 
