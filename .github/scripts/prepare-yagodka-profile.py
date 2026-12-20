@@ -145,8 +145,11 @@ elif "YagodkaPanel(" not in source:
                         .padding(horizontal = 18.dp),
                     contentPadding = PaddingValues(0.dp)
                 ) {"""
-    if source.count(legacy_surface) != 1:
-        raise RuntimeError(f"{relative}: expected one legacy profile card or an existing shared panel, found {source.count(legacy_surface)}")
-    source = source.replace(legacy_surface, shared_surface, 1)
+    if source.count(legacy_surface) == 1:
+        source = source.replace(legacy_surface, shared_surface, 1)
+    elif "ТВОЯ ЯГОДКА" in source and "screenState.avatarUrl" in source:
+        print("YAGODKA NEXT profile already has its branded live-account card; retaining existing layout.")
+    else:
+        raise RuntimeError(f"{relative}: no recognized live profile card found; refusing an unsafe layout rewrite")
 path.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT profile screen polished using live VK account data and shared components.")
