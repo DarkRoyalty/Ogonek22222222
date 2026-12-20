@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace the crowded bottom tab row with a YAGODKA NEXT left navigation drawer."""
+"""Install the four primary bottom tabs and a secondary YAGODKA NEXT navigation drawer."""
 from pathlib import Path
 import sys
 
@@ -432,4 +432,4 @@ fun MainScreen(
 }
 ''', encoding="utf-8")
 
-print("YAGODKA NEXT left navigation drawer installed; bottom navigation removed.")
+print("YAGODKA NEXT navigation installed: Messages, Feed, Profile and Friends below; Home, Media, Systems and Settings in the drawer.")
