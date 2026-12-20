@@ -25,11 +25,11 @@ checks = {
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
         '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt",
-        "YagodkaFeedCacheRepository", "getSnapshot()", "replaceSnapshot(snapshot)",
+        "YagodkaFeedCacheRepository", "getSnapshot(feedFilter)", "replaceSnapshot(snapshot)",
         "isShowingCachedFeed", "сохранённые публикации"
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
-        "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest()",
+        "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest(filterKey: String)",
         "replaceSnapshot(", "insertAll(", "deleteOlderThan(", "YagodkaFeedDatabase",
         "filterKey", "WHERE filterKey = :filterKey"
     ),
