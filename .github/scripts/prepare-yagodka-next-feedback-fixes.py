@@ -14,12 +14,14 @@ if "import androidx.compose.foundation.layout.statusBarsPadding\n" not in source
     if source.count(anchor) != 1:
         raise RuntimeError("Home status-bar import anchor missing or ambiguous")
     source = source.replace(anchor, anchor + "import androidx.compose.foundation.layout.statusBarsPadding\n", 1)
-old = "modifier = Modifier.fillMaxSize(),\n        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),"
-new = "modifier = Modifier.fillMaxSize().statusBarsPadding(),\n        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),"
+old = "modifier = Modifier.fillMaxSize(),"
+new = "modifier = Modifier.fillMaxSize().statusBarsPadding(),"
 if old in source:
+    if source.count(old) != 1:
+        raise RuntimeError("Home LazyColumn modifier anchor is ambiguous")
     source = source.replace(old, new, 1)
 elif "Modifier.fillMaxSize().statusBarsPadding()" not in source:
-    raise RuntimeError("Home LazyColumn inset anchor missing or ambiguous")
+    raise RuntimeError("Home LazyColumn modifier anchor missing")
 home.write_text(source, encoding="utf-8")
 
 # SettingsViewModel already emits explicit section-title items. Give those
