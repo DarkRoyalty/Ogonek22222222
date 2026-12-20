@@ -109,4 +109,31 @@ if "ForceBrandDarkTheme" not in ext:
     ext = ext[:first_import.start()] + "import dev.meloda.fast.ui.theme.YagodkaGlassTokens\n" + ext[first_import.start():]
     extensions.write_text(ext, encoding="utf-8")
 
+# Keep Settings honest: the approved dark violet brand palette is fixed for this UI pass.
+# Hide controls that would promise a theme change but are intentionally overridden by this palette.
+settings_vm_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
+settings_vm = read(settings_vm_path)
+appearance_pattern = re.compile(r"        val appearanceList = listOf\(\n.*?\n        \)", re.S)
+appearance_replacement = """        val appearanceList = listOf(
+            appearanceTitle,
+            appearanceFontScale,
+            appearanceInterfaceScale,
+            appearanceMultiline,
+            appearanceUseSystemFont,
+            appearanceLanguage
+        )"""
+if "appearanceColorScheme" in appearance_pattern.search(settings_vm).group(0):
+    settings_vm, replaced = appearance_pattern.subn(appearance_replacement, settings_vm, count=1)
+    if replaced != 1:
+        raise RuntimeError("Could not lock non-functional theme controls in Settings.")
+settings_vm_path.write_text(settings_vm, encoding="utf-8")
+
+settings_screen_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+settings_screen = read(settings_screen_path)
+settings_screen = settings_screen.replace(
+    "Внешний вид, приватность и поведение приложения",
+    "Фирменная фиолетовая тема закреплена. Размер текста, плотность и поведение можно настроить ниже."
+)
+settings_screen_path.write_text(settings_screen, encoding="utf-8")
+
 print("YAGODKA NEXT 2.0 violet palette applied")
