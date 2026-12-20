@@ -284,6 +284,8 @@ private fun SettingsRow(
 }
 '''
 
+path.write_text(source, encoding="utf-8")
+
 generated = path.read_text(encoding="utf-8")
 for token in ["settingsSections", "SettingsSection", "SettingsCategoryCard", "SettingsRow", "selectedSectionKey"]:
     if token not in generated:
