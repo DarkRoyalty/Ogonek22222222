@@ -39,6 +39,15 @@ screen.parent.mkdir(parents=True, exist_ok=True)
 screen.write_text(r'''package dev.meloda.fast.presentation
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material3.TextButton
+import dev.meloda.fast.navigation.YagodkaHome
+import dev.meloda.fast.navigation.YagodkaMediaHub
+import dev.meloda.fast.navigation.YagodkaDiscoveryHub
+import dev.meloda.fast.friends.navigation.Friends
+import dev.meloda.fast.profile.navigation.Profile
+import dev.meloda.fast.ui.theme.LocalNavController
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +87,7 @@ private val HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)
 @Composable
 fun YagodkaSystemsScreen() {
     val context = LocalContext.current
+    val navController = LocalNavController.current
     val conversationStore = remember { YagodkaConversationStore(context) }
     val privacyCenter = remember { YagodkaPrivacyCenter(context) }
     var status by remember { mutableStateOf("Локальные данные хранятся на этом устройстве.") }
@@ -134,6 +144,32 @@ fun YagodkaSystemsScreen() {
                 Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            HubCard("Сервисы VK", "Быстрый доступ к основным разделам твоего аккаунта VK.") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { navController.navigate(Friends) }) { Text("Друзья") }
+                        Button(onClick = { navController.navigate(YagodkaDiscoveryHub) }) { Text("Сообщества") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Фотографии") }
+                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Видео") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Музыка") }
+                        OutlinedButton(onClick = { navController.navigate(YagodkaHome) }) { Text("Стена") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/bookmarks"))) }) { Text("Закладки") }
+                        OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/gifts"))) }) { Text("Подарки") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/feed?section=notifications"))) }) { Text("Ответы") }
+                        OutlinedButton(onClick = { navController.navigate(Profile) }) { Text("Полный профиль") }
+                    }
+                }
             }
         }
         item {
