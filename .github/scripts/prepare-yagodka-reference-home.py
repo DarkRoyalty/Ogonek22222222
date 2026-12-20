@@ -535,9 +535,39 @@ nav_item_start = main_source.find("NavigationBarItem(")
 if nav_item_start < 0:
     raise RuntimeError("Could not locate bottom NavigationBarItem")
 
-nav_item_end = main_source.find("alwaysShowLabel = false", nav_item_start)
+# Find the matching closing parenthesis structurally. Earlier generators may
+# legitimately change NavigationBarItem arguments, so a specific argument such
+# as alwaysShowLabel is not a stable boundary.
+open_paren = main_source.find("(", nav_item_start)
+if open_paren < 0:
+    raise RuntimeError("Could not locate NavigationBarItem opening parenthesis")
+
+depth = 0
+in_string = False
+escaped = False
+nav_item_end = -1
+for position in range(open_paren, len(main_source)):
+    char = main_source[position]
+    if in_string:
+        if escaped:
+            escaped = False
+        elif char == "\\\\":
+            escaped = True
+        elif char == '"':
+            in_string = False
+        continue
+    if char == '"':
+        in_string = True
+    elif char == "(":
+        depth += 1
+    elif char == ")":
+        depth -= 1
+        if depth == 0:
+            nav_item_end = position + 1
+            break
+
 if nav_item_end < 0:
-    raise RuntimeError("Could not locate end of bottom NavigationBarItem")
+    raise RuntimeError("Could not find matching end of bottom NavigationBarItem")
 
 nav_item_source = main_source[nav_item_start:nav_item_end]
 icon_expression = re.compile(
