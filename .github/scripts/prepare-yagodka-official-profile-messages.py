@@ -59,7 +59,7 @@ patch(discovery, '''                            val source = ((item["source_id"]
                                 when {
                                     !sourceName.isNullOrBlank() && source != null && source < 0L -> "Сообщество · $sourceName"
                                     !sourceName.isNullOrBlank() -> sourceName
-                                    source != null && source < 0L -> "Сообщество VK · \${-source}"
+                                    source != null && source < 0L -> "Сообщество VK · ${-source}"
                                     source != null -> "Пользователь VK · $source"
                                     else -> "Публикация VK"
                                 },
