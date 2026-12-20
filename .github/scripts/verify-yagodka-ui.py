@@ -135,6 +135,17 @@ systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaS
 if "VoiceStudioPanel" in systems_screen:
     missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
 
+settings_view_model = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
+appearance_start = settings_view_model.find("val appearanceList = listOf(")
+appearance_end = settings_view_model.find("\n        )", appearance_start)
+if appearance_start < 0 or appearance_end < 0:
+    missing.append("Settings appearance list is missing")
+else:
+    appearance_block = settings_view_model[appearance_start:appearance_end]
+    inactive_theme_controls = ["appearanceColorScheme", "appearanceDarkTheme", "appearanceUseAmoledDarkTheme", "appearanceUseDynamicColors"]
+    if any(control in appearance_block for control in inactive_theme_controls):
+        missing.append("Settings must not expose controls overridden by the fixed violet theme")
+
 main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
 navigation_order = [
     "route = YagodkaHome",
