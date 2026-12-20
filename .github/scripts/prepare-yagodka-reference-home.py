@@ -524,25 +524,25 @@ patch(
 )
 patch(
     main,
-    """                                    Icon(
-                                        painter = painterResource(
-                                            id = if (selectedItemIndex == index) item.selectedIconResId
-                                            else item.unselectedIconResId
-                                        ),
-                                        contentDescription = null
-                                    )""",
-    """                                    Icon(
-                                        painter = painterResource(
-                                            id = if (isDiscoveryContext && visibleIndex == 2) {
-                                                item.selectedIconResId
-                                            } else if (isSelected) {
-                                                item.selectedIconResId
-                                            } else {
-                                                item.unselectedIconResId
-                                            }
-                                        ),
-                                        contentDescription = null
-                                    )""",
+    """                                Icon(
+                                    painter = painterResource(
+                                        id = if (selectedItemIndex == index) item.selectedIconResId
+                                        else item.unselectedIconResId
+                                    ),
+                                    contentDescription = null
+                                )""",
+    """                                Icon(
+                                    painter = painterResource(
+                                        id = if (isDiscoveryContext && visibleIndex == 2) {
+                                            item.selectedIconResId
+                                        } else if (isSelected) {
+                                            item.selectedIconResId
+                                        } else {
+                                            item.unselectedIconResId
+                                        }
+                                    ),
+                                    contentDescription = null
+                                )""",
     "contextual bottom navigation icons"
 )
 patch(
