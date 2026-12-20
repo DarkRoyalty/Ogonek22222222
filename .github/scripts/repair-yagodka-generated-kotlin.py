@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Repair deterministic Kotlin integration issues after all YAGODKA generators run."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
@@ -28,6 +29,8 @@ if "import androidx.compose.ui.graphics.Color" not in main_source:
         raise RuntimeError("MainScreen.kt: package anchor missing")
     main_path.write_text(main_source.replace(anchor, anchor + "\nimport androidx.compose.ui.graphics.Color\n", 1), encoding="utf-8")
     print("MainScreen Color import: repaired")
+else:
+    print("MainScreen Color import: already present")
 
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 patch(
@@ -37,10 +40,25 @@ patch(
     "Discovery cover URL extraction"
 )
 
-media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
-patch(
-    media,
-    '            }\n            2 -> MediaUnavailable("Музыка",',
-    '            }\n            }\n            2 -> MediaUnavailable("Музыка",',
-    "Media Hub outer when branch closure"
-)
+media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
+source = media.read_text(encoding="utf-8")
+match = re.search(r'(?m)^([ \t]*)2 -> MediaUnavailable\("Музыка",', source)
+if not match:
+    if re.search(r'(?m)^\s*}\s*\n\s*}\s*\n\s*2 -> MediaUnavailable\("Музыка",', source):
+        print("Media Hub outer when branch closure: already present")
+    else:
+        raise RuntimeError("YagodkaMediaHubScreen.kt: music branch anchor missing")
+else:
+    indent = match.group(1)
+    prefix = source[:match.start()]
+    previous = [line for line in prefix.splitlines() if line.strip()][-2:]
+    already_closed = (
+        len(previous) == 2
+        and all(line.strip() == "}" and len(line) - len(line.lstrip(" \t")) == len(indent) for line in previous)
+    )
+    if already_closed:
+        print("Media Hub outer when branch closure: already present")
+    else:
+        source = source[:match.start()] + indent + "}\n" + source[match.start():]
+        media.write_text(source, encoding="utf-8")
+        print("Media Hub outer when branch closure: repaired")
