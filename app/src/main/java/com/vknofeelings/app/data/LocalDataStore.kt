@@ -16,15 +16,6 @@ class LocalDataStore(context: Context) : SQLiteOpenHelper(context, "nofeelings_l
         seed(db)
     }
 
-    private fun seed(db: SQLiteDatabase) {
-        val posts = listOf(
-            FeedPost(1, "No Feelings", "@nofeelings", "сейчас", "Добро пожаловать в VK No Feelings. Это автономный клиентский режим.", 128, 14),
-            FeedPost(2, "Разработка", "@nofeelings_dev", "12 минут назад", "Локальные публикации и переписки теперь сохраняются на устройстве.", 42, 6),
-            FeedPost(3, "Сообщество", "@community", "вчера", "Демонстрационные материалы. Подключение VK будет отдельным этапом.", 87, 9)
-        )
-        posts.forEach { insertPost(db, it) }
-    }
-
     private fun insertPost(db: SQLiteDatabase, post: FeedPost) {
         val v = ContentValues().apply {
             put("id", post.id); put("author", post.author); put("handle", post.handle)
@@ -61,10 +52,6 @@ class LocalDataStore(context: Context) : SQLiteOpenHelper(context, "nofeelings_l
         readableDatabase.rawQuery("SELECT id,chat_id,body,mine,time FROM messages WHERE chat_id=? ORDER BY id", arrayOf(chatId.toString())).use { c ->
             while (c.moveToNext()) result += LocalMessage(c.getLong(0), c.getLong(1), c.getString(2), c.getInt(3) == 1, c.getString(4))
         }
-        if (result.isEmpty()) {
-            addMessage(chatId, "Это локальная переписка VK No Feelings.", false)
-            return getMessages(chatId)
-        }
         return result
     }
 
@@ -90,5 +77,11 @@ class LocalDataStore(context: Context) : SQLiteOpenHelper(context, "nofeelings_l
     }
 
     @Synchronized fun deleteFile(id: Long) { writableDatabase.delete("files", "id=?", arrayOf(id.toString())) }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            // Remove only the three fixed sample posts shipped by the previous demo build.
+            db.delete("posts", "id IN (1, 2, 3)", null)
+            db.delete("messages", "body = ?", arrayOf("Это локальная переписка VK No Feelings."))
+        }
+    }
 }
