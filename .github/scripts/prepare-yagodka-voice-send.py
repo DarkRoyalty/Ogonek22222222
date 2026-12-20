@@ -273,10 +273,10 @@ gesture_imports = [
 ]
 missing_imports = [line for line in gesture_imports if line not in input_bar_source]
 if missing_imports:
-    package_end = input_bar_source.find("\\n")
+    package_end = input_bar_source.find("\n")
     if package_end < 0:
         raise RuntimeError("InputBar.kt package declaration is missing")
-    input_bar_source = input_bar_source[:package_end + 1] + "\\n".join(missing_imports) + "\\n" + input_bar_source[package_end + 1:]
+    input_bar_source = input_bar_source[:package_end + 1] + "\n".join(missing_imports) + "\n" + input_bar_source[package_end + 1:]
     input_bar_path.write_text(input_bar_source, encoding="utf-8")
 
 patch(
