@@ -173,33 +173,38 @@ fun LoginScreen(onVkLogin: () -> Unit) {
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         item {
-            Text("YAGODKA NEXT", color = NFViolet, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-            Text("Всё своё.\nБез лишнего.", color = NFText, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Независимый клиент · ранняя версия", color = NFMuted, fontSize = 13.sp)
+            Text("YAGODKA NEXT ♡", color = NFText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Твой VK. Твой стиль.", color = NFMuted, fontSize = 13.sp)
         }
         item {
-            Surface(shape = RoundedCornerShape(24.dp), color = NFSurface) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar("NF", 48); Spacer(Modifier.width(12.dp))
-                        Column { Text("Добро пожаловать", color = NFText, fontWeight = FontWeight.Bold, fontSize = 17.sp); Text("Гостевой режим активен", color = NFMuted, fontSize = 12.sp) }
-                    }
-                    Text("Интерфейс работает автономно. Реальные публикации и переписки подключим через сервер и разрешённые API.", color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onOpen("Лента") }) { Text("Открыть ленту") }
-                        OutlinedButton(onClick = { onOpen("Сообщения") }) { Text("Сообщения") }
-                    }
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = NFSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, NFLine)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Добро пожаловать", color = NFText, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                    Text("Подключи VK, чтобы увидеть свои публикации, друзей и переписки.", color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                    TextButton(onClick = { onOpen("Профиль") }) { Text("Открыть профиль") }
                 }
             }
         }
-        item { SectionLabel("РАЗДЕЛЫ") }
+        item { SectionLabel("БЫСТРЫЙ ДОСТУП") }
+        item { FeatureRow(Icons.Default.ChatBubbleOutline, "Сообщения", "Ваши диалоги VK") { onOpen("Сообщения") } }
         item { FeatureRow(Icons.Default.DynamicFeed, "Лента", "Публикации и обновления") { onOpen("Лента") } }
-        item { FeatureRow(Icons.Default.ChatBubbleOutline, "Сообщения", "Диалоги и переписки") { onOpen("Сообщения") } }
-        item { FeatureRow(Icons.Default.Groups, "Сообщества", "Группы и подписки") { onOpen("Сообщества") } }
-        item { FeatureRow(Icons.Default.PermMedia, "Медиа", "Фото, видео и музыка") { onOpen("Медиа") } }
-        item { FeatureRow(Icons.Default.Person, "Профиль", "Личная страница и настройки") { onOpen("Профиль") } }
+        item { FeatureRow(Icons.Default.Groups, "Друзья", "Ваш список друзей") { onOpen("Друзья") } }
+        item { FeatureRow(Icons.Default.MusicNote, "Музыка", "Музыкальная библиотека") { onOpen("Музыка") } }
+        item { FeatureRow(Icons.Default.PhotoLibrary, "Медиа", "Фото и видео") { onOpen("Медиа") } }
+        item { SectionLabel("НЕДАВНЯЯ АКТИВНОСТЬ") }
+        item {
+            Text("Здесь появятся ваши последние события VK.", color = NFMuted, fontSize = 12.sp)
+        }
     }
 }
 
