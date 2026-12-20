@@ -249,7 +249,7 @@ class YagodkaVoiceRecorder(context: Context) {
             stoppedAtMillis = System.currentTimeMillis()
         }
         runCatching { audioRecord?.stop() }
-        worker?.join(WORKER_JOIN_TIMEOUT_MILLIS)
+        worker?.join()
 
         val duration = elapsedMillis()
         val error = workerError
@@ -260,7 +260,6 @@ class YagodkaVoiceRecorder(context: Context) {
         latestAmplitude = 0
 
         if (
-            worker?.isAlive == true ||
             error != null ||
             duration < MIN_DURATION_MILLIS ||
             duration > MAX_DURATION_MILLIS ||
@@ -283,7 +282,7 @@ class YagodkaVoiceRecorder(context: Context) {
         running.set(false)
         runCatching { audioRecord?.stop() }
         Thread({
-            runCatching { activeWorker?.join(WORKER_JOIN_TIMEOUT_MILLIS) }
+            runCatching { activeWorker?.join() }
             releaseAudioRecord()
             file?.delete()
             if (worker === activeWorker) worker = null
@@ -309,7 +308,6 @@ class YagodkaVoiceRecorder(context: Context) {
         private const val BIT_RATE = 16_000
         private const val PCM_BUFFER_BYTES = 4_096
         private const val CODEC_TIMEOUT_US = 10_000L
-        private const val WORKER_JOIN_TIMEOUT_MILLIS = 5_000L
         const val MAX_DURATION_MILLIS = 60_000L
         const val MAX_FILE_BYTES = 5L * 1024L * 1024L
         const val MIN_DURATION_MILLIS = 500L
