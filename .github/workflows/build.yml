@@ -260,6 +260,9 @@ jobs:
       - name: Load purchased VK sticker packs and browse pack contents
         run: python3 .github/scripts/prepare-yagodka-sticker-packs.py vendor/fast-messenger
 
+      - name: Apply subtle YAGODKA berry and crown chat wallpaper
+        run: python3 .github/scripts/prepare-yagodka-chat-wallpaper.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
