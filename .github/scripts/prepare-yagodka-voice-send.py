@@ -333,6 +333,7 @@ patch(
     val voiceRecorder = remember(context) { YagodkaVoiceRecorder(context) }
     var isRecordingVoice by remember { mutableStateOf(false) }
     var recordingElapsedMillis by remember { mutableStateOf(0L) }
+    var amplitudeSamples by remember { mutableStateOf(emptyList<Int>()) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -348,6 +349,7 @@ patch(
     LaunchedEffect(isRecordingVoice) {
         while (isRecordingVoice) {
             recordingElapsedMillis = voiceRecorder.elapsedMillis()
+            amplitudeSamples = (amplitudeSamples + voiceRecorder.readAmplitude()).takeLast(24)
             delay(50)
         }
     }
@@ -367,22 +369,32 @@ import kotlinx.coroutines.delay""",
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """                    placeholder = {
-                        Text(
-                            text = stringResource(id = R.string.message_input_hint),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },""",
-    """                    placeholder = {
-                        Text(
-                            text = if (isRecordingVoice) {
-                                "Запись ${formatVoiceDuration(recordingElapsedMillis)} · ← отмена · отпустите для отправки"
-                            } else {
-                                stringResource(id = R.string.message_input_hint)
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        if (isRecordingVoice) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                amplitudeSamples.forEach { sample ->
+                                    val barHeight = (4f + sample.coerceIn(0, 32767) / 32767f * 14f).dp
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(end = 2.dp)
+                                            .width(2.dp)
+                                            .height(barHeight)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary)
+                                    )
+                                }
+                                Text(
+                                    text = "Запись " + formatVoiceDuration(recordingElapsedMillis) + " · ← отмена",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(id = R.string.message_input_hint),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     },""",
     "input bar recording hint"
 )
@@ -460,9 +472,11 @@ patch(
                                     if (cancelled) {
                                         voiceRecorder.cancel()
                                         recordingElapsedMillis = 0L
+                                        amplitudeSamples = emptyList()
                                     } else {
                                         val recordedFile = voiceRecorder.stop()
                                         recordingElapsedMillis = 0L
+                                        amplitudeSamples = emptyList()
                                         if (recordedFile != null) {
                                             onVoiceMessageRecorded(recordedFile)
                                         } else {
