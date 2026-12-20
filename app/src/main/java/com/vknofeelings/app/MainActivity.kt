@@ -105,7 +105,7 @@ private fun YagodkaRoot() {
                 )
                 YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
                 YagodkaPage.MESSAGES -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/im", pageTitle = "Сообщения")
-                YagodkaPage.CHAT -> YagodkaChatScreen(onBack = { goBack() })
+                YagodkaPage.CHAT -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/im", pageTitle = "Переписки")
                 YagodkaPage.PROFILE -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/id0", pageTitle = "Профиль")
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
