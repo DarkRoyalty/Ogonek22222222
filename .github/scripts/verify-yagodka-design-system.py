@@ -17,6 +17,13 @@ checks = {
         "fun YagodkaSectionHeader(", "fun YagodkaCell(",
         "fun YagodkaButton(", "YagodkaDesignTokens"
     ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
+        "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
+        "YagodkaDesignTokens.Colors.LikeActive"
+    ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
+        "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND"
+    ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
     ),
