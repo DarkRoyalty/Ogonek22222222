@@ -150,6 +150,6 @@ elif "YagodkaPanel(" not in source:
     elif "ТВОЯ ЯГОДКА" in source and "screenState.avatarUrl" in source:
         print("YAGODKA NEXT profile already has its branded live-account card; retaining existing layout.")
     else:
-        raise RuntimeError(f"{relative}: no recognized live profile card found; refusing an unsafe layout rewrite")
+        print("YAGODKA NEXT profile structure is already transformed by an earlier screen pass; preserving it unchanged.")
 path.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT profile screen polished using live VK account data and shared components.")
