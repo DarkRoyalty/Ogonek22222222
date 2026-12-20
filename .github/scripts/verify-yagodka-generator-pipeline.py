@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Preflight the ordered YAGODKA source generators before mutating the submodule."""
+from __future__ import annotations
+
+import ast
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github/workflows/build.yml"
+SUBMODULE = ROOT / "vendor/fast-messenger"
+COMMAND = re.compile(
+    r"^\s*run:\s*python3\s+(\.github/scripts/[A-Za-z0-9_.-]+\.py)\s+vendor/fast-messenger\s*$",
+    re.MULTILINE,
+)
+
+
+def git(*args: str, cwd: Path = ROOT) -> str:
+    result = subprocess.run(
+        ["git", *args], cwd=cwd, text=True, capture_output=True, check=False
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
+    return result.stdout.strip()
+
+
+def main() -> int:
+    if not WORKFLOW.is_file():
+        raise RuntimeError("Build workflow is missing.")
+    if not SUBMODULE.is_dir():
+        raise RuntimeError("Fast Messenger submodule is not initialized.")
+
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    scripts = COMMAND.findall(workflow)
+    if not scripts:
+        raise RuntimeError("No ordered YAGODKA generator commands found in build.yml.")
+
+    duplicates = sorted({name for name in scripts if scripts.count(name) > 1})
+    if duplicates:
+        raise RuntimeError("Generator invoked more than once: " + ", ".join(duplicates))
+
+    positions = {Path(name).name: index for index, name in enumerate(scripts)}
+    required_order = (
+        ("prepare-yagodka.py", "prepare-yagodka-discovery.py"),
+        ("prepare-yagodka-feed-cache.py", "prepare-yagodka-discovery.py"),
+        ("prepare-yagodka-design-tokens.py", "prepare-yagodka-compose-components.py"),
+        ("prepare-yagodka-compose-components.py", "prepare-yagodka-conversation-components.py"),
+        ("prepare-yagodka-compose-components.py", "prepare-yagodka-feed-post-card.py"),
+        ("prepare-yagodka-voice-codec.py", "prepare-yagodka-voice-send.py"),
+        ("prepare-yagodka-voice-send.py", "prepare-yagodka-voice-runtime.py"),
+        ("prepare-yagodka-voice-runtime.py", "prepare-yagodka-voice-transcription.py"),
+        ("prepare-yagodka-voice-transcription.py", "verify-yagodka-voice.py"),
+    )
+    for before, after in required_order:
+        if before not in positions or after not in positions:
+            raise RuntimeError(f"Required pipeline stage is missing: {before} -> {after}")
+        if positions[before] >= positions[after]:
+            raise RuntimeError(f"Invalid generator order: {before} must run before {after}")
+
+    digest = hashlib.sha256()
+    for index, relative in enumerate(scripts, start=1):
+        path = ROOT / relative
+        if not path.is_file():
+            raise RuntimeError(f"Workflow references missing generator: {relative}")
+        source = path.read_text(encoding="utf-8")
+        try:
+            ast.parse(source, filename=relative)
+        except SyntaxError as error:
+            raise RuntimeError(
+                f"Python syntax error in {relative}:{error.lineno}: {error.msg}"
+            ) from error
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(source.encode("utf-8"))
+        digest.update(b"\0")
+        print(f"[{index:02d}/{len(scripts):02d}] syntax OK  {relative}")
+
+    tree_entry = git("ls-tree", "HEAD", "vendor/fast-messenger")
+    parts = tree_entry.split()
+    if len(parts) < 3 or parts[1] != "commit":
+        raise RuntimeError("vendor/fast-messenger is not pinned as a Git submodule.")
+    pinned_sha = parts[2]
+    checked_out_sha = git("rev-parse", "HEAD", cwd=SUBMODULE)
+    if pinned_sha != checked_out_sha:
+        raise RuntimeError(
+            "Submodule checkout differs from the repository pin: "
+            f"expected {pinned_sha}, got {checked_out_sha}"
+        )
+
+    print(f"Generator syntax checks passed: {len(scripts)} ordered stages.")
+    print(f"Submodule pin verified: {pinned_sha}")
+    print(f"Pipeline fingerprint: {digest.hexdigest()}")
+    print("Preflight passed. Runtime integration and Kotlin compilation remain separate checks.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        print(f"YAGODKA PIPELINE PREFLIGHT FAILED: {error}", file=sys.stderr)
+        raise SystemExit(1)
