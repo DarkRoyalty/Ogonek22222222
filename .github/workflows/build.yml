@@ -251,6 +251,9 @@ jobs:
       - name: Install categorized in-chat VK emoji and sticker picker
         run: python3 .github/scripts/prepare-yagodka-chat-picker.py vendor/fast-messenger
 
+      - name: Load purchased VK sticker packs and browse pack contents
+        run: python3 .github/scripts/prepare-yagodka-sticker-packs.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
