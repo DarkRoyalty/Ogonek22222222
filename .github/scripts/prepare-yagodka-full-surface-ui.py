@@ -272,6 +272,7 @@ settings = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentati
 settings_path = root / settings
 settings_source = settings_path.read_text(encoding="utf-8")
 for import_line, after in [
+    ("import androidx.compose.foundation.layout.statusBars\n", "import androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.foundation.layout.Arrangement\n", "import androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.foundation.BorderStroke\n", "import androidx.compose.foundation.layout.Spacer\n"),
