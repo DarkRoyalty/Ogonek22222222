@@ -244,6 +244,25 @@ jobs:
       - name: Verify all eight approved YAGODKA NEXT reference screens
         run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
+      # Normalize the pinned vendor dependency after every generator has finished.
+      # The earlier identity step runs too early: later source preparation can restore this file.
+      - name: Normalize Koin Compose accessor after source generation
+        working-directory: vendor/fast-messenger
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('feature/profile/build.gradle.kts')
+          text = path.read_text(encoding='utf-8')
+          old = 'libs.koin.compose'
+          new = 'libs.koin.androidx.compose'
+          if old in text:
+              text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+              print('Normalized profile dependency to libs.koin.androidx.compose')
+          if new not in text:
+              raise SystemExit('Expected Koin Android Compose dependency is missing')
+          PY
+
       # Run verification and APK packaging in one Gradle invocation.
       # The Gradle daemon and build cache are reused across this workflow run.
       - name: Run unit tests
