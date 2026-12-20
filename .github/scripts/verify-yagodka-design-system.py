@@ -41,7 +41,11 @@ checks = {
         "class YagodkaFeedCacheRepository", "getSnapshot(filterKey: String)", "replaceSnapshot(", "pruneOlderThan("
     ),
     root / "core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt": (
-        "singleOf(::YagodkaFeedCacheRepository)", "YagodkaFeedCacheRepository"
+        "singleOf(::YagodkaFeedCacheRepository)", "singleOf(::YagodkaFeedRepository)", "YagodkaFeedRepository"
+    ),
+    root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedRepository.kt": (
+        "class YagodkaFeedRepository", "service.getFeed(params)", "cache.getSnapshot(filterKey)",
+        "cache.replaceSnapshot(posts)", "start_from"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
