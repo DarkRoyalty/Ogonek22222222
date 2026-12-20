@@ -75,7 +75,7 @@ fun YagodkaFeedPostCard(
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(YagodkaDesignTokens.Spacing.Sm)) {
                 imageUrls.take(8).forEachIndexed { index, url ->
-                    AsyncImage(model = url, contentDescription = "Вложение \${index + 1} к публикации",
+                    AsyncImage(model = url, contentDescription = "Вложение к публикации",
                         modifier = Modifier.size(188.dp).clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium)),
                         contentScale = ContentScale.Crop)
                 }
