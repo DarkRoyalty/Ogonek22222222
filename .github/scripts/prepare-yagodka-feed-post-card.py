@@ -144,7 +144,7 @@ fun YagodkaFeedPostCard(
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(component, encoding="utf-8")
 source = screen.read_text(encoding="utf-8")
-anchor = "                    Card(Modifier.fillMaxWidth().then(\n"
+anchor = "                    YagodkaPanel(modifier = Modifier.fillMaxWidth().then(\n"
 if source.count(anchor) == 1 and "YagodkaFeedPostCard(" not in source:
     replacement = r'''                    if (row.key.startsWith("feed_") && row.postOwnerId != null && row.postId != null) {
                         YagodkaFeedPostCard(
@@ -187,7 +187,7 @@ if source.count(anchor) == 1 and "YagodkaFeedPostCard(" not in source:
                                 context.startActivity(Intent.createChooser(shareIntent, "Поделиться публикацией"))
                             }
                         )
-                    } else Card(Modifier.fillMaxWidth().then(
+                    } else YagodkaPanel(modifier = Modifier.fillMaxWidth().then(
 '''
     source = source.replace(anchor, replacement, 1)
 elif "YagodkaFeedPostCard(" not in source:
