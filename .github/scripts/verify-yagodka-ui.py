@@ -124,6 +124,10 @@ for relative in [
     if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
 
+systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
+if "VoiceStudioPanel" in systems_screen:
+    missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
+
 main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
 navigation_order = [
     "route = YagodkaHome",
