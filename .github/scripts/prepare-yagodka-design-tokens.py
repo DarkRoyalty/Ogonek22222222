@@ -45,6 +45,13 @@ object YagodkaDesignTokens {
         val Warning = Color(0xFFFFC66D)
         val Error = Color(0xFFFF8B9A)
         val Overlay = Color(0x99090010)
+        // VK-inspired semantic states, adapted to the YAGODKA plum/violet palette.
+        val Like = Color(0xFF9A8DAE)
+        val LikeActive = Color(0xFFFF6F91)
+        val Online = Color(0xFF69D6A5)
+        val Separator = Color(0xFF3A2D57)
+        val IconSecondary = Color(0xFF9D91B2)
+        val Skeleton = Color(0xFF281E3D)
     }
 
     object Spacing {
