@@ -132,10 +132,15 @@ class YagodkaFeedRepository(
         val groups = service.getCommunities(
             mapOf("extended" to "1", "count" to "1000", "fields" to "photo_100")
         ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
-        val sourceIds = (groups["items"] as? List<*>).orEmpty().mapNotNull { item ->
+        val groupSourceIds = (groups["items"] as? List<*>).orEmpty().mapNotNull { item ->
             val id = ((item as? Map<*, *>)?.get("id") as? Number)?.toLong()
             id?.let { "-$it" }
         }
+        val friends = service.getFriends(mapOf("count" to "1000", "order" to "hints"))
+            .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+        val friendSourceIds = (friends["items"] as? List<*>).orEmpty()
+            .mapNotNull { (it as? Number)?.toLong()?.toString() }
+        val sourceIds = (friendSourceIds + groupSourceIds).distinct()
         if (sourceIds.isEmpty()) return mapOf("items" to emptyList<Map<String, Any?>>())
         val params = mutableMapOf(
             "count" to "30",
