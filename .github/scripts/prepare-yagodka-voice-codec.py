@@ -20,6 +20,8 @@ import android.os.Build
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -144,13 +146,21 @@ class YagodkaVoiceRecorder(context: Context) {
                                 0,
                                 minOf(pcmBuffer.size, inputBuffer.remaining())
                             )
+                            val presentationTimeUs = (System.nanoTime() - startedNanos) / 1_000L
                             if (readBytes > 0) {
                                 updateAmplitude(pcmBuffer, readBytes)
                                 inputBuffer.put(pcmBuffer, 0, readBytes)
-                                val presentationTimeUs = (System.nanoTime() - startedNanos) / 1_000L
                                 codec.queueInputBuffer(inputIndex, 0, readBytes, presentationTimeUs, 0)
+                            } else if (!running.get()) {
+                                codec.queueInputBuffer(
+                                    inputIndex, 0, 0, presentationTimeUs,
+                                    MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                                )
+                                inputFinished = true
                             } else if (readBytes < 0) {
                                 throw IllegalStateException("Ошибка чтения микрофона: " + readBytes)
+                            } else {
+                                codec.queueInputBuffer(inputIndex, 0, 0, presentationTimeUs, 0)
                             }
 
                             if (System.currentTimeMillis() - startedAtMillis >= MAX_DURATION_MILLIS) {
@@ -227,8 +237,8 @@ class YagodkaVoiceRecorder(context: Context) {
 
     fun readAmplitude(): Int = latestAmplitude
 
-    fun stop(): File? {
-        val file = outputFile ?: return null
+    suspend fun stop(): File? = withContext(Dispatchers.IO) {
+        val file = outputFile ?: return@withContext null
         running.set(false)
         runCatching { audioRecord?.stop() }
         worker?.join(WORKER_JOIN_TIMEOUT_MILLIS)
@@ -251,22 +261,30 @@ class YagodkaVoiceRecorder(context: Context) {
         ) {
             file.delete()
             worker = null
-            return null
+            return@withContext null
         }
         worker = null
-        return file
+        file
     }
 
     fun cancel() {
+        val file = outputFile
+        val activeWorker = worker
+        if (file == null && activeWorker == null) return
         running.set(false)
         runCatching { audioRecord?.stop() }
-        worker?.join(WORKER_JOIN_TIMEOUT_MILLIS)
-        releaseAudioRecord()
-        outputFile?.delete()
-        outputFile = null
-        worker = null
-        startedAtMillis = 0L
-        latestAmplitude = 0
+        Thread({
+            runCatching { activeWorker?.join(WORKER_JOIN_TIMEOUT_MILLIS) }
+            releaseAudioRecord()
+            file?.delete()
+            if (worker === activeWorker) worker = null
+            if (outputFile === file) outputFile = null
+            startedAtMillis = 0L
+            latestAmplitude = 0
+        }, "YagodkaVoiceCancelCleanup").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     private fun releaseAudioRecord() {
