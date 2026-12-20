@@ -25,11 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.json.JSONArray
 import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 
 private val ApiPink = Color(0xFFE84AAE)
 private val ApiWhite = Color(0xFFFFF4FB)
@@ -42,7 +42,12 @@ fun YagodkaApiStatusScreen() {
     var loading by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf<Boolean?>(null) }
     var status by remember { mutableStateOf("Проверка ещё не запускалась") }
-    var details by remember { mutableStateOf("Проверим доступность VK API анонимным запросом к users.get. Данные аккаунта и закрытые методы не затрагиваются.") }
+    var details by remember {
+        mutableStateOf("Проверим доступность VK API анонимным запросом users.get. Авторизация аккаунта не выполняется.")
+    }
+    var httpStatus by remember { mutableStateOf("—") }
+    var duration by remember { mutableStateOf("—") }
+    var errorType by remember { mutableStateOf("—") }
 
     fun checkApi() {
         if (loading) return
@@ -50,24 +55,48 @@ fun YagodkaApiStatusScreen() {
         connected = null
         status = "Подключаемся к VK API…"
         details = "Отправляем тестовый запрос users.get."
+        httpStatus = "Ожидание ответа"
+        duration = "Измеряем…"
+        errorType = "—"
+
         scope.launch {
             try {
-                val response = VkApiClient().call(
+                val result = VkApiClient().callWithDiagnostics(
                     method = "users.get",
                     parameters = mapOf("user_ids" to "1", "fields" to "screen_name")
                 )
-                val users = response as? JSONArray
-                connected = users != null && users.length() > 0
-                status = if (connected == true) "VK API отвечает" else "Ответ получен, формат неожиданный"
-                details = if (connected == true) {
-                    "Анонимный запрос users.get выполнен успешно. Получен публичный ответ VK API. Пользовательская авторизация не выполнялась."
+                httpStatus = result.httpStatus?.toString() ?: "Не получен"
+                duration = "${result.elapsedMs} мс"
+                errorType = result.errorCategory ?: "Нет"
+
+                if (result.errorCategory == null) {
+                    val users = result.response as? JSONArray
+                    connected = users != null && users.length() > 0
+                    status = if (connected == true) "VK API отвечает" else "Ответ получен, формат неожиданный"
+                    details = if (connected == true) {
+                        "Публичный метод users.get вернул данные. Это подтверждает ответ VK API, но не вход в аккаунт."
+                    } else {
+                        "HTTP-запрос успешен, но структура ответа отличается от ожидаемой: ${result.response.toString().take(300)}"
+                    }
                 } else {
-                    "VK вернул успешный HTTP-ответ, но структура результата отличается от ожидаемой: ${response.toString().take(400)}"
+                    connected = false
+                    status = when (result.errorCategory) {
+                        "network" -> "Ошибка сетевого соединения"
+                        "http" -> "Ошибка HTTP"
+                        "parse" -> "Ошибка разбора ответа"
+                        "vk_api" -> "VK API вернул ошибку"
+                        else -> "Проверка не пройдена"
+                    }
+                    details = buildString {
+                        append(result.errorMessage ?: "Причина не указана")
+                        if (result.vkErrorCode != null) append("\nКод VK: ${result.vkErrorCode}")
+                    }
                 }
             } catch (error: Exception) {
                 connected = false
-                status = "Не удалось выполнить запрос"
-                details = error.message?.take(500) ?: "Неизвестная ошибка сети"
+                status = "Не удалось запустить проверку"
+                details = error.message?.take(400) ?: error.javaClass.simpleName
+                errorType = "Ошибка приложения"
             } finally {
                 loading = false
             }
@@ -80,6 +109,7 @@ fun YagodkaApiStatusScreen() {
     ) {
         Text("Проверка VK API", color = ApiWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("Сетевое подключение · публичные методы", color = ApiMuted, fontSize = 12.sp)
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = ApiCard,
@@ -114,6 +144,20 @@ fun YagodkaApiStatusScreen() {
                 }
             }
         }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = ApiCard,
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("Диагностика", color = ApiWhite, fontWeight = FontWeight.Bold)
+                DiagnosticRow("HTTP-статус", httpStatus)
+                DiagnosticRow("Время ответа", duration)
+                DiagnosticRow("Тип ошибки", errorType)
+            }
+        }
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = ApiCard,
@@ -124,9 +168,26 @@ fun YagodkaApiStatusScreen() {
                 Text("App ID: ${VkApiConfig.APP_ID}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
                 Text("Метод: users.get · без access_token", color = ApiMuted, fontSize = 12.sp)
-                Text("Важно: успешный ответ подтверждает доступность публичного API, но не авторизацию в аккаунте.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                Text(
+                    "Успешный ответ подтверждает доступность публичного API, но не авторизацию в аккаунте.",
+                    color = ApiMuted,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
             }
         }
         Spacer(Modifier.height(2.dp))
+    }
+}
+
+@Composable
+private fun DiagnosticRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = ApiMuted, fontSize = 12.sp)
+        Text(value, color = ApiWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
