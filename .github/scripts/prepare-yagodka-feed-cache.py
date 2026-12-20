@@ -104,4 +104,51 @@ if "YagodkaFeedCacheRepository" not in content:
     content = content.replace(bind_anchor, bind_anchor + "    singleOf(::YagodkaFeedCacheRepository)\n", 1)
     data_module.write_text(content, encoding="utf-8")
 
-print("YAGODKA isolated Room feed cache, repository and Koin bindings generated.")
+
+feed_repository = r'''package dev.meloda.fast.data.api.yagodka
+
+import com.slack.eithernet.successOrElse
+import dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity
+import dev.meloda.fast.network.service.yagodka.YagodkaDiscoveryService
+
+class YagodkaFeedRepository(
+    private val service: YagodkaDiscoveryService,
+    private val cache: YagodkaFeedCacheRepository
+) {
+    suspend fun fetchFeed(filterKey: String, cursor: String? = null): Map<String, Any?> {
+        val params = mutableMapOf(
+            "count" to "30",
+            "filters" to filterKey,
+            "extended" to "1",
+            "fields" to "photo_100"
+        )
+        if (!cursor.isNullOrBlank()) params["start_from"] = cursor
+        return service.getFeed(params)
+            .successOrElse { throw IllegalStateException(it.toString()) }
+            .requireResponse()
+    }
+
+    suspend fun getCachedSnapshot(filterKey: String): List<YagodkaFeedPostCacheEntity> =
+        cache.getSnapshot(filterKey)
+
+    suspend fun replaceCachedSnapshot(posts: List<YagodkaFeedPostCacheEntity>) {
+        cache.replaceSnapshot(posts)
+    }
+}
+'''
+feed_repository_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedRepository.kt"
+feed_repository_path.parent.mkdir(parents=True, exist_ok=True)
+feed_repository_path.write_text(feed_repository, encoding="utf-8")
+
+if "YagodkaFeedRepository" not in content:
+    import_anchor = "import dev.meloda.fast.data.api.yagodka.YagodkaFeedCacheRepository\n"
+    if content.count(import_anchor) != 1:
+        raise RuntimeError("DataModule feed repository import anchor missing or ambiguous")
+    content = content.replace(import_anchor, import_anchor + "import dev.meloda.fast.data.api.yagodka.YagodkaFeedRepository\n", 1)
+    bind_anchor = "    singleOf(::YagodkaFeedCacheRepository)\n"
+    if content.count(bind_anchor) != 1:
+        raise RuntimeError("DataModule feed repository registration anchor missing or ambiguous")
+    content = content.replace(bind_anchor, bind_anchor + "    singleOf(::YagodkaFeedRepository)\n", 1)
+    data_module.write_text(content, encoding="utf-8")
+
+print("YAGODKA isolated Room feed cache, API repository and Koin bindings generated.")
