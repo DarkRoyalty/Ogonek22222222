@@ -134,16 +134,36 @@ patch(
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """    override fun onAttachmentButtonClicked() {
-
-    }
-
-    override fun onMessageInputChanged(newText: TextFieldValue) {""",
+    """    override fun onMessageInputChanged(newText: TextFieldValue) {""",
     """    override fun onAttachmentButtonClicked() {
 
     }
 
     override fun onVoiceMessageRecorded(file: File) {
+        val peerId = screenState.value.convoId
+        viewModelScope.launch {
+            try {
+                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
+                sendMessage(attachments = listOf(voiceMessage), messageText = null)
+            } catch (error: Exception) {
+                Toast.makeText(
+                    applicationContext,
+                    "Не удалось отправить голосовое сообщение. Проверьте подключение и повторите попытку.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    override fun onMessageInputChanged(newText: TextFieldValue) {""",
+    "viewmodel voice upload callback"
+)
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """    override fun onMessageInputChanged(newText: TextFieldValue) {""",
+    """    override fun onVoiceMessageRecorded(file: File) {
         val peerId = screenState.value.convoId
         viewModelScope.launch {
             try {
