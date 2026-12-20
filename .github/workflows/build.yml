@@ -20,6 +20,9 @@ concurrency:
 
 jobs:
   build:
+    # Script-only interface preparation is intentionally deferred until the user
+    # asks to run the full build. App/submodule changes and manual dispatch still build.
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.modified, ','), 'app/') || contains(join(github.event.commits.*.modified, ','), 'vendor/fast-messenger')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Yagodka and licensed source
