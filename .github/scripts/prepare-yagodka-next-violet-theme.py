@@ -75,7 +75,7 @@ if MARKER not in app_theme:
         raise RuntimeError("AppTheme dark scheme block not found exactly once")
     violet = '''            // ''' + MARKER + ''': plum-black surfaces, violet accent, strawberry-pink highlights.
             scheme.copy(
-                primary = Color(0xFFA463FF), onPrimary = Color(0xFF260A55),
+                primary = Color(0xFFB58AFF), onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFF5B2AB8), onPrimaryContainer = Color(0xFFF4EEFF),
                 inversePrimary = Color(0xFF6A2BD9),
                 secondary = Color(0xFFC9B6F0), onSecondary = Color(0xFF2A1B47),
