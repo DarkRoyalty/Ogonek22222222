@@ -51,10 +51,15 @@ private fun YagodkaRoot() {
 
     BackHandler(enabled = page != YagodkaPage.HOME) { goBack() }
 
-    val rootTabs = remember {
+    val rootTabs = remember(page) {
+        val secondTab = when (page) {
+            YagodkaPage.FEED -> YagodkaNavItem(YagodkaPage.FEED, Icons.Default.Star)
+            YagodkaPage.COMMUNITIES -> YagodkaNavItem(YagodkaPage.COMMUNITIES, Icons.Default.Apps)
+            else -> YagodkaNavItem(YagodkaPage.SERVICES, Icons.Default.Apps)
+        }
         listOf(
             YagodkaNavItem(YagodkaPage.HOME, Icons.Default.Home),
-            YagodkaNavItem(YagodkaPage.SERVICES, Icons.Default.Apps),
+            secondTab,
             YagodkaNavItem(YagodkaPage.MESSAGES, Icons.Default.ChatBubbleOutline),
             YagodkaNavItem(YagodkaPage.PROFILE, Icons.Default.Person)
         )
