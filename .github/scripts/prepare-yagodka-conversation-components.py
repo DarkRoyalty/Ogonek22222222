@@ -25,7 +25,7 @@ add_import(
     "import dev.meloda.fast.ui.components.DotsFlashing\n"
 )
 
-old = "        Column(modifier = Modifier.fillMaxWidth()) {\n            Spacer(modifier = Modifier.height(8.dp))"
+old = "        Column(modifier = Modifier.fillMaxWidth()) {\n            Spacer(modifier = Modifier.height(7.dp))"
 new = """        YagodkaPanel(
             modifier = Modifier
                 .fillMaxWidth()
@@ -55,7 +55,7 @@ path.write_text(source, encoding="utf-8")
 friends_relative = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 friends_path = root / friends_relative
 friends_source = friends_path.read_text(encoding="utf-8")
-friends_import = "import dev.meloda.fast.ui.components.YagodkaSectionHeader\\n"
+friends_import = "import dev.meloda.fast.ui.components.YagodkaSectionHeader\n"
 if friends_import not in friends_source:
     anchor = "import dev.meloda.fast.ui.components."
     index = friends_source.find(anchor)
