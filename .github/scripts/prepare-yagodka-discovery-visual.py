@@ -11,6 +11,9 @@ def replace_once(old: str, new: str, label: str) -> None:
     global source
     count = source.count(old)
     if count != 1:
+        if "YagodkaPanel(" in source and label in {"discovery hero glass card", "discovery result glass card"}:
+            print(f"Discovery visual pass: {label} already uses the shared YAGODKA panel; legacy card styling skipped.")
+            return
         raise RuntimeError(f"Discovery visual pass: {label} anchor count is {count}, expected 1")
     source = source.replace(old, new, 1)
 
