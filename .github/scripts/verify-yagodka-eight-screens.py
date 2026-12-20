@@ -24,7 +24,7 @@ screens = {
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("getFeed", "feedFilter", "nextFeedCursor", "Лента"),
+        ("getFeed", "feedFilter", "nextFeedCursor", "YagodkaPanel", "Лента"),
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
@@ -36,7 +36,7 @@ screens = {
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("getCommunities", "communityFilter", "Подписаться", "Отписаться", "service.joinCommunity"),
+        ("getCommunities", "communityFilter", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
     ),
 }
 
