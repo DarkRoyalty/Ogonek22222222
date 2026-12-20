@@ -140,11 +140,11 @@ fun MainScreen(
                                 listOf(Color(0xFF55283F), Color(0xFF2B1C32), Color(0xFF211725))
                             )
                         )
-                        .padding(start = 18.dp, end = 14.dp, top = 26.dp, bottom = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                        .padding(start = 18.dp, end = 14.dp, top = 18.dp, bottom = 13.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Surface(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(42.dp),
                         shape = RoundedCornerShape(17.dp),
                         color = Color(0xFF8F3D61)
                     ) {
@@ -152,14 +152,14 @@ fun MainScreen(
                             Text("Я", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                         }
                     }
-                    Spacer(Modifier.height(5.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text("YAGODKA NEXT", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFEAF0))
                     Text("ТВОЁ ПРОСТРАНСТВО VK", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB5C9))
                 }
                 HorizontalDivider(color = Color(0xFF493348))
                 Column(
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
                         "РАЗДЕЛЫ",
@@ -230,7 +230,7 @@ fun MainScreen(
                 Spacer(Modifier.weight(1f))
                 HorizontalDivider(color = Color(0xFF493348))
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
