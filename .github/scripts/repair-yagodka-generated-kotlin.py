@@ -43,6 +43,15 @@ discovery_source, star_map_count = re.subn(
     discovery_source
 )
 print(f"Discovery object-map key types: normalized {star_map_count} star-projected map(s)")
+# Kotlin forbids runtime checks against parameterized Map<String, Any?> because
+# generic key/value types are erased. Keep runtime shape checks star-projected;
+# only casts/typed declarations are normalized for string-key access.
+discovery_source, erased_check_count = re.subn(
+    r"\bis Map<String, Any\?>",
+    "is Map<*, *>",
+    discovery_source
+)
+print(f"Discovery map runtime checks: restored {erased_check_count} star-projected check(s)")
 # Star-projected Map<*, *> has key type Nothing? in Kotlin; normalize every URL lookup.
 # Kotlin star-projected maps cannot be indexed with a String key.
 # Normalize both named map variables and lambda receivers such as `it`.
