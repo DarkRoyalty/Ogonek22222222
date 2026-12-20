@@ -69,6 +69,7 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.meloda.fast.convos.model.ConvoNavigationIntent
+import dev.meloda.fast.convos.navigation.ConvoGraph
 import dev.meloda.fast.convos.navigation.convosGraph
 import dev.meloda.fast.friends.navigation.Friends
 import dev.meloda.fast.friends.navigation.friendsScreen
@@ -79,6 +80,7 @@ import dev.meloda.fast.navigation.YagodkaHome
 import dev.meloda.yagodka.home.YagodkaHomeScreen
 import dev.meloda.fast.navigation.YagodkaSystems
 import dev.meloda.fast.navigation.YagodkaDiscoveryHub
+import dev.meloda.fast.profile.navigation.Profile
 import dev.meloda.fast.profile.navigation.profileScreen
 import dev.meloda.fast.ui.theme.LocalBottomPadding
 import dev.meloda.fast.ui.theme.LocalHazeState
@@ -109,8 +111,12 @@ fun MainScreen(
     )
     val scope = rememberCoroutineScope()
     val bottomNavigationIndexes = remember(navigationItems) {
-        listOf(2, navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub }, 3, 1)
-            .filter { it in navigationItems.indices }.toSet()
+        listOf(
+            navigationItems.indexOfFirst { it.route == ConvoGraph },
+            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub },
+            navigationItems.indexOfFirst { it.route == Profile },
+            navigationItems.indexOfFirst { it.route == Friends }
+        ).filter { it in navigationItems.indices }.toSet()
     }
 
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(0.coerceAtMost(navigationItems.lastIndex)) }
@@ -178,10 +184,8 @@ fun MainScreen(
                         if (index !in bottomNavigationIndexes) {
                         val sectionTitle = when (index) {
                             0 -> "СТАРТ"
-                            1 -> "ОБЩЕНИЕ"
-                            3 -> "ЛИЧНОЕ"
-                            4 -> "ИНСТРУМЕНТЫ"
-                            6 -> "ОБЗОР"
+                            5 -> "МЕДИА"
+                            6 -> "ИНСТРУМЕНТЫ"
                             else -> null
                         }
                         if (sectionTitle != null) {
@@ -234,6 +238,30 @@ fun MainScreen(
                         )
                         }
                     }
+                    Text(
+                        "АККАУНТ",
+                        modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFBFAABD),
+                        fontWeight = FontWeight.Bold
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Настройки", fontWeight = FontWeight.Medium) },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            onSettingsButtonClicked()
+                        },
+                        icon = {
+                            Text("⚙", color = Color(0xFFD0BCCA), style = MaterialTheme.typography.titleMedium)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Color(0xFF59334D),
+                            selectedTextColor = Color(0xFFFFEAF0),
+                            unselectedTextColor = Color(0xFFE6D9E3)
+                        )
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 HorizontalDivider(color = Color(0xFF493348))
@@ -255,20 +283,20 @@ fun MainScreen(
                     tonalElevation = 0.dp
                 ) {
                     bottomNavigationIndexes.sortedBy { index ->
-                        when (index) {
-                            2 -> 0
-                            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub } -> 1
-                            3 -> 2
-                            1 -> 3
+                        when (navigationItems[index].route) {
+                            ConvoGraph -> 0
+                            YagodkaDiscoveryHub -> 1
+                            Profile -> 2
+                            Friends -> 3
                             else -> 4
                         }
                     }.forEach { index ->
                         val item = navigationItems[index]
-                        val (label, glyph) = when (index) {
-                            2 -> "Сообщения" to "✉"
-                            navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub } -> "Лента" to "⌂"
-                            3 -> "Профиль" to "●"
-                            1 -> "Друзья" to "♡"
+                        val (label, glyph) = when (item.route) {
+                            ConvoGraph -> "Сообщения" to "✉"
+                            YagodkaDiscoveryHub -> "Лента" to "⌂"
+                            Profile -> "Профиль" to "●"
+                            Friends -> "Друзья" to "♡"
                             else -> stringResource(item.titleResId) to "•"
                         }
                         NavigationBarItem(
