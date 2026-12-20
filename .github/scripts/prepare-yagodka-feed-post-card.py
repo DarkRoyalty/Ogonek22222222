@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+target = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt"
+screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
+component = r'''package dev.meloda.fast.presentation
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import dev.meloda.fast.ui.components.YagodkaPanel
+import dev.meloda.fast.ui.theme.YagodkaDesignTokens
+
+@Composable
+fun YagodkaFeedPostCard(
+    authorName: String, text: String, detail: String, imageUrls: List<String>,
+    likesCount: Int, isLiked: Boolean, onLike: () -> Unit,
+    onOpen: () -> Unit, onShare: () -> Unit, modifier: Modifier = Modifier
+) {
+    YagodkaPanel(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = YagodkaDesignTokens.Spacing.Lg,
+            vertical = YagodkaDesignTokens.Spacing.Md
+        ),
+        shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Large)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(YagodkaDesignTokens.Spacing.Md)
+        ) {
+            val initials = authorName.trim().split(Regex("\\s+"))
+                .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(authorName.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("VK · публикация", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (text.isNotBlank() && text != "Публикация VK") {
+            Text(text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+        }
+        if (imageUrls.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(YagodkaDesignTokens.Spacing.Sm)) {
+                imageUrls.take(8).forEachIndexed { index, url ->
+                    AsyncImage(model = url, contentDescription = "Вложение \${index + 1} к публикации",
+                        modifier = Modifier.size(188.dp).clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium)),
+                        contentScale = ContentScale.Crop)
+                }
+            }
+        }
+        if (detail.isNotBlank()) Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(2.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = onLike) {
+                Text((if (isLiked) "♥ " else "♡ ") + likesCount,
+                    color = if (isLiked) YagodkaDesignTokens.Colors.LikeActive else YagodkaDesignTokens.Colors.Like)
+            }
+            TextButton(onClick = onOpen) { Text("Комментарии", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            TextButton(onClick = onShare) { Text("Поделиться", color = MaterialTheme.colorScheme.primary) }
+        }
+    }
+}
+'''
+target.parent.mkdir(parents=True, exist_ok=True)
+target.write_text(component, encoding="utf-8")
+source = screen.read_text(encoding="utf-8")
+anchor = "                    Card(Modifier.fillMaxWidth().then(\\n"
+if source.count(anchor) == 1 and "YagodkaFeedPostCard(" not in source:
+    replacement = r'''                    if (row.key.startsWith("feed_") && row.postOwnerId != null && row.postId != null) {
+                        YagodkaFeedPostCard(
+                            authorName = row.subtitle, text = row.title, detail = row.detail,
+                            imageUrls = row.imageUrls, likesCount = row.likesCount ?: 0, isLiked = row.isLiked,
+                            onLike = {
+                                if (row.key !in busyLikeKeys) {
+                                    busyLikeKeys = busyLikeKeys + row.key
+                                    scope.launch {
+                                        try {
+                                            val wasLiked = row.isLiked
+                                            val params = mapOf("type" to "post", "owner_id" to row.postOwnerId.toString(),
+                                                "item_id" to row.postId.toString())
+                                            val result = if (wasLiked) service.deleteLike(params) else service.addLike(params)
+                                            result.successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                                            rows = rows.map { current ->
+                                                if (current.key == row.key) current.copy(isLiked = !wasLiked,
+                                                    likesCount = (current.likesCount ?: 0) + if (wasLiked) -1 else 1)
+                                                else current
+                                            }
+                                            error = null
+                                        } catch (failure: Throwable) {
+                                            error = failure.message ?: "Не удалось изменить реакцию VK."
+                                        } finally { busyLikeKeys = busyLikeKeys - row.key }
+                                    }
+                                }
+                            },
+                            onOpen = { row.url?.let { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } },
+                            onShare = {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, row.url ?: row.title)
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Поделиться публикацией"))
+                            }
+                        )
+                    } else Card(Modifier.fillMaxWidth().then(
+'''
+    source = source.replace(anchor, replacement, 1)
+elif "YagodkaFeedPostCard(" not in source:
+    raise RuntimeError("Could not find unique live feed card insertion point.")
+screen.write_text(source, encoding="utf-8")
+print("YAGODKA live feed posts now render through the shared native card.")
