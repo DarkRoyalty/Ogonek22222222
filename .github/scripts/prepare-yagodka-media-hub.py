@@ -128,6 +128,7 @@ import coil.compose.AsyncImage
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.ui.components.YagodkaPanel
 import org.koin.compose.koinInject
 
 private data class YagodkaMediaEntry(
@@ -176,14 +177,12 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Card(
+        YagodkaPanel(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text("YAGODKA NEXT  /  MEDIA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
