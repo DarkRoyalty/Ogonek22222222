@@ -209,17 +209,19 @@ fun MainScreen(
                             },
                             selected = selectedItemIndex == index,
                             onClick = {
-                                scope.launch { drawerState.close() }
-                                if (selectedItemIndex != index) {
-                                    val currentRoute = navigationItems[selectedItemIndex].route
-                                    selectedItemIndex = index
-                                    navController.navigate(item.route) {
-                                        popUpTo(route = currentRoute) { inclusive = true }
-                                        launchSingleTop = true
-                                    }
-                                } else {
-                                    tabReselected = tabReselected.toMutableMap().also {
-                                        it[item.route] = true
+                                scope.launch {
+                                    drawerState.close()
+                                    if (selectedItemIndex != index) {
+                                        val currentRoute = navigationItems[selectedItemIndex].route
+                                        selectedItemIndex = index
+                                        navController.navigate(item.route) {
+                                            popUpTo(route = currentRoute) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
+                                    } else {
+                                        tabReselected = tabReselected.toMutableMap().also {
+                                            it[item.route] = true
+                                        }
                                     }
                                 }
                             },
@@ -254,8 +256,10 @@ fun MainScreen(
                         label = { Text("Настройки", fontWeight = FontWeight.Medium) },
                         selected = false,
                         onClick = {
-                            scope.launch { drawerState.close() }
-                            onSettingsButtonClicked()
+                            scope.launch {
+                                drawerState.close()
+                                onSettingsButtonClicked()
+                            }
                         },
                         icon = {
                             Text("⚙", color = Color(0xFFD0BCCA), style = MaterialTheme.typography.titleMedium)
