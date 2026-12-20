@@ -52,14 +52,15 @@ private fun NoFeelingsRoot() {
     val repository = remember { EmptyNoFeelingsRepository() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val navItems = remember {
+    val navItems = remember(section) {
         listOf(
             NavItem(ClientSection.HOME, Icons.Default.Home),
-            NavItem(ClientSection.FEED, Icons.Default.DynamicFeed),
+            NavItem(
+                if (section == ClientSection.FEED) ClientSection.FEED else ClientSection.SERVICES,
+                if (section == ClientSection.FEED) Icons.Default.DynamicFeed else Icons.Default.Apps
+            ),
             NavItem(ClientSection.MESSAGES, Icons.Default.ChatBubbleOutline),
-            NavItem(ClientSection.SERVICES, Icons.Default.Apps),
-            NavItem(ClientSection.PROFILE, Icons.Default.Person),
-            NavItem(ClientSection.SETTINGS, Icons.Default.Tune)
+            NavItem(ClientSection.PROFILE, Icons.Default.Person)
         )
     }
 
@@ -114,7 +115,7 @@ private fun NoFeelingsRoot() {
                         NavigationBarItem(
                             modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
                             selected = section == item.section,
-                            onClick = { navigateToSection(item.section) },
+                            onClick = { if (item.section == ClientSection.FEED || item.section == ClientSection.SERVICES) navigateToSection(item.section) else navigateToSection(item.section) },
                             icon = { Icon(item.icon, contentDescription = item.section.title) },
                             label = { Text(item.section.title, maxLines = 1) }
                         )
