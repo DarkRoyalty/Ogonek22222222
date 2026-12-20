@@ -46,7 +46,6 @@ import dev.meloda.fast.navigation.YagodkaHome
 import dev.meloda.fast.navigation.YagodkaMediaHub
 import dev.meloda.fast.navigation.YagodkaDiscoveryHub
 import dev.meloda.fast.friends.navigation.Friends
-import dev.meloda.fast.profile.navigation.Profile
 import dev.meloda.fast.ui.theme.LocalNavController
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -166,8 +165,8 @@ fun YagodkaSystemsScreen() {
                         OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/gifts"))) }) { Text("Подарки") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/feed?section=notifications"))) }) { Text("Ответы") }
-                        OutlinedButton(onClick = { navController.navigate(Profile) }) { Text("Полный профиль") }
+                        OutlinedButton(onClick = { navController.navigate(YagodkaBookmarks) }) { Text("Закладки") }
+                        OutlinedButton(onClick = { navController.navigate(YagodkaGifts) }) { Text("Подарки") }
                     }
                 }
             }
