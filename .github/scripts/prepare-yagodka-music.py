@@ -339,6 +339,53 @@ private fun formatMusicTime(milliseconds: Int): String {
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
 '''
-    path.write_text(src, encoding="utf-8")
+    # Keep the substantial Compose player in its own Kotlin file. This prevents
+    # the Media Hub screen's nested navigation branches from being affected by
+    # player-local declarations and makes compilation boundaries predictable.
+    marker = "\\n\\n@Composable\\nprivate fun YagodkaMusicCenterScreen()"
+    if marker not in src:
+        raise RuntimeError("Media Hub music composable anchor missing")
+    media_source, music_body = src.split(marker, 1)
+    path.write_text(media_source.rstrip() + "\\n", encoding="utf-8")
+    music_file = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"
+    music_file.write_text(r'''package dev.meloda.fast.presentation
 
-print("Yagodka NEXT Music Center installed.")
+import android.media.MediaPlayer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.meloda.fast.yagodka.media.YagodkaMusicQueueStore
+import dev.meloda.fast.yagodka.media.YagodkaMusicTrack
+import kotlinx.coroutines.delay
+
+@Composable
+fun YagodkaMusicCenterScreen()'''.replace("@Composable\nfun YagodkaMusicCenterScreen()", "@Composable\nfun YagodkaMusicCenterScreen()") + music_body, encoding="utf-8")
+
+print("Yagodka NEXT Music Center installed as an isolated Compose screen.")
