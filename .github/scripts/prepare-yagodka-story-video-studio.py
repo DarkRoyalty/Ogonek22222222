@@ -358,23 +358,32 @@ music_index = next(
 )
 if music_index < 0:
     raise RuntimeError("Media Hub Music Center route anchor not found")
-route_end = next(
-    (i for i in range(music_index + 1, len(media_lines))
-     if media_lines[i].lstrip().startswith("else ->")),
+# Keep the existing Photos, Videos, Music and Documents routes intact.
+# Add the new destinations at the end of the outer selectedTab when block;
+# nested when expressions inside the Photos/Videos branch are left untouched.
+when_index = next(
+    (i for i, line in enumerate(media_lines)
+     if line.strip() == "when (selectedTab) {"),
     -1
 )
-if route_end < 0:
-    raise RuntimeError("Media Hub fallback route anchor not found")
-indent = media_lines[music_index][:len(media_lines[music_index]) - len(media_lines[music_index].lstrip())]
-music_route = media_lines[music_index].strip()
-media_lines[music_index:route_end + 1] = [
-    indent + music_route,
-    indent + '3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")',
-    indent + '4 -> YagodkaEditorScreen()',
-    indent + '5 -> YagodkaStoryStudioScreen()',
-    indent + 'else -> YagodkaVideoStudioScreen()'
+if when_index < 0:
+    raise RuntimeError("Media Hub selectedTab when anchor not found")
+brace_depth = 0
+when_end = -1
+for i in range(when_index, len(media_lines)):
+    brace_depth += media_lines[i].count("{") - media_lines[i].count("}")
+    if brace_depth == 0:
+        when_end = i
+        break
+if when_end < 0:
+    raise RuntimeError("Media Hub selectedTab block is not balanced")
+indent = media_lines[when_index][:len(media_lines[when_index]) - len(media_lines[when_index].lstrip())]
+media_lines[when_end:when_end] = [
+    indent + "    4 -> YagodkaEditorScreen()",
+    indent + "    5 -> YagodkaStoryStudioScreen()",
+    indent + "    else -> YagodkaVideoStudioScreen()"
 ]
-media_source = "\n".join(media_lines) + "\n"
+media_source = "\\n".join(media_lines) + "\\n"
 (root / media).write_text(media_source, encoding="utf-8")
 
 print("YAGODKA NEXT Story Studio and local Video Studio installed.")
