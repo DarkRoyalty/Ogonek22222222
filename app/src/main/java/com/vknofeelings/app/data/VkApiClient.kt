@@ -34,7 +34,7 @@ class VkApiClient(
     suspend fun call(
         method: String,
         parameters: Map<String, String> = emptyMap()
-    ): JSONObject = withContext(Dispatchers.IO) {
+    ): Any = withContext(Dispatchers.IO) {
         require(method.matches(Regex("[a-zA-Z][a-zA-Z0-9.]*"))) {
             "Invalid VK API method"
         }
@@ -76,8 +76,10 @@ class VkApiClient(
                 throw VkApiException(code, message.ifBlank { "Unknown VK API error" })
             }
 
-            json.optJSONObject("response")
-                ?: throw IOException("VK API response does not contain a response object")
+            if (!json.has("response") || json.isNull("response")) {
+                throw IOException("VK API response does not contain a response value")
+            }
+            json.get("response")
         }
     }
 
