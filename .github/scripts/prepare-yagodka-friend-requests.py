@@ -141,14 +141,12 @@ patch(
                         if (friendRequestTab != "incoming") {
                             friendRequestTab = "incoming"
                             friendRequestRows = emptyList()
-                            loadFriendRequests()
                         }
                     }) { Text(if (friendRequestTab == "incoming") "• Входящие" else "Входящие") }
                     TextButton(onClick = {
                         if (friendRequestTab != "outgoing") {
                             friendRequestTab = "outgoing"
                             friendRequestRows = emptyList()
-                            loadFriendRequests()
                         }
                     }) { Text(if (friendRequestTab == "outgoing") "• Исходящие" else "Исходящие") }
                     TextButton(onClick = loadFriendRequests) { Text("Обновить") }
