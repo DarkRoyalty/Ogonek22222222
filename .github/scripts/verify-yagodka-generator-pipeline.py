@@ -49,8 +49,7 @@ def main() -> int:
         ("prepare-yagodka-design-tokens.py", "prepare-yagodka-compose-components.py"),
         ("prepare-yagodka-compose-components.py", "prepare-yagodka-conversation-components.py"),
         ("prepare-yagodka-compose-components.py", "prepare-yagodka-feed-post-card.py"),
-        ("prepare-yagodka-voice-codec.py", "prepare-yagodka-voice-send.py"),
-        ("prepare-yagodka-voice-send.py", "prepare-yagodka-voice-runtime.py"),
+        ("prepare-yagodka-voice-codec.py", "prepare-yagodka-voice-runtime.py"),
         ("prepare-yagodka-voice-runtime.py", "prepare-yagodka-voice-transcription.py"),
         ("prepare-yagodka-voice-transcription.py", "verify-yagodka-voice.py"),
     )
