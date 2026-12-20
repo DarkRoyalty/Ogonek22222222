@@ -104,7 +104,9 @@ checks = {
         "YagodkaPanel(", "Видеостудия", "VideoView"
     ),
     root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "YagodkaPanel(", "yagodka_local_profile_v1", "Изменить данные", "Изменить аватар"
+        "fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl",
+        "screenState.fullName", "Моя страница", "onSettingsButtonClicked",
+        "onPhotoClicked", "ProfileScreenState.EMPTY"
     ),
     root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
         "YagodkaActionChip(", "Поиск"
