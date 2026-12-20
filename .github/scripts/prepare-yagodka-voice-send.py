@@ -170,16 +170,22 @@ patch(
     override fun onMessageInputChanged(newText: TextFieldValue) {""",
     "viewmodel voice upload callback"
 )
-# Match the method declaration independent of whitespace/line-ending differences.
-patch_regex(
+# The pinned upstream source declares this function exactly this way.
+# Change only its signature; keep the original body and its existing callers intact.
+patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    r"(?m)^\s*private\s+fun\s+sendMessage\s*\(\s*\)\s*\{\s*lastMessageText\s*=\s*screenState\.value\.message\.text",
+    """    private fun sendMessage() {""",
     """    private fun sendMessage(
         attachments: List<VkAttachment>? = null,
         messageText: String? = screenState.value.message.text
-    ) {
-        lastMessageText = messageText.orEmpty()""",
+    ) {""",
     "send message overload"
+)
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """        lastMessageText = screenState.value.message.text""",
+    """        lastMessageText = messageText""",
+    "send message text source"
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
