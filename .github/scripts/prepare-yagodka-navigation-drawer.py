@@ -79,6 +79,7 @@ import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.BottomNavigationItem
 import dev.meloda.fast.navigation.MainGraph
 import dev.meloda.fast.navigation.YagodkaHome
+import dev.meloda.fast.navigation.YagodkaMediaHub
 import dev.meloda.yagodka.home.YagodkaHomeScreen
 import dev.meloda.fast.navigation.YagodkaSystems
 import dev.meloda.fast.navigation.YagodkaDiscoveryHub
@@ -184,10 +185,10 @@ fun MainScreen(
                     )
                     navigationItems.forEachIndexed { index, item ->
                         if (index !in bottomNavigationIndexes) {
-                        val sectionTitle = when (index) {
-                            0 -> "СТАРТ"
-                            5 -> "МЕДИА"
-                            6 -> "ИНСТРУМЕНТЫ"
+                        val sectionTitle = when (item.route) {
+                            YagodkaHome -> "СТАРТ"
+                            YagodkaMediaHub -> "МЕДИА"
+                            YagodkaSystems -> "ИНСТРУМЕНТЫ"
                             else -> null
                         }
                         if (sectionTitle != null) {
