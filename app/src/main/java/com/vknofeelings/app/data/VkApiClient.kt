@@ -11,10 +11,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Minimal VK API transport for methods that VK permits without user authorization.
- *
- * This client deliberately does not read WebView cookies, extract tokens, or embed
- * application secrets. A user access token may be supplied only when obtained through
- * a supported official authorization flow.
+ * This client never reads WebView cookies or embeds application secrets.
  */
 class VkApiClient(
     private val accessTokenProvider: (() -> String?)? = null,
@@ -22,66 +19,101 @@ class VkApiClient(
     private val apiVersion: String = VkApiConfig.API_VERSION
 ) {
     init {
-        require(apiVersion.matches(Regex("\\d+\\.\\d+"))) {
-            "Invalid VK API version"
-        }
+        require(apiVersion.matches(Regex("\\d+\\.\\d+"))) { "Invalid VK API version" }
     }
 
-    /**
-     * Calls a VK API method. If no token is available, the request is anonymous;
-     * VK may reject methods that require authorization.
-     */
+    /** Keeps the original throwing API for existing callers. */
     suspend fun call(
         method: String,
         parameters: Map<String, String> = emptyMap()
-    ): Any = withContext(Dispatchers.IO) {
-        require(method.matches(Regex("[a-zA-Z][a-zA-Z0-9.]*"))) {
-            "Invalid VK API method"
+    ): Any {
+        val result = callWithDiagnostics(method, parameters)
+        if (result.errorCategory != null) {
+            if (result.errorCategory == "vk_api" && result.vkErrorCode != null) {
+                throw VkApiException(result.vkErrorCode, result.errorMessage ?: "Unknown VK API error")
+            }
+            throw IOException(result.errorMessage ?: "VK API request failed")
         }
+        return result.response
+            ?: throw IOException("VK API response is empty")
+    }
+
+    /**
+     * Returns transport diagnostics without throwing for network, HTTP, JSON or VK errors.
+     * Programming/configuration errors (invalid method or credential parameter) still throw.
+     */
+    suspend fun callWithDiagnostics(
+        method: String,
+        parameters: Map<String, String> = emptyMap()
+    ): VkApiCallResult = withContext(Dispatchers.IO) {
+        require(method.matches(Regex("[a-zA-Z][a-zA-Z0-9.]*"))) { "Invalid VK API method" }
         require(parameters.keys.none { it.equals("access_token", ignoreCase = true) }) {
             "Pass credentials through the official token provider, not parameters"
         }
 
-        val body = FormBody.Builder().apply {
-            parameters.forEach { (key, value) -> add(key, value) }
-            accessTokenProvider?.invoke()
-                ?.takeIf(String::isNotBlank)
-                ?.let { add("access_token", it) }
-            add("v", apiVersion)
-        }.build()
+        val startedAt = System.nanoTime()
+        var httpStatus: Int? = null
 
-        val request = Request.Builder()
-            .url("${VkApiConfig.API_BASE_URL}/$method")
-            .post(body)
-            .header("Accept", "application/json")
-            .build()
+        fun failure(category: String, message: String, code: Int? = null) =
+            VkApiCallResult(null, httpStatus, elapsedMs(startedAt), category, message, code)
 
-        httpClient.newCall(request).execute().use { response ->
-            val payload = response.body?.string()
-                ?: throw IOException("VK API returned an empty response (HTTP ${response.code})")
-            if (!response.isSuccessful) {
-                throw IOException("VK API HTTP error ${response.code}: ${payload.take(300)}")
+        try {
+            val body = FormBody.Builder().apply {
+                parameters.forEach { (key, value) -> add(key, value) }
+                accessTokenProvider?.invoke()?.takeIf(String::isNotBlank)?.let {
+                    add("access_token", it)
+                }
+                add("v", apiVersion)
+            }.build()
+
+            val request = Request.Builder()
+                .url("${VkApiConfig.API_BASE_URL}/$method")
+                .post(body)
+                .header("Accept", "application/json")
+                .build()
+
+            httpClient.newCall(request).execute().use { response ->
+                httpStatus = response.code
+                val payload = response.body?.string()
+                    ?: return@withContext failure("http", "VK API returned an empty response")
+                if (!response.isSuccessful) {
+                    return@withContext failure("http", "HTTP ${response.code}: ${payload.take(300)}")
+                }
+
+                val json = try {
+                    JSONObject(payload)
+                } catch (error: Exception) {
+                    return@withContext failure("parse", "VK API returned invalid JSON")
+                }
+
+                if (json.has("error")) {
+                    val error = json.optJSONObject("error")
+                    val code = error?.optInt("error_code", -1)?.takeIf { it >= 0 }
+                    val message = error?.optString("error_msg").orEmpty()
+                        .ifBlank { "Unknown VK API error" }
+                    return@withContext failure("vk_api", message, code)
+                }
+
+                if (!json.has("response") || json.isNull("response")) {
+                    return@withContext failure("parse", "VK API response does not contain a response value")
+                }
+
+                VkApiCallResult(
+                    response = json.get("response"),
+                    httpStatus = httpStatus,
+                    elapsedMs = elapsedMs(startedAt),
+                    errorCategory = null,
+                    errorMessage = null,
+                    vkErrorCode = null
+                )
             }
-
-            val json = try {
-                JSONObject(payload)
-            } catch (error: Exception) {
-                throw IOException("VK API returned invalid JSON", error)
-            }
-
-            if (json.has("error")) {
-                val error = json.optJSONObject("error")
-                val code = error?.optInt("error_code", -1) ?: -1
-                val message = error?.optString("error_msg").orEmpty()
-                throw VkApiException(code, message.ifBlank { "Unknown VK API error" })
-            }
-
-            if (!json.has("response") || json.isNull("response")) {
-                throw IOException("VK API response does not contain a response value")
-            }
-            json.get("response")
+        } catch (error: Exception) {
+            failure("network", error.message?.take(300) ?: error.javaClass.simpleName)
         }
     }
+
+    private fun elapsedMs(startedAt: Long): Long =
+        (System.nanoTime() - startedAt) / 1_000_000L
 
     companion object {
         private val defaultHttpClient: OkHttpClient by lazy {
@@ -94,6 +126,16 @@ class VkApiClient(
         }
     }
 }
+
+data class VkApiCallResult(
+    val response: Any?,
+    val httpStatus: Int?,
+    val elapsedMs: Long,
+    /** One of: network, http, parse, vk_api; null means success. */
+    val errorCategory: String?,
+    val errorMessage: String?,
+    val vkErrorCode: Int?
+)
 
 object VkApiConfig {
     const val APP_ID = "54943948"
