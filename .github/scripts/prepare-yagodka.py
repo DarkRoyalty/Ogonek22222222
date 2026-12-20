@@ -1581,6 +1581,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.ui)
     implementation(platform(libs.compose.bom))
     implementation("androidx.compose.foundation:foundation")
     implementation(libs.compose.runtime)
