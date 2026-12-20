@@ -88,8 +88,8 @@ checks = {
         "MaterialTheme.typography.titleMedium", "YagodkaActionChip("
     ),
     root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
-        "YAGODKA NEXT  /  PERSONAL", "title_settings", "onSettingsItemClicked",
-        "onSettingsItemValueChanged", "MaterialTheme.colorScheme"
+        "SettingsReferencePalette", "title_settings", "settingsSearch", "Поиск настроек",
+        "SettingsNavigationRow", "onSettingsItemClicked", "onSettingsItemValueChanged"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
         "fun YagodkaMediaHubScreen(", "YagodkaPanel(", "Фото", "Видео", "YagodkaActionChip("
