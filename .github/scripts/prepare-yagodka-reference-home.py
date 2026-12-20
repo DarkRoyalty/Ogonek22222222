@@ -121,7 +121,7 @@ patch(
 )
 patch(
     home,
-    'text = "Всё важное —\\\\nна расстоянии касания",',
+    'text = "Всё важное —' + chr(92) + 'nна расстоянии касания",',
     'text = "в YAGODKA NEXT ♡",',
     "Home welcome banner title"
 )
