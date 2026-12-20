@@ -191,6 +191,9 @@ jobs:
       - name: Generate shared YAGODKA NEXT Compose components
         run: python3 .github/scripts/prepare-yagodka-compose-components.py vendor/fast-messenger
 
+      - name: Migrate live VK conversation rows to shared YAGODKA components
+        run: python3 .github/scripts/prepare-yagodka-conversation-components.py vendor/fast-messenger
+
       - name: Verify YAGODKA NEXT design tokens and shared Compose components
         run: python3 .github/scripts/verify-yagodka-design-system.py vendor/fast-messenger
 
