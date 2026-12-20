@@ -8,12 +8,11 @@ import android.database.sqlite.SQLiteOpenHelper
 data class LocalMessage(val id: Long, val chatId: Long, val text: String, val mine: Boolean, val time: String)
 data class LocalFile(val id: Long, val uri: String, val name: String, val mimeType: String, val addedAt: Long)
 
-class LocalDataStore(context: Context) : SQLiteOpenHelper(context, "nofeelings_local.db", null, 1) {
+class LocalDataStore(context: Context) : SQLiteOpenHelper(context, "nofeelings_local.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE posts(id INTEGER PRIMARY KEY, author TEXT NOT NULL, handle TEXT NOT NULL, time TEXT NOT NULL, body TEXT NOT NULL, likes INTEGER NOT NULL, comments INTEGER NOT NULL, liked INTEGER NOT NULL, saved INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE messages(id INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, body TEXT NOT NULL, mine INTEGER NOT NULL, time TEXT NOT NULL)")
         db.execSQL("CREATE TABLE files(id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL UNIQUE, name TEXT NOT NULL, mime TEXT NOT NULL, added_at INTEGER NOT NULL)")
-        seed(db)
     }
 
     private fun insertPost(db: SQLiteDatabase, post: FeedPost) {
