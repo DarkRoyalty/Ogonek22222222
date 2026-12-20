@@ -19,7 +19,7 @@ interface VkApiService {
     ): VkApiEnvelope<VkLongPollServer>
 }
 
-/** Authenticated gateway. It deliberately does not persist credentials or log tokens. */
+/** Authenticated gateway. It does not persist credentials or install request-logging interceptors. */
 class VkApiGateway(
     private val service: VkApiService,
     private val tokenProvider: VkAccessTokenProvider
