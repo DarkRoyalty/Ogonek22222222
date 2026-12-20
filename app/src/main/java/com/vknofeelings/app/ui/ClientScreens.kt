@@ -23,7 +23,7 @@ import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.FeedPost
 
 @Composable
-fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
+fun LoginScreen(onVkLogin: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -93,12 +93,12 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text("NF", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+                Text("YN", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
             }
 
             Spacer(Modifier.height(20.dp))
             Text(
-                "NO FEELINGS",
+                "YAGODKA NEXT",
                 color = NFText,
                 fontSize = 27.sp,
                 fontWeight = FontWeight.Black,
@@ -106,7 +106,7 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
             )
             Spacer(Modifier.height(9.dp))
             Text(
-                "Твой социальный мир.\nТвои правила.",
+                "Твой VK. Твой стиль.\nТвоя история.",
                 color = Color(0xFFC5BED5),
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -127,7 +127,7 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
                 ) {
                     Text("Начни с авторизации", color = NFText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Войди через VK, чтобы перейти к своему аккаунту. Или сначала осмотрись в гостевом режиме.",
+                        "Авторизуйся через VK, чтобы открыть свои сообщения, ленту, друзей и профиль.",
                         color = NFMuted,
                         fontSize = 12.sp,
                         lineHeight = 18.sp
@@ -144,18 +144,6 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
                         Text("Войти через VK", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
                         Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                    }
-
-                    OutlinedButton(
-                        onClick = onContinue,
-                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = RoundedCornerShape(17.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF514767)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NFText)
-                    ) {
-                        Icon(Icons.Default.Explore, contentDescription = null, tint = Color(0xFFC2B1F2))
-                        Spacer(Modifier.width(9.dp))
-                        Text("Продолжить как гость", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -187,7 +175,7 @@ fun LoginScreen(onContinue: () -> Unit, onVkLogin: () -> Unit) {
 fun HomeScreen(onOpen: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
-            Text("VK NO FEELINGS", color = NFViolet, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+            Text("YAGODKA NEXT", color = NFViolet, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
             Text("Всё своё.\nБез лишнего.", color = NFText, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold)
             Text("Независимый клиент · ранняя версия", color = NFMuted, fontSize = 13.sp)
         }
@@ -316,7 +304,7 @@ fun SettingsScreen() {
         item { FeatureRow(Icons.Default.Notifications, "Уведомления", "Настройки уведомлений") {} }
         item { FeatureRow(Icons.Default.Lock, "Приватность", "Локальные данные и безопасность") {} }
         item { FeatureRow(Icons.Default.Storage, "Хранилище", "Кэш и загруженные файлы") {} }
-        item { FeatureRow(Icons.Default.Info, "О приложении", "VK No Feelings · 0.5.0") {} }
+        item { FeatureRow(Icons.Default.Info, "О приложении", "YAGODKA NEXT") {} }
     }
 }
 
