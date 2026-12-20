@@ -4456,6 +4456,8 @@ home_actions_new = """                        YagodkaPrimaryButton(
                         )"""
 if home_text.count(home_actions_old) == 1:
     home_text = home_text.replace(home_actions_old, home_actions_new, 1)
+elif home_text.count(home_actions_new) != 1:
+    raise RuntimeError("Could not safely locate the Home quick actions for shared component integration")
 
 shortcut_old = """    Card(
         modifier = Modifier
