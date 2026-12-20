@@ -249,6 +249,9 @@ jobs:
       # Photo and document pickers use VK upload/save endpoints. Integration is present in source,
       # but remains uncompiled and unverified on a device or real account.
 
+      - name: Apply final YAGODKA NEXT feedback: contrast, privacy and nested settings
+        run: python3 .github/scripts/prepare-yagodka-final-feedback.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
