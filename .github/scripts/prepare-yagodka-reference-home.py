@@ -523,6 +523,9 @@ patch(
 """,
     "contextual bottom navigation actions"
 )
+main_path = root / main
+main_source = main_path.read_text(encoding="utf-8")
+
 # The adaptive NavigationRail is appended after the bottom bar, and the profile
 # placeholder uses the same icon expression. Select the middle matching icon block:
 # profile placeholder (first), ordinary bottom navigation (second), navigation rail (last).
