@@ -54,6 +54,22 @@ screens = {
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
         ("YagodkaActionChip", "⌕  Поиск", "onSearchClicked"),
     ),
+    "13 Navigation drawer": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "bottomNavigationIndexes"),
+    ),
+    "14 Systems Hub": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+        ("YagodkaPanel", "Инструменты", "Резервное копирование", "Приватность и память", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create"),
+    ),
+    "15 Media Hub": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
+        ("YagodkaPanel", "Твоя медиатека", "Фото · ${photos.size}", "Видео · ${videos.size}", "↻  Обновить", "refreshKey"),
+    ),
+    "16 Settings design": (
+        "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+        ("settingsSearch", "Поиск по настройкам", "ТВОЯ ЯГОДКА", "Настрой всё под себя", "YagodkaPanel(", "ПЕРСОНАЛИЗАЦИЯ"),
+    ),
 }
 
 missing = []
@@ -70,4 +86,4 @@ for name, (relative, anchors) in screens.items():
 if missing:
     raise RuntimeError("Eight-screen reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings, Communities, Friends and shared chat surfaces.")
+print("YAGODKA NEXT screen contract passed: Home, Messages, Conversation, Profile, Feed, Voice, Settings, Communities, Friends, shared chat surfaces, navigation drawer, Systems Hub and Media Hub.")
