@@ -25,4 +25,4 @@ if source.count("Твоя медиатека") != 1 or source.count("YagodkaPane
 if "↻  Обновить" not in source or "refreshKey" not in source:
     raise RuntimeError(f"{relative}: Media Hub refresh control is missing")
 
-print("YAGODKA NEXT Media Hub verified: canonical hero, refresh action, live counts and branded empty states.")
+print("YAGODKA NEXT Media Hub verified: canonical hero, refresh action, live VK photo/video counts and branded empty states.")
