@@ -72,7 +72,13 @@ state = r'''    var selectedSectionKey by remember { mutableStateOf<String?>(nul
     val selectedSettings = remember(selectedSection, settingsSearch) {
         selectedSection?.items
             ?.filter(::settingsItemVisible)
-            ?.filter { settingsSearch.isBlank() || settingsItemMatches(it, settingsSearch.trim()) }
+            ?.filter {
+                val query = settingsSearch.trim()
+                query.isBlank() ||
+                    settingsSectionLabel(selectedSection.title?.key.orEmpty(), selectedSection.title?.title.orEmpty())
+                        .contains(query, ignoreCase = true) ||
+                    settingsItemMatches(it, query)
+            }
             .orEmpty()
     }
 
@@ -199,6 +205,17 @@ private fun settingsSectionLabel(key: String, fallback: String): String = when (
     else -> fallback.uppercase()
 }
 
+private fun settingsCountLabel(count: Int): String {
+    val lastTwo = count % 100
+    val last = count % 10
+    return when {
+        lastTwo in 11..14 -> "$count настроек"
+        last == 1 -> "$count настройка"
+        last in 2..4 -> "$count настройки"
+        else -> "$count настроек"
+    }
+}
+
 private fun settingsSectionDescription(key: String): String = when (key) {
     "account" -> "Управление подключённым аккаунтом VK."
     "general" -> "Поведение приложения, интерфейс сообщений и быстрые действия."
@@ -243,7 +260,7 @@ private fun SettingsCategoryCard(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "$count параметров",
+                text = settingsCountLabel(count),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold
