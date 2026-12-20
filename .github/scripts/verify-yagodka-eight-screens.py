@@ -83,6 +83,38 @@ for name, (relative, anchors) in screens.items():
     if absent:
         missing.append(f"{name}: missing required UI/behavior anchors: {', '.join(absent)}")
 
+# Voice Studio must preserve the complete reference composition, not only its title.
+voice_path = root / "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
+if voice_path.is_file():
+    voice_source = voice_path.read_text(encoding="utf-8")
+    voice_contract = (
+        'VoiceTab("Запись"', 'VoiceTab("Библиотека"', 'VoiceTab("Обработка"',
+        "LevelBars(", "WaveformTimeline(", "Настройки записи", "VoicePresets.forEach",
+        "Качество Opus:", 'SettingRow("Шумоподавление"', 'SettingRow("Подавление эха"',
+        'SettingRow("Автоусиление"', "Библиотека записей", "Импорт OGG",
+        "trimStart", "trimEnd", "Экспорт", "Начать запись", "Завершить",
+    )
+    absent = [item for item in voice_contract if item not in voice_source]
+    if absent:
+        missing.append("Voice Studio: incomplete reference controls: " + ", ".join(absent))
+else:
+    missing.append("Voice Studio: source panel is missing")
+
+# Chat attachments must expose all three pickers and route them through VK upload/save.
+attachment_route = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
+attachment_vm = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+if not attachment_route.is_file() or not attachment_vm.is_file():
+    missing.append("Chat attachments: route or view-model source is missing")
+else:
+    route_source = attachment_route.read_text(encoding="utf-8")
+    vm_source = attachment_vm.read_text(encoding="utf-8")
+    for item in ("photoPicker", "videoPicker", "documentPicker", "photoPicker.launch", "videoPicker.launch", "documentPicker.launch"):
+        if item not in route_source:
+            missing.append("Chat attachments: missing picker hook " + item)
+    for item in ("uploadAndSendAttachment", "uploadAndSendVideo", "photosRepository.saveMessagePhoto", "videosRepository.upload", "filesRepository.saveMessageFile", "MAX_ATTACHMENT_BYTES"):
+        if item not in vm_source:
+            missing.append("Chat attachments: missing VK upload flow " + item)
+
 # The navigation drawer must expose every existing destination and live account identity.
 drawer_generator = root.parent.parent / ".github/scripts/prepare-yagodka-navigation-drawer.py"
 if drawer_generator.is_file():
