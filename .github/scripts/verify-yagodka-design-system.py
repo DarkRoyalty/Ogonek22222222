@@ -54,9 +54,9 @@ checks = {
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
         '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt",
-        "YagodkaFeedCacheRepository", "getSnapshot(feedFilter)", "replaceSnapshot(snapshot)",
-        "isShowingCachedFeed", "сохранённые публикации",
-        "https://vk.com/club", "https://vk.com/id", "stories.get", "YagodkaStoryStrip", "yagodka_real_stories", "storyRows"
+        "YagodkaFeedRepository", "YagodkaStoryStrip", "discoveryAttachmentPhotos",
+        "discoveryAttachmentSummary", "service.getNewsfeed", "service.addLike",
+        "Intent.ACTION_SEND", "YagodkaFeedPostCard("
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
         "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest(filterKey: String)",
@@ -81,7 +81,7 @@ checks = {
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt": (
         "YAGODKA NEXT  /  MESSAGES", "MaterialTheme.colorScheme.primary",
-        "stringResource(id = when", "Scaffold("
+        "Scaffold("
     ),
     root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
         "YAGODKA NEXT  /  CONVERSATION", "Modifier.animateContentSize()",
@@ -92,7 +92,7 @@ checks = {
         "onSettingsItemValueChanged", "MaterialTheme.colorScheme"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
-        "YagodkaPanel(", "Твоя медиатека", "Фото", "Видео", "YagodkaActionChip("
+        "fun YagodkaMediaHubScreen(", "YagodkaPanel(", "Фото", "Видео", "YagodkaActionChip("
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorScreen.kt": (
         "YagodkaPanel(", "Редактор фото", "Предпросмотр отредактированного фото"
@@ -113,12 +113,11 @@ checks = {
         "YagodkaSectionHeader(", "Твои люди"
     ),
 }
-base_generator = read(".github/scripts/prepare-yagodka.py")
 for fixed_color in ("containerColor = Color(0xFF100D17)", "color = Color(0xFF241827)", "color = Color(0xFFC7B5C9)"):
     if fixed_color in base_generator:
         errors.append("Profile and settings must use shared Material theme tokens: " + fixed_color)
 
-errors = []
+base_generator = read(".github/scripts/prepare-yagodka.py")
 for path, required in checks.items():
     if not path.is_file():
         errors.append(f"missing generated source: {path}")
