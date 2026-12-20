@@ -214,11 +214,7 @@ old_info = """            item {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = onSettingsButtonClicked,
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Настройки") }
+                    Spacer(modifier = Modifier.weight(1f))
                     OutlinedButton(
                         modifier = Modifier.weight(1f),
                         enabled = screenState.userId != null,
