@@ -531,9 +531,12 @@ main_source = main_path.read_text(encoding="utf-8")
 # the regular tab icon is the second. NavigationRail is outside this block.
 main_path = root / main
 main_source = main_path.read_text(encoding="utf-8")
-nav_item_start = main_source.find("NavigationBarItem(")
+bottom_items_scope = main_source.find("visibleBottomIndexes.forEachIndexed { visibleIndex, index ->")
+if bottom_items_scope < 0:
+    raise RuntimeError("Could not locate contextual bottom-navigation item scope")
+nav_item_start = main_source.find("NavigationBarItem(", bottom_items_scope)
 if nav_item_start < 0:
-    raise RuntimeError("Could not locate bottom NavigationBarItem")
+    raise RuntimeError("Could not locate NavigationBarItem inside contextual bottom navigation")
 
 # Find the matching closing parenthesis structurally. Earlier generators may
 # legitimately change NavigationBarItem arguments, so a specific argument such
