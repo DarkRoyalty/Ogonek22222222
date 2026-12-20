@@ -1029,7 +1029,7 @@ fun YagodkaDiscoveryScreen() {
                                             enabled = row.communityId !in busyCommunityIds,
                                             onClick = {
                                                 val communityId = row.communityId
-                                                                                                    busyCommunityIds = busyCommunityIds + communityId
+                                                                                                    busyCommunityIds = busyCommunityIds.toMutableSet().apply { add(communityId) }
                                                     scope.launch {
                                                         try {
                                                             val wasMember = row.isMember
@@ -1047,7 +1047,7 @@ fun YagodkaDiscoveryScreen() {
                                                         } catch (failure: Throwable) {
                                                             error = failure.message ?: "Не удалось изменить подписку на сообщество."
                                                         } finally {
-                                                            busyCommunityIds = busyCommunityIds - communityId
+                                                            busyCommunityIds = busyCommunityIds.filterNot { it == communityId }.toSet()
                                                         }
                                                     }
                                             }
@@ -1059,7 +1059,7 @@ fun YagodkaDiscoveryScreen() {
                                         TextButton(
                                             enabled = row.key !in busyLikeKeys,
                                             onClick = {
-                                                busyLikeKeys = busyLikeKeys + row.key
+                                                busyLikeKeys = busyLikeKeys.toMutableSet().apply { add(row.key) }
                                                 scope.launch {
                                                     try {
                                                     val wasLiked = row.isLiked
@@ -1084,7 +1084,7 @@ fun YagodkaDiscoveryScreen() {
                                                         error = it.message ?: "Не удалось изменить реакцию VK."
                                                     }
                                                     } finally {
-                                                        busyLikeKeys = busyLikeKeys - row.key
+                                                        busyLikeKeys = busyLikeKeys.filterNot { it == row.key }.toSet()
                                                     }
                                                 }
                                             }
@@ -1101,7 +1101,7 @@ fun YagodkaDiscoveryScreen() {
                                 enabled = row.communityId !in busyCommunityIds,
                                 onClick = {
                                     val communityId = row.communityId
-                                    busyCommunityIds = busyCommunityIds + communityId
+                                    busyCommunityIds = busyCommunityIds.toMutableSet().apply { add(communityId) }
                                     scope.launch {
                                         try {
                                             val wasMember = row.isMember
@@ -1118,7 +1118,7 @@ fun YagodkaDiscoveryScreen() {
                                         } catch (failure: Throwable) {
                                             error = failure.message ?: "Не удалось изменить подписку на сообщество."
                                         } finally {
-                                            busyCommunityIds = busyCommunityIds - communityId
+                                            busyCommunityIds = busyCommunityIds.filterNot { it == communityId }.toSet()
                                         }
                                     }
                                 }
