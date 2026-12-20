@@ -182,7 +182,7 @@ def patch_send_message() -> None:
         raise RuntimeError("sendMessage declaration not found in " + path)
 
     indent, params = match.group(1), match.group(2)
-    if "attachments:" not in params:
+    if "attachments:" not in params or "messageText:" not in params:
         declaration = (
             indent
             + "private fun sendMessage(\n"
@@ -261,7 +261,6 @@ import androidx.compose.animation.AnimatedContent""",
 input_bar_path = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"
 input_bar_source = input_bar_path.read_text(encoding="utf-8")
 gesture_imports = [
-    "import androidx.compose.foundation.gestures.ExperimentalTapGestureApi",
     "import androidx.compose.foundation.layout.Box",
     "import androidx.compose.foundation.gestures.awaitEachGesture",
     "import androidx.compose.foundation.gestures.awaitFirstDown",
@@ -527,7 +526,7 @@ patch(
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class)",
-    "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class, ExperimentalTapGestureApi::class)",
+    "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class)",
     "input bar gesture API opt-in"
 )
 
