@@ -249,17 +249,14 @@ fun ServicesScreen(onOpen: (String) -> Unit) {
 
 @Composable
 fun ProfileScreen() {
-    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        PageTitle("Профиль", "Локальный гостевой профиль")
-        Spacer(Modifier.height(10.dp)); NFAvatar("NF", 88)
-        Text("No Feelings", color = NFText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("Гостевой профиль · VK не подключён", color = NFMuted, fontSize = 12.sp)
-        Surface(color = NFSurface, shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Профиль приложения", color = NFText, fontWeight = FontWeight.Bold)
-                Text("После появления собственного backend здесь можно будет хранить настройки и пользовательские данные отдельно от VK.", color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp)
-            }
-        }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        PageTitle("Профиль", "Ваш аккаунт VK")
+        Spacer(Modifier.height(16.dp))
+        Text("Данные профиля появятся после подключения VK.", color = NFMuted, fontSize = 13.sp)
     }
 }
 
