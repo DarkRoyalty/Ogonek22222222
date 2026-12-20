@@ -32,7 +32,7 @@ replace_once(
 )
 
 replace_once(
-'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
 ''',
 '''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()),
