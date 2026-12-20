@@ -605,6 +605,10 @@ main_source = (
     + nav_item_source
     + main_source[nav_item_end:]
 )
+# The replacement changes the block length. Refresh its end offset before
+# applying the scoped label-style edit below; otherwise the second splice
+# truncates the NavigationBarItem and corrupts the generated Kotlin source.
+nav_item_end = nav_item_start + len(nav_item_source)
 main_path.write_text(main_source, encoding="utf-8")
 
 label_weight_old = "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium"
