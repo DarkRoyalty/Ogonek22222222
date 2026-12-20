@@ -203,9 +203,9 @@ replace_once(
 """,
     """                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFFFF789B),
-                            unselectedIconColor = Color(0xFFB9AABD),
-                            indicatorColor = Color(0xFF432B43)
+                            selectedIconColor = Color(0xFFA463FF),
+                            unselectedIconColor = Color(0xFFB9AECE),
+                            indicatorColor = Color(0xFF4A2398)
                         )
 """
 )
@@ -257,8 +257,8 @@ replace_once(
     """                    colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color(0xFF1B1521),
                         titleContentColor = Color(0xFFFFF3F7),
-                        navigationIconContentColor = Color(0xFFFFB0C4),
-                        actionIconContentColor = Color(0xFFFFB0C4)
+                        navigationIconContentColor = Color(0xFFD8C2FF),
+                        actionIconContentColor = Color(0xFFD8C2FF)
                     ),
 """
 )
@@ -280,7 +280,7 @@ replace_once(
                 Text(
                     text = "ЯГОДКА  •  ЛИЧНЫЙ ПРОФИЛЬ",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xFFFF789B)
+                    color = Color(0xFFA463FF)
                 )
                 Spacer(modifier = Modifier.height(24.dp))
 """
@@ -338,13 +338,13 @@ replace_once(
                             Text(
                                 text = "✦",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color(0xFFFF8EAC)
+                                color = Color(0xFFA463FF)
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Text(
                                     text = "ТВОЁ ПРОСТРАНСТВО",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFFF8EAC)
+                                    color = Color(0xFFA463FF)
                                 )
                                 Text(
                                     text = "Всё важное — рядом",
@@ -430,7 +430,7 @@ replace_once(
                         Text(
                             text = "ТВОЯ ЯГОДКА",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFFF8EAC)
+                            color = Color(0xFFA463FF)
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         AsyncImage(
@@ -466,7 +466,7 @@ replace_once(
                                 text = "ЛИЧНЫЙ ПРОФИЛЬ",
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFFFB4C7)
+                                color = Color(0xFFD8C2FF)
                             )
                         }
                     }
@@ -484,13 +484,13 @@ replace_once(
     """    }.let { scheme ->
         val yagodkaScheme = if (useDarkTheme) {
             scheme.copy(
-                primary = Color(0xFFFF789B),
+                primary = Color(0xFFA463FF),
                 onPrimary = Color(0xFF351522),
                 primaryContainer = Color(0xFF51283D),
                 onPrimaryContainer = Color(0xFFFFD9E3),
                 secondary = Color(0xFFD6A6C5),
                 onSecondary = Color(0xFF2D1A2A),
-                secondaryContainer = Color(0xFF432B43),
+                secondaryContainer = Color(0xFF4A2398),
                 onSecondaryContainer = Color(0xFFF4D8EC),
                 tertiary = Color(0xFFE7B6A2),
                 onTertiary = Color(0xFF3B2119),
@@ -580,7 +580,7 @@ replace_once(
     """                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color(0xFF100D17),
                     titleContentColor = Color(0xFFFFF1F5),
-                    navigationIconContentColor = Color(0xFFFF9DB7)
+                    navigationIconContentColor = Color(0xFFD8C2FF)
                 ),
 """
 )
@@ -644,7 +644,7 @@ private fun YagodkaSplash() {
                 modifier = Modifier
                     .size(112.dp)
                     .clip(RoundedCornerShape(34.dp))
-                    .background(Color(0xFF432B43)),
+                    .background(Color(0xFF4A2398)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = "🍓", fontSize = 58.sp, textAlign = TextAlign.Center)
@@ -659,7 +659,7 @@ private fun YagodkaSplash() {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "ТВОЁ ПРОСТРАНСТВО В VK",
-                color = Color(0xFFFF9DB7),
+                color = Color(0xFFD8C2FF),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.sp
@@ -981,11 +981,11 @@ replace_once(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("🍓", style = MaterialTheme.typography.displayLarge)
-                        Text("Ягодка", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFF9DB7))
+                        Text("Ягодка", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFD8C2FF))
                         Text("Приложение защищено", color = Color(0xFFFFF1F5), modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))
                         Button(onClick = { requestAppUnlock() }) { Text("Разблокировать") }
                         if (unlockError) {
-                            Text("Не удалось подтвердить личность. Проверь блокировку экрана устройства.", color = Color(0xFFFFB4C7), modifier = Modifier.padding(top = 14.dp))
+                            Text("Не удалось подтвердить личность. Проверь блокировку экрана устройства.", color = Color(0xFFD8C2FF), modifier = Modifier.padding(top = 14.dp))
                             Button(onClick = {
                                 AppSettings.Security.appLockEnabled = false
                                 appUnlocked = true
@@ -1442,11 +1442,11 @@ enum class YagodkaWindowClass {
 }
 
 object YagodkaPalette {
-    val Accent = Color(0xFFFF789B)
-    val AccentSoft = Color(0xFFFFB0C4)
-    val Muted = Color(0xFFB9AABD)
+    val Accent = Color(0xFFA463FF)
+    val AccentSoft = Color(0xFFD8C2FF)
+    val Muted = Color(0xFFB9AECE)
     val Surface = Color(0xFF17131F)
-    val RailIndicator = Color(0xFF432B43)
+    val RailIndicator = Color(0xFF4A2398)
 }
 
 /**
@@ -1953,8 +1953,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val YagodkaAccent = Color(0xFFFF789B)
-private val YagodkaMuted = Color(0xFFB9AABD)
+private val YagodkaAccent = Color(0xFFA463FF)
+private val YagodkaMuted = Color(0xFFB9AECE)
 private val YagodkaPanel = Color(0xFF241B29)
 
 @Composable
@@ -2363,7 +2363,7 @@ replace_once(
 """,
     """                                contentDescription = null,
                                 tint = if (actionMode == ActionMode.SEND) {
-                                    Color(0xFFFF789B)
+                                    Color(0xFFA463FF)
                                 } else {
                                     MaterialTheme.colorScheme.primary
                                 }
@@ -2380,7 +2380,7 @@ replace_once(
 
         Column(
 """,
-    """            tint = Color(0xFFFF789B)
+    """            tint = Color(0xFFA463FF)
         )
 
         Column(
@@ -2391,7 +2391,7 @@ replace_once(
     """                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
 """,
-    """                color = Color(0xFFFF8EAC),
+    """                color = Color(0xFFA463FF),
                 maxLines = 1,
 """
 )
@@ -2431,7 +2431,7 @@ replace_once(
         )
     } else {
 """,
-    """            replyTitle = Color(0xFFFF8EAC),
+    """            replyTitle = Color(0xFFA463FF),
             replyText = MaterialTheme.colorScheme.onBackground
         )
     } else {
@@ -2563,7 +2563,7 @@ replace_once(
             ) {
                 Text(
                     text = "ТВОЁ ОКРУЖЕНИЕ",
-                    color = Color(0xFFFF789B),
+                    color = Color(0xFFA463FF),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.8.sp
@@ -4518,11 +4518,11 @@ enum class YagodkaWindowClass {
 }
 
 object YagodkaPalette {
-    val Accent = Color(0xFFFF789B)
-    val AccentSoft = Color(0xFFFFB0C4)
-    val Muted = Color(0xFFB9AABD)
+    val Accent = Color(0xFFA463FF)
+    val AccentSoft = Color(0xFFD8C2FF)
+    val Muted = Color(0xFFB9AECE)
     val Surface = Color(0xFF17131F)
-    val RailIndicator = Color(0xFF432B43)
+    val RailIndicator = Color(0xFF4A2398)
 }
 
 /**
@@ -4601,7 +4601,7 @@ object YagodkaThemePresets {
 
         4 -> if (dark) {
             darkColorScheme(
-                primary = Color(0xFFFF789B),
+                primary = Color(0xFFA463FF),
                 onPrimary = Color(0xFF2B1020),
                 secondary = Color(0xFFD7B5E0),
                 background = Color.Black,
@@ -4616,7 +4616,7 @@ object YagodkaThemePresets {
 
         else -> if (dark) {
             darkColorScheme(
-                primary = Color(0xFFFF789B),
+                primary = Color(0xFFA463FF),
                 onPrimary = Color(0xFF2B1020),
                 secondary = Color(0xFFD7B5E0),
                 background = Color(0xFF100D17),
