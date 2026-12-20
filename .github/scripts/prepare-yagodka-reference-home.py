@@ -541,8 +541,8 @@ if nav_item_end < 0:
 
 nav_item_source = main_source[nav_item_start:nav_item_end]
 icon_expression = re.compile(
-    r"id\\s*=\\s*if\\s*\\(selectedItemIndex\\s*==\\s*index\\)\\s*"
-    r"item\\.selectedIconResId\\s*else\\s*item\\.unselectedIconResId",
+    r"id\s*=\s*if\s*\(selectedItemIndex\s*==\s*index\)\s*"
+    r"item\.selectedIconResId\s*else\s*item\.unselectedIconResId",
     re.MULTILINE
 )
 icon_matches = list(icon_expression.finditer(nav_item_source))
@@ -552,12 +552,12 @@ if len(icon_matches) < 2:
     )
 icon_match = icon_matches[1]
 icon_replacement = (
-    "id = if (isDiscoveryContext && visibleIndex == 2) {\\n"
-    "                                            item.selectedIconResId\\n"
-    "                                        } else if (isSelected) {\\n"
-    "                                            item.selectedIconResId\\n"
-    "                                        } else {\\n"
-    "                                            item.unselectedIconResId\\n"
+    "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
+    "                                            item.selectedIconResId\n"
+    "                                        } else if (isSelected) {\n"
+    "                                            item.selectedIconResId\n"
+    "                                        } else {\n"
+    "                                            item.unselectedIconResId\n"
     "                                        }"
 )
 nav_item_source = (
