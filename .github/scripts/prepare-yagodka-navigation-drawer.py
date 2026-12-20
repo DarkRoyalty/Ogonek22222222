@@ -338,11 +338,11 @@ fun MainScreen(
                             },
                             alwaysShowLabel = true,
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = Color(0xFFFFA9C1),
-                                selectedTextColor = Color(0xFFFFDCE6),
-                                indicatorColor = Color(0xFF59334D),
-                                unselectedIconColor = Color(0xFFD0BCCA),
-                                unselectedTextColor = Color(0xFFD0BCCA)
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
                     }
