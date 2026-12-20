@@ -156,4 +156,67 @@ patch(friends,
             Spacer(modifier = Modifier.height(16.dp))
         }
 """)
+
+# Use the canonical YAGODKA panel for every real VK friend row.
+patch(friends,
+"""import androidx.compose.ui.platform.LocalContext
+""",
+"""import androidx.compose.ui.platform.LocalContext
+import dev.meloda.fast.ui.components.YagodkaPanel
+""")
+patch(friends,
+"""                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    isImportant = true,
+                    onToggleImportant = toggleImportant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+""",
+"""                YagodkaPanel(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) {
+                    FriendItem(
+                        friend = friend,
+                        maxLines = maxLines,
+                        onPhotoClicked = onPhotoClicked,
+                        onMessageClicked = onMessageClicked,
+                        isImportant = true,
+                        onToggleImportant = toggleImportant
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+""")
+patch(friends,
+"""            FriendItem(
+                friend = friend,
+                maxLines = maxLines,
+                onPhotoClicked = onPhotoClicked,
+                onMessageClicked = onMessageClicked,
+                isImportant = false,
+                onToggleImportant = toggleImportant
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+""",
+"""            YagodkaPanel(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+            ) {
+                FriendItem(
+                    friend = friend,
+                    maxLines = maxLines,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    isImportant = false,
+                    onToggleImportant = toggleImportant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+""")
+
 print("Friends screen enhanced: existing VK search/online filters retained; important contacts persist locally.")
