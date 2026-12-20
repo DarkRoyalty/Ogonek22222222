@@ -416,34 +416,41 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                             Text(documentError ?: "Когда VK вернёт документы, они появятся здесь.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    else -> LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(documents, key = { it.key }) { entry ->
-                            YagodkaPanel(modifier = Modifier.fillMaxWidth().clickable {
-                                entry.openUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                            }, contentPadding = PaddingValues(14.dp)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("▤", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(entry.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                                        Text("Документ VK · открыть файл", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    else -> Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(documents, key = { it.key }) { entry ->
+                                YagodkaPanel(modifier = Modifier.fillMaxWidth().clickable {
+                                    entry.openUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                }, contentPadding = PaddingValues(14.dp)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("▤", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(entry.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                            Text("Документ VK · открыть файл", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                        }
                                     }
                                 }
                             }
                         }
                         if (documentOffset < documentTotal || documentLoadingMore) {
-                            item {
-                                OutlinedButton(
-                                    onClick = { loadMoreDocuments() },
-                                    enabled = !documentLoadingMore,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    if (documentLoadingMore) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                                    else Text("Загрузить ещё")
-                                }
+                            OutlinedButton(
+                                onClick = { loadMoreDocuments() },
+                                enabled = !documentLoadingMore,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+                            ) {
+                                if (documentLoadingMore) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                else Text("Загрузить ещё")
                             }
                         }
-                        if (!documentError.isNullOrBlank()) item {
-                            Text(documentError.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(8.dp))
+                        if (!documentError.isNullOrBlank()) {
+                            Text(documentError.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 14.dp))
                         }
                     }
                 }
