@@ -19,7 +19,10 @@ missing = [item for item in required if item not in source]
 if missing:
     raise RuntimeError(f"{relative}: canonical Media Hub panel is incomplete: {missing}")
 
-if source.count("YagodkaPanel(") != 1:
-    raise RuntimeError(f"{relative}: expected exactly one shared hero panel")
+if source.count("Твоя медиатека") != 1 or source.count("YagodkaPanel(") < 2:
+    raise RuntimeError(f"{relative}: expected one shared hero and a shared empty-state panel")
 
-print("YAGODKA NEXT Media Hub verified: one canonical shared hero panel with live VK photo/video counts.")
+if "↻  Обновить" not in source or "refreshKey" not in source:
+    raise RuntimeError(f"{relative}: Media Hub refresh control is missing")
+
+print("YAGODKA NEXT Media Hub verified: canonical hero, refresh action, live counts and shared empty state.")
