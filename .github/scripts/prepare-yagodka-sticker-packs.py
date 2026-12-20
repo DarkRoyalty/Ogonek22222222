@@ -27,9 +27,9 @@ def append_file(relative: str, content: str, marker: str) -> None:
 responses = "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt"
 patch(
     responses,
-    "import dev.meloda.fast.model.api.data.VkStickerData\n",
-    "import dev.meloda.fast.model.api.data.VkStickerData\n",
-    "sticker data model import is present"
+    "import dev.meloda.fast.model.api.data.VkMessageData\n",
+    "import dev.meloda.fast.model.api.data.VkMessageData\nimport dev.meloda.fast.model.api.data.VkStickerData\n",
+    "sticker data model import"
 )
 append_file(
     responses,
@@ -43,8 +43,7 @@ data class StoreGetStickerPacksResponse(
 data class StoreStickerPackData(
     val id: Long,
     val title: String?,
-    val stickers: List<VkStickerData>?,
-    val previews: List<VkStickerData.Image>?
+    val stickers: List<VkStickerData>?
 )""",
     "data class StoreGetStickerPacksResponse"
 )
@@ -68,23 +67,25 @@ data class VkStickerPackDomain(
 service = "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt"
 patch(
     service,
-    "import dev.meloda.fast.model.api.responses.StoreGetFavoriteStickersResponse\n",
-    "import dev.meloda.fast.model.api.responses.StoreGetFavoriteStickersResponse\nimport dev.meloda.fast.model.api.responses.StoreGetStickerPacksResponse\n",
+    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\n",
+    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\nimport dev.meloda.fast.model.api.responses.StoreGetStickerPacksResponse\n",
     "sticker pack service response import"
 )
 patch(
     service,
-    """    @FormUrlEncoded
-    @POST("store.getFavoriteStickers")
+    """    suspend fun getMessageReadPeers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<MessagesGetReadPeersResponse>, RestApiError>
 """,
-    """    @FormUrlEncoded
+    """    suspend fun getMessageReadPeers(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<MessagesGetReadPeersResponse>, RestApiError>
+
+    @FormUrlEncoded
     @POST("store.getProducts")
     suspend fun getPurchasedStickerPacks(
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<StoreGetStickerPacksResponse>, RestApiError>
-
-    @FormUrlEncoded
-    @POST("store.getFavoriteStickers")
 """,
     "purchased sticker packs endpoint"
 )
@@ -130,10 +131,9 @@ patch(
                             id = product.id,
                             title = product.title?.takeIf { it.isNotBlank() } ?: "Набор \${product.id}",
                             stickers = product.stickers.orEmpty().map { it.toDomain() },
-                            previewUrl = product.previews?.firstOrNull()?.url
-                                ?: product.stickers.orEmpty().firstNotNullOfOrNull {
-                                    it.images?.firstOrNull()?.url
-                                }
+                            previewUrl = product.stickers.orEmpty().firstNotNullOfOrNull {
+                                it.images?.firstOrNull()?.url
+                            }
                         )
                     }
                 },
