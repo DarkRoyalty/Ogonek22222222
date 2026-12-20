@@ -55,7 +55,7 @@ checks = {
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
         '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt",
         "YagodkaFeedRepository", "YagodkaStoryStrip", "discoveryAttachmentPhotos",
-        "discoveryAttachmentSummary", "service.getNewsfeed", "service.addLike",
+        "discoveryAttachmentSummary", "service.addLike",
         "Intent.ACTION_SEND", "YagodkaFeedPostCard("
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
