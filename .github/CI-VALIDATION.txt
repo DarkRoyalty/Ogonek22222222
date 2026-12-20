@@ -1,0 +1,1 @@
+Temporary CI validation marker for YAGODKA NEXT unified UI. Do not merge this branch.
