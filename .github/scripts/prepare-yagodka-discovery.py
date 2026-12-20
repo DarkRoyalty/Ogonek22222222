@@ -652,8 +652,8 @@ fun YagodkaDiscoveryScreen() {
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("YAGODKA NEXT  /  VK", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                    Text("Обзор VK", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                    Text("Лента, сообщества, уведомления и поиск.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(when (tab) { 0 -> "Лента"; 1 -> "Сообщества"; 2 -> "Уведомления"; else -> "Поиск VK" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                    Text(when (tab) { 0 -> "Публикации друзей и сообществ"; 1 -> "Ваши сообщества и управление ими"; 2 -> "События вашего аккаунта"; else -> "Поиск людей, сообществ и публикаций" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(
                     onClick = {
@@ -668,7 +668,7 @@ fun YagodkaDiscoveryScreen() {
             }
         }
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
-            listOf("Лента", "Группы", "Уведомления", "Поиск").forEachIndexed { index, label ->
+            listOf("Лента", "Сообщества", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
                     requestId++
@@ -727,12 +727,12 @@ fun YagodkaDiscoveryScreen() {
                 FilterChip(
                     selected = communityFilter == "all",
                     onClick = { communityFilter = "all" },
-                    label = { Text("Все") }
+                    label = { Text("Ваши") }
                 )
                 FilterChip(
                     selected = communityFilter == "admin",
                     onClick = { communityFilter = "admin" },
-                    label = { Text("Администрирую") }
+                    label = { Text("Управляю") }
                 )
             }
         }
