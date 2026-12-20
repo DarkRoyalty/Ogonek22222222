@@ -35,18 +35,24 @@ data class YagodkaFeedPostCacheEntity(
 )
 
 @Dao
-interface YagodkaFeedCacheDao {
+abstract class YagodkaFeedCacheDao {
     @Query("SELECT * FROM feed_posts ORDER BY cachedAt DESC")
-    suspend fun getLatest(): List<YagodkaFeedPostCacheEntity>
+    abstract suspend fun getLatest(): List<YagodkaFeedPostCacheEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun replaceAll(posts: List<YagodkaFeedPostCacheEntity>)
+    abstract suspend fun insertAll(posts: List<YagodkaFeedPostCacheEntity>)
 
     @Query("DELETE FROM feed_posts WHERE cachedAt < :olderThan")
-    suspend fun deleteOlderThan(olderThan: Long)
+    abstract suspend fun deleteOlderThan(olderThan: Long)
 
     @Query("DELETE FROM feed_posts")
-    suspend fun clear()
+    abstract suspend fun clear()
+
+    @androidx.room.Transaction
+    open suspend fun replaceSnapshot(posts: List<YagodkaFeedPostCacheEntity>) {
+        clear()
+        insertAll(posts)
+    }
 }
 
 @Database(entities = [YagodkaFeedPostCacheEntity::class], version = 1, exportSchema = false)
@@ -79,4 +85,22 @@ if "YagodkaFeedDatabase" not in content:
     content = content.replace(anchor, addition, 1)
     di.write_text(content, encoding="utf-8")
 
-print("YAGODKA isolated Room feed cache and Koin binding generated.")
+
+repository = root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedCacheRepository.kt"
+repository.parent.mkdir(parents=True, exist_ok=True)
+repository.write_text("package dev.meloda.fast.data.api.yagodka\n\nimport dev.meloda.fast.database.yagodka.YagodkaFeedCacheDao\nimport dev.meloda.fast.database.yagodka.YagodkaFeedPostCacheEntity\n\nclass YagodkaFeedCacheRepository(\n    private val cacheDao: YagodkaFeedCacheDao\n) {\n    suspend fun getSnapshot(): List<YagodkaFeedPostCacheEntity> = cacheDao.getLatest()\n\n    suspend fun replaceSnapshot(posts: List<YagodkaFeedPostCacheEntity>) {\n        cacheDao.replaceSnapshot(posts)\n    }\n\n    suspend fun pruneOlderThan(timestampMillis: Long) {\n        cacheDao.deleteOlderThan(timestampMillis)\n    }\n}\n", encoding="utf-8")
+
+data_module = root / "core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt"
+content = data_module.read_text(encoding="utf-8")
+if "YagodkaFeedCacheRepository" not in content:
+    import_anchor = "import dev.meloda.fast.data.AccessTokenInterceptor\n"
+    if content.count(import_anchor) != 1:
+        raise RuntimeError("DataModule repository import anchor missing or ambiguous")
+    content = content.replace(import_anchor, import_anchor + "import dev.meloda.fast.data.api.yagodka.YagodkaFeedCacheRepository\n", 1)
+    bind_anchor = "    singleOf(::FriendsRepositoryImpl) bind FriendsRepository::class\n"
+    if content.count(bind_anchor) != 1:
+        raise RuntimeError("DataModule repository registration anchor missing or ambiguous")
+    content = content.replace(bind_anchor, bind_anchor + "    singleOf(::YagodkaFeedCacheRepository)\n", 1)
+    data_module.write_text(content, encoding="utf-8")
+
+print("YAGODKA isolated Room feed cache, repository and Koin bindings generated.")
