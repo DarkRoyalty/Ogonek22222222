@@ -376,7 +376,7 @@ patch(
     """                    placeholder = {
                         Text(
                             text = if (isRecordingVoice) {
-                                "Запись \${formatVoiceDuration(recordingElapsedMillis)} · ← отмена · отпустите для отправки"
+                                "Запись ${formatVoiceDuration(recordingElapsedMillis)} · ← отмена · отпустите для отправки"
                             } else {
                                 stringResource(id = R.string.message_input_hint)
                             },
@@ -407,7 +407,7 @@ patch(
                                 if (isRecordingVoice) MaterialTheme.colorScheme.error.copy(alpha = 0.16f)
                                 else Color.Transparent
                             )
-                            .pointerInput(actionMode, isRecordingVoice) {
+                            .pointerInput(actionMode) {
                                 val cancelDistancePx = with(density) { 120.dp.toPx() }
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false)
