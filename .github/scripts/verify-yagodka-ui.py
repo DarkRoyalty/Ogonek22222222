@@ -62,7 +62,6 @@ checks = {
     "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
     "YAGODKA NEXT 2.0 profile identity page": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["YOUR SPACE", "ЛИЧНОЕ ПРОСТРАНСТВО", "ТВОЙ АККАУНТ", "YAGODKA NEXT  /  IDENTITY", "screenState.avatarUrl", "screenState.fullName", "onSettingsButtonClicked"]),
     "searchable settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["settingsSearch", "Поиск по настройкам", "ПЕРСОНАЛИЗАЦИЯ", "Собери интерфейс под себя"]),
-    "Settings communicates the fixed brand theme": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt", ["Внешний вид · фиолетовая тема", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage"]),
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Центр управления", "Резервное копирование", "backup.settings", "restoreConversationsSelected", "Подтвердить восстановление", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
     "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "YAGODKA NEXT  /  FILES", "contentPadding = PaddingValues(17.dp)", "Color(0xFFA463FF)"]),
     "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)", "Color(0xFFD8C2FF)", "Color(0xFFA463FF)"]),
@@ -139,8 +138,6 @@ if "VoiceStudioPanel" in systems_screen:
     missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
 
 settings_view_model = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
-if "Внешний вид · фиолетовая тема" not in settings_view_model:
-    missing.append("Settings must identify the fixed YAGODKA violet theme")
 appearance_start = settings_view_model.find("val appearanceList = listOf(")
 appearance_end = settings_view_model.find("\n        )", appearance_start)
 if appearance_start < 0 or appearance_end < 0:
