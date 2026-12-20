@@ -8,7 +8,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 screens = {
     "01 Home": (
         "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
-        ("YAGODKA NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
+        ("YAGODKA NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
@@ -20,7 +20,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"),
+        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "YAGODKA ♡", "ProfileStatCard", "ProfileMenuRow", "Редактировать профиль", "onSettingsButtonClicked", "onPhotoClicked"),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -28,7 +28,7 @@ screens = {
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
-        ("VoiceRecorder", "Начать запись", "Завершить", "Слушать", "Экспорт"),
+        ("VoiceRecorder", "VoiceStudioPanel(onClose", "Настройки Voice Studio", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
