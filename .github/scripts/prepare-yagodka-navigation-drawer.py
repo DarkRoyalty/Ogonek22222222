@@ -328,8 +328,22 @@ fun MainScreen(
                                     contentDescription = null
                                 )
                             },
-                            label = { Text(label, maxLines = 1) },
-                            alwaysShowLabel = true
+                            label = {
+                                Text(
+                                    label,
+                                    maxLines = 1,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium
+                                )
+                            },
+                            alwaysShowLabel = true,
+                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color(0xFFFFA9C1),
+                                selectedTextColor = Color(0xFFFFDCE6),
+                                indicatorColor = Color(0xFF59334D),
+                                unselectedIconColor = Color(0xFFD0BCCA),
+                                unselectedTextColor = Color(0xFFD0BCCA)
+                            )
                         )
                     }
                 }
