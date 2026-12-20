@@ -216,6 +216,9 @@ jobs:
       - name: Install shared Media3 voice playback and optional Vosk transcription
         run: python3 .github/scripts/prepare-yagodka-voice-runtime.py vendor/fast-messenger
 
+      - name: Connect on-demand Vosk transcription to voice-message bubbles
+        run: python3 .github/scripts/prepare-yagodka-voice-transcription.py vendor/fast-messenger
+
       - name: Verify YAGODKA NEXT design tokens and shared Compose components
         run: python3 .github/scripts/verify-yagodka-design-system.py vendor/fast-messenger
 
