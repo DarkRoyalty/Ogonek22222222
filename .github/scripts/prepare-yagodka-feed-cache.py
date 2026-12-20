@@ -71,7 +71,7 @@ if "YagodkaFeedDatabase" not in content:
     if content.count(anchor) != 1:
         raise RuntimeError("DatabaseModule import anchor missing or ambiguous")
     content = content.replace(anchor, anchor + "import dev.meloda.fast.database.yagodka.YagodkaFeedDatabase\nimport dev.meloda.fast.database.yagodka.YagodkaFeedCacheDao\n", 1)
-    anchor = "    single { get<CacheDatabase>().convoDao() }\n"
+    anchor = "    single { cacheDB().convoDao() }\n"
     if content.count(anchor) != 1:
         raise RuntimeError("DatabaseModule registration anchor missing or ambiguous")
     addition = anchor + '''
