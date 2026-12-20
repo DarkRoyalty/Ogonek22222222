@@ -142,6 +142,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -902,9 +903,72 @@ fun YagodkaDiscoveryScreen() {
                     ), shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                if (!row.imageUrl.isNullOrBlank()) {
+                            if (row.postId != null) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    if (!row.authorAvatarUrl.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = row.authorAvatarUrl,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(42.dp).clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        androidx.compose.foundation.layout.Box(
+                                            Modifier.size(42.dp).clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(row.subtitle.take(1).uppercase(), color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(row.subtitle, style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(row.publishedAt.ifBlank { "Публикация VK" },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            } else if (row.communityId != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    if (!row.imageUrl.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = row.imageUrl,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(68.dp).clip(RoundedCornerShape(20.dp)),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(row.title, style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold, maxLines = 2)
+                                        Text(row.subtitle, style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                                        if (row.detail.isNotBlank()) Text(row.detail,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Text(
+                                    if (row.isAdmin) "♛  Вы администратор" else if (row.isMember) "✓  Вы подписаны" else "Рекомендация для вас",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                Text(row.subtitle.uppercase(), color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall)
+                            }
+                            if (row.communityId == null) Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                if (row.postId == null && !row.imageUrl.isNullOrBlank()) {
                                     AsyncImage(
                                         model = row.imageUrl,
                                         contentDescription = null,
@@ -918,17 +982,42 @@ fun YagodkaDiscoveryScreen() {
                                         Text(row.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     if (row.imageUrls.isNotEmpty()) {
-                                        Row(
-                                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            row.imageUrls.forEachIndexed { imageIndex, imageUrl ->
-                                                AsyncImage(
-                                                    model = imageUrl,
-                                                    contentDescription = "Вложение ${imageIndex + 1}",
-                                                    modifier = Modifier.size(116.dp).clip(RoundedCornerShape(12.dp)),
-                                                    contentScale = ContentScale.Crop
-                                                )
+                                        if (row.postId != null) {
+                                            AsyncImage(
+                                                model = row.imageUrls.first(),
+                                                contentDescription = "Фото публикации",
+                                                modifier = Modifier.fillMaxWidth().height(210.dp)
+                                                    .clip(RoundedCornerShape(16.dp)),
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            if (row.imageUrls.size > 1) {
+                                                Row(
+                                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    row.imageUrls.drop(1).forEachIndexed { imageIndex, imageUrl ->
+                                                        AsyncImage(
+                                                            model = imageUrl,
+                                                            contentDescription = "Вложение ${imageIndex + 2}",
+                                                            modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)),
+                                                            contentScale = ContentScale.Crop
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            Row(
+                                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                row.imageUrls.forEachIndexed { imageIndex, imageUrl ->
+                                                    AsyncImage(
+                                                        model = imageUrl,
+                                                        contentDescription = "Вложение ${imageIndex + 1}",
+                                                        modifier = Modifier.size(116.dp).clip(RoundedCornerShape(12.dp)),
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                }
                                             }
                                         }
                                     }
