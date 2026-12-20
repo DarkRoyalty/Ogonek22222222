@@ -71,3 +71,67 @@ elif "ПЕРСОНАЛИЗАЦИЯ" not in source:
     raise RuntimeError(f"Expected existing settings intro or one insertion anchor in {settings_path}")
 settings.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT Settings screen now uses the shared component system.")
+
+# Apply the same shared YAGODKA surface primitives to the real Home screen.
+home_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home_source = home_path.read_text(encoding="utf-8")
+
+def home_replace(old_text: str, new_text: str, label: str) -> None:
+    global home_source
+    count = home_source.count(old_text)
+    if count != 1:
+        raise RuntimeError(f"YagodkaHomeScreen.kt: expected one {label} anchor, found {count}")
+    home_source = home_source.replace(old_text, new_text, 1)
+
+home_replace(
+    "import androidx.compose.material3.Surface\\n",
+    "import androidx.compose.material3.Surface\\nimport dev.meloda.fast.ui.components.YagodkaPanel\\n",
+    "shared panel import"
+)
+home_replace(
+    """            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(26.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+""",
+    """            YagodkaPanel(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(20.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+""",
+    "home hero panel"
+)
+home_replace(
+    """    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 15.dp),
+""",
+    """    YagodkaPanel(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+""",
+    "home shortcut panel"
+)
+home_path.write_text(home_source, encoding="utf-8")
+print("YAGODKA NEXT Home screen now uses the shared panel system.")
