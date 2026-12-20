@@ -35,33 +35,11 @@ else:
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 discovery_path = root / discovery
 discovery_source = discovery_path.read_text(encoding="utf-8")
-# VK JSON objects use string keys. Normalize every star-projected object map
-# before Kotlin compilation so expressions such as map["id"] have a valid key type.
-discovery_source, star_map_count = re.subn(
-    r"Map<\s*\*,\s*\*>",
-    "Map<String, Any?>",
-    discovery_source
-)
-print(f"Discovery object-map key types: normalized {star_map_count} star-projected map(s)")
-# Kotlin forbids runtime checks against parameterized Map<String, Any?> because
-# generic key/value types are erased. Keep runtime shape checks star-projected;
-# only casts/typed declarations are normalized for string-key access.
-discovery_source, erased_check_count = re.subn(
-    r"\bis Map<String, Any\?>",
-    "is Map<*, *>",
-    discovery_source
-)
-print(f"Discovery map runtime checks: restored {erased_check_count} star-projected check(s)")
-# Star-projected Map<*, *> has key type Nothing? in Kotlin; normalize every URL lookup.
-# Kotlin star-projected maps cannot be indexed with a String key.
-# Normalize both named map variables and lambda receivers such as `it`.
-discovery_source, url_cast_count = re.subn(
-    r'as\? Map<\*, \*>\)\?\.get\("url"\) as\? String',
-    'as? Map<String, Any?>)?.get("url") as? String',
-    discovery_source
-)
-if url_cast_count == 0 and 'Map<String, Any?>)?.get("url")' not in discovery_source:
-    raise RuntimeError("YagodkaDiscoveryScreen.kt: URL map extraction anchors missing")
+# Keep heterogeneous VK JSON maps star-projected. The discovery generator
+# provides a string-key accessor extension, avoiding erased generic checks
+# and invalid indexing against Map<*, *>.
+if "private operator fun Map<*, *>.get(key: String): Any?" not in discovery_source:
+    raise RuntimeError("YagodkaDiscoveryScreen.kt: safe VK map accessor is missing")
 discovery_path.write_text(discovery_source, encoding="utf-8")
 print(f"Discovery URL map extraction: normalized {url_cast_count} expression(s)")
 
