@@ -19,7 +19,8 @@ checks = {
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
-        "YagodkaDesignTokens.Colors.LikeActive", "authorAvatarUrl", "publishedAt"
+        "YagodkaDesignTokens.Colors.LikeActive", "authorAvatarUrl", "publishedAt",
+        "DropdownMenu(", "onAuthorClick", "onOpen()", "onShare()"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
@@ -29,13 +30,14 @@ checks = {
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
         "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest()",
-        "replaceSnapshot(", "insertAll(", "deleteOlderThan(", "YagodkaFeedDatabase"
+        "replaceSnapshot(", "insertAll(", "deleteOlderThan(", "YagodkaFeedDatabase",
+        "filterKey", "WHERE filterKey = :filterKey"
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/di/DatabaseModule.kt": (
         "YagodkaFeedDatabase", "yagodka-feed-cache", "feedCacheDao()"
     ),
     root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedCacheRepository.kt": (
-        "class YagodkaFeedCacheRepository", "getSnapshot()", "replaceSnapshot(", "pruneOlderThan("
+        "class YagodkaFeedCacheRepository", "getSnapshot(filterKey: String)", "replaceSnapshot(", "pruneOlderThan("
     ),
     root / "core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt": (
         "singleOf(::YagodkaFeedCacheRepository)", "YagodkaFeedCacheRepository"
