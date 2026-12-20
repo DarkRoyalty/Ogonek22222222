@@ -90,7 +90,7 @@ fun LoginScreen(
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val berry = Color(0xFF963D65)
+    val berry = Color(0xFFA463FF)
 
     Box(
         modifier = Modifier
@@ -98,7 +98,7 @@ fun LoginScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF2B1928),
+                        Color(0xFF241A38),
                         MaterialTheme.colorScheme.background,
                         MaterialTheme.colorScheme.background
                     )
@@ -470,7 +470,7 @@ fun ValidationScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A1828), MaterialTheme.colorScheme.background)))
+            .background(Brush.verticalGradient(listOf(Color(0xFF1F1730), MaterialTheme.colorScheme.background)))
             .imePadding()
     ) {
         Column(
