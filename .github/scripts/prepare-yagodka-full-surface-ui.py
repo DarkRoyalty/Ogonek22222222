@@ -76,6 +76,11 @@ item_path.write_text(item_source, encoding="utf-8")
 convos = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
 convos_path = root / convos
 convos_source = convos_path.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.layout.Row\n" not in convos_source:
+    row_anchor = "import androidx.compose.foundation.layout.Column\n"
+    if convos_source.count(row_anchor) != 1:
+        raise RuntimeError(f"{convos}: cannot place Row import")
+    convos_source = convos_source.replace(row_anchor, row_anchor + "import androidx.compose.foundation.layout.Row\n", 1)
 if "import androidx.compose.ui.unit.sp\n" not in convos_source:
     anchor = "import androidx.compose.ui.unit.dp\n"
     if convos_source.count(anchor) != 1:
