@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Bring Home quick access and discovery entry points in line with the approved YAGODKA reference."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+
+def patch(relative: str, old: str, new: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: {label}: expected one anchor, found {count}: {old[:120]!r}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
+home = "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+patch(
+    home,
+    """    onOpenProfile: () -> Unit,
+    onOpenStory: (String) -> Unit
+) {""",
+    """    onOpenProfile: () -> Unit,
+    onOpenFeed: () -> Unit,
+    onOpenCommunities: () -> Unit,
+    onOpenMusic: () -> Unit,
+    onOpenMedia: () -> Unit,
+    onOpenServices: () -> Unit,
+    onOpenStory: (String) -> Unit
+) {""",
+    "Home quick-access callbacks"
+)
+
+# The reference uses a compact 3x2 launcher grid, not three wide descriptive rows.
+old_quick_access = """        item {
+            Text(
+                text = "БЫСТРЫЙ ДОСТУП",
+                color = YagodkaMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeActionCard(
+                    modifier = Modifier.weight(1f),
+                    marker = "✉",
+                    title = "Диалоги",
+                    description = "Личные сообщения и беседы",
+                    onClick = onOpenMessages
+                )
+                HomeActionCard(
+                    modifier = Modifier.weight(1f),
+                    marker = "♡",
+                    title = "Друзья",
+                    description = "Контакты и список друзей",
+                    onClick = onOpenFriends
+                )
+            }
+        }
+
+        item {
+            HomeActionCard(
+                modifier = Modifier.fillMaxWidth(),
+                marker = "◎",
+                title = "Моя страница",
+                description = "Профиль, информация и настройки аккаунта",
+                onClick = onOpenProfile
+            )
+        }
+"""
+new_quick_access = """        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "БЫСТРЫЙ ДОСТУП",
+                    color = YagodkaMuted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "Все ›",
+                    color = YagodkaAccent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable(onClick = onOpenServices)
+                )
+            }
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)
+                    HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)
+                    HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeQuickTile(Modifier.weight(1f), "♧", "Сообщества", onOpenCommunities)
+                    HomeQuickTile(Modifier.weight(1f), "♫", "Музыка", onOpenMusic)
+                    HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)
+                }
+            }
+        }
+"""
+patch(home, old_quick_access, new_quick_access, "six-tile Home quick-access grid")
+
+# Keep the real VK account name, but use the reference welcome wording and remove duplicate hero actions.
+patch(
+    home,
+    'text = "ТВОЁ ПРОСТРАНСТВО",',
+    'text = "ДОБРО ПОЖАЛОВАТЬ",',
+    "Home welcome banner eyebrow"
+)
+patch(
+    home,
+    'text = "Всё важное —\\\\nна расстоянии касания",',
+    'text = "в YAGODKA NEXT ♡",',
+    "Home welcome banner title"
+)
+patch(
+    home,
+    'text = "Быстро переходи к диалогам, друзьям и своей странице. Главная использует данные аккаунта и не показывает выдуманную активность.",',
+    'text = "Твоя новая VK. Тут красиво. ♡",',
+    "Home welcome banner subtitle"
+)
+hero_actions = """                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        YagodkaPrimaryButton(
+                            text = "Сообщения",
+                            onClick = onOpenMessages
+                        )
+                        YagodkaSecondaryButton(
+                            text = "Друзья",
+                            onClick = onOpenFriends
+                        )
+                    }
+"""
+# If shared buttons are present, remove them from the hero; the grid now owns these actions.
+home_path = root / home
+home_source = home_path.read_text(encoding="utf-8")
+if hero_actions in home_source:
+    home_source = home_source.replace(hero_actions, "", 1)
+else:
+    legacy_actions = """                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = onOpenMessages) { Text("Сообщения") }
+                        OutlinedButton(onClick = onOpenFriends) { Text("Друзья") }
+                    }
+"""
+    if legacy_actions in home_source:
+        home_source = home_source.replace(legacy_actions, "", 1)
+    elif "HomeQuickTile(" not in home_source:
+        raise RuntimeError("Home hero action row anchor missing")
+home_path.write_text(home_source, encoding="utf-8")
+
+# A compact square tile matching the reference's six rounded shortcuts.
+home_source = home_path.read_text(encoding="utf-8")
+tile = """
+@Composable
+private fun HomeQuickTile(
+    modifier: Modifier,
+    marker: String,
+    title: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.height(104.dp),
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 10.dp),
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = marker,
+                color = YagodkaAccent,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = title,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+"""
+if "private fun HomeQuickTile(" not in home_source:
+    anchor = "@Composable\nprivate fun HomeActionCard("
+    if home_source.count(anchor) != 1:
+        raise RuntimeError("Home quick tile helper insertion anchor missing")
+    home_source = home_source.replace(anchor, tile + anchor, 1)
+    home_path.write_text(home_source, encoding="utf-8")
+
+
+# Allow the two discovery subtabs and Media Hub tabs to be opened directly from Home.
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
+    "fun YagodkaDiscoveryScreen() {",
+    "fun YagodkaDiscoveryScreen(initialTab: Int = 0) {",
+    "Discovery initial tab parameter"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
+    "    var tab by remember { mutableIntStateOf(0) }",
+    "    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 3)) }",
+    "Discovery initial tab state"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
+    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {",
+    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit, initialTab: Int = 0) {",
+    "Media Hub initial tab parameter"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
+    "    var selectedTab by remember { mutableIntStateOf(0) }",
+    "    var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 3)) }",
+    "Media Hub initial tab state"
+)
+
+main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+patch(
+    main,
+    "    val systemsIndex = navigationItems.indexOfFirst { it.route == YagodkaSystems }\n",
+    "    val systemsIndex = navigationItems.indexOfFirst { it.route == YagodkaSystems }\n"
+    "    val discoveryIndex = navigationItems.indexOfFirst { it.route == YagodkaDiscoveryHub }\n"
+    "    val mediaIndex = navigationItems.indexOfFirst { it.route == YagodkaMediaHub }\n",
+    "Home navigation destination indexes"
+)
+patch(
+    main,
+    "    var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }\n",
+    "    var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }\n"
+    "    var discoveryStartTab by rememberSaveable { mutableIntStateOf(0) }\n"
+    "    var mediaStartTab by rememberSaveable { mutableIntStateOf(0) }\n",
+    "Home navigation start-tab state"
+)
+patch(
+    main,
+    "                            YagodkaDiscoveryScreen()\n",
+    "                            YagodkaDiscoveryScreen(initialTab = discoveryStartTab)\n",
+    "Discovery route initial tab binding"
+)
+patch(
+    main,
+    "                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked)\n",
+    "                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked, initialTab = mediaStartTab)\n",
+    "Media Hub route initial tab binding"
+)
+patch(
+    main,
+    "                                    onOpenStory = onPhotoClicked\n",
+    """                                    onOpenFeed = {
+                                        discoveryStartTab = 0
+                                        selectedItemIndex = discoveryIndex
+                                        navController.navigate(YagodkaDiscoveryHub) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    onOpenCommunities = {
+                                        discoveryStartTab = 1
+                                        selectedItemIndex = discoveryIndex
+                                        navController.navigate(YagodkaDiscoveryHub) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    onOpenMusic = {
+                                        mediaStartTab = 2
+                                        selectedItemIndex = mediaIndex
+                                        navController.navigate(YagodkaMediaHub) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    onOpenMedia = {
+                                        mediaStartTab = 0
+                                        selectedItemIndex = mediaIndex
+                                        navController.navigate(YagodkaMediaHub) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    onOpenServices = {
+                                        selectedItemIndex = systemsIndex
+                                        navController.navigate(YagodkaSystems) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    onOpenStory = onPhotoClicked
+""",
+    "Home quick-access navigation callbacks"
+)
+
+print("YAGODKA NEXT Home now matches the six-shortcut reference grid and opens the correct VK sections.")
