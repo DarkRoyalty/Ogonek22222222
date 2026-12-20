@@ -249,6 +249,8 @@ private data class DiscoveryRow(
     val imageUrl: String? = null,
     val imageUrls: List<String> = emptyList(),
     val attachmentLabels: List<String> = emptyList(),
+    val authorAvatarUrl: String? = null,
+    val publishedAt: String = "",
     val postOwnerId: Long? = null,
     val postId: Long? = null,
     val isLiked: Boolean = false,
@@ -293,20 +295,44 @@ fun YagodkaDiscoveryScreen() {
             try {
                 val pageRows = when (target) {
                     0 -> {
-                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter)
+                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter, "extended" to "1", "fields" to "photo_100")
                         if (append) nextFeedCursor?.let { feedParams["start_from"] = it }
                         val data = service.getFeed(feedParams)
                             .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         nextFeedCursor = data["next_from"] as? String
                         canLoadMore = !nextFeedCursor.isNullOrBlank()
+                        val peopleById = (data["profiles"] as? List<*>).orEmpty()
+                            .mapNotNull { it as? Map<*, *> }
+                            .mapNotNull { profile ->
+                                val id = (profile["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                                val name = listOf(profile["first_name"], profile["last_name"])
+                                    .filterIsInstance<String>().filter { it.isNotBlank() }.joinToString(" ")
+                                id to (name to (profile["photo_100"] as? String))
+                            }.toMap()
+                        val groupsById = (data["groups"] as? List<*>).orEmpty()
+                            .mapNotNull { it as? Map<*, *> }
+                            .mapNotNull { group ->
+                                val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                                id to ((group["name"] as? String).orEmpty() to (group["photo_100"] as? String))
+                            }.toMap()
                         (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val post = item["post"] as? Map<*, *> ?: item
                             val text = (post["text"] as? String).orEmpty()
                             val source = ((item["source_id"] ?: post["source_id"]) as? Number)?.toLong()
+                            val author = source?.let { owner ->
+                                if (owner < 0) groupsById[-owner] else peopleById[owner]
+                            }
+                            val authorName = author?.first?.takeIf { it.isNotBlank() }
+                                ?: if ((source ?: 0L) < 0L) "Сообщество VK" else "Публикация VK"
+                            val authorAvatar = author?.second
+                            val publishedAt = ((post["date"] as? Number)?.toLong())?.let { timestamp ->
+                                java.text.SimpleDateFormat("d MMM · HH:mm", java.util.Locale.getDefault())
+                                    .format(java.util.Date(timestamp * 1000L))
+                            }.orEmpty()
                             DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
                                 text.ifBlank { "Публикация VK" }.take(180),
-                                source?.let { "Источник VK · $it" } ?: "Публикация VK",
+                                authorName,
                                 buildString {
                                     val likes = (post["likes"] as? Map<*, *>)?.get("count") as? Number
                                     val comments = (post["comments"] as? Map<*, *>)?.get("count") as? Number
@@ -319,6 +345,8 @@ fun YagodkaDiscoveryScreen() {
                                 discoveryPhotoUrl(post),
                                 imageUrls = discoveryAttachmentPhotos(post),
                                 attachmentLabels = discoveryAttachmentSummary(post),
+                                authorAvatarUrl = authorAvatar,
+                                publishedAt = publishedAt,
                                 postOwnerId = source,
                                 postId = ((post["post_id"] ?: post["id"]) as? Number)?.toLong(),
                                 isLiked = ((post["likes"] as? Map<*, *>)?.get("user_likes") as? Number)?.toInt() == 1,
