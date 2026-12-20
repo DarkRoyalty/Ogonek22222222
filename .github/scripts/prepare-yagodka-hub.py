@@ -73,7 +73,7 @@ import dev.meloda.fast.yagodka.data.YagodkaConversationStore
 import dev.meloda.fast.yagodka.privacy.YagodkaPrivacyCenter
 import java.time.Instant
 
-private val HubAccent = androidx.compose.ui.graphics.Color(0xFFFF789B)
+private val HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)
 
 @Composable
 fun YagodkaSystemsScreen() {
