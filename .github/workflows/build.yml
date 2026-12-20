@@ -150,6 +150,9 @@ jobs:
       - name: Polish YAGODKA NEXT conversations and chat toolbar
         run: python3 .github/scripts/prepare-yagodka-messages-visual-polish.py vendor/fast-messenger
 
+      - name: Install native Opus voice-message recorder foundation
+        run: python3 .github/scripts/prepare-yagodka-voice-messages.py vendor/fast-messenger
+
       - name: Connect VK voice-message waveform playback
         run: python3 .github/scripts/prepare-yagodka-chat-voice.py vendor/fast-messenger
 
