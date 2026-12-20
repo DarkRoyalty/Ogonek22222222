@@ -117,7 +117,6 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
     var exportFile by remember { mutableStateOf<File?>(null) }
     var recPaused by remember { mutableStateOf(false) }
     var tab by remember { mutableIntStateOf(0) }
-    var showSettingsDialog by remember { mutableStateOf(false) }
 
     fun refresh() {
         files = folder.listFiles()?.filter { it.isFile && it.extension.lowercase() in setOf("ogg", "m4a") }
@@ -349,9 +348,6 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
             VIcon(VIconKind.Mic, Accent, 22.dp)
             Text("Voice Studio", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { showSettingsDialog = true }) {
-                Text("⚙", color = AccentSoft, fontSize = 21.sp)
-            }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -457,46 +453,6 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                         VIcon(VIconKind.Stop, TextMain, 22.dp)
                     }
                 }
-
-                Text("Настройки записи", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VoicePresets.forEach { preset ->
-                        val selected = profile == preset.profile
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(if (selected) AccentBrush else FlatBrush)
-                                .clickable(enabled = !recording && !busy) {
-                                    profile = preset.profile
-                                    bitrate = preset.kbps
-                                    prefs.profile = preset.profile
-                                    prefs.bitrateKbps = preset.kbps
-                                }
-                                .padding(vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(preset.title, color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "(${if (selected) bitrate else preset.kbps} кбит/с)",
-                                color = if (selected) TextMain.copy(alpha = 0.85f) else TextMuted,
-                                fontSize = 11.sp,
-                            )
-                        }
-                    }
-                }
-                Text("Качество Opus: $bitrate кбит/с", color = TextMuted, fontSize = 12.sp)
-                Slider(
-                    value = bitrate.toFloat(),
-                    onValueChange = { bitrate = (it.toInt() / 8 * 8).coerceIn(48, 128) },
-                    onValueChangeFinished = { prefs.bitrateKbps = bitrate },
-                    valueRange = 48f..128f,
-                    enabled = !recording,
-                    colors = voiceSliderColors(),
-                )
-                SettingRow("Шумоподавление", noise) { noise = it; prefs.noiseSuppression = it }
-                SettingRow("Подавление эха", echo) { echo = it; prefs.echoCancellation = it }
-                SettingRow("Автоусиление", agc) { agc = it; prefs.automaticGainControl = it }
 
                 Row(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -712,28 +668,7 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
         Text(status, color = TextMuted, fontSize = 12.sp)
     }
 
-    if (showSettingsDialog) {
-        AlertDialog(
-            onDismissRequest = { showSettingsDialog = false },
-            title = { Text("Настройки Voice Studio", color = TextMain) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Профиль: ${profile.name}", color = TextMain, fontSize = 14.sp)
-                    Text("Качество Opus: $bitrate кбит/с", color = TextMuted, fontSize = 13.sp)
-                    SettingRow("Шумоподавление", noise) { noise = it; prefs.noiseSuppression = it }
-                    SettingRow("Подавление эха", echo) { echo = it; prefs.echoCancellation = it }
-                    SettingRow("Автоусиление", agc) { agc = it; prefs.automaticGainControl = it }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showSettingsDialog = false }) {
-                    Text("Готово", color = AccentSoft)
-                }
-            },
-            containerColor = CardBg
-        )
-    }
-}
+
 
 @Composable
 private fun WaveformTimeline(
