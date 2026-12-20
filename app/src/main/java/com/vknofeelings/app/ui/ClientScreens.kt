@@ -29,7 +29,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
             .fillMaxSize()
             .background(
                 brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    colors = listOf(Color(0xFF171326), NFBackground, Color(0xFF090A10))
+                    colors = listOf(Color(0xFF160712), NFBackground, Color(0xFF09050C))
                 )
             )
     ) {
@@ -40,7 +40,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
                 .offset(x = 82.dp, y = (-74).dp)
                 .size(250.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF8C63E8).copy(alpha = 0.13f))
+                .background(Color(0xFFE64AA7).copy(alpha = 0.13f))
         )
         Box(
             Modifier
@@ -48,7 +48,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
                 .offset(x = (-105).dp, y = 95.dp)
                 .size(230.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF5A43A8).copy(alpha = 0.12f))
+                .background(Color(0xFF8F286B).copy(alpha = 0.12f))
         )
 
         Column(
@@ -60,19 +60,19 @@ fun LoginScreen(onVkLogin: () -> Unit) {
             verticalArrangement = Arrangement.Center
         ) {
             Surface(
-                color = Color(0xFF28213D).copy(alpha = 0.88f),
+                color = Color(0xFF281326).copy(alpha = 0.88f),
                 shape = RoundedCornerShape(50.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8E75C9).copy(alpha = 0.28f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF9B3B79).copy(alpha = 0.28f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB69AFF)))
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFFF83C7)))
                     Text(
                         "ВАШЕ ПРОСТРАНСТВО",
-                        color = Color(0xFFD8CCF5),
+                        color = Color(0xFFFFD7ED),
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
@@ -88,7 +88,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
                     .clip(RoundedCornerShape(29.dp))
                     .background(
                         brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                            colors = listOf(Color(0xFFB49AFF), Color(0xFF7651C8), Color(0xFF51358F))
+                            colors = listOf(Color(0xFFFF9BD3), Color(0xFFC13B8B), Color(0xFF6D1E50))
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -107,7 +107,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
             Spacer(Modifier.height(9.dp))
             Text(
                 "Твой VK. Твой стиль.\nТвоя история.",
-                color = Color(0xFFC5BED5),
+                color = Color(0xFFE2C6D9),
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -117,9 +117,9 @@ fun LoginScreen(onVkLogin: () -> Unit) {
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF191824).copy(alpha = 0.94f),
+                color = Color(0xFF1B0E19).copy(alpha = 0.94f),
                 shape = RoundedCornerShape(25.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF393148))
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF422238))
             ) {
                 Column(
                     modifier = Modifier.padding(19.dp),
@@ -137,7 +137,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
                         onClick = onVkLogin,
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(17.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8C6BE0), contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD63C96), contentColor = Color.White)
                     ) {
                         Icon(Icons.Default.AccountCircle, contentDescription = null)
                         Spacer(Modifier.width(10.dp))
@@ -147,7 +147,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFB7A5E8), modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFF8BCB), modifier = Modifier.size(15.dp))
                         Text(
                             "Вход выполняется на официальной странице VK.",
                             color = NFMuted,
@@ -161,7 +161,7 @@ fun LoginScreen(onVkLogin: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Text(
                 "НЕЗАВИСИМЫЙ КЛИЕНТ · РАННЯЯ ВЕРСИЯ",
-                color = Color(0xFF777184),
+                color = Color(0xFF9B7B91),
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 1.25.sp,
