@@ -28,12 +28,12 @@ responses = "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/Mess
 # The earlier favorite-sticker stage already adds VkStickerData.
 # Keep this stage safe if that import is present, and add it only if absent.
 response_source = (root / responses).read_text(encoding="utf-8")
-sticker_import = "import dev.meloda.fast.model.api.data.VkStickerData\\n"
+sticker_import = "import dev.meloda.fast.model.api.data.VkStickerData\n"
 if response_source.count(sticker_import) == 0:
     patch(
         responses,
-        "import dev.meloda.fast.model.api.data.VkMessageData\\n",
-        "import dev.meloda.fast.model.api.data.VkMessageData\\n" + sticker_import,
+        "import dev.meloda.fast.model.api.data.VkMessageData\n",
+        "import dev.meloda.fast.model.api.data.VkMessageData\n" + sticker_import,
         "sticker data model import"
     )
 elif response_source.count(sticker_import) != 1:
