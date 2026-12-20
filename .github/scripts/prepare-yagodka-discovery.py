@@ -301,7 +301,7 @@ fun YagodkaDiscoveryScreen() {
             if (!append) canLoadMore = false
             try {
                 if (target == 0 && !append && rows.isEmpty()) {
-                    val cached = runCatching { withContext(Dispatchers.IO) { feedCache.getSnapshot() } }.getOrDefault(emptyList())
+                    val cached = runCatching { withContext(Dispatchers.IO) { feedCache.getSnapshot(feedFilter) } }.getOrDefault(emptyList())
                     if (cached.isNotEmpty() && currentRequest == requestId) {
                         rows = cached.map { item ->
                             val imageArray = runCatching { JSONArray(item.imageUrlsJson) }.getOrNull()
@@ -533,7 +533,7 @@ fun YagodkaDiscoveryScreen() {
                         val ownerId = row.postOwnerId ?: return@mapNotNull null
                         val postId = row.postId ?: return@mapNotNull null
                         YagodkaFeedPostCacheEntity(
-                            cacheKey = row.key, ownerId = ownerId, postId = postId,
+                            cacheKey = row.key, filterKey = feedFilter, ownerId = ownerId, postId = postId,
                             authorName = row.subtitle, authorAvatarUrl = row.authorAvatarUrl,
                             publishedAt = row.publishedAt, text = row.title, detail = row.detail,
                             imageUrlsJson = JSONArray(row.imageUrls).toString(),
