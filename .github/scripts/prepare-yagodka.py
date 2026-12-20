@@ -4477,15 +4477,30 @@ shortcut_old = """    Card(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {"""
+shortcut_card_old = """    Card(
+        modifier = modifier,
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {"""
 shortcut_new = """    YagodkaPanel(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         contentPadding = PaddingValues(0.dp)
     ) {"""
+shortcut_card_new = """    YagodkaPanel(
+        modifier = modifier.clickable(onClick = onClick),
+        contentPadding = PaddingValues(0.dp)
+    ) {"""
 if home_text.count(shortcut_old) == 1:
     home_text = home_text.replace(shortcut_old, shortcut_new, 1)
-elif home_text.count(shortcut_new) != 1:
+elif home_text.count(shortcut_card_old) == 1:
+    home_text = home_text.replace(shortcut_card_old, shortcut_card_new, 1)
+elif home_text.count(shortcut_new) + home_text.count(shortcut_card_new) != 1:
     raise RuntimeError("Could not safely locate the Home shortcut card for shared component integration")
 
 home_source_path.write_text(home_text, encoding="utf-8")
