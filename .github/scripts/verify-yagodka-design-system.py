@@ -51,6 +51,18 @@ checks = {
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
     ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
+        "YagodkaPanel(", "Твоя медиатека", "Фото", "Видео", "YagodkaActionChip("
+    ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorScreen.kt": (
+        "YagodkaPanel(", "Редактор фото", "Предпросмотр отредактированного фото"
+    ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaStoryStudioScreen.kt": (
+        "YagodkaPanel(", "Редактор историй", "Предпросмотр истории"
+    ),
+    root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt": (
+        "YagodkaPanel(", "Видеостудия", "VideoView"
+    ),
     root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "YagodkaPanel(", "yagodka_local_profile_v1", "Изменить данные", "Изменить аватар"
     ),
