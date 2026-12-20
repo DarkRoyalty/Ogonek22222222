@@ -32,7 +32,7 @@ screens = {
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("settingsSearch", "Поиск по настройкам", "ПЕРСОНАЛИЗАЦИЯ"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked"),
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
