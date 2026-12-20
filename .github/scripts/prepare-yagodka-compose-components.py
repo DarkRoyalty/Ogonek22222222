@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -214,12 +215,47 @@ fun YagodkaButton(
         Text(text, fontWeight = FontWeight.SemiBold)
     }
 }
+
+/** Primary Home action retained as a semantic alias for the shared button. */
+@Composable
+fun YagodkaPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    YagodkaButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled
+    )
+}
+
+/** Secondary Home action using the same shared sizing and shape tokens. */
+@Composable
+fun YagodkaSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.defaultMinSize(minHeight = YagodkaDesignTokens.Sizes.TouchTarget),
+        enabled = enabled,
+        shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Large),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        Text(text, fontWeight = FontWeight.SemiBold)
+    }
+}
 '''
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(source, encoding="utf-8")
 required = [
     "fun YagodkaPanel(", "fun YagodkaActionChip(", "fun YagodkaSectionHeader(",
-    "fun YagodkaCell(", "fun YagodkaButton(", "YagodkaDesignTokens"
+    "fun YagodkaCell(", "fun YagodkaButton(", "fun YagodkaPrimaryButton(", "fun YagodkaSecondaryButton(", "YagodkaDesignTokens"
 ]
 missing = [value for value in required if value not in source]
 if missing:
