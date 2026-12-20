@@ -148,12 +148,7 @@ fun ProfileScreen(
         )
     }) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(
-                start = padding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
-                top = padding.calculateTopPadding(),
-                end = padding.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
-                bottom = padding.calculateBottomPadding()
-            ).padding(horizontal = 18.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
