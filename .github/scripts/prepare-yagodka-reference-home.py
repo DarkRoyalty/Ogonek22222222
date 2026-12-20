@@ -227,6 +227,48 @@ if home_source.count(close_anchor) != 1:
 home_source = home_source.replace(close_anchor, close_replacement, 1)
 home_path.write_text(home_source, encoding="utf-8")
 
+patch(
+    home,
+    'text = "ТВОЙ АККАУНТ",',
+    'text = "НЕДАВНЯЯ АКТИВНОСТЬ",',
+    "Home recent activity heading"
+)
+patch(
+    home,
+    """                    Text(
+                        text = displayName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (isConnected) "Аккаунт VK подключён" else "Гостевой режим · подключи VK, чтобы работать со своими данными",
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(onClick = onOpenProfile) {
+                        Text("Открыть профиль")
+                    }
+""",
+    """                    notificationItems.firstOrNull()?.let { activity ->
+                        Text(
+                            text = activity.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = activity.subtitle,
+                            color = YagodkaMuted,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } ?: Text(
+                        text = if (isConnected) "Новых событий пока нет" else "Подключи VK, чтобы видеть недавнюю активность",
+                        color = YagodkaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+""",
+    "Home live recent activity card"
+)
+
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
 tile = """
