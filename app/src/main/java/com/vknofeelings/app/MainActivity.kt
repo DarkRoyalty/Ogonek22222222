@@ -2,148 +2,109 @@ package com.vknofeelings.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import kotlinx.coroutines.launch
-import com.vknofeelings.app.data.AppPreferences
-import com.vknofeelings.app.data.ChatPreview
-import com.vknofeelings.app.data.ClientSection
-import com.vknofeelings.app.data.EmptyNoFeelingsRepository
-import com.vknofeelings.app.data.LocalDataStore
 import com.vknofeelings.app.ui.*
 
-private data class NavItem(val section: ClientSection, val icon: ImageVector)
+private data class YagodkaNavItem(
+    val page: YagodkaPage,
+    val icon: ImageVector
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NoFeelingsTheme { NoFeelingsRoot() } }
+        setContent { NoFeelingsTheme { YagodkaRoot() } }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NoFeelingsRoot() {
-    var entered by remember { mutableStateOf(false) }
-    var showVkWebLogin by remember { mutableStateOf(false) }
-    var section by remember { mutableStateOf(ClientSection.HOME) }
-    val sectionHistory = remember { mutableStateListOf<ClientSection>() }
-    val navigateToSection: (ClientSection) -> Unit = { target ->
-        if (target != section) {
-            sectionHistory.add(section)
-            section = target
+private fun YagodkaRoot() {
+    var page by remember { mutableStateOf(YagodkaPage.HOME) }
+    val history = remember { mutableStateListOf<YagodkaPage>() }
+
+    fun navigate(target: YagodkaPage) {
+        if (target != page) {
+            history.add(page)
+            page = target
         }
     }
-    var extraPage by remember { mutableStateOf<String?>(null) }
-    var activeChat by remember { mutableStateOf<ChatPreview?>(null) }
-    val context = LocalContext.current
-    val preferences = remember(context) { AppPreferences(context) }
-    val store = remember(context) { LocalDataStore(context) }
-    val repository = remember { EmptyNoFeelingsRepository() }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val navItems = remember(section) {
+
+    fun goBack() {
+        page = if (history.isNotEmpty()) history.removeAt(history.lastIndex) else YagodkaPage.HOME
+    }
+
+    BackHandler(enabled = page != YagodkaPage.HOME) { goBack() }
+
+    val rootTabs = remember {
         listOf(
-            NavItem(ClientSection.HOME, Icons.Default.Home),
-            NavItem(
-                if (section == ClientSection.FEED) ClientSection.FEED else ClientSection.SERVICES,
-                if (section == ClientSection.FEED) Icons.Default.DynamicFeed else Icons.Default.Apps
-            ),
-            NavItem(ClientSection.MESSAGES, Icons.Default.ChatBubbleOutline),
-            NavItem(ClientSection.PROFILE, Icons.Default.Person)
+            YagodkaNavItem(YagodkaPage.HOME, Icons.Default.Home),
+            YagodkaNavItem(YagodkaPage.SERVICES, Icons.Default.Apps),
+            YagodkaNavItem(YagodkaPage.MESSAGES, Icons.Default.ChatBubbleOutline),
+            YagodkaNavItem(YagodkaPage.PROFILE, Icons.Default.Person)
         )
     }
 
-    BackHandler(
-        enabled = entered && !showVkWebLogin &&
-            (activeChat != null || extraPage != null || sectionHistory.isNotEmpty() || section != ClientSection.HOME)
-    ) {
-        when {
-            activeChat != null -> activeChat = null
-            extraPage != null -> extraPage = null
-            sectionHistory.isNotEmpty() -> section = sectionHistory.removeAt(sectionHistory.lastIndex)
-            section != ClientSection.HOME -> section = ClientSection.HOME
-        }
-    }
-
-    if (showVkWebLogin) {
-        VkWebLoginScreen(onBack = { showVkWebLogin = false })
-        return
-    }
-
-    if (!entered) {
-        LoginScreen(onVkLogin = { showVkWebLogin = true })
-        SnackbarHost(hostState = snackbar)
-        return
-    }
+    val showBottomBar = page in setOf(
+        YagodkaPage.HOME,
+        YagodkaPage.SERVICES,
+        YagodkaPage.MESSAGES,
+        YagodkaPage.PROFILE,
+        YagodkaPage.FEED,
+        YagodkaPage.COMMUNITIES
+    )
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            if (activeChat == null) {
-                TopAppBar(
-                    title = { Text(extraPage ?: section.title, style = MaterialTheme.typography.titleLarge) },
-                    navigationIcon = {
-                        if (extraPage != null) IconButton(onClick = { extraPage = null }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
-                        }
-                    },
-                    actions = {
-                        if (extraPage == null && section != ClientSection.SETTINGS) {
-                            IconButton(onClick = { navigateToSection(ClientSection.SETTINGS) }) { Icon(Icons.Default.Settings, contentDescription = "Настройки") }
-                            IconButton(onClick = { extraPage = "Поиск" }) { Icon(Icons.Default.Search, contentDescription = "Поиск") }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-                )
-            }
-        },
         bottomBar = {
-            if (extraPage == null && activeChat == null) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    navItems.forEach { item ->
+            if (showBottomBar) {
+                NavigationBar {
+                    rootTabs.forEach { item ->
                         NavigationBarItem(
-                            modifier = Modifier.testTag("nav_${item.section.name.lowercase()}"),
-                            selected = section == item.section,
-                            onClick = { if (item.section == ClientSection.FEED || item.section == ClientSection.SERVICES) navigateToSection(item.section) else navigateToSection(item.section) },
-                            icon = { Icon(item.icon, contentDescription = item.section.title) },
-                            label = { Text(item.section.title, maxLines = 1) }
+                            selected = page == item.page,
+                            onClick = { navigate(item.page) },
+                            icon = { Icon(item.icon, contentDescription = item.page.title) },
+                            label = { Text(item.page.title) }
                         )
                     }
                 }
             }
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = NFBackground
     ) { padding ->
-        Box(Modifier.padding(padding)) {
-            when {
-                activeChat != null -> LocalChatScreen(activeChat!!, store, preferences) { activeChat = null }
-                extraPage != null -> MediaHubScreen(extraPage!!, { extraPage = it }, store)
-                else -> when (section) {
-                    ClientSection.HOME -> HomeScreen { target ->
-                        when (target) {
-                            "Лента" -> navigateToSection(ClientSection.FEED)
-                            "Сообщения" -> navigateToSection(ClientSection.MESSAGES)
-                            "Профиль" -> navigateToSection(ClientSection.PROFILE)
-                            else -> extraPage = target
-                        }
-                    }
-                    ClientSection.FEED -> InteractiveFeedScreen(store)
-                    ClientSection.MESSAGES -> InteractiveMessagesScreen(repository.getChats(), { activeChat = it }, store)
-                    ClientSection.SERVICES -> MediaHubScreen("Медиа", { extraPage = it }, store)
-                    ClientSection.PROFILE -> EditableGuestProfile(preferences)
-                    ClientSection.SETTINGS -> PreferencesScreen(preferences)
-                }
+        androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
+            when (page) {
+                YagodkaPage.HOME -> YagodkaHomeScreen(
+                    onOpen = ::navigate,
+                    onSignIn = { navigate(YagodkaPage.AUTH) }
+                )
+                YagodkaPage.FEED -> YagodkaFeedScreen()
+                YagodkaPage.MESSAGES -> YagodkaMessagesScreen { navigate(YagodkaPage.CHAT) }
+                YagodkaPage.CHAT -> YagodkaChatScreen(onBack = ::goBack)
+                YagodkaPage.PROFILE -> YagodkaProfileScreen(
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpen = ::navigate
+                )
+                YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
+                YagodkaPage.COMMUNITIES -> YagodkaCommunitiesScreen()
+                YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
+                YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.AUTH -> YagodkaAuthScreen(onBack = ::goBack)
+                else -> YagodkaGenericScreen(page)
             }
         }
     }
