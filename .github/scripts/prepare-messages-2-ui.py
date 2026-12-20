@@ -49,25 +49,25 @@ new_function = """@Composable
 private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
     val dark = LocalThemeConfig.current.darkMode
     return if (isOut) {
-        val outgoing = if (dark) Color(0xFF71334F) else Color(0xFFF4D8E3)
-        val outgoingReply = if (dark) Color(0xFF51263A) else Color(0xFFEBC5D4)
+        val outgoing = if (dark) Color(0xFF45236F) else Color(0xFFF4D8E3)
+        val outgoingReply = if (dark) Color(0xFF35244F) else Color(0xFFEBC5D4)
         MessageBubbleColors(
             container = outgoing,
             content = if (dark) Color(0xFFFFF2F7) else Color(0xFF452333),
             replyContainer = outgoing,
             replyInnerContainer = outgoingReply,
-            replyTitle = if (dark) Color(0xFFFFB5CE) else Color(0xFF8D3159),
-            replyText = if (dark) Color(0xFFFFE5EE) else Color(0xFF563447)
+            replyTitle = if (dark) Color(0xFFD8C2FF) else Color(0xFF8D3159),
+            replyText = if (dark) Color(0xFFF0E8FF) else Color(0xFF563447)
         )
     } else {
-        val incoming = if (dark) Color(0xFF29232D) else Color(0xFFF5F0F4)
-        val incomingReply = if (dark) Color(0xFF352A37) else Color(0xFFECE4EB)
+        val incoming = if (dark) Color(0xFF241A38) else Color(0xFFF5F0F4)
+        val incomingReply = if (dark) Color(0xFF302442) else Color(0xFFECE4EB)
         MessageBubbleColors(
             container = incoming,
             content = if (dark) Color(0xFFF5EEF6) else Color(0xFF302833),
             replyContainer = incoming,
             replyInnerContainer = incomingReply,
-            replyTitle = if (dark) Color(0xFFFFA9C7) else Color(0xFF963B62),
+            replyTitle = if (dark) Color(0xFFC9B6F0) else Color(0xFF963B62),
             replyText = if (dark) Color(0xFFE7DCE9) else Color(0xFF514752)
         )
     }
