@@ -526,43 +526,49 @@ patch(
 main_path = root / main
 main_source = main_path.read_text(encoding="utf-8")
 
-# The adaptive NavigationRail is appended after the bottom bar, and the profile
-# placeholder uses the same icon expression. Select the middle matching icon block:
-# profile placeholder (first), ordinary bottom navigation (second), navigation rail (last).
-icon_pattern = re.compile(
-    r"(?m)^([ \t]*)Icon\(\n"
-    r"[ \t]*painter = painterResource\(\n"
-    r"[ \t]*id = if \(selectedItemIndex == index\) item\.selectedIconResId\n"
-    r"[ \t]*else item\.unselectedIconResId\n"
-    r"[ \t]*\),\n"
-    r"[ \t]*contentDescription = null\n"
-    r"[ \t]*\)"
+# Patch only the ordinary icon inside the first bottom NavigationBarItem.
+# The profile avatar fallback is the first matching expression in that item;
+# the regular tab icon is the second. NavigationRail is outside this block.
+main_path = root / main
+main_source = main_path.read_text(encoding="utf-8")
+nav_item_start = main_source.find("NavigationBarItem(")
+if nav_item_start < 0:
+    raise RuntimeError("Could not locate bottom NavigationBarItem")
+
+nav_item_end = main_source.find("alwaysShowLabel = false", nav_item_start)
+if nav_item_end < 0:
+    raise RuntimeError("Could not locate end of bottom NavigationBarItem")
+
+nav_item_source = main_source[nav_item_start:nav_item_end]
+icon_expression = re.compile(
+    r"id\\s*=\\s*if\\s*\\(selectedItemIndex\\s*==\\s*index\\)\\s*"
+    r"item\\.selectedIconResId\\s*else\\s*item\\.unselectedIconResId",
+    re.MULTILINE
 )
-icon_matches = list(icon_pattern.finditer(main_source))
+icon_matches = list(icon_expression.finditer(nav_item_source))
 if len(icon_matches) < 2:
     raise RuntimeError(
-        f"Expected profile and bottom navigation icon anchors, found {len(icon_matches)}"
+        f"Expected profile fallback and regular tab icon expressions, found {len(icon_matches)}"
     )
 icon_match = icon_matches[1]
-indent = re.match(r"[ \t]*", icon_match.group(0)).group(0)
 icon_replacement = (
-    f"{indent}Icon(\n"
-    f"{indent}    painter = painterResource(\n"
-    f"{indent}        id = if (isDiscoveryContext && visibleIndex == 2) {{\n"
-    f"{indent}            item.selectedIconResId\n"
-    f"{indent}        }} else if (isSelected) {{\n"
-    f"{indent}            item.selectedIconResId\n"
-    f"{indent}        }} else {{\n"
-    f"{indent}            item.unselectedIconResId\n"
-    f"{indent}        }}\n"
-    f"{indent}    ),\n"
-    f"{indent}    contentDescription = null\n"
-    f"{indent})"
+    "id = if (isDiscoveryContext && visibleIndex == 2) {\\n"
+    "                                            item.selectedIconResId\\n"
+    "                                        } else if (isSelected) {\\n"
+    "                                            item.selectedIconResId\\n"
+    "                                        } else {\\n"
+    "                                            item.unselectedIconResId\\n"
+    "                                        }"
+)
+nav_item_source = (
+    nav_item_source[:icon_match.start()]
+    + icon_replacement
+    + nav_item_source[icon_match.end():]
 )
 main_source = (
-    main_source[:icon_match.start()]
-    + icon_replacement
-    + main_source[icon_match.end():]
+    main_source[:nav_item_start]
+    + nav_item_source
+    + main_source[nav_item_end:]
 )
 main_path.write_text(main_source, encoding="utf-8")
 
