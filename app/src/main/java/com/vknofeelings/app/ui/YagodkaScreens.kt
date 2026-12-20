@@ -164,16 +164,84 @@ fun YagodkaProfileScreen(onSignIn: () -> Unit, onOpen: (YagodkaPage) -> Unit) {
 
 @Composable
 fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Text("Сервисы", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-        item { ProfileRow("Сообщества", Icons.Default.Groups) { onOpen(YagodkaPage.COMMUNITIES) } }
-        item { ProfileRow("Друзья", Icons.Default.PeopleAlt) { onOpen(YagodkaPage.FRIENDS) } }
-        item { ProfileRow("Фотографии", Icons.Default.PhotoLibrary) { onOpen(YagodkaPage.PHOTOS) } }
-        item { ProfileRow("Видео", Icons.Default.VideoLibrary) { onOpen(YagodkaPage.VIDEO) } }
-        item { ProfileRow("Музыка", Icons.Default.MusicNote) { onOpen(YagodkaPage.MUSIC) } }
-        item { ProfileRow("Голосовые сообщения", Icons.Default.Mic) { onOpen(YagodkaPage.VOICE) } }
-        item { ProfileRow("Проверка VK API", Icons.Default.Cloud) { onOpen(YagodkaPage.API_STATUS) } }
-        item { ProfileRow("Настройки", Icons.Default.Settings) { onOpen(YagodkaPage.SETTINGS) } }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Сервисы", color = White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("Все возможности VK — в одном месте", color = Muted, fontSize = 13.sp)
+            }
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF211329),
+                shape = RoundedCornerShape(24.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF75406F))
+            ) {
+                Column(
+                    Modifier.background(
+                        Brush.linearGradient(listOf(Color(0xFF3B1740), Color(0xFF211329), Color(0xFF171020)))
+                    ).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text("ТВОЯ ЯГОДКА · VK", color = PinkSoft, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    Text("Любимые разделы рядом", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("Открывай нужный сервис прямо внутри YAGODKA NEXT.", color = Color(0xFFE6D5E8), fontSize = 12.sp, lineHeight = 17.sp)
+                }
+            }
+        }
+        item { Text("СОЦИАЛЬНОЕ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Друзья", Icons.Default.PeopleAlt, Modifier.weight(1f)) { onOpen(YagodkaPage.FRIENDS) }
+                    ServiceTile("Сообщества", Icons.Default.Groups, Modifier.weight(1f)) { onOpen(YagodkaPage.COMMUNITIES) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Полный профиль", Icons.Default.AccountBox, Modifier.weight(1f)) { onOpen(YagodkaPage.FULL_PROFILE) }
+                    ServiceTile("Стена", Icons.Default.DynamicFeed, Modifier.weight(1f)) { onOpen(YagodkaPage.WALL) }
+                }
+            }
+        }
+        item { Text("МЕДИА И КОНТЕНТ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Фотографии", Icons.Default.PhotoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.PHOTOS) }
+                    ServiceTile("Музыка", Icons.Default.MusicNote, Modifier.weight(1f)) { onOpen(YagodkaPage.MUSIC) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Видео", Icons.Default.VideoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.VIDEO) }
+                    ServiceTile("Закладки", Icons.Default.BookmarkBorder, Modifier.weight(1f)) { onOpen(YagodkaPage.BOOKMARKS) }
+                }
+            }
+        }
+        item { Text("ОБЩЕНИЕ И ПРОЧЕЕ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Подарки", Icons.Default.Redeem, Modifier.weight(1f)) { onOpen(YagodkaPage.GIFTS) }
+                    ServiceTile("Ответы", Icons.Default.QuestionAnswer, Modifier.weight(1f)) { onOpen(YagodkaPage.ANSWERS) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Голосовые", Icons.Default.Mic, Modifier.weight(1f)) { onOpen(YagodkaPage.VOICE) }
+                    ServiceTile("Проверка VK API", Icons.Default.Cloud, Modifier.weight(1f)) { onOpen(YagodkaPage.API_STATUS) }
+                }
+            }
+        }
+        item {
+            Text(
+                "Разделы открываются через официальные страницы VK внутри приложения. Доступность зависит от авторизации и разрешений аккаунта.",
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(horizontal = 3.dp)
+            )
+        }
     }
 }
 
@@ -290,6 +358,40 @@ private fun QuickTile(title: String, icon: androidx.compose.ui.graphics.vector.I
         }
     }
 }
+ 
+@Composable
+private fun ServiceTile(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.height(112.dp).clickable(onClick = onClick),
+        color = Color(0xFF24152B),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF58345F))
+    ) {
+        Column(
+            Modifier.fillMaxSize().background(
+                Brush.linearGradient(listOf(Color(0xFF35203D), Color(0xFF211329)))
+            ).padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Box(
+                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp))
+                    .background(Color(0xFF57305F)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = Color(0xFFFFA5D7), modifier = Modifier.size(22.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = Color(0xFFFFF7FF), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Icon(Icons.Default.ChevronRight, null, tint = Color(0xFFD8B8DD), modifier = Modifier.size(17.dp))
+            }
+        }
+    }
+}
 
 @Composable
 private fun ProfileRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
@@ -337,5 +439,6 @@ enum class YagodkaPage(val title: String) {
     SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
-    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"), API_STATUS("Проверка VK API")
+    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"), API_STATUS("Проверка VK API"),
+    WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль")
 }
