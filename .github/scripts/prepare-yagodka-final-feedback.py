@@ -115,6 +115,26 @@ if "import androidx.compose.foundation.clickable\n" not in s:
 a = '    var settingsSearch by rememberSaveable { mutableStateOf("") }\n'
 if s.count(a) != 1: raise RuntimeError("Settings search state anchor missing")
 s = s.replace(a, a + '    var openedSectionKey by rememberSaveable { mutableStateOf<String?>(null) }\n', 1)
+# Keep the account summary and search affordance on the root Settings page only.
+s = s.replace(
+"""            item {
+                SettingsAccountCard(
+                    name = accountName,
+                    photoUrl = accountPhoto
+                )
+            }
+""",
+"""            if (openedSectionKey == null) {
+                item {
+                    SettingsAccountCard(
+                        name = accountName,
+                        photoUrl = accountPhoto
+                    )
+                }
+            }
+""", 1)
+s = s.replace("            if (searchExpanded) {",
+              "            if (openedSectionKey == null && searchExpanded) {", 1)
 a = """    }
 
     Scaffold(
@@ -202,6 +222,24 @@ s = s.replace(
 s = s.replace("            if (visibleSections.isEmpty()) {",
               "            if (openedSectionKey == null && visibleSections.isEmpty()) {", 1)
 folder = """
+private fun settingsFolderIcon(title: String): Int {
+    val value = title.lowercase()
+    return when {
+        "оформ" in value || "тем" in value -> R.drawable.ic_widgets_fill_round_24
+        "уведом" in value -> R.drawable.ic_perm_phone_msg_fill_round_24
+        "приват" in value || "безопас" in value -> R.drawable.ic_visibility_off_round_24
+        "голос" in value || "voice" in value -> R.drawable.ic_mic_round_24
+        "памят" in value || "данн" in value || "хран" in value -> R.drawable.ic_archive_fill_round_24
+        "о прилож" in value || "информац" in value -> R.drawable.ic_info_round_24
+        "сообщ" in value || "чат" in value -> R.drawable.ic_sms_round_24
+        "лент" in value || "новост" in value -> R.drawable.ic_image_fill_round_24
+        "друз" in value || "профил" in value -> R.drawable.ic_person_round_24
+        "музык" in value -> R.drawable.ic_music_note_round_24
+        "сообществ" in value -> R.drawable.ic_group_round_24
+        else -> R.drawable.ic_settings_round_24
+    }
+}
+
 @Composable
 private fun SettingsFolderRow(title: String, description: String, onClick: () -> Unit) {
     Surface(
@@ -214,7 +252,12 @@ private fun SettingsFolderRow(title: String, description: String, onClick: () ->
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("▣", color = SettingsReferencePalette.Accent, fontSize = 23.sp)
+            Icon(
+                painter = painterResource(id = settingsFolderIcon(title)),
+                contentDescription = null,
+                tint = SettingsReferencePalette.Accent,
+                modifier = Modifier.size(25.dp)
+            )
             Column(modifier = Modifier.weight(1f).padding(start = 15.dp)) {
                 Text(title, color = SettingsReferencePalette.PrimaryText,
                     fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
