@@ -233,6 +233,9 @@ jobs:
       - name: Connect on-demand Vosk transcription to voice-message bubbles
         run: python3 .github/scripts/prepare-yagodka-voice-transcription.py vendor/fast-messenger
 
+      - name: Connect hold-to-record VK voice messages and upload pipeline
+        run: python3 .github/scripts/prepare-yagodka-voice-send.py vendor/fast-messenger
+
       - name: Repair generated YAGODKA Kotlin integration seams
         run: python3 .github/scripts/repair-yagodka-generated-kotlin.py vendor/fast-messenger
 

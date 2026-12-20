@@ -145,11 +145,7 @@ patch(
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     """    override fun onMessageInputChanged(newText: TextFieldValue) {""",
-    """    override fun onAttachmentButtonClicked() {
-
-    }
-
-    override fun onVoiceMessageRecorded(file: File) {
+    """    override fun onVoiceMessageRecorded(file: File) {
         val peerId = screenState.value.convoId
         viewModelScope.launch {
             try {
@@ -533,6 +529,19 @@ patch(
     "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class)",
     "@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeMaterialsApi::class, ExperimentalTapGestureApi::class)",
     "input bar gesture API opt-in"
+)
+
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """            ActionMode.RECORD_AUDIO -> {
+                screenState.setValue { it.copy(actionMode = ActionMode.RECORD_VIDEO) }
+            }
+
+            ActionMode.RECORD_VIDEO -> {
+                screenState.setValue { it.copy(actionMode = ActionMode.RECORD_AUDIO) }
+            }""",
+    """            ActionMode.RECORD_AUDIO, ActionMode.RECORD_VIDEO -> Unit""",
+    "remove audio/video mode toggle; recording is handled by press-and-hold"
 )
 
 print("Installed VK voice-message upload, attachment serialization, hold-to-record composer, swipe cancellation, and message sending.")
