@@ -575,22 +575,13 @@ icon_expression = re.compile(
     r"item\.selectedIconResId\s*else\s*item\.unselectedIconResId",
     re.MULTILINE
 )
-# The profile avatar fallback may already have been replaced by an earlier
-# profile generator. Anchor the target to the ordinary Icon in the non-profile
-# branch instead of assuming that both icon expressions still exist.
-profile_image_end = nav_item_source.find("SubcomposeAsyncImage")
-if profile_image_end < 0:
-    raise RuntimeError("Could not locate profile-image branch in bottom navigation")
-regular_icon_branch = nav_item_source.find("} else {", profile_image_end)
-if regular_icon_branch < 0:
-    raise RuntimeError("Could not locate regular bottom-navigation icon branch")
-regular_icon_matches = list(icon_expression.finditer(nav_item_source, regular_icon_branch))
-if len(regular_icon_matches) != 1:
-    raise RuntimeError(
-        "Expected one ordinary bottom-navigation icon expression after the profile branch, "
-        f"found {len(regular_icon_matches)}"
-    )
-icon_match = regular_icon_matches[0]
+# Earlier profile generators may keep, replace or remove the avatar fallback.
+# The ordinary tab icon is consistently the last matching icon expression
+# inside this NavigationBarItem, so select it without depending on avatar UI.
+icon_matches = list(icon_expression.finditer(nav_item_source))
+if not icon_matches:
+    raise RuntimeError("Could not locate the bottom-navigation tab icon expression")
+icon_match = icon_matches[-1]
 icon_replacement = (
     "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
     "                                            item.selectedIconResId\n"
