@@ -345,7 +345,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                             )
                         }
                     }
-                    else -> LazyColumn(
+                    entries.isNotEmpty() -> LazyColumn(
                         contentPadding = PaddingValues(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -416,7 +416,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                             Text(documentError ?: "Когда VK вернёт документы, они появятся здесь.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    else -> Column(
+                    documents.isNotEmpty() -> Column(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
