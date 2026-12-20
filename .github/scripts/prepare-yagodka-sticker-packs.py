@@ -25,12 +25,19 @@ def append_file(relative: str, content: str, marker: str) -> None:
 
 # Response models: store.getProducts returns purchased products with sticker arrays.
 responses = "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt"
-patch(
-    responses,
-    "import dev.meloda.fast.model.api.data.VkMessageData\n",
-    "import dev.meloda.fast.model.api.data.VkMessageData\nimport dev.meloda.fast.model.api.data.VkStickerData\n",
-    "sticker data model import"
-)
+# The earlier favorite-sticker stage already adds VkStickerData.
+# Keep this stage safe if that import is present, and add it only if absent.
+response_source = (root / responses).read_text(encoding="utf-8")
+sticker_import = "import dev.meloda.fast.model.api.data.VkStickerData\\n"
+if response_source.count(sticker_import) == 0:
+    patch(
+        responses,
+        "import dev.meloda.fast.model.api.data.VkMessageData\\n",
+        "import dev.meloda.fast.model.api.data.VkMessageData\\n" + sticker_import,
+        "sticker data model import"
+    )
+elif response_source.count(sticker_import) != 1:
+    raise RuntimeError(f"{responses}: expected exactly one VkStickerData import")
 append_file(
     responses,
     """@JsonClass(generateAdapter = true)
