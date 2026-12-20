@@ -23,14 +23,22 @@ checks = {
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
-        '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt"
+        '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt",
+        "YagodkaFeedCacheRepository", "getSnapshot()", "replaceSnapshot(snapshot)",
+        "isShowingCachedFeed", "сохранённые публикации"
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
         "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest()",
-        "replaceAll(", "deleteOlderThan(", "YagodkaFeedDatabase"
+        "replaceSnapshot(", "insertAll(", "deleteOlderThan(", "YagodkaFeedDatabase"
     ),
     root / "core/database/src/main/kotlin/dev/meloda/fast/database/di/DatabaseModule.kt": (
         "YagodkaFeedDatabase", "yagodka-feed-cache", "feedCacheDao()"
+    ),
+    root / "core/data/src/main/kotlin/dev/meloda/fast/data/api/yagodka/YagodkaFeedCacheRepository.kt": (
+        "class YagodkaFeedCacheRepository", "getSnapshot()", "replaceSnapshot(", "pruneOlderThan("
+    ),
+    root / "core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt": (
+        "singleOf(::YagodkaFeedCacheRepository)", "YagodkaFeedCacheRepository"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
