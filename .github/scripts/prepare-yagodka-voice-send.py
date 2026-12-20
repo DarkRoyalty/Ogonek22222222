@@ -262,9 +262,7 @@ input_bar_path = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast
 input_bar_source = input_bar_path.read_text(encoding="utf-8")
 gesture_imports = [
     "import androidx.compose.foundation.layout.Box",
-    "import androidx.compose.foundation.gestures.awaitEachGesture",
-    "import androidx.compose.foundation.gestures.awaitFirstDown",
-    "import androidx.compose.foundation.gestures.awaitLongPressOrCancellation",
+    "import androidx.compose.foundation.gestures.detectTapGestures",
 ]
 missing_imports = [line for line in gesture_imports if line not in input_bar_source]
 if missing_imports:
@@ -394,70 +392,49 @@ patch(
                                 else Color.Transparent
                             )
                             .pointerInput(actionMode) {
-                                val cancelDistancePx = with(density) { 120.dp.toPx() }
-                                awaitEachGesture {
-                                    val down = awaitFirstDown(requireUnconsumed = false)
-                                    val longPress = awaitLongPressOrCancellation(down.id)
-                                    if (longPress == null) {
-                                        onActionButtonClicked()
-                                        return@awaitEachGesture
-                                    }
-
-                                    if (actionMode != ActionMode.RECORD_AUDIO) {
-                                        onActionButtonClicked()
-                                        return@awaitEachGesture
-                                    }
-
-                                    val hasPermission = ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.RECORD_AUDIO
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                    if (!hasPermission) {
-                                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                        return@awaitEachGesture
-                                    }
-
-                                    val started = runCatching {
-                                        voiceRecorder.start()
-                                        true
-                                    }.getOrElse {
-                                        Toast.makeText(context, it.message ?: "Не удалось начать запись.", Toast.LENGTH_SHORT).show()
-                                        false
-                                    }
-                                    if (!started) return@awaitEachGesture
-
-                                    isRecordingVoice = true
-                                    var cancelled = false
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                        if (down.position.x - change.position.x >= cancelDistancePx) {
-                                            cancelled = true
-                                            change.consume()
-                                            break
+                                detectTapGestures(
+                                    onTap = { onActionButtonClicked() },
+                                    onLongPress = {
+                                        if (actionMode != ActionMode.RECORD_AUDIO) {
+                                            onActionButtonClicked()
+                                            return@detectTapGestures
                                         }
-                                        if (!change.pressed) {
-                                            change.consume()
-                                            break
+                                        val hasPermission = ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.RECORD_AUDIO
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        if (!hasPermission) {
+                                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                            return@detectTapGestures
                                         }
-                                        change.consume()
-                                    }
-                                    isRecordingVoice = false
-                                    if (cancelled) {
-                                        voiceRecorder.cancel()
-                                        recordingElapsedMillis = 0L
-                                        amplitudeSamples = emptyList()
-                                    } else {
-                                        val recordedFile = voiceRecorder.stop()
-                                        recordingElapsedMillis = 0L
-                                        amplitudeSamples = emptyList()
-                                        if (recordedFile != null) {
-                                            onVoiceMessageRecorded(recordedFile)
-                                        } else {
-                                            Toast.makeText(context, "Запись слишком короткая или превышает допустимый размер.", Toast.LENGTH_SHORT).show()
+                                        val started = runCatching {
+                                            voiceRecorder.start()
+                                            true
+                                        }.getOrElse {
+                                            Toast.makeText(context, it.message ?: "Не удалось начать запись.", Toast.LENGTH_SHORT).show()
+                                            false
+                                        }
+                                        isRecordingVoice = started
+                                    },
+                                    onPress = {
+                                        val released = tryAwaitRelease()
+                                        if (isRecordingVoice) {
+                                            isRecordingVoice = false
+                                            if (released) {
+                                                val recordedFile = voiceRecorder.stop()
+                                                if (recordedFile != null) {
+                                                    onVoiceMessageRecorded(recordedFile)
+                                                } else {
+                                                    Toast.makeText(context, "Запись слишком короткая или превышает допустимый размер.", Toast.LENGTH_SHORT).show()
+                                                }
+                                            } else {
+                                                voiceRecorder.cancel()
+                                            }
+                                            recordingElapsedMillis = 0L
+                                            amplitudeSamples = emptyList()
                                         }
                                     }
-                                }
+                                )
                             },
                         contentAlignment = Alignment.Center
                     ) {
