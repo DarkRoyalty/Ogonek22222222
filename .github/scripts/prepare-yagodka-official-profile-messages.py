@@ -26,44 +26,8 @@ patch(convo, '''                            style = MaterialTheme.typography.bod
                             color = MaterialTheme.colorScheme.onSurfaceVariant
 ''', "conversation time color")
 
-discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
-patch(discovery, '''                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter)
-''', '''                        val feedParams = mutableMapOf("count" to "30", "filters" to feedFilter, "extended" to "1")
-''', "extended feed metadata")
-patch(discovery, '''                        nextFeedCursor = data["next_from"] as? String
-                        canLoadMore = !nextFeedCursor.isNullOrBlank()
-                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
-''', '''                        nextFeedCursor = data["next_from"] as? String
-                        canLoadMore = !nextFeedCursor.isNullOrBlank()
-                        val feedGroups = (data["groups"] as? List<*>).orEmpty().mapNotNull { raw ->
-                            val group = raw as? Map<*, *> ?: return@mapNotNull null
-                            val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                            (-id) to ((group["name"] as? String).orEmpty())
-                        }.toMap()
-                        val feedProfiles = (data["profiles"] as? List<*>).orEmpty().mapNotNull { raw ->
-                            val profile = raw as? Map<*, *> ?: return@mapNotNull null
-                            val id = (profile["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                            id to listOfNotNull(profile["first_name"] as? String, profile["last_name"] as? String)
-                                .joinToString(" ").ifBlank { "Пользователь VK" }
-                        }.toMap()
-                        (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
-''', "feed source maps")
-patch(discovery, '''                            val source = ((item["source_id"] ?: post["source_id"]) as? Number)?.toLong()
-                            DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
-                                text.ifBlank { "Публикация VK" }.take(180),
-                                source?.let { "Источник VK · $it" } ?: "Публикация VK",
-''', '''                            val source = ((item["source_id"] ?: post["source_id"] ?: post["from_id"]) as? Number)?.toLong()
-                            val sourceName = source?.let { id -> if (id < 0L) feedGroups[id] else feedProfiles[id] }
-                            DiscoveryRow("feed_" + (post["id"] ?: post["post_id"] ?: post.hashCode()),
-                                text.ifBlank { "Публикация VK" }.take(180),
-                                when {
-                                    !sourceName.isNullOrBlank() && source != null && source < 0L -> "Сообщество · $sourceName"
-                                    !sourceName.isNullOrBlank() -> sourceName
-                                    source != null && source < 0L -> "Сообщество VK · ${-source}"
-                                    source != null -> "Пользователь VK · $source"
-                                    else -> "Публикация VK"
-                                },
-''', "feed source display name")
+# Discovery already receives extended VK metadata and resolves profile/group authors
+# in prepare-yagodka-discovery.py. Do not re-patch its generated screen here.
 
 profile = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 profile.write_text(r'''package dev.meloda.fast.profile.presentation
