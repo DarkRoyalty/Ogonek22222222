@@ -57,11 +57,10 @@ friends_path = root / friends_relative
 friends_source = friends_path.read_text(encoding="utf-8")
 friends_import = "import dev.meloda.fast.ui.components.YagodkaSectionHeader\n"
 if friends_import not in friends_source:
-    anchor = "import dev.meloda.fast.ui.components."
-    index = friends_source.find(anchor)
-    if index < 0:
-        raise RuntimeError(f"{friends_relative}: component import anchor missing")
-    friends_source = friends_source[:index] + friends_import + friends_source[index:]
+    anchor = "package dev.meloda.fast.friends.presentation\n"
+    if friends_source.count(anchor) != 1:
+        raise RuntimeError(f"{friends_relative}: package declaration anchor missing or ambiguous")
+    friends_source = friends_source.replace(anchor, anchor + "\n" + friends_import, 1)
 
 old_header = """            Column(
                 modifier = Modifier
