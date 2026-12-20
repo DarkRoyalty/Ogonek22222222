@@ -94,15 +94,15 @@ private fun YagodkaRoot() {
         androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
             when (page) {
                 YagodkaPage.HOME -> YagodkaHomeScreen(
-                    onOpen = ::navigate,
+                    onOpen = { target -> navigate(target) },
                     onSignIn = { navigate(YagodkaPage.AUTH) }
                 )
                 YagodkaPage.FEED -> YagodkaFeedScreen()
                 YagodkaPage.MESSAGES -> YagodkaMessagesScreen { navigate(YagodkaPage.CHAT) }
-                YagodkaPage.CHAT -> YagodkaChatScreen(onBack = ::goBack)
+                YagodkaPage.CHAT -> YagodkaChatScreen(onBack = { goBack() })
                 YagodkaPage.PROFILE -> YagodkaProfileScreen(
                     onSignIn = { navigate(YagodkaPage.AUTH) },
-                    onOpen = ::navigate
+                    onOpen = { target -> navigate(target) }
                 )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
                 YagodkaPage.COMMUNITIES -> YagodkaCommunitiesScreen()
