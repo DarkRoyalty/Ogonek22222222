@@ -31,6 +31,9 @@ interface YagodkaDiscoveryService {
     @POST("API_URL/newsfeed.get")
     suspend fun getFeed(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
+    @POST("API_URL/stories.get")
+    suspend fun getStories(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
+    @FormUrlEncoded
     @POST("API_URL/groups.get")
     suspend fun getCommunities(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
     @FormUrlEncoded
@@ -141,7 +144,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -265,6 +270,46 @@ private data class DiscoveryRow(
     val isAdmin: Boolean = false
 )
 
+@Composable
+private fun YagodkaStoryStrip(
+    stories: List<DiscoveryRow>,
+    onStoryClick: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Истории", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            items(stories, key = { it.key }) { story ->
+                Column(
+                    modifier = Modifier.width(72.dp).clickable { story.url?.let(onStoryClick) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.size(66.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                            .padding(3.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!story.imageUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = story.imageUrl,
+                                contentDescription = story.title,
+                                modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Text(story.title.take(1).uppercase(), color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                    Text(story.title, style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YagodkaDiscoveryScreen() {
@@ -277,6 +322,7 @@ fun YagodkaDiscoveryScreen() {
     var communityFilter by remember { mutableStateOf("all") }
     var query by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
+    var storyRows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var busyLikeKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -325,6 +371,10 @@ fun YagodkaDiscoveryScreen() {
                         val data = feedRepository.fetchFeed(feedFilter, if (append) nextFeedCursor else null)
                         nextFeedCursor = data["next_from"] as? String
                         canLoadMore = !nextFeedCursor.isNullOrBlank()
+                        val storiesData = runCatching {
+                            service.getStories(mapOf("extended" to "1", "count" to "50"))
+                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                        }.getOrNull()
                         val peopleById = (data["profiles"] as? List<*>).orEmpty()
                             .mapNotNull { it as? Map<*, *> }
                             .mapNotNull { profile ->
@@ -339,6 +389,30 @@ fun YagodkaDiscoveryScreen() {
                                 val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
                                 id to ((group["name"] as? String).orEmpty() to (group["photo_100"] as? String))
                             }.toMap()
+                        val storyPeople = (storiesData?.get("profiles") as? List<*>).orEmpty()
+                            .mapNotNull { it as? Map<*, *> }
+                            .associateBy { (it["id"] as? Number)?.toLong() ?: 0L }
+                        val storyGroups = (storiesData?.get("groups") as? List<*>).orEmpty()
+                            .mapNotNull { it as? Map<*, *> }
+                            .associateBy { (it["id"] as? Number)?.toLong() ?: 0L }
+                        storyRows = (storiesData?.get("items") as? List<*>).orEmpty().mapNotNull { rawStory ->
+                            val story = rawStory as? Map<*, *> ?: return@mapNotNull null
+                            val ownerId = (story["owner_id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            val storyId = (story["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                            val owner = if (ownerId < 0L) storyGroups[-ownerId] else storyPeople[ownerId]
+                            val name = if (ownerId < 0L) (owner?.get("name") as? String) else {
+                                listOf(owner?.get("first_name"), owner?.get("last_name"))
+                                    .filterIsInstance<String>().filter { it.isNotBlank() }.joinToString(" ")
+                            }
+                            val avatar = owner?.get("photo_100") as? String
+                            DiscoveryRow(
+                                key = "story_" + ownerId + "_" + storyId,
+                                title = name?.takeIf { it.isNotBlank() } ?: "История VK",
+                                subtitle = "История",
+                                url = "https://vk.com/story" + ownerId + "_" + storyId,
+                                imageUrl = avatar
+                            )
+                        }
                         (data["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val post = item["post"] as? Map<*, *> ?: item
@@ -692,6 +766,16 @@ fun YagodkaDiscoveryScreen() {
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
             else -> LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (tab == 0 && storyRows.isNotEmpty()) {
+                    item(key = "yagodka_real_stories") {
+                        YagodkaStoryStrip(
+                            stories = storyRows,
+                            onStoryClick = { url ->
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            }
+                        )
+                    }
+                }
                 items(displayRows, key = { it.key }) { row ->
                     Card(Modifier.fillMaxWidth().then(
                         if (row.communityId != null) Modifier.clickable {
