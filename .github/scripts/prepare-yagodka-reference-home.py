@@ -501,7 +501,7 @@ patch(
 patch(
     main,
     """                        NavigationBarItem(\n                            selected = selectedItemIndex == index,""",
-    """                        NavigationBarItem(\n                            selected = isSelected,""",
+    """                        NavigationBarItem(\n                            selected = if (isDiscoveryContext && visibleIndex in 1..2) visibleIndex == discoveryStartTab + 1 else selectedItemIndex == index,""",
     "contextual bottom navigation selection"
 )
 patch(
@@ -585,7 +585,7 @@ icon_match = icon_matches[-1]
 icon_replacement = (
     "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
     "                                            item.selectedIconResId\n"
-    "                                        } else if (isSelected) {\n"
+    "                                        } else if (selectedItemIndex == index) {\n"
     "                                            item.selectedIconResId\n"
     "                                        } else {\n"
     "                                            item.unselectedIconResId\n"
@@ -604,7 +604,7 @@ main_source = (
 main_path.write_text(main_source, encoding="utf-8")
 
 label_weight_old = "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium"
-label_weight_new = "                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium"
+label_weight_new = "                                    fontWeight = if ((isDiscoveryContext && visibleIndex in 1..2 && visibleIndex == discoveryStartTab + 1) || (!isDiscoveryContext && selectedItemIndex == index)) FontWeight.Bold else FontWeight.Medium"
 label_weight_count = main_source.count(label_weight_old)
 if label_weight_count != 2:
     raise RuntimeError(
