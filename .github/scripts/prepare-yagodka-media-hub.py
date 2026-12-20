@@ -256,7 +256,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(entries, key = { it.key }) { entry ->
-                            Card(
+                            YagodkaPanel(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -268,11 +268,10 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                                             )
                                         }
                                     },
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                contentPadding = PaddingValues(10.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     if (!entry.previewUrl.isNullOrBlank()) {
