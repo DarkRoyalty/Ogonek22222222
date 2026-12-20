@@ -42,58 +42,20 @@ import com.vknofeelings.app.data.LocalNotifier
 
 @Composable
 fun InteractiveFeedScreen(store: LocalDataStore) {
-    var posts by remember { mutableStateOf(store.getPosts()) }
-    var composerOpen by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { PageTitle("Лента", "Публикации сохраняются на устройстве") }
-                FilledTonalIconButton(onClick = { composerOpen = true }) { Icon(Icons.Default.Add, "Создать запись") }
-            }
-            Surface(color = NFSurface, shape = RoundedCornerShape(14.dp)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Storage, null, tint = NFViolet)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Автономный режим: публикации не отправляются в VK.", color = NFMuted, fontSize = 11.sp)
-                }
-            }
-        }
-        items(posts, key = { it.id }) { post ->
-            Surface(color = NFSurface, shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar(post.author.take(1), 42); Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(post.author, color = NFText, fontWeight = FontWeight.Bold)
-                            Text("${post.handle} · ${post.time}", color = NFMuted, fontSize = 11.sp)
-                        }
-                    }
-                    Text(post.text, color = NFText, fontSize = 14.sp, lineHeight = 21.sp)
-                    HorizontalDivider(color = NFLine)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { store.toggleLike(post.id); posts = store.getPosts() }) {
-                            Icon(if (post.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
-                                tint = if (post.isLiked) Color(0xFFFF6B86) else NFMuted)
-                            Spacer(Modifier.width(5.dp)); Text(post.likes.toString())
-                        }
-                        TextButton(onClick = {}) { Icon(Icons.Default.ChatBubbleOutline, null); Spacer(Modifier.width(5.dp)); Text(post.comments.toString()) }
-                        Spacer(Modifier.weight(1f))
-                        IconButton(onClick = { store.toggleSaved(post.id); posts = store.getPosts() }) {
-                            Icon(if (post.isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null,
-                                tint = if (post.isSaved) NFViolet else NFMuted)
-                        }
-                    }
-                }
-            }
-        }
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Default.DynamicFeed, contentDescription = null, tint = NFViolet, modifier = Modifier.size(42.dp))
+        Spacer(Modifier.height(14.dp))
+        Text("Ваша лента", color = NFText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Здесь появятся публикации из VK после подключения аккаунта. Демонстрационных записей нет.",
+            color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp
+        )
     }
-    if (composerOpen) AlertDialog(
-        onDismissRequest = { composerOpen = false }, title = { Text("Новая публикация") },
-        text = { OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("О чём хотите рассказать?") }, minLines = 3) },
-        confirmButton = { Button(enabled = draft.isNotBlank(), onClick = { store.addPost(draft.trim()); posts = store.getPosts(); draft = ""; composerOpen = false }) { Text("Сохранить") } },
-        dismissButton = { TextButton(onClick = { composerOpen = false }) { Text("Отмена") } }
-    )
 }
 
 @Composable
@@ -101,28 +63,47 @@ fun InteractiveMessagesScreen(chats: List<ChatPreview>, onOpenChat: (ChatPreview
     var search by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            PageTitle("Сообщения", "Локальная история переписок")
+            PageTitle("Сообщения", "Ваши диалоги VK")
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Поиск по диалогам") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-                singleLine = true, shape = RoundedCornerShape(15.dp))
+            OutlinedTextField(
+                value = search, onValueChange = { search = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Поиск по диалогам") },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                singleLine = true, shape = RoundedCornerShape(15.dp)
+            )
         }
-        LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            val filtered = chats.filter { it.title.contains(search, true) || it.subtitle.contains(search, true) ||
-                store.getMessages(it.id).any { m -> m.text.contains(search, true) } }
-            items(filtered, key = { it.id }) { chat ->
-                Surface(color = NFSurface, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenChat(chat) }) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        NFAvatar(chat.title.take(1), 46); Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(chat.title, color = NFText, fontWeight = FontWeight.SemiBold)
-                            Text(store.getMessages(chat.id).lastOrNull()?.text ?: chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1)
+        if (chats.isEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Default.ChatBubbleOutline, contentDescription = null, tint = NFViolet, modifier = Modifier.size(42.dp))
+                Spacer(Modifier.height(14.dp))
+                Text("Пока нет диалогов", color = NFText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(
+                    "После подключения VK здесь появятся ваши реальные переписки.",
+                    color = NFMuted, fontSize = 13.sp, lineHeight = 19.sp
+                )
+            }
+        } else {
+            LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                val filtered = chats.filter { it.title.contains(search, true) || it.subtitle.contains(search, true) }
+                items(filtered, key = { it.id }) { chat ->
+                    Surface(color = NFSurface, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenChat(chat) }) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            NFAvatar(chat.title.take(1), 46)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(chat.title, color = NFText, fontWeight = FontWeight.SemiBold)
+                                Text(chat.subtitle, color = NFMuted, fontSize = 12.sp, maxLines = 1)
+                            }
+                            Text(chat.time, color = NFMuted, fontSize = 10.sp)
                         }
-                        Text(chat.time, color = NFMuted, fontSize = 10.sp)
                     }
                 }
             }
-            item { Text("Переписки локальные и доступны только на этом устройстве.", color = NFMuted, fontSize = 11.sp) }
         }
     }
 }
