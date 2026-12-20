@@ -114,6 +114,9 @@ jobs:
       - name: Polish YAGODKA NEXT Settings screen
         run: python3 .github/scripts/prepare-yagodka-home-settings-polish.py vendor/fast-messenger
 
+      - name: Polish YAGODKA NEXT Profile screen
+        run: python3 .github/scripts/prepare-yagodka-profile.py vendor/fast-messenger
+
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger
 
