@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.json.JSONArray
 import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
@@ -55,7 +56,7 @@ fun YagodkaApiStatusScreen() {
                     method = "users.get",
                     parameters = mapOf("user_ids" to "1", "fields" to "screen_name")
                 )
-                val users = response.optJSONArray("items")
+                val users = response as? JSONArray
                 connected = users != null && users.length() > 0
                 status = if (connected == true) "VK API отвечает" else "Ответ получен, формат неожиданный"
                 details = if (connected == true) {
