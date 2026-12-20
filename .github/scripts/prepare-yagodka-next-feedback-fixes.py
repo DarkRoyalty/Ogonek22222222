@@ -1,28 +1,9 @@
 #!/usr/bin/env python3
-"""Fix YAGODKA NEXT home insets, grouped Settings headings and high-contrast palette."""
+"""Apply grouped Settings headings and high-contrast palette."""
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-
-# Home is hosted below a Scaffold without a top app bar. Apply the status-bar
-# inset to this screen itself so its greeting never enters the system bar.
-home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
-source = home.read_text(encoding="utf-8")
-if "import androidx.compose.foundation.layout.statusBarsPadding\n" not in source:
-    anchor = "import androidx.compose.foundation.layout.padding\n"
-    if source.count(anchor) != 1:
-        raise RuntimeError("Home status-bar import anchor missing or ambiguous")
-    source = source.replace(anchor, anchor + "import androidx.compose.foundation.layout.statusBarsPadding\n", 1)
-old = "modifier = Modifier.fillMaxSize(),"
-new = "modifier = Modifier.fillMaxSize().statusBarsPadding(),"
-if old in source:
-    if source.count(old) != 1:
-        raise RuntimeError("Home LazyColumn modifier anchor is ambiguous")
-    source = source.replace(old, new, 1)
-elif "Modifier.fillMaxSize().statusBarsPadding()" not in source:
-    raise RuntimeError("Home LazyColumn modifier anchor missing")
-home.write_text(source, encoding="utf-8")
 
 # SettingsViewModel already emits explicit section-title items. Give those
 # headings a clear grouped treatment so controls are visually separated.
@@ -91,4 +72,4 @@ fun TitleItem(
 }
 ''', encoding="utf-8")
 
-print("YAGODKA NEXT feedback fixes: Home status-bar inset and visually grouped Settings sections.")
+print("YAGODKA NEXT feedback fixes: visually grouped Settings sections.")
