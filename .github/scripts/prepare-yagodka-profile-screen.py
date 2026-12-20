@@ -87,14 +87,7 @@ fun ProfileScreen(
                         Text("Профиль VK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                actions = {
-                    IconButton(onClick = onSettingsButtonClicked) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_settings_round_24),
-                            contentDescription = "Настройки"
-                        )
-                    }
-                },
+                actions = {},
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onBackground,
@@ -238,11 +231,7 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = onSettingsButtonClicked,
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Настройки") }
+                    Spacer(modifier = Modifier.weight(1f))
                     OutlinedButton(
                         modifier = Modifier.weight(1f),
                         enabled = screenState.userId != null,
