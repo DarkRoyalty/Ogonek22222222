@@ -116,8 +116,6 @@ settings_vm = read(settings_vm_path)
 appearance_pattern = re.compile(r"        val appearanceList = listOf\(\n.*?\n        \)", re.S)
 appearance_replacement = """        val appearanceList = listOf(
             appearanceTitle,
-            appearanceFontScale,
-            appearanceInterfaceScale,
             appearanceMultiline,
             appearanceUseSystemFont,
             appearanceLanguage
@@ -125,18 +123,28 @@ appearance_replacement = """        val appearanceList = listOf(
 appearance_match = appearance_pattern.search(settings_vm)
 if not appearance_match:
     raise RuntimeError("Settings appearance list was not found.")
-if "appearanceColorScheme" in appearance_match.group(0):
+if any(control in appearance_match.group(0) for control in (
+    "appearanceDarkTheme",
+    "appearanceUseAmoledDarkTheme",
+    "appearanceUseDynamicColors",
+    "appearanceColorScheme"
+)):
     settings_vm, replaced = appearance_pattern.subn(appearance_replacement, settings_vm, count=1)
     if replaced != 1:
         raise RuntimeError("Could not lock non-functional theme controls in Settings.")
 settings_vm_path.write_text(settings_vm, encoding="utf-8")
 
-settings_screen_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
-settings_screen = read(settings_screen_path)
-settings_screen = settings_screen.replace(
-    "Внешний вид, приватность и поведение приложения",
-    "Фиолетовая тема закреплена. Ниже можно настроить размер текста, плотность и поведение."
+appearance_title_pattern = re.compile(
+    r'(val appearanceTitle = SettingsItem\\.Title\\(.*?title = )UiText\\.Resource\\(R\\.string\\.settings_appearance_title\\)',
+    re.S
 )
-settings_screen_path.write_text(settings_screen, encoding="utf-8")
+settings_vm, title_replaced = appearance_title_pattern.subn(
+    r'\\1UiText.Simple("Внешний вид · фиолетовая тема")',
+    settings_vm,
+    count=1
+)
+if title_replaced != 1:
+    raise RuntimeError("Could not label the fixed violet theme in Settings.")
+settings_vm_path.write_text(settings_vm, encoding="utf-8")
 
 print("YAGODKA NEXT 2.0 violet palette applied")
