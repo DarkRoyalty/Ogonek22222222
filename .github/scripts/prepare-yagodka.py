@@ -1454,7 +1454,7 @@ dependencies {
 }
 ''', encoding="utf-8")
 
-home_source = root / ".yagodka-generated/generated Home screen source"
+home_source = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_source.parent.mkdir(parents=True, exist_ok=True)
 home_source.write_text('''package dev.meloda.yagodka.home
 
@@ -2669,7 +2669,7 @@ replace_once(
     "                                newsfeedService = koinInject<NewsfeedService>(),\n"
 )
 
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 home_imports = [
     "import androidx.compose.foundation.lazy.items\n",
@@ -3031,7 +3031,7 @@ interface NewsfeedService {
 }
 ''', encoding="utf-8")
 
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 if "import androidx.compose.material3.OutlinedTextField" not in home_text:
     home_text = home_text.replace(
@@ -3404,7 +3404,7 @@ if "suspend fun getStories(" not in stories_service:
     )
 stories_service_path.write_text(stories_service, encoding="utf-8")
 
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 for import_line in [
     "import androidx.compose.foundation.lazy.LazyRow\n",
@@ -3615,7 +3615,7 @@ if "import androidx.compose.foundation.layout.size\n" not in home_text:
 
 
 # Ensure Stories shelf layout imports are present regardless of upstream import ordering.
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 required_home_imports = [
     "import androidx.compose.foundation.layout.width",
@@ -3634,7 +3634,7 @@ print("Yagodka NEXT Stories layout imports verified.")
 
 # --- YAGODKA NEXT / Module 10: VK feed cursor pagination ---
 # Keep the initial feed request lightweight and continue with VK's next_from cursor.
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 
 pagination_state_anchor = """    var feedError by remember { mutableStateOf<String?>(null) }
@@ -3738,7 +3738,7 @@ print("Yagodka NEXT VK feed cursor pagination applied.")
 
 
 # --- YAGODKA NEXT / Module 11: actionable discovery and story opening ---
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 
 for import_line in [
@@ -3980,7 +3980,7 @@ if service_text.count(service_anchor) != 1:
     raise RuntimeError("Could not locate NewsfeedService media method insertion point")
 service_path.write_text(service_text.replace(service_anchor, service_replacement, 1), encoding="utf-8")
 
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 
 home_signature_anchor = """    newsfeedService: NewsfeedService,
@@ -4183,7 +4183,7 @@ print("Yagodka NEXT live VK photo and video media shelf applied.")
 
 
 # --- YAGODKA NEXT / Module 13: open media items from the VK shelf ---
-home_source_path = root / ".yagodka-generated/generated Home screen source"
+home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 
 home_text = home_text.replace(
