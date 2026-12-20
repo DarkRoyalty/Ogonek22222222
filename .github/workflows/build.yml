@@ -219,6 +219,9 @@ jobs:
       - name: Connect on-demand Vosk transcription to voice-message bubbles
         run: python3 .github/scripts/prepare-yagodka-voice-transcription.py vendor/fast-messenger
 
+      - name: Verify complete VK voice-message pipeline
+        run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
+
       - name: Verify YAGODKA NEXT design tokens and shared Compose components
         run: python3 .github/scripts/verify-yagodka-design-system.py vendor/fast-messenger
 
