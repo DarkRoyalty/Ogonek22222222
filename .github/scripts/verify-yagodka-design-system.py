@@ -19,10 +19,11 @@ checks = {
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
-        "YagodkaDesignTokens.Colors.LikeActive"
+        "YagodkaDesignTokens.Colors.LikeActive", "authorAvatarUrl", "publishedAt"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
-        "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND"
+        "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
+        '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
