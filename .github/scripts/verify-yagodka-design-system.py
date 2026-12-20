@@ -4,6 +4,18 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+errors = []
+
+
+def read(path: str) -> str:
+    target = Path(path)
+    if not target.is_absolute():
+        target = Path.cwd() / target
+    if not target.is_file():
+        errors.append(f"missing verification input: {path}")
+        return ""
+    return target.read_text(encoding="utf-8")
+
 theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTokens.kt"
 components = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt"
 
