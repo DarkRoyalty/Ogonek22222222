@@ -300,12 +300,20 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
 
 @Composable
 private fun MediaUnavailable(title: String, description: String) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    YagodkaPanel(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        contentPadding = PaddingValues(20.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "YAGODKA NEXT  /  FILES",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
