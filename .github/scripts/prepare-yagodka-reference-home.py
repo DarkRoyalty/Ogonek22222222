@@ -603,11 +603,15 @@ main_source = (
 )
 main_path.write_text(main_source, encoding="utf-8")
 
-patch(
-    main,
-    "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium",
-    "                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium",
-    "contextual bottom navigation label weight"
-)
+label_weight_old = "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium"
+label_weight_new = "                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium"
+label_weight_count = main_source.count(label_weight_old)
+if label_weight_count != 2:
+    raise RuntimeError(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt: "
+        f"contextual bottom navigation label weight: expected two label slots, found {label_weight_count}"
+    )
+main_source = main_source.replace(label_weight_old, label_weight_new)
+main_path.write_text(main_source, encoding="utf-8")
 
 print("YAGODKA NEXT Home now matches the six-shortcut reference grid and opens the correct VK sections.")
