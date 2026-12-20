@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -64,7 +67,9 @@ import dev.meloda.fast.settings.model.UiItem
 import dev.meloda.fast.settings.presentation.item.ListItem
 import dev.meloda.fast.settings.presentation.item.SwitchItem
 import dev.meloda.fast.settings.presentation.item.TextFieldItem
+import coil.compose.AsyncImage
 import dev.meloda.fast.ui.R
+import dev.meloda.fast.ui.theme.LocalUser
 
 private object SettingsReferencePalette {
     val Background = Color(0xFF0C0813)
@@ -87,7 +92,10 @@ fun SettingsScreen(
     screenState: SettingsScreenState = SettingsScreenState.EMPTY,
 ) {
     var settingsSearch by rememberSaveable { mutableStateOf("") }
-    var overflowExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
+    val currentUser = LocalUser.current
+    val accountName = currentUser?.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK"
+    val accountPhoto = currentUser?.photo200
 
     val onSettingsItemClicked: (String) -> Unit = { key ->
         handleIntent(SettingsIntent.ItemClick(key))
@@ -141,27 +149,13 @@ fun SettingsScreen(
                     }
                 },
                 actions = {
-                    Box {
-                        IconButton(onClick = { overflowExpanded = true }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_more_vert_round_24),
-                                contentDescription = "Дополнительные действия",
-                                tint = SettingsReferencePalette.PrimaryText
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = overflowExpanded,
-                            onDismissRequest = { overflowExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Очистить поиск") },
-                                enabled = settingsSearch.isNotBlank(),
-                                onClick = {
-                                    settingsSearch = ""
-                                    overflowExpanded = false
-                                }
-                            )
-                        }
+                    IconButton(onClick = { searchExpanded = !searchExpanded }) {
+                        Text(
+                            text = "⌕",
+                            color = SettingsReferencePalette.PrimaryText,
+                            fontSize = 29.sp,
+                            lineHeight = 29.sp
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -180,10 +174,19 @@ fun SettingsScreen(
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             item {
-                SettingsSearchField(
-                    value = settingsSearch,
-                    onValueChange = { settingsSearch = it }
+                SettingsAccountCard(
+                    name = accountName,
+                    photoUrl = accountPhoto
                 )
+            }
+
+            if (searchExpanded) {
+                item {
+                    SettingsSearchField(
+                        value = settingsSearch,
+                        onValueChange = { settingsSearch = it }
+                    )
+                }
             }
 
             items(items = visibleSections) { section ->
@@ -222,6 +225,58 @@ fun SettingsScreen(
             item {
                 Spacer(modifier = Modifier.navigationBarsPadding())
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsAccountCard(name: String, photoUrl: String?) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(22.dp),
+        color = SettingsReferencePalette.Card
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.size(58.dp).clip(CircleShape)
+                    .background(SettingsReferencePalette.Accent.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!photoUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = photoUrl,
+                        contentDescription = "Аватар аккаунта",
+                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = name.split(Regex("\\s+")).take(2)
+                            .mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" },
+                        color = SettingsReferencePalette.PrimaryText,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f).padding(start = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(name, color = SettingsReferencePalette.PrimaryText,
+                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Профиль VK", color = SettingsReferencePalette.SecondaryText, fontSize = 13.sp)
+            }
+            Icon(
+                painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
+                contentDescription = null,
+                tint = SettingsReferencePalette.SecondaryText,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -495,7 +550,7 @@ private fun settingsItemMatches(item: UiItem, query: String): Boolean {
 path.write_text(source, encoding="utf-8")
 
 required = (
-    "SettingsReferencePalette", "settingsSearch", "Поиск настроек",
+    "SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsAccountCard", "LocalUser",
     "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked",
     "onSettingsItemValueChanged", "ic_music_note_round_24",
     "ic_arrow_forward_round_24", "Ничего не найдено"
