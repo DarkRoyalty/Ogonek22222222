@@ -28,7 +28,6 @@ object YagodkaDesignTokens {
         val Background = Color(0xFF0C0813)
         val Surface = Color(0xFF130E1F)
         val SurfaceLow = Color(0xFF110C1C)
-        val Surface = Color(0xFF130E1F)
         val SurfaceContainer = Color(0xFF171024)
         val SurfaceHigh = Color(0xFF1F1730)
         val SurfaceHighest = Color(0xFF281E3D)
