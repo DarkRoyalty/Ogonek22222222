@@ -38,7 +38,7 @@ discovery_source = discovery_path.read_text(encoding="utf-8")
 # VK JSON objects use string keys. Normalize every star-projected object map
 # before Kotlin compilation so expressions such as map["id"] have a valid key type.
 discovery_source, star_map_count = re.subn(
-    r"Map<\\*, \\*>",
+    r"Map<\s*\*,\s*\*>",
     "Map<String, Any?>",
     discovery_source
 )
