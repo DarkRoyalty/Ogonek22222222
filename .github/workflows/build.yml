@@ -125,6 +125,9 @@ jobs:
       - name: Apply complete Yagodka NEXT strict screen composition
         run: python3 .github/scripts/prepare-yagodka-strict-ui.py vendor/fast-messenger
 
+      - name: Generate canonical YAGODKA NEXT live VK profile
+        run: python3 .github/scripts/prepare-yagodka-profile-screen.py vendor/fast-messenger
+
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
@@ -133,9 +136,6 @@ jobs:
 
       - name: Polish YAGODKA NEXT Home shortcut glass cards
         run: python3 .github/scripts/prepare-yagodka-home-visual.py vendor/fast-messenger
-
-      - name: Polish YAGODKA NEXT Profile screen
-        run: python3 .github/scripts/prepare-yagodka-profile.py vendor/fast-messenger
 
       - name: Apply YAGODKA NEXT friends search and important list
         run: python3 .github/scripts/prepare-yagodka-friends.py vendor/fast-messenger

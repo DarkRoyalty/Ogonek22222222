@@ -69,6 +69,16 @@ def main() -> int:
         if settings_target in source:
             raise RuntimeError(f"SettingsScreen ownership violation: {non_owner} still references the screen.")
 
+    # ProfileScreen has one generator owner; model and ViewModel remain in prepare-yagodka.py.
+    profile_target = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+    profile_owner = ROOT / ".github/scripts/prepare-yagodka-profile-screen.py"
+    if not profile_owner.is_file() or profile_target not in profile_owner.read_text(encoding="utf-8"):
+        raise RuntimeError("ProfileScreen owner generator is missing or does not declare its target.")
+    for non_owner in ("prepare-yagodka.py", "prepare-yagodka-strict-ui.py", "prepare-yagodka-full-surface-ui.py"):
+        source = (ROOT / ".github/scripts" / non_owner).read_text(encoding="utf-8")
+        if profile_target in source:
+            raise RuntimeError(f"ProfileScreen ownership violation: {non_owner} still references the screen.")
+
     digest = hashlib.sha256()
     for index, relative in enumerate(scripts, start=1):
         path = ROOT / relative
