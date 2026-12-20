@@ -105,8 +105,8 @@ import androidx.compose.runtime.Composable
 import dev.meloda.yagodka.voice.VoiceStudioPanel
 
 @Composable
-fun YagodkaVoiceStudioScreen() {
-    VoiceStudioPanel()
+fun YagodkaVoiceStudioScreen(onClose: () -> Unit) {
+    VoiceStudioPanel(onClose = onClose)
 }
 ''', encoding="utf-8")
 
@@ -148,6 +148,6 @@ media_lines[music_index:route_end + 1] = [
     indent + '4 -> YagodkaEditorScreen()',
     indent + '5 -> YagodkaStoryStudioScreen()',
     indent + '6 -> YagodkaVideoStudioScreen()',
-    indent + 'else -> YagodkaVoiceStudioScreen()'
+    indent + 'else -> YagodkaVoiceStudioScreen(onClose = { selectedTab = 0 })'
 ]
 media_path.write_text("\n".join(media_lines) + "\n", encoding="utf-8")
