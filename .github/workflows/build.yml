@@ -195,6 +195,9 @@ jobs:
       - name: Generate canonical YAGODKA NEXT Home screen
         run: python3 .github/scripts/prepare-yagodka-home-screen.py vendor/fast-messenger
 
+      - name: Match Home shortcuts and section navigation to reference screens
+        run: python3 .github/scripts/prepare-yagodka-reference-home.py vendor/fast-messenger
+
       - name: Fix YAGODKA NEXT Home insets, grouped Settings and contrast
         run: python3 .github/scripts/prepare-yagodka-next-feedback-fixes.py vendor/fast-messenger
 
