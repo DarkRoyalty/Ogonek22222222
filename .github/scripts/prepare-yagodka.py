@@ -4451,6 +4451,8 @@ home_actions_old = """                        Button(onClick = onOpenMessages) {
                         OutlinedButton(onClick = onOpenFriends) {
                             Text("Друзья")
                         }"""
+home_actions_inline_old = """                        Button(onClick = onOpenMessages) { Text("Сообщения") }
+                        OutlinedButton(onClick = onOpenFriends) { Text("Друзья") }"""
 home_actions_new = """                        YagodkaPrimaryButton(
                             text = "Сообщения",
                             onClick = onOpenMessages
@@ -4461,6 +4463,8 @@ home_actions_new = """                        YagodkaPrimaryButton(
                         )"""
 if home_text.count(home_actions_old) == 1:
     home_text = home_text.replace(home_actions_old, home_actions_new, 1)
+elif home_text.count(home_actions_inline_old) == 1:
+    home_text = home_text.replace(home_actions_inline_old, home_actions_new, 1)
 elif home_text.count(home_actions_new) != 1:
     raise RuntimeError("Could not safely locate the Home quick actions for shared component integration")
 
