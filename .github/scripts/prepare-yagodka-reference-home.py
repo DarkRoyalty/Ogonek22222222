@@ -556,13 +556,11 @@ nav_item_source = nav_item_source.replace(
     "selected = if (isDiscoveryContext && visibleIndex in 1..2) visibleIndex == discoveryStartTab + 1 else selectedItemIndex == index",
     1
 )
-click_anchor = """onClick = {
-                            if (selectedItemIndex != index) {"""
-if nav_item_source.count(click_anchor) != 1:
-    raise RuntimeError("Could not locate click action in contextual bottom-navigation item")
-nav_item_source = nav_item_source.replace(
-    click_anchor,
-    """onClick = {
+click_pattern = re.compile(
+    r"onClick\\s*=\\s*\\{\\s*if\\s*\\(selectedItemIndex\\s*!=\\s*index\\)\\s*\\{",
+    re.MULTILINE
+)
+click_replacement = """onClick = {
                             if (isDiscoveryContext && visibleIndex in 1..2) {
                                 val targetTab = visibleIndex - 1
                                 if (discoveryStartTab != targetTab) {
@@ -572,9 +570,10 @@ nav_item_source = nav_item_source.replace(
                                         it[YagodkaDiscoveryHub] = true
                                     }
                                 }
-                            } else if (selectedItemIndex != index) {""",
-    1
-)
+                            } else if (selectedItemIndex != index) {"""
+nav_item_source, click_count = click_pattern.subn(click_replacement, nav_item_source, count=1)
+if click_count != 1:
+    raise RuntimeError("Could not locate click action in contextual bottom-navigation item")
 icon_expression = re.compile(
     r"id\s*=\s*if\s*\(selectedItemIndex\s*==\s*index\)\s*"
     r"item\.selectedIconResId\s*else\s*item\.unselectedIconResId",
