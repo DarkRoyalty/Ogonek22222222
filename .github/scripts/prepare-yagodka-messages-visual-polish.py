@@ -16,28 +16,23 @@ def replace_once(relative: str, old: str, new: str, label: str) -> None:
 topbar = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
 topbar_path = root / topbar
 topbar_source = topbar_path.read_text(encoding="utf-8")
-if "import androidx.compose.material3.Surface\n" not in topbar_source:
+if "import dev.meloda.fast.ui.components.YagodkaActionChip\n" not in topbar_source:
     anchor = "import androidx.compose.material3.TextButton\n"
     if topbar_source.count(anchor) != 1:
-        raise RuntimeError(f"{topbar}: Surface import anchor missing or ambiguous")
-    topbar_source = topbar_source.replace(anchor, anchor + "import androidx.compose.material3.Surface\n", 1)
+        raise RuntimeError(f"{topbar}: shared action-chip import anchor missing or ambiguous")
+    topbar_source = topbar_source.replace(
+        anchor,
+        anchor + "import dev.meloda.fast.ui.components.YagodkaActionChip\n",
+        1
+    )
 search_button = '''                TextButton(onClick = onSearchClicked) {
                     Text("Поиск", color = Color(0xFFFF8EAC))
                 }
 '''
-search_chip = '''                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50.dp),
-                    color = Color(0xFF713451),
-                    contentColor = Color(0xFFFFEAF1)
-                ) {
-                    TextButton(onClick = onSearchClicked) {
-                        Text(
-                            "⌕  Поиск",
-                            color = Color(0xFFFFEAF1),
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                        )
-                    }
-                }
+search_chip = '''                YagodkaActionChip(
+                    text = "⌕  Поиск",
+                    onClick = onSearchClicked
+                )
 '''
 if topbar_source.count(search_button) != 1:
     raise RuntimeError(f"{topbar}: search action anchor missing or ambiguous")
@@ -85,4 +80,4 @@ if convo_source.count(title_anchor) != 1:
 convo_source = convo_source.replace(title_anchor, title_replacement, 1)
 convo_path.write_text(convo_source, encoding="utf-8")
 
-print("YAGODKA NEXT conversation polish applied: plum search chip, compact branded search results and clearer conversation titles.")
+print("YAGODKA NEXT conversation polish applied: shared action chip, compact branded search results and clearer conversation titles.")
