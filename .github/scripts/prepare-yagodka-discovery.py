@@ -178,6 +178,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.koin.compose.koinInject
 
+// VK responses are heterogeneous JSON objects. This accessor keeps their
+// runtime map type safe while allowing string-key reads from Map<*, *>.
+private operator fun Map<*, *>.get(key: String): Any? =
+    entries.firstOrNull { it.key == key }?.value
+
 private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
     val attachments = post["attachments"] as? List<*> ?: return emptyList()
     return attachments.mapNotNull { raw ->
