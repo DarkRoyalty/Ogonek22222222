@@ -3,9 +3,8 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
-  # Build automatically whenever the development branch receives a commit.
-  push:
-    branches: [main, integration/yagodka-main, feature/yagodka-story-video-studio-verified]
+  # APK builds are intentionally paused during UI integration.
+  # Run manually only after the user approves the complete verification pass.
   workflow_dispatch:
 
 permissions:
