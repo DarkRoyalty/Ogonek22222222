@@ -42,23 +42,26 @@ patch(
 
 media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 source = media.read_text(encoding="utf-8")
-match = re.search(r'(?m)^([ \t]*)2 -> MediaUnavailable\("Музыка",', source)
+# The music generator replaces the original unavailable placeholder with the local Music Center.
+match = re.search(
+    r'(?m)^([ \\t]*)2 -> (?:MediaUnavailable\\("Музыка",|YagodkaMusicCenterScreen\\(\\))',
+    source
+)
 if not match:
-    if re.search(r'(?m)^\s*}\s*\n\s*}\s*\n\s*2 -> MediaUnavailable\("Музыка",', source):
-        print("Media Hub outer when branch closure: already present")
+    raise RuntimeError("YagodkaMediaHubScreen.kt: music tab branch anchor missing")
+indent = match.group(1)
+prefix_lines = source[:match.start()].splitlines()
+closing_count = 0
+for line in reversed(prefix_lines):
+    if line.strip() == "}" and len(line) - len(line.lstrip(" \\t")) == len(indent):
+        closing_count += 1
     else:
-        raise RuntimeError("YagodkaMediaHubScreen.kt: music branch anchor missing")
+        break
+if closing_count >= 2:
+    print("Media Hub outer when branch closure: already present")
+elif closing_count == 1:
+    source = source[:match.start()] + indent + "}\\n" + source[match.start():]
+    media.write_text(source, encoding="utf-8")
+    print("Media Hub outer when branch closure: repaired")
 else:
-    indent = match.group(1)
-    prefix = source[:match.start()]
-    previous = [line for line in prefix.splitlines() if line.strip()][-2:]
-    already_closed = (
-        len(previous) == 2
-        and all(line.strip() == "}" and len(line) - len(line.lstrip(" \t")) == len(indent) for line in previous)
-    )
-    if already_closed:
-        print("Media Hub outer when branch closure: already present")
-    else:
-        source = source[:match.start()] + indent + "}\n" + source[match.start():]
-        media.write_text(source, encoding="utf-8")
-        print("Media Hub outer when branch closure: repaired")
+    raise RuntimeError("YagodkaMediaHubScreen.kt: expected inner when closure before music tab")
