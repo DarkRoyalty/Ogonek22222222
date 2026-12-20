@@ -7,7 +7,7 @@ class AppPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("vk_no_feelings", Context.MODE_PRIVATE)
 
     var profileName: String
-        get() = prefs.getString("profile_name", "No Feelings") ?: "No Feelings"
+        get() = prefs.getString("profile_name", "YAGODKA NEXT") ?: "No Feelings"
         set(value) = prefs.edit().putString("profile_name", value).apply()
 
     var profileBio: String
