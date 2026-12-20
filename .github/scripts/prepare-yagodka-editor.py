@@ -56,6 +56,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.io.File
 import java.io.FileOutputStream
 import dev.meloda.fast.ui.components.YagodkaPanel
@@ -232,9 +233,19 @@ patch(screen,
 '''            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор").forEachIndexed { index, title ->
 ''')
 patch(screen,
-'''            else -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-''',
-'''            3 -> MediaUnavailable("Документы", "Общий каталог документов пока не подключён. Доступные документы открываются из материалов конкретной беседы.")
-            else -> YagodkaEditorScreen()
-''')
+'''            }
+        }
+    }
+}
+
+@Composable
+private fun MediaUnavailable''',
+'''            }
+            4 -> YagodkaEditorScreen()
+        }
+    }
+}
+
+@Composable
+private fun MediaUnavailable''')
 print("Yagodka original photo editor installed.")
