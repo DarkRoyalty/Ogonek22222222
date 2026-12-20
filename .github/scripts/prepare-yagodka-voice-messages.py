@@ -89,7 +89,7 @@ class YagodkaVoiceRecorder(context: Context) {
         runCatching { active.reset() }
         runCatching { active.release() }
 
-        if (!stopped || duration < MIN_DURATION_MILLIS || file == null ||
+        if (!stopped || duration < MIN_DURATION_MILLIS || duration > MAX_DURATION_MILLIS || file == null ||
             !file.isFile || file.length() <= 0L || file.length() > MAX_FILE_BYTES
         ) {
             file?.delete()
