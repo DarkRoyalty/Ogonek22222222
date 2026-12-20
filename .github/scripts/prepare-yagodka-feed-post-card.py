@@ -6,6 +6,7 @@ target = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPos
 screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 component = r'''package dev.meloda.fast.presentation
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,12 +75,9 @@ fun YagodkaFeedPostCard(
                     Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
-            Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.001f))
-                .then(Modifier), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(authorName.ifBlank { "Публикация VK" }, modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .then(Modifier), color = MaterialTheme.colorScheme.onSurface,
+            Column(modifier = Modifier.weight(1f).clickable(onClick = onAuthorClick),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(authorName.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(publishedAt.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -160,6 +158,11 @@ if source.count(anchor) == 1 and "YagodkaFeedPostCard(" not in source:
                                 }
                             },
                             onOpen = { row.url?.let { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } },
+                            onAuthorClick = {
+                                val ownerId = row.postOwnerId ?: 0L
+                                val profileUrl = if (ownerId < 0) "https://vk.com/club${-ownerId}" else "https://vk.com/id${ownerId}"
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl)))
+                            },
                             onShare = {
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
