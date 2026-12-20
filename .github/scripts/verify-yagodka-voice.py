@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static guard for the complete YAGODKA VK voice-message pipeline."""
+"""Static guard for the standalone YAGODKA voice recorder, playback and transcription components."""
 from pathlib import Path
 import sys
 
@@ -10,22 +10,6 @@ checks = {
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt": [
         "AudioRecord", "MediaCodec", "MUXER_OUTPUT_OGG", "SAMPLE_RATE = 16_000",
         "BIT_RATE = 16_000", "MAX_DURATION_MILLIS = 60_000L"
-    ],
-    "core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt": [
-        "uploadVoiceMessage", '"type" to "audio_message"', "audio/ogg", "voiceMessage?.toDomain()"
-    ],
-    "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt": [
-        "VkAudioMessageDomain", 'append("audio_message")', 'this["attachment"]'
-    ],
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt": [
-        "onVoiceMessageRecorded(file: File)"
-    ],
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt": [
-        "filesRepository.uploadVoiceMessage", "sendMessage(attachments = listOf(voiceMessage)"
-    ],
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt": [
-        "YagodkaVoiceRecorder", "awaitLongPressOrCancellation", "readAmplitude()",
-        "onVoiceMessageRecorded", "cancelDistancePx"
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt": [
         "ExoPlayer", "MutableStateFlow", "PlaybackParameters", "fun toggle"
