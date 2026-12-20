@@ -28,7 +28,7 @@ screens = {
     ),
     "06 Voice recorder": (
         "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
-        ("VoiceRecorder", "VoiceStudioPanel(onClose", "Настройки Voice Studio", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
+        ("VoiceRecorder", "fun VoiceStudioPanel(onClose: () -> Unit = {})", "Настройки Voice Studio", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
