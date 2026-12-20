@@ -3,8 +3,11 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
-  # APK builds are intentionally paused during UI integration.
-  # Run manually only after the user approves the complete verification pass.
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +39,23 @@ jobs:
       - name: Set up Android SDK 37
         uses: android-actions/setup-android@v4
       - name: Install Android platforms
-        run: sdkmanager --channel=3 "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+        run: sdkmanager --channel=3 "platform-tools" "platforms;android-35" "build-tools;35.0.0" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Build standalone YAGODKA NEXT WebView shell
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compile standalone YAGODKA NEXT WebView shell
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload standalone YAGODKA NEXT WebView shell
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yagodka-web-shell-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
