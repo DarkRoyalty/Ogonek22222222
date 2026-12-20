@@ -4430,12 +4430,12 @@ home_source_path.write_text(home_text, encoding="utf-8")
 # Apply shared YAGODKA components after all live Home data and media wiring is complete.
 home_text = home_source_path.read_text(encoding="utf-8")
 component_imports = (
-    "import dev.meloda.fast.ui.components.YagodkaPanel\\n"
-    "import dev.meloda.fast.ui.components.YagodkaPrimaryButton\\n"
-    "import dev.meloda.fast.ui.components.YagodkaSecondaryButton\\n"
+    "import dev.meloda.fast.ui.components.YagodkaPanel\n"
+    "import dev.meloda.fast.ui.components.YagodkaPrimaryButton\n"
+    "import dev.meloda.fast.ui.components.YagodkaSecondaryButton\n"
 )
 if "import dev.meloda.fast.ui.components.YagodkaPanel" not in home_text:
-    import_anchor = "import androidx.compose.material3.Text\\n"
+    import_anchor = "import androidx.compose.material3.Text\n"
     if home_text.count(import_anchor) != 1:
         raise RuntimeError("Could not locate Home imports for shared component integration")
     home_text = home_text.replace(import_anchor, import_anchor + component_imports, 1)
