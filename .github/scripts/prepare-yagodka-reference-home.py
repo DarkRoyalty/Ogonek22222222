@@ -551,7 +551,7 @@ for position in range(open_paren, len(main_source)):
     if in_string:
         if escaped:
             escaped = False
-        elif char == "\\\\":
+        elif char == "\\":
             escaped = True
         elif char == '"':
             in_string = False
@@ -575,12 +575,22 @@ icon_expression = re.compile(
     r"item\.selectedIconResId\s*else\s*item\.unselectedIconResId",
     re.MULTILINE
 )
-icon_matches = list(icon_expression.finditer(nav_item_source))
-if len(icon_matches) < 2:
+# The profile avatar fallback may already have been replaced by an earlier
+# profile generator. Anchor the target to the ordinary Icon in the non-profile
+# branch instead of assuming that both icon expressions still exist.
+profile_image_end = nav_item_source.find("SubcomposeAsyncImage")
+if profile_image_end < 0:
+    raise RuntimeError("Could not locate profile-image branch in bottom navigation")
+regular_icon_branch = nav_item_source.find("} else {", profile_image_end)
+if regular_icon_branch < 0:
+    raise RuntimeError("Could not locate regular bottom-navigation icon branch")
+regular_icon_matches = list(icon_expression.finditer(nav_item_source, regular_icon_branch))
+if len(regular_icon_matches) != 1:
     raise RuntimeError(
-        f"Expected profile fallback and regular tab icon expressions, found {len(icon_matches)}"
+        "Expected one ordinary bottom-navigation icon expression after the profile branch, "
+        f"found {len(regular_icon_matches)}"
     )
-icon_match = icon_matches[1]
+icon_match = regular_icon_matches[0]
 icon_replacement = (
     "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
     "                                            item.selectedIconResId\n"
