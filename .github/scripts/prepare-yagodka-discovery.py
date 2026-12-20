@@ -993,3 +993,58 @@ fun YagodkaDiscoveryScreen() {
 '''
 write("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", screen)
 print("Yagodka NEXT VK discovery hub source installed.")
+
+# Keep the live feed and community browser on the same shared surface system.
+discovery_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
+discovery_source = discovery_path.read_text(encoding="utf-8")
+
+def discovery_replace(old_text: str, new_text: str, label: str) -> None:
+    global discovery_source
+    count = discovery_source.count(old_text)
+    if count != 1:
+        raise RuntimeError(f"YagodkaDiscoveryScreen.kt: expected one {label} anchor, found {count}")
+    discovery_source = discovery_source.replace(old_text, new_text, 1)
+
+discovery_replace(
+    "import androidx.compose.material3.Card\\n",
+    "import androidx.compose.material3.Card\\nimport dev.meloda.fast.ui.components.YagodkaPanel\\n",
+    "shared panel import"
+)
+discovery_replace(
+    """        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+""",
+    """        YagodkaPanel(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+""",
+    "discovery header panel"
+)
+discovery_replace(
+    """                    Card(Modifier.fillMaxWidth().then(
+""",
+    """                    YagodkaPanel(modifier = Modifier.fillMaxWidth().then(
+""",
+    "feed and community item panel start"
+)
+discovery_replace(
+    """                    ), shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+""",
+    """                    ), contentPadding = PaddingValues(14.dp)) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+""",
+    "feed and community item panel content"
+)
+discovery_path.write_text(discovery_source, encoding="utf-8")
+print("YAGODKA discovery uses shared panel surfaces for feed and communities.")
