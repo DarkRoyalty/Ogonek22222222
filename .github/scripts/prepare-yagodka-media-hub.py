@@ -66,9 +66,11 @@ main_screen_source = (root / main_screen).read_text(encoding="utf-8")
 if "import dev.meloda.fast.navigation.YagodkaMediaHub" not in main_screen_source:
     patch(
         main_screen,
-        "import dev.meloda.fast.navigation.YagodkaSystems\\n",
-        "import dev.meloda.fast.navigation.YagodkaMediaHub\\nimport dev.meloda.fast.navigation.YagodkaSystems\\n"
-    )patch(
+        "import dev.meloda.fast.navigation.YagodkaSystems\n",
+        "import dev.meloda.fast.navigation.YagodkaMediaHub\nimport dev.meloda.fast.navigation.YagodkaSystems\n"
+    )
+
+patch(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     """                        composable<YagodkaSystems> {
                             YagodkaSystemsScreen()
