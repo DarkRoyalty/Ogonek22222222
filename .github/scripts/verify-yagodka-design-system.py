@@ -25,6 +25,13 @@ checks = {
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
         '"extended" to "1"', "peopleById", "groupsById", "authorAvatarUrl", "publishedAt"
     ),
+    root / "core/database/src/main/kotlin/dev/meloda/fast/database/yagodka/YagodkaFeedCache.kt": (
+        "@Entity(tableName = \"feed_posts\")", "YagodkaFeedCacheDao", "getLatest()",
+        "replaceAll(", "deleteOlderThan(", "YagodkaFeedDatabase"
+    ),
+    root / "core/database/src/main/kotlin/dev/meloda/fast/database/di/DatabaseModule.kt": (
+        "YagodkaFeedDatabase", "yagodka-feed-cache", "feedCacheDao()"
+    ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
     ),
