@@ -10,15 +10,6 @@ on:
       - '.github/workflows/build.yml'
       - '.github/scripts/**'
   workflow_dispatch:
-    inputs:
-      test_suite:
-        description: 'Дополнительные unit-тесты'
-        required: false
-        type: choice
-        options:
-          - quick
-          - full
-        default: quick
 
 permissions:
   contents: read
@@ -276,15 +267,13 @@ jobs:
               raise SystemExit('Expected Koin Android Compose dependency is missing')
           PY
 
-      # Fast path: source generators, strict UI checks and APK compilation run on every push.
-      # The slower unit-test suite is opt-in to avoid repeating it after every small UI fix.
-      # To run it, dispatch the workflow with test_suite=full, or include [full-tests]
-      # in the commit message. Compilation and APK packaging remain mandatory either way.
-      - name: Run full unit tests (opt-in)
-        if: (github.event_name == 'workflow_dispatch' && inputs.test_suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full-tests]'))
+      # Full unit tests run on every push and manual workflow dispatch.
+      # Use the task selector without a project prefix so matching test tasks
+      # in all modules are included, not only the app module.
+      - name: Run full unit tests across modules
         working-directory: vendor/fast-messenger
-        timeout-minutes: 35
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+        timeout-minutes: 60
+        run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Prepare persistent release keystore
         if: github.event_name != 'pull_request'
