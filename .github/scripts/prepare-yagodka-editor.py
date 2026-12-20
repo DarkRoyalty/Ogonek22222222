@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.io.FileOutputStream
+import dev.meloda.fast.ui.components.YagodkaPanel
 
 private enum class EditorFilter { Original, Mono, Warm }
 
@@ -158,13 +159,11 @@ fun YagodkaEditorScreen() {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
+        YagodkaPanel(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("YAGODKA NEXT  /  CREATIVE", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Text("Редактор фото", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                 Text("Поворот, квадратная обрезка, цветовые фильтры и подписи. Оригинал остаётся без изменений.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -179,7 +178,10 @@ fun YagodkaEditorScreen() {
             maxLines = 3
         )
         preview?.let { bitmap ->
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            YagodkaPanel(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)
+            ) {
                 Image(
                     bitmap = bitmap.asImageBitmap(),
                     contentDescription = "Предпросмотр отредактированного фото",
