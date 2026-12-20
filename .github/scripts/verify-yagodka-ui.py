@@ -63,7 +63,7 @@ checks = {
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Центр управления", "Резервное копирование", "backup.settings", "restoreConversationsSelected", "Подтвердить восстановление", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
     "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "contentPadding = PaddingValues(17.dp)"]),
     "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)"]),
-    "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "ConvoGraph -> \"Сообщения\"", "YagodkaDiscoveryHub -> \"Лента\"", "Profile -> \"Профиль\"", "Friends -> \"Друзья\"", "YagodkaMediaHub -> \"МЕДИА\"", "YagodkaSystems -> \"ИНСТРУМЕНТЫ\"", "if (index !in bottomNavigationIndexes)", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId"]),
+    "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "ConvoGraph -> \"Сообщения\"", "YagodkaDiscoveryHub -> \"Лента\"", "Profile -> \"Профиль\"", "Friends -> \"Друзья\"", "YagodkaMediaHub -> \"МЕДИА\"", "YagodkaSystems -> \"ИНСТРУМЕНТЫ\"", "if (index !in bottomNavigationIndexes)", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId", "Color(0xFF45236F)", "Color(0xFF4A2398)"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["ТВОЯ БИБЛИОТЕКА", "Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос", "YagodkaMusicCenterScreen()", "YagodkaEditorScreen()", "YagodkaStoryStudioScreen()", "YagodkaVideoStudioScreen()", "YagodkaVoiceStudioScreen()", "ScrollableTabRow"]),
     "Story Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaStoryStudioScreen.kt", ["YagodkaStoryStudioScreen", "YAGODKA NEXT  /  STORY", "CreateDocument", "Сохранить черновик", "Экспортировать изображение", "не опубликован в VK"]),
     "local Video Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt", ["YagodkaVideoStudioScreen", "YAGODKA NEXT  /  VIDEO", "OpenDocument", "VideoView", "MediaController", "Открыть во внешнем плеере", "verticalScroll(rememberScrollState())"]),
@@ -123,6 +123,12 @@ for relative in [
 ]:
     if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
+
+workflow_source = read(".github/workflows/build.yml")
+violet_step = workflow_source.find("prepare-yagodka-next-violet-theme.py")
+verify_step = workflow_source.find("verify-yagodka-ui.py")
+if violet_step < 0 or verify_step < 0 or violet_step > verify_step:
+    missing.append("approved violet theme must be installed before strict UI verification")
 
 systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
 if "VoiceStudioPanel" in systems_screen:
