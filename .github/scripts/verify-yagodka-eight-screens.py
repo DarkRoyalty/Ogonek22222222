@@ -68,7 +68,7 @@ screens = {
     ),
     "16 Settings design": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("settingsSearch", "Поиск по настройкам", 'text = "ТВОЯ ЯГОДКА"', 'text = "Настрой всё под себя"', "YagodkaPanel(modifier = Modifier.fillMaxWidth())", "YAGODKA NEXT  •  ПЕРСОНАЛИЗАЦИЯ"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "ic_music_note_round_24", "onSettingsItemValueChanged"),
     ),
 }
 
