@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import com.vknofeelings.app.data.AppPreferences
 import com.vknofeelings.app.data.ChatPreview
 import com.vknofeelings.app.data.ClientSection
-import com.vknofeelings.app.data.DemoNoFeelingsRepository
+import com.vknofeelings.app.data.EmptyNoFeelingsRepository
 import com.vknofeelings.app.data.LocalDataStore
 import com.vknofeelings.app.ui.*
 
@@ -49,7 +49,7 @@ private fun NoFeelingsRoot() {
     val context = LocalContext.current
     val preferences = remember(context) { AppPreferences(context) }
     val store = remember(context) { LocalDataStore(context) }
-    val repository = remember { DemoNoFeelingsRepository() }
+    val repository = remember { EmptyNoFeelingsRepository() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val navItems = remember {
@@ -81,10 +81,7 @@ private fun NoFeelingsRoot() {
     }
 
     if (!entered) {
-        LoginScreen(
-            onContinue = { entered = true },
-            onVkLogin = { showVkWebLogin = true }
-        )
+        LoginScreen(onVkLogin = { showVkWebLogin = true })
         SnackbarHost(hostState = snackbar)
         return
     }
