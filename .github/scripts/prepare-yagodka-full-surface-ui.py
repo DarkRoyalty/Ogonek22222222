@@ -320,18 +320,32 @@ if "YAGODKA NEXT  /  PERSONAL" not in settings_source:
 """
     settings_source = settings_source[:title_line_start] + title_replacement + settings_source[navigation_line_start:]
 
-settings_scaffold = """    Scaffold(
+# The upstream SettingsScreen imports WindowInsets, while some generated variants
+# use its fully-qualified name. Accept both forms and avoid duplicating containerColor.
+settings_scaffold_anchors = [
+    """    Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
-"""
-settings_scaffold_new = """    Scaffold(
+""",
+    """    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
-"""
-if settings_source.count(settings_scaffold) != 1:
-    raise RuntimeError(f"{settings}: scaffold surface anchor missing or ambiguous")
-settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
+        contentWindowInsets = WindowInsets.statusBars,
+""",
+]
+if "containerColor = MaterialTheme.colorScheme.background," not in settings_source:
+    matching_anchors = [anchor for anchor in settings_scaffold_anchors if settings_source.count(anchor) == 1]
+    if len(matching_anchors) != 1:
+        raise RuntimeError(
+            f"{settings}: expected one supported Scaffold surface anchor, "
+            f"found {[settings_source.count(anchor) for anchor in settings_scaffold_anchors]}"
+        )
+    settings_scaffold = matching_anchors[0]
+    settings_scaffold_new = settings_scaffold.replace(
+        "        contentWindowInsets = ",
+        "        containerColor = MaterialTheme.colorScheme.background,\\n        contentWindowInsets = ",
+        1
+    )
+    settings_source = settings_source.replace(settings_scaffold, settings_scaffold_new, 1)
 
 for import_line, after in [
     ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Spacer\n"),
