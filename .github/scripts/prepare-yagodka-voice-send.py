@@ -127,10 +127,8 @@ import dev.meloda.fast.model.api.domain.VkMessage""",
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """    private val messagesUseCase: MessagesUseCase,
-    private val convoUseCase: ConvoUseCase,""",
-    """    private val messagesUseCase: MessagesUseCase,
-    private val filesRepository: FilesRepository,
+    """    private val convoUseCase: ConvoUseCase,""",
+    """    private val filesRepository: FilesRepository,
     private val convoUseCase: ConvoUseCase,""",
     "viewmodel files repository injection"
 )
