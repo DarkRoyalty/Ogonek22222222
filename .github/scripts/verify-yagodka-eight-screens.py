@@ -141,6 +141,9 @@ if drawer_generator.is_file():
     for route in ("YagodkaHome", "ConvoGraph", "YagodkaDiscoveryHub", "Friends", "Profile", "YagodkaMediaHub", "YagodkaSystems"):
         if route not in drawer_source:
             missing.append("Navigation drawer: missing destination " + route)
+    for marker in ("БЫСТРЫЙ ДОСТУП", "Voice Studio", "showVoiceStudio", "YagodkaVoiceStudioScreen(onClose"):
+        if marker not in drawer_source:
+            missing.append("Navigation drawer: Voice Studio quick access missing " + marker)
     if "LocalUser.current?.fullName" not in drawer_source or "LocalUser.current?.id" not in drawer_source:
         missing.append("Navigation drawer: VK account identity is not shown")
     if "if (index !in bottomNavigationIndexes)" in drawer_source:
