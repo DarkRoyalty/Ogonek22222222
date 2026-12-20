@@ -326,28 +326,32 @@ replace_once(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                            .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 6.dp),
                         color = Color(0xFF241827),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = RoundedCornerShape(16.dp)
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             Text(
-                                text = "ТВОЁ ПРОСТРАНСТВО",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "✦",
+                                style = MaterialTheme.typography.titleMedium,
                                 color = Color(0xFFFF8EAC)
                             )
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Text(
-                                text = "Всё важное — рядом",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Text(
-                                text = "Личные сообщения, беседы и новые знакомства",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFC7B5C9)
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(
+                                    text = "ТВОЁ ПРОСТРАНСТВО",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFFF8EAC)
+                                )
+                                Text(
+                                    text = "Всё важное — рядом",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
                         }
                     }
                 }
@@ -2253,7 +2257,7 @@ replace_once(
                     onValueChange = { searchQuery = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 3.dp),
                     singleLine = true,
                     placeholder = {
                         Text(
