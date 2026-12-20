@@ -667,8 +667,7 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
 
         Text(status, color = TextMuted, fontSize = 12.sp)
     }
-
-
+}
 
 @Composable
 private fun WaveformTimeline(
