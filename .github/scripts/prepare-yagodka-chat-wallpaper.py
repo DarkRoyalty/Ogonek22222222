@@ -9,7 +9,7 @@ path = root / relative
 source = path.read_text(encoding="utf-8")
 
 for import_line, anchor in (
-    ("import androidx.compose.ui.text.font.FontWeight\n", "import androidx.compose.ui.text.style.TextAlign\n"),
+    ("import androidx.compose.ui.text.font.FontWeight\n", "import androidx.compose.ui.text.input.TextFieldValue\n"),
     ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
 ):
     if import_line not in source:
