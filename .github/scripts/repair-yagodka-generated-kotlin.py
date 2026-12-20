@@ -36,9 +36,11 @@ discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoverySc
 discovery_path = root / discovery
 discovery_source = discovery_path.read_text(encoding="utf-8")
 # Star-projected Map<*, *> has key type Nothing? in Kotlin; normalize every URL lookup.
+# Kotlin star-projected maps cannot be indexed with a String key.
+# Normalize both named map variables and lambda receivers such as `it`.
 discovery_source, url_cast_count = re.subn(
-    r'\((\w+) as\? Map<\*, \*>\)\?\.get\("url"\) as\? String',
-    r'(\1 as? Map<String, Any?>)?.get("url") as? String',
+    r'as\? Map<\*, \*>\)\?\.get\("url"\) as\? String',
+    'as? Map<String, Any?>)?.get("url") as? String',
     discovery_source
 )
 if url_cast_count == 0 and 'Map<String, Any?>)?.get("url")' not in discovery_source:
