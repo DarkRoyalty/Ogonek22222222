@@ -20,7 +20,8 @@ checks = {
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
         "YagodkaDesignTokens.Colors.LikeActive", "authorAvatarUrl", "publishedAt",
-        "DropdownMenu(", "onAuthorClick", "onOpen()", "onShare()"
+        "DropdownMenu(", "onAuthorClick", "onOpen()", "onShare()",
+        "selectedImage", "Оригинал изображения публикации", "AlertDialog("
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "YagodkaFeedPostCard(", "row.postOwnerId", "service.addLike", "Intent.ACTION_SEND",
