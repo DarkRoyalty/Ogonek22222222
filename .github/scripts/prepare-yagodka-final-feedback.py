@@ -251,6 +251,9 @@ def append_to_class(rel, addition, label):
     if label in s:
         print(label + ": already applied")
         return
+    if rel.endswith("MessagesResponse.kt"):
+        p.write_text(s.rstrip() + "\n\n" + addition + "\n", encoding="utf-8")
+        return
     i = s.rfind("}")
     if i < 0:
         raise RuntimeError(f"{rel}: class terminator missing for {label}")
@@ -510,7 +513,7 @@ patch_once(
 patch_once(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
     "import androidx.compose.foundation.layout.Box\n",
-    "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.foundation.layout.aspectRatio\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.heightIn\n",
     "sticker picker clickable import"
 )
 patch_once(
