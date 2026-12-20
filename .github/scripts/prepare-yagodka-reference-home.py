@@ -609,13 +609,17 @@ main_path.write_text(main_source, encoding="utf-8")
 
 label_weight_old = "                                    fontWeight = if (selectedItemIndex == index) FontWeight.Bold else FontWeight.Medium"
 label_weight_new = "                                    fontWeight = if ((isDiscoveryContext && visibleIndex in 1..2 && visibleIndex == discoveryStartTab + 1) || (!isDiscoveryContext && selectedItemIndex == index)) FontWeight.Bold else FontWeight.Medium"
+# Only the bottom NavigationBarItem is inside the contextual
+# forEachIndexed scope. A second matching label may belong to another
+# navigation surface, where visibleIndex/isDiscoveryContext are not defined.
+# Patch the first occurrence only; never leak loop-local variables elsewhere.
 label_weight_count = main_source.count(label_weight_old)
-if label_weight_count != 2:
+if label_weight_count < 1:
     raise RuntimeError(
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt: "
-        f"contextual bottom navigation label weight: expected two label slots, found {label_weight_count}"
+        "contextual bottom navigation label weight anchor missing"
     )
-main_source = main_source.replace(label_weight_old, label_weight_new)
+main_source = main_source.replace(label_weight_old, label_weight_new, 1)
 main_path.write_text(main_source, encoding="utf-8")
 
 print("YAGODKA NEXT Home now matches the six-shortcut reference grid and opens the correct VK sections.")
