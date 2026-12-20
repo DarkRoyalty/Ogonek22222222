@@ -14,6 +14,7 @@ def read(relative: str) -> str:
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
     "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "Привет,", "ТВОЁ ПРОСТРАНСТВО", "БЫСТРЫЙ ДОСТУП", "MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)"]),
+    "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "Ягодка", "ТВОЁ ПРОСТРАНСТВО В VK", "showYagodkaSplash", "delay(1400)"]),
     "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA", "Твой VK.", "Войти через VK", "Телефон или e-mail", "Скопировать диагностику входа"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS", "showExitAlert = true", "Прервать вход?"]),
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub", "YagodkaDiscoveryHub"]),
