@@ -17,6 +17,15 @@ checks = {
         "fun YagodkaSectionHeader(", "fun YagodkaCell(",
         "fun YagodkaButton(", "YagodkaDesignTokens"
     ),
+    root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
+        "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
+    ),
+    root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
+        "YagodkaPanel(", "yagodka_local_profile_v1", "Изменить данные", "Изменить аватар"
+    ),
+    root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
+        "YagodkaActionChip(", "Поиск"
+    ),
 }
 errors = []
 for path, required in checks.items():
