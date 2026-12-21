@@ -63,11 +63,19 @@ fun ProfileRoute(
     screenState: ProfileScreenState,
     onSettingsButtonClicked: () -> Unit,
     onPhotoClicked: (url: String) -> Unit,
+    onOpenFriends: () -> Unit = {},
+    onOpenPhotos: () -> Unit = {},
+    onOpenMusic: () -> Unit = {},
+    onOpenSubscriptions: () -> Unit = {},
 ) {
     ProfileScreen(
         screenState = screenState,
         onSettingsButtonClicked = onSettingsButtonClicked,
-        onPhotoClicked = onPhotoClicked
+        onPhotoClicked = onPhotoClicked,
+        onOpenFriends = onOpenFriends,
+        onOpenPhotos = onOpenPhotos,
+        onOpenMusic = onOpenMusic,
+        onOpenSubscriptions = onOpenSubscriptions
     )
 }
 
@@ -76,7 +84,11 @@ fun ProfileRoute(
 fun ProfileScreen(
     screenState: ProfileScreenState = ProfileScreenState.EMPTY,
     onSettingsButtonClicked: () -> Unit = {},
-    onPhotoClicked: (url: String) -> Unit = {}
+    onPhotoClicked: (url: String) -> Unit = {},
+    onOpenFriends: () -> Unit = {},
+    onOpenPhotos: () -> Unit = {},
+    onOpenMusic: () -> Unit = {},
+    onOpenSubscriptions: () -> Unit = {}
 ) {
     val context = LocalContext.current
     Scaffold(
