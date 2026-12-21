@@ -333,7 +333,7 @@ if main.exists():
                     )
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(Color(0x334DEBFF), Color.Transparent),
+                            colors = listOf(Color(0x33FF5BBE), Color.Transparent),
                             center = Offset(size.width * 0.52f, size.height * 0.98f),
                             radius = size.width * 0.62f
                         ),
