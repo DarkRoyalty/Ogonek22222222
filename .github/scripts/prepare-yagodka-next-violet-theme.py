@@ -35,7 +35,7 @@ if "ForceBrandDarkTheme" not in tokens:
         "object YagodkaGlassTokens {\n"
         "    /** The approved YAGODKA NEXT 2.0 design is dark-only; keep the brand palette on every device. */\n"
         "    val ForceBrandDarkTheme: Boolean = true\n", "tokens object")
-    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFB238F5)", tokens, count=1)
+    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFF044B8)", tokens, count=1)
     tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFE3A6FF)\n    val AccentPink = Color(0xFFFF4DB8)\n    val GlowPink = Color(0xFFFF2EAA)\n    val GlowViolet = Color(0xFF8A35FF)\n    val GlowMagenta = Color(0xFFFF5BBE)\n    val NeonStroke = Color(0xCCB84BFF)\n    val PanelDark = Color(0xF20C0717)\n    val CardDark = Color(0xD91B102B)", tokens, count=1)
     tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xD91B102B)", tokens, count=1)
     tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x998D39B4)", tokens, count=1)
@@ -49,7 +49,7 @@ palette_old = re.search(r"object YagodkaPalette \{.*?\n\}", presets, re.S)
 if not palette_old:
     raise RuntimeError("YagodkaPalette object not found")
 presets = presets.replace(palette_old.group(0), '''object YagodkaPalette {
-    val Accent = Color(0xFFFF35B8)
+    val Accent = Color(0xFFF044B8)
     val AccentSoft = Color(0xFFE3A6FF)
     val Muted = Color(0xFFC9B8DA)
     val Surface = Color(0xFF10091B)
@@ -75,12 +75,12 @@ if MARKER not in app_theme:
         raise RuntimeError("AppTheme dark scheme block not found exactly once")
     violet = '''            // ''' + MARKER + ''': near-black plum surfaces, electric pink/violet glow, cyan edge highlights.
             scheme.copy(
-                primary = Color(0xFFB238F5), onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFF6320A0), onPrimaryContainer = Color(0xFFF6DDFF),
+                primary = Color(0xFFF044B8), onPrimary = Color(0xFFFFFFFF),
+                primaryContainer = Color(0xFF64204D), onPrimaryContainer = Color(0xFFFFE0F1),
                 inversePrimary = Color(0xFFFF58B8),
-                secondary = Color(0xFFFF4DB8), onSecondary = Color(0xFF350A2B),
-                secondaryContainer = Color(0xFF4C1C53), onSecondaryContainer = Color(0xFFFFE1F4),
-                tertiary = Color(0xFFFF5BBE), onTertiary = Color(0xFF3B0C2C),
+                secondary = Color(0xFFB238F5), onSecondary = Color(0xFFFFFFFF),
+                secondaryContainer = Color(0xFF4B1D65), onSecondaryContainer = Color(0xFFF5DEFF),
+                tertiary = Color(0xFFFF69C9), onTertiary = Color(0xFF3B0C2C),
                 tertiaryContainer = Color(0xFF4A236A), onTertiaryContainer = Color(0xFFF5DCFF),
                 background = Color(0xFF08050E), onBackground = Color(0xFFFFF5FF),
                 surface = Color(0xFF140B1D), onSurface = Color(0xFFFFF5FF),
@@ -89,7 +89,7 @@ if MARKER not in app_theme:
                 surfaceContainerLowest = Color(0xFF07040D), surfaceContainerLow = Color(0xFF10091A),
                 surfaceContainer = Color(0xFF180F25), surfaceContainerHigh = Color(0xFF211431),
                 surfaceContainerHighest = Color(0xFF2B1A3F),
-                outline = Color(0xFFC84BFF), outlineVariant = Color(0x998D39B4),
+                outline = Color(0xFFFF58C7), outlineVariant = Color(0x997D3470),
                 scrim = Color(0xFF030107),
                 inverseSurface = Color(0xFFF7ECFF), inverseOnSurface = Color(0xFF21152D)
             )
