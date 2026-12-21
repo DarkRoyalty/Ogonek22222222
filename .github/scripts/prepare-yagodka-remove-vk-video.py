@@ -116,12 +116,7 @@ replace_once(
     "                        val pageError = photoError",
     "photo pagination error",
 )
-replace_once(
-    '            2 -> MediaUnavailable("Музыка",',
-    '            1 -> MediaUnavailable("Музыка",',
-    "Music tab index",
-)
-replace_once("            3 -> {\n                when {", "            2 -> {\n                when {", "Documents tab index")
+# Keep sparse tab indices: profile routes intentionally address Music=2 and Documents=3.
 
 replace_once(
     "            parseMediaEntries(payload, accountId, false)",
