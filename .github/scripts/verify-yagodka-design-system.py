@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the generated YAGODKA NEXT design tokens and reusable Compose components."""
+"""Verify the generated YAGODKA NEXT Neon UI tokens and reusable Compose components."""
 from pathlib import Path
 import sys
 
@@ -29,6 +29,12 @@ checks = {
         "MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)",
         "MaterialTheme.colorScheme.onPrimaryContainer"
     ),
+    Path(".github/scripts/prepare-yagodka-next-violet-theme.py"): (
+        "YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "Внешний вид · Neon UI"
+    ),
+    Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
+        "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510", "YAGODKA Neon UI applied across generated screens"
+    ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
         "unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant",
@@ -38,12 +44,12 @@ checks = {
     ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFFF35B8)", "Color(0xFF4DEBFF)"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
         "fun YagodkaSectionHeader(", "fun YagodkaCell(",
-        "fun YagodkaButton(", "YagodkaDesignTokens"
+        "fun YagodkaButton(", "YagodkaDesignTokens", "shadowElevation = 12.dp", "primary.copy(alpha = 0.58f)", "primary.copy(alpha = 0.62f)", "defaultElevation = 10.dp"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
@@ -137,4 +143,4 @@ if "Color(0xFFA463FF)" in settings_polish:
 if errors:
     raise RuntimeError("YAGODKA design-system verification failed:\n- " + "\n- ".join(errors))
 
-print("YAGODKA design-system contract passed: shared tokens, reusable components, VK feed, conversations, profile, friends, media and settings surfaces.")
+print("YAGODKA Neon UI design-system contract passed: shared glow tokens, reusable components, VK feed, conversations, profile, friends, media and settings surfaces.")
