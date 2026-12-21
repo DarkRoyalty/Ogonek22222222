@@ -18,6 +18,8 @@ targets = (
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
 )
 forbidden = (
     re.compile(r"Intent\s*\(\s*Intent\.ACTION_VIEW"),
