@@ -6,7 +6,6 @@ import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
-import dev.meloda.fast.datastore.AppSettings
 import io.github.jaredmdobson.concentus.OpusApplication
 import io.github.jaredmdobson.concentus.OpusEncoder
 import io.github.jaredmdobson.concentus.OpusSignal
@@ -68,14 +67,8 @@ class VoiceRecorder {
     @Synchronized
     fun start(
         file: File,
-        profile: VoiceRecordingProfile = VoiceRecordingProfile.fromId(AppSettings.Voice.profileId),
-        config: VoiceRecordingConfig = VoiceRecordingConfig(
-            profile = profile,
-            bitrateKbps = AppSettings.Voice.bitrateKbps,
-            noiseSuppression = AppSettings.Voice.noiseSuppression,
-            echoCancellation = AppSettings.Voice.echoCancellation,
-            automaticGainControl = AppSettings.Voice.automaticGainControl,
-        ),
+        profile: VoiceRecordingProfile = VoiceRecordingProfile.CLEAN,
+        config: VoiceRecordingConfig = VoiceRecordingConfig(profile = profile),
     ): File {
         check(!recording && audioRecord == null) { "A voice recording is already active." }
         file.parentFile?.mkdirs()
