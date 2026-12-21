@@ -95,43 +95,6 @@ container_path.write_text(container_source, encoding="utf-8")
 convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
 convo_path = root / convo_item
 convo_source = convo_path.read_text(encoding="utf-8")
-if "import androidx.compose.foundation.border\n" not in convo_source:
-    border_import_anchor = "import androidx.compose.foundation.background\n"
-    if convo_source.count(border_import_anchor) != 1:
-        raise RuntimeError(f"{convo_item}: card border import anchor missing or ambiguous")
-    convo_source = convo_source.replace(
-        border_import_anchor,
-        border_import_anchor + "import androidx.compose.foundation.border\n",
-        1
-    )
-card_modifier_anchor = """        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-"""
-card_modifier_replacement = """        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.70f))
-            .border(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
-                RoundedCornerShape(22.dp)
-            )
-            .combinedClickable(
-"""
-if convo_source.count(card_modifier_anchor) != 1:
-    raise RuntimeError(f"{convo_item}: conversation card modifier anchor missing or ambiguous")
-convo_source = convo_source.replace(card_modifier_anchor, card_modifier_replacement, 1)
-unread_surface_anchor = ".background(MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp))"
-unread_surface_replacement = """.background(
-                        if (convo.isUnread) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                        else MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp)
-                    )"""
-if convo_source.count(unread_surface_anchor) != 1:
-    raise RuntimeError(f"{convo_item}: unread card surface anchor missing or ambiguous")
-convo_source = convo_source.replace(unread_surface_anchor, unread_surface_replacement, 1)
-
 title_anchor = '''                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
                         minLines = 1,
                         maxLines = maxLines,
