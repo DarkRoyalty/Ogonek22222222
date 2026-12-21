@@ -138,8 +138,10 @@ fun MainScreen(
         mutableStateOf(navigationItems.associate { it.route to false })
     }
 
-    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != homeIndex) {
-        if (drawerState.isOpen) {
+    BackHandler(enabled = drawerState.isOpen || isVoiceStudio || selectedItemIndex != homeIndex) {
+        if (isVoiceStudio) {
+            navController.popBackStack()
+        } else if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
             selectedItemIndex = homeIndex
@@ -155,7 +157,7 @@ fun MainScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = true,
+        gesturesEnabled = !isVoiceStudio,
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
