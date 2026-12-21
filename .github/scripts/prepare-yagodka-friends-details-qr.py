@@ -30,7 +30,7 @@ friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/
 patch(friends,
 """import androidx.compose.foundation.layout.Column
 """,
-"""import android.content.Intent
+"""import android.widget.Toast
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -198,9 +198,9 @@ patch(friends,
             confirmButton = {
                 if (safeUrl) {
                     TextButton(onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, parsed))
+                        Toast.makeText(context, "Переходы на сайты из QR-кодов отключены.", Toast.LENGTH_SHORT).show()
                         qrResult = null
-                    }) { Text("Открыть ссылку") }
+                    }) { Text("Готово") }
                 } else {
                     TextButton(onClick = { qrResult = null }) { Text("Готово") }
                 }
