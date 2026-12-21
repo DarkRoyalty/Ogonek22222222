@@ -151,6 +151,9 @@ jobs:
       - name: Polish YAGODKA NEXT Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-visual-polish.py vendor/fast-messenger
 
+      - name: Remove VK Video catalog from YAGODKA Media Hub
+        run: python3 .github/scripts/prepare-yagodka-remove-vk-video.py vendor/fast-messenger
+
       - name: Install incoming and outgoing VK friend request center
         run: python3 .github/scripts/prepare-yagodka-friend-requests.py vendor/fast-messenger
 
