@@ -472,11 +472,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
     "import androidx.compose.ui.graphics.Color\n",
-    """import androidx.compose.ui.Alignment
+    """import androidx.compose.foundation.Canvas
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -492,37 +495,55 @@ private fun YagodkaSplash() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF100D17), Color(0xFF241827), Color(0xFF17131F))
-                )
-            ),
+            .background(Brush.verticalGradient(listOf(Color(0xFF100916), Color(0xFF21102F), Color(0xFF100916)))),
         contentAlignment = Alignment.Center
     ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x665B2D92), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.48f), radius = size.width * 0.72f),
+                radius = size.width * 0.72f,
+                center = Offset(size.width * 0.5f, size.height * 0.48f)
+            )
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(112.dp)
-                    .clip(RoundedCornerShape(34.dp))
-                    .background(Color(0xFF4A2398)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = "🍓", fontSize = 58.sp, textAlign = TextAlign.Center)
+            Canvas(modifier = Modifier.size(156.dp)) {
+                val w = size.width
+                val h = size.height
+                val leafLeft = Path().apply {
+                    moveTo(w * 0.49f, h * 0.36f)
+                    quadraticTo(w * 0.20f, h * 0.04f, w * 0.17f, h * 0.17f)
+                    quadraticTo(w * 0.18f, h * 0.36f, w * 0.47f, h * 0.45f)
+                    close()
+                }
+                val leafRight = Path().apply {
+                    moveTo(w * 0.51f, h * 0.36f)
+                    quadraticTo(w * 0.75f, h * 0.02f, w * 0.84f, h * 0.16f)
+                    quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
+                    close()
+                }
+                drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFB7F28B), Color(0xFF438B64))))
+                drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFFB5F08C), Color(0xFF347C61))))
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFF0C5FF), Color(0xFFB65BFA), Color(0xFF7135C7), Color(0xFF3B1A72)), center = Offset(w * 0.39f, h * 0.48f), radius = w * 0.58f),
+                    radius = w * 0.34f,
+                    center = Offset(w * 0.5f, h * 0.62f)
+                )
+                drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
+                drawLine(Color(0xFFFFD8FF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+                drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
+                drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
+                drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
             }
             Spacer(modifier = Modifier.height(22.dp))
-            Text(
-                text = "Ягодка",
-                color = Color(0xFFFFF1F5),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = "Ягодка", color = Color(0xFFFFF5FF), fontSize = 38.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "ТВОЁ ПРОСТРАНСТВО В VK",
-                color = Color(0xFFD8C2FF),
-                fontSize = 11.sp,
+                text = "ТВОЙ VK-КЛИЕНТ С ЗАБОТОЙ О ТЕБЕ ♡",
+                color = Color(0xFFD8B8F4),
+                fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 2.sp
+                letterSpacing = 1.6.sp,
+                textAlign = TextAlign.Center
             )
         }
     }
