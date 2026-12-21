@@ -94,6 +94,9 @@ neon_contract = {
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
         "YagodkaBerryMark(", "0xFFFF35B8", "0xFF4DEBFF", "BorderStroke(1.dp, Color(0xCCFF4FCB))"
     ),
+    "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
+        "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCFF4FCB))"
+    ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
         "0xFFFF35B8", "YAGODKA NEXT"
     ),
