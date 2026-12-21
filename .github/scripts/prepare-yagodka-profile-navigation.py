@@ -15,6 +15,15 @@ def replace_once(relative: str, old: str, new: str, label: str) -> None:
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
+def remove_all(relative: str, old: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count < 1:
+        raise RuntimeError(f"{relative}: expected at least one {label} anchor, found {count}")
+    path.write_text(source.replace(old, ""), encoding="utf-8")
+
+
 # Profile navigation adapter: keep the feature module independent of app routes.
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 replace_once(
@@ -107,10 +116,9 @@ replace_once(
     "",
     "remove VK Video total reset"
 )
-replace_once(
+remove_all(
     media,
     '        videoError = null\n',
-    "",
     "remove VK Video error reset"
 )
 replace_once(
