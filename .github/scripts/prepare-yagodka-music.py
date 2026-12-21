@@ -138,10 +138,8 @@ patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
                         favorites = favoritesStore.getAll()
 ''')
 screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
-patch(screen, '''import android.content.Intent
-''', '''import android.content.Intent
-import android.media.MediaPlayer
-''')
+# MediaPlayer is imported by the isolated YagodkaMusicCenterScreen.kt generated below.
+# The Media Hub no longer needs android.content.Intent for music playback.
 patch(screen, '''import androidx.compose.material3.ScrollableTabRow
 ''', '''import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Slider
