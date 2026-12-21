@@ -39,10 +39,6 @@ screen.parent.mkdir(parents=True, exist_ok=True)
 screen.write_text(r'''package dev.meloda.fast.presentation
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.compose.BackHandler
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material3.TextButton
 import dev.meloda.fast.navigation.YagodkaHome
 import dev.meloda.fast.navigation.YagodkaMediaHub
@@ -94,15 +90,6 @@ fun YagodkaSystemsScreen() {
     var status by remember { mutableStateOf("Локальные данные хранятся на этом устройстве.") }
     var pendingBackup by remember { mutableStateOf<YagodkaBackup?>(null) }
     var cacheBytes by remember { mutableStateOf(privacyCenter.cacheSizeBytes(context)) }
-    var selectedVkPage by remember { mutableStateOf<Pair<String, String>?>(null) }
-
-    if (selectedVkPage != null) {
-        val page = selectedVkPage!!
-        BackHandler { selectedVkPage = null }
-        VkServiceWebView(url = page.second, title = page.first, onBack = { selectedVkPage = null })
-        return
-    }
-
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) status = "Экспорт отменён."
         else runCatching {
@@ -171,8 +158,8 @@ fun YagodkaSystemsScreen() {
                         OutlinedButton(onClick = { navController?.navigate(YagodkaHome) }) { Text("Стена") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { selectedVkPage = "Закладки" to "https://vk.com/bookmarks" }) { Text("Закладки") }
-                        OutlinedButton(onClick = { selectedVkPage = "Подарки" to "https://vk.com/gifts" }) { Text("Подарки") }
+                        OutlinedButton(onClick = { status = "Закладки VK пока не подключены к внутреннему API. Внешний переход отключён." }) { Text("Закладки") }
+                        OutlinedButton(onClick = { status = "Подарки VK пока не подключены к внутреннему API. Внешний переход отключён." }) { Text("Подарки") }
                     }
                 }
             }
@@ -243,32 +230,6 @@ private fun HubCategory(marker: String, title: String, subtitle: String) {
             Text(title, fontWeight = FontWeight.SemiBold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-@Composable
-private fun VkServiceWebView(url: String, title: String, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            OutlinedButton(onClick = onBack) { Text("Назад") }
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        }
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.loadsImagesAutomatically = true
-                    webViewClient = WebViewClient()
-                    loadUrl(url)
-                }
-            },
-            update = { view -> if (view.url != url) view.loadUrl(url) }
-        )
     }
 }
 
