@@ -14,6 +14,7 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -107,11 +108,11 @@ private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
             quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
             close()
         }
-        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFB7F28B), Color(0xFF438B64)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
-        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFFB5F08C), Color(0xFF347C61)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFBFFF72), Color(0xFF31D6B0)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFF9BFFDF), Color(0xFF22AFA5)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFF0C5FF), Color(0xFFB65BFA), Color(0xFF7135C7), Color(0xFF3B1A72)),
+                colors = listOf(Color(0xFFFFC5F2), Color(0xFFFF35B8), Color(0xFF8A35FF), Color(0xFF350B62)),
                 center = Offset(w * 0.39f, h * 0.48f),
                 radius = w * 0.58f
             ),
@@ -120,7 +121,7 @@ private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
         )
         drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
         drawLine(Color.White.copy(alpha = 0.32f), Offset(w * 0.42f, h * 0.45f), Offset(w * 0.47f, h * 0.43f), w * 0.018f)
-        drawLine(Color(0xFFFFD8FF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+        drawLine(Color(0xFF4DEBFF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
@@ -134,25 +135,25 @@ fun LoginScreen(
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val berry = Color(0xFF9A5BEE)
-    val panel = Color(0xE51D1429)
+    val berry = Color(0xFFFF35B8)
+    val panel = Color(0xE6120B1D)
     val brightText = Color(0xFFFFF5FF)
     val mutedText = Color(0xFFD4C3E5)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF100916), Color(0xFF1D102B), Color(0xFF100916))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF080510), Color(0xFF170B29), Color(0xFF080510))))
             .imePadding()
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
-                Brush.radialGradient(listOf(Color(0x664E2B82), Color.Transparent), center = Offset(size.width * 0.50f, size.height * 0.34f), radius = size.width * 0.82f),
+                Brush.radialGradient(listOf(Color(0x88FF2EAA), Color.Transparent), center = Offset(size.width * 0.50f, size.height * 0.34f), radius = size.width * 0.82f),
                 radius = size.width * 0.82f,
                 center = Offset(size.width * 0.50f, size.height * 0.34f)
             )
             drawCircle(
-                Brush.radialGradient(listOf(Color(0x333C1B68), Color.Transparent), center = Offset(size.width * 0.95f, size.height * 0.88f), radius = size.width * 0.58f),
+                Brush.radialGradient(listOf(Color(0x668A35FF), Color.Transparent), center = Offset(size.width * 0.95f, size.height * 0.88f), radius = size.width * 0.58f),
                 radius = size.width * 0.58f,
                 center = Offset(size.width * 0.95f, size.height * 0.88f)
             )
@@ -181,15 +182,16 @@ fun LoginScreen(
                     onClick = { handleIntent(LoginIntent.SignInButtonClick) },
                     modifier = Modifier.fillMaxWidth().height(56.dp).testTag("sing_in_fab"),
                     shape = RoundedCornerShape(18.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 12.dp, pressedElevation = 16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = berry, contentColor = Color.White)
                 ) {
                     Text("Войти ВКонтакте", fontWeight = FontWeight.Bold)
                 }
                 TextButton(onClick = { handleIntent(LoginIntent.SignInButtonClick) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Другой аккаунт", color = Color(0xFFC9A7FF))
+                    Text("Другой аккаунт", color = Color(0xFF4DEBFF))
                 }
                 Spacer(Modifier.height(22.dp))
-                Text("YAGODKA NEXT", color = Color(0xFF9D7DC4), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
             }
         } else {
             Column(
@@ -197,9 +199,9 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("YAGODKA NEXT", color = Color(0xFFD7B5FF), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(18.dp))
-                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 4.dp) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 1.dp, shadowElevation = 20.dp, border = BorderStroke(1.dp, Color(0xCCFF4FCB))) {
                     Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("С возвращением ♡", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = brightText)
                         Text("Войдите в свой аккаунт VK, чтобы продолжить.", style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -245,6 +247,7 @@ fun LoginScreen(
                             modifier = Modifier.fillMaxWidth().height(54.dp).testTag("sing_in_fab"),
                             enabled = !screenState.isLoading,
                             shape = RoundedCornerShape(17.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 10.dp, pressedElevation = 14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = berry, contentColor = Color.White)
                         ) {
                             if (screenState.isLoading) {
@@ -280,15 +283,15 @@ fun LoginScreen(
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport))
                                 },
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
-                            ) { Text("Скопировать диагностику входа", color = Color(0xFFD7B5FF)) }
+                            ) { Text("Скопировать диагностику входа", color = Color(0xFF4DEBFF)) }
                         }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) { Text("Создать аккаунт", color = Color(0xFFC9A7FF)) }
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) { Text("Создать аккаунт", color = Color(0xFF4DEBFF)) }
                     Text("·", color = mutedText)
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) { Text("Не помню пароль", color = Color(0xFFC9A7FF)) }
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) { Text("Не помню пароль", color = Color(0xFF4DEBFF)) }
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -457,7 +460,7 @@ fun ValidationScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1F1730), MaterialTheme.colorScheme.background)))
+            .background(Brush.verticalGradient(listOf(Color(0xFF170B29), MaterialTheme.colorScheme.background)))
             .imePadding()
     ) {
         Column(
@@ -482,7 +485,8 @@ fun ValidationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                border = BorderStroke(1.dp, Color(0xCCFF4FCB)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -580,4 +584,4 @@ login_text = login_text.replace(
 )
 login.write_text(login_text, encoding="utf-8")
 
-print("YAGODKA NEXT branded sign-in and two-factor screens installed.")
+print("YAGODKA NEXT Neon UI sign-in and two-factor screens installed.")
