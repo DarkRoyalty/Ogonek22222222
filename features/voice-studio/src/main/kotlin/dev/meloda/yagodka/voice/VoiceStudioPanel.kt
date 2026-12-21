@@ -59,15 +59,15 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-// YAGODKA NEXT Neon UI — reference-matched plum-black glass with violet-to-magenta glow.
-private val PanelBg = Color(0xFF08050E)
-private val CardBg = Color(0xFF1B102B)
-private val ChipBg = Color(0xFF24152F)
-private val Accent = Color(0xFFB238F5)
-private val AccentSoft = Color(0xFFE3A6FF)
+// YAGODKA NEXT 2.0 — Voice Studio palette (deep plum-black surfaces, violet accent with glow).
+private val PanelBg = Color(0xFF110C1C)
+private val CardBg = Color(0xFF1B1529)
+private val ChipBg = Color(0xFF261D3A)
+private val Accent = Color(0xFF8E3BFF)
+private val AccentSoft = Color(0xFFB77CFF)
 private val TextMain = Color(0xFFF4EEFF)
-private val TextMuted = Color(0xFFC9B8DA)
-private val AccentBrush = Brush.linearGradient(listOf(Color(0xFF6320A0), Color(0xFFFF4DB8)))
+private val TextMuted = Color(0xFFB4A9C9)
+private val AccentBrush = Brush.linearGradient(listOf(Color(0xFF6A2BD9), Color(0xFFA24DFF)))
 private val FlatBrush = Brush.linearGradient(listOf(ChipBg, ChipBg))
 
 /** Recommended maximum length of one recording; capture stops and saves automatically. */
