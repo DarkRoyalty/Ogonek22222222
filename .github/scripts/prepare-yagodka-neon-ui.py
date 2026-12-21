@@ -7,31 +7,31 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
 # Exact legacy brand colors only. Semantic status colors and user content are untouched.
 palette = {
-    "0xFFA463FF": "0xFFFF35B8",
-    "0xFFC39BFF": "0xFFE7A6FF",
-    "0xFFD8C2FF": "0xFFE7A6FF",
+    "0xFFA463FF": "0xFFB238F5",
+    "0xFFC39BFF": "0xFFE3A6FF",
+    "0xFFD8C2FF": "0xFFE3A6FF",
     "0xFF4A2398": "0xFF6724A8",
     "0xFF17131F": "0xFF120B1D",
     "0xFF100D17": "0xFF080510",
     "0xFF292130": "0xFF241633",
     "0xFFC7B5C9": "0xFFE0D0EF",
-    "0xFF776477": "0xFFFF62C8",
-    "0xFFE6537D": "0xFFFF35B8",
-    "0xFF986A8D": "0xFFC99BFF",
-    "0xFF9B6251": "0xFF4DEBFF",
+    "0xFF776477": "0xFFC84BFF",
+    "0xFFE6537D": "0xFFFF4DB8",
+    "0xFF986A8D": "0xFFE55BC8",
+    "0xFF9B6251": "0xFFFF5BBE",
     "0xFF0C0813": "0xFF080510",
     "0xFF1B1529": "0xFF1B102B",
-    "0xFFB58AFF": "0xFFFF35B8",
+    "0xFFB58AFF": "0xFFFF4DB8",
     "0xFF3A2D57": "0xFF5A2A7A",
     "0xFF4B233D": "0xFF210F32",
-    "0xFF8C3E61": "0xFFFF35B8",
+    "0xFF8C3E61": "0xFFB238F5",
     "0xFF301D38": "0xFF140B20",
-    "0xFFFFC2D5": "0xFFFFD8F4",
+    "0xFFFFC2D5": "0xFFF6DDFF",
     "0x661A0718": "0x668A35FF",
     "0xF0170B19": "0xF20C0717",
-    "0xFFFF8FC1": "0xFFFF4FCB",
-    "0xFFFF83B8": "0xFF4DEBFF",
-    "0xFFFFB4D1": "0xFFE7A6FF",
+    "0xFFFF8FC1": "0xFFFF4DB8",
+    "0xFFFF83B8": "0xFFE55BC8",
+    "0xFFFFB4D1": "0xFFE3A6FF",
     "0xFF45236F": "0xFF6F1F72",
     "0xFF241A38": "0xFF1B102B",
     "0xFFC9B6F0": "0xFFE7A6FF",
@@ -41,7 +41,13 @@ palette = {
     "0xFF35243A": "0xFF241633",
     "0xFF60445F": "0xFF6724A8",
     "0xE6211725": "0xE61B102B",
-    "0x997D3EAA": "0x99FF4FCB",
+    "0xFF4DEBFF": "0xFFFF5BBE",
+    "0xFFBFFF72": "0xFFE3A6FF",
+    "0xFF31D6B0": "0xFF8A35FF",
+    "0xFF9BFFDF": "0xFFE3A6FF",
+    "0xFF22AFA5": "0xFFB238F5",
+    "0x334DEBFF": "0x33FF5BBE",
+    "0x997D3EAA": "0x998D39B4",
 }
 
 changed_files = 0
@@ -94,6 +100,6 @@ if missing:
     raise RuntimeError("YAGODKA Neon UI palette pass failed:\n- " + "\n- ".join(missing))
 
 print(
-    "YAGODKA Neon UI applied across generated screens: "
+    "YAGODKA purple-pink Neon UI applied across generated screens: "
     f"{changed_files} Kotlin files, {replacement_count} legacy palette values normalized."
 )
