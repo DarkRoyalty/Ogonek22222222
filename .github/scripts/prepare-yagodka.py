@@ -521,25 +521,42 @@ private fun YagodkaSplash() {
                     quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
                     close()
                 }
-                drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFBFFF72), Color(0xFF31D6B0))))
-                drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFF9BFFDF), Color(0xFF22AFA5))))
+                drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF))))
+                drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5))))
                 drawCircle(
-                    Brush.radialGradient(listOf(Color(0xFFFFC5F2), Color(0xFFFF35B8), Color(0xFF8A35FF), Color(0xFF350B62)), center = Offset(w * 0.39f, h * 0.48f), radius = w * 0.58f),
-                    radius = w * 0.34f,
-                    center = Offset(w * 0.5f, h * 0.62f)
+                    Brush.radialGradient(listOf(Color(0x66FF4DB8), Color(0x228A35FF), Color.Transparent), center = Offset(w * 0.5f, h * 0.58f), radius = w * 0.62f),
+                    radius = w * 0.62f,
+                    center = Offset(w * 0.5f, h * 0.58f)
                 )
-                drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
-                drawLine(Color(0xFF4DEBFF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
-                drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
-                drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
-                drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFF9D8FF), Color(0xFFB238F5), Color(0xFF7020B5), Color(0xFF350B62)), center = Offset(w * 0.38f, h * 0.52f), radius = w * 0.30f),
+                    radius = w * 0.19f,
+                    center = Offset(w * 0.37f, h * 0.57f)
+                )
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFFFD6F1), Color(0xFFFF4DB8), Color(0xFF8A35FF), Color(0xFF350B62)), center = Offset(w * 0.64f, h * 0.52f), radius = w * 0.30f),
+                    radius = w * 0.19f,
+                    center = Offset(w * 0.63f, h * 0.57f)
+                )
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFEED0FF), Color(0xFF9D35E8), Color(0xFF4A147F)), center = Offset(w * 0.50f, h * 0.72f), radius = w * 0.30f),
+                    radius = w * 0.19f,
+                    center = Offset(w * 0.50f, h * 0.72f)
+                )
+                drawCircle(Color.White.copy(alpha = 0.52f), radius = w * 0.025f, center = Offset(w * 0.31f, h * 0.51f))
+                drawCircle(Color.White.copy(alpha = 0.42f), radius = w * 0.022f, center = Offset(w * 0.57f, h * 0.51f))
+                drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.020f, center = Offset(w * 0.44f, h * 0.66f))
+                drawLine(Color(0xFFFFB3E3), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+                drawLine(Color(0xFFFFB3E3), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
+                drawLine(Color(0xFFE3A6FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
+                drawLine(Color(0xFFE3A6FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
             }
             Spacer(modifier = Modifier.height(22.dp))
-            Text(text = "Ягодка", color = Color(0xFFFFF5FF), fontSize = 38.sp, fontWeight = FontWeight.Bold)
+            Text(text = "YAGODKA NEXT", color = Color(0xFFFFF5FF), fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "ТВОЙ VK-КЛИЕНТ С ЗАБОТОЙ О ТЕБЕ ♡",
-                color = Color(0xFFFFA6E1),
+                text = "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ. ♡",
+                color = Color(0xFFE3A6FF),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.6.sp,
