@@ -130,6 +130,9 @@ jobs:
       - name: Match live VK profile composition to the reference screen
         run: python3 .github/scripts/prepare-yagodka-reference-profile.py vendor/fast-messenger
 
+      - name: Connect profile menu to internal VK sections
+        run: python3 .github/scripts/prepare-yagodka-profile-navigation.py vendor/fast-messenger
+
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
