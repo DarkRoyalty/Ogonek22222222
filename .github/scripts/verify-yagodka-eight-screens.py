@@ -86,28 +86,28 @@ for name, (relative, anchors) in screens.items():
 # All reference surfaces share the same electric Neon UI palette, including auth and startup.
 neon_contract = {
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt": (
-        "YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510"
+        "YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
-        "YagodkaSplash()", "0xFF080510", "0xFFFF35B8"
+        "YagodkaSplash()", "0xFF08050E", "0xFFB238F5"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
-        "YagodkaBerryMark(", "0xFFFF35B8", "0xFF4DEBFF", "BorderStroke(1.dp, Color(0xCCFF4FCB))"
+        "YagodkaBerryMark(", "0xFFB238F5", "0xFFFF5BBE", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
-        "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCFF4FCB))"
+        "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
-        "0xFFFF35B8", "YAGODKA NEXT"
+        "0xFFB238F5", "YAGODKA NEXT"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "0xFFFF35B8", "Моя страница"
+        "0xFFB238F5", "Моя страница"
     ),
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
-        "0xFFFF35B8", "Поиск настроек"
+        "0xFFFF4DB8", "Поиск настроек"
     ),
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt": (
-        "0xFF6F1F72", "0xFF1B102B", "0xFFE7A6FF"
+        "0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"
     ),
 }
 for relative, anchors in neon_contract.items():
@@ -232,4 +232,4 @@ if feed_repository.is_file():
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT Neon UI screen and VK service contract passed: auth, startup, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
+print("YAGODKA NEXT purple-pink Neon UI screen and VK service contract passed: auth, startup, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
