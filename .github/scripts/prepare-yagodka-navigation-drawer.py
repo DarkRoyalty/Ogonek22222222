@@ -160,6 +160,8 @@ fun MainScreen(
         gesturesEnabled = !isVoiceStudio,
         drawerContent = {
             ModalDrawerSheet(
+                modifier = Modifier.padding(vertical = 6.dp),
+                drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
                 drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
                 drawerContentColor = MaterialTheme.colorScheme.onSurface
             ) {
@@ -288,7 +290,10 @@ fun MainScreen(
                                     tint = if (selectedItemIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                                .clip(RoundedCornerShape(18.dp)),
                             colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
                                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -356,10 +361,23 @@ fun MainScreen(
     ) {
         Scaffold(
             bottomBar = {
-                if (!isVoiceStudio) NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                    tonalElevation = 0.dp
+                if (!isVoiceStudio) Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    ),
+                    shadowElevation = 8.dp
                 ) {
+                    NavigationBar(
+                        modifier = Modifier.clip(RoundedCornerShape(24.dp)),
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                        tonalElevation = 0.dp
+                    ) {
                     bottomNavigationIndexes.sortedBy { index ->
                         when (navigationItems[index].route) {
                             YagodkaHome -> 0
@@ -420,6 +438,7 @@ fun MainScreen(
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
+                    }
                     }
                 }
             },
