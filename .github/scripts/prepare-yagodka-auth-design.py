@@ -96,35 +96,60 @@ private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val leftLeaf = Path().apply {
-            moveTo(w * 0.49f, h * 0.36f)
-            quadraticTo(w * 0.20f, h * 0.04f, w * 0.17f, h * 0.17f)
-            quadraticTo(w * 0.18f, h * 0.36f, w * 0.47f, h * 0.45f)
+        val leafLeft = Path().apply {
+            moveTo(w * 0.47f, h * 0.34f)
+            quadraticTo(w * 0.18f, h * 0.04f, w * 0.16f, h * 0.18f)
+            quadraticTo(w * 0.20f, h * 0.37f, w * 0.47f, h * 0.45f)
             close()
         }
-        val rightLeaf = Path().apply {
-            moveTo(w * 0.51f, h * 0.36f)
-            quadraticTo(w * 0.75f, h * 0.02f, w * 0.84f, h * 0.16f)
-            quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
+        val leafRight = Path().apply {
+            moveTo(w * 0.53f, h * 0.34f)
+            quadraticTo(w * 0.82f, h * 0.04f, w * 0.84f, h * 0.18f)
+            quadraticTo(w * 0.80f, h * 0.37f, w * 0.53f, h * 0.45f)
             close()
         }
-        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
-        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFE3A6FF), Color(0xFFB238F5), Color(0xFFFF4DB8), Color(0xFF350B62)),
-                center = Offset(w * 0.39f, h * 0.48f),
-                radius = w * 0.58f
+                colors = listOf(Color(0x66FF4DB8), Color(0x228A35FF), Color.Transparent),
+                center = Offset(w * 0.5f, h * 0.58f),
+                radius = w * 0.62f
             ),
-            radius = w * 0.34f,
-            center = Offset(w * 0.5f, h * 0.62f)
+            radius = w * 0.62f,
+            center = Offset(w * 0.5f, h * 0.58f)
         )
-        drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
-        drawLine(Color.White.copy(alpha = 0.32f), Offset(w * 0.42f, h * 0.45f), Offset(w * 0.47f, h * 0.43f), w * 0.018f)
-        drawLine(Color(0xFFFF5BBE), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
-        drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
-        drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
-        drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
+        drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF))))
+        drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5))))
+        val berryBrush = Brush.radialGradient(
+            colors = listOf(Color(0xFFF9D8FF), Color(0xFFB238F5), Color(0xFF7020B5), Color(0xFF350B62)),
+            center = Offset(w * 0.38f, h * 0.52f),
+            radius = w * 0.30f
+        )
+        drawCircle(berryBrush, radius = w * 0.19f, center = Offset(w * 0.37f, h * 0.57f))
+        drawCircle(
+            Brush.radialGradient(
+                colors = listOf(Color(0xFFFFD6F1), Color(0xFFFF4DB8), Color(0xFF8A35FF), Color(0xFF350B62)),
+                center = Offset(w * 0.64f, h * 0.52f),
+                radius = w * 0.30f
+            ),
+            radius = w * 0.19f,
+            center = Offset(w * 0.63f, h * 0.57f)
+        )
+        drawCircle(
+            Brush.radialGradient(
+                colors = listOf(Color(0xFFEED0FF), Color(0xFF9D35E8), Color(0xFF4A147F)),
+                center = Offset(w * 0.50f, h * 0.72f),
+                radius = w * 0.30f
+            ),
+            radius = w * 0.19f,
+            center = Offset(w * 0.50f, h * 0.72f)
+        )
+        drawCircle(Color.White.copy(alpha = 0.52f), radius = w * 0.025f, center = Offset(w * 0.31f, h * 0.51f))
+        drawCircle(Color.White.copy(alpha = 0.42f), radius = w * 0.022f, center = Offset(w * 0.57f, h * 0.51f))
+        drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.020f, center = Offset(w * 0.44f, h * 0.66f))
+        drawLine(Color(0xFFFFB3E3), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+        drawLine(Color(0xFFFFB3E3), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
+        drawLine(Color(0xFFE3A6FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
+        drawLine(Color(0xFFE3A6FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
     }
 }
 
