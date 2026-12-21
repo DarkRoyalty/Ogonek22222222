@@ -12,7 +12,7 @@ import java.util.Base64
 
 class VkIdPkcePrototypeTest {
     @Test
-    fun createsAuthorizationUrlWithS256Challenge() {
+    fun createsAuthorizationUrlWithS256ChallengeAndVkSdkParameters() {
         val attempt = VkIdPkcePrototype.createAttempt()
         val uri = URI(attempt.authorizationUrl)
         val query = uri.rawQuery.split("&").associate {
@@ -28,8 +28,10 @@ class VkIdPkcePrototypeTest {
         assertEquals("id.vk.ru", uri.host)
         assertEquals("code", query["response_type"])
         assertEquals(VkIdPkcePrototype.CLIENT_ID, query["client_id"])
+        assertEquals(VkIdPkcePrototype.CLIENT_ID, query["app_id"])
+        assertEquals("vkid", query["sdk_type"])
         assertEquals(VkIdPkcePrototype.REDIRECT_URI, query["redirect_uri"])
-        assertEquals("S256", query["code_challenge_method"])
+        assertEquals("s256", query["code_challenge_method"])
         assertEquals(expectedChallenge, query["code_challenge"])
         assertFalse(query.containsKey("client_secret"))
     }
@@ -41,7 +43,6 @@ class VkIdPkcePrototypeTest {
             "${VkIdPkcePrototype.REDIRECT_URI}?code=sample-code&device_id=sample-device&state=${attempt.state}",
             attempt.state
         )
-
         assertTrue(result is VkIdPkcePrototype.CallbackResult.Success)
         val callback = (result as VkIdPkcePrototype.CallbackResult.Success).callback
         assertEquals("sample-code", callback.code)
@@ -54,10 +55,7 @@ class VkIdPkcePrototypeTest {
             "${VkIdPkcePrototype.REDIRECT_URI}?code=sample-code&device_id=sample-device&state=wrong",
             "expected"
         )
-        assertEquals(
-            VkIdPkcePrototype.CallbackResult.Failure("state_mismatch"),
-            result
-        )
+        assertEquals(VkIdPkcePrototype.CallbackResult.Failure("state_mismatch"), result)
     }
 
     @Test
