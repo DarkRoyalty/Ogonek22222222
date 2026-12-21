@@ -8,6 +8,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 # Exact legacy brand colors only. Semantic status colors and user content are untouched.
 palette = {
     "0xFFA463FF": "0xFFB238F5",
+    "0xFFFF35B8": "0xFFB238F5",
     "0xFFC39BFF": "0xFFE3A6FF",
     "0xFFD8C2FF": "0xFFE3A6FF",
     "0xFF4A2398": "0xFF6724A8",
