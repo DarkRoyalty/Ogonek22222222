@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the approved YAGODKA NEXT 2.0 plum-black / violet palette app-wide.
+"""Apply the approved YAGODKA NEXT Neon UI system app-wide.
 
 Runs after every other design script, because prepare-yagodka.py injects a strawberry-pink
 `scheme.copy(...)` block into AppTheme.kt that would otherwise win over any palette file.
@@ -12,18 +12,18 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 theme_dir = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme"
-MARKER = "YAGODKA NEXT 2.0 violet palette"
+MARKER = "YAGODKA NEXT NEON UI palette"
 
 
 def read(path: Path) -> str:
     if not path.exists():
-        raise RuntimeError(f"{path} was not found; cannot apply the violet theme.")
+        raise RuntimeError(f"{path} was not found; cannot apply the Neon UI theme.")
     return path.read_text(encoding="utf-8")
 
 
 def replace_once(source: str, old: str, new: str, label: str) -> str:
     if source.count(old) != 1:
-        raise RuntimeError(f"Violet theme anchor not found exactly once: {label}")
+        raise RuntimeError(f"Neon UI theme anchor not found exactly once: {label}")
     return source.replace(old, new, 1)
 
 
@@ -35,10 +35,10 @@ if "ForceBrandDarkTheme" not in tokens:
         "object YagodkaGlassTokens {\n"
         "    /** The approved YAGODKA NEXT 2.0 design is dark-only; keep the brand palette on every device. */\n"
         "    val ForceBrandDarkTheme: Boolean = true\n", "tokens object")
-    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFFF68B4)", tokens, count=1)
-    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFC79AFF)\n    val AccentPink = Color(0xFFFFA0D0)\n    val PanelDark = Color(0xFF120B18)\n    val CardDark = Color(0xFF24172B)", tokens, count=1)
-    tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xCC25172F)", tokens, count=1)
-    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x66D5A8FF)", tokens, count=1)
+    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFFF35B8)", tokens, count=1)
+    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFE7A6FF)\n    val AccentPink = Color(0xFFFF4FCB)\n    val GlowPink = Color(0xFFFF2EAA)\n    val GlowViolet = Color(0xFF8A35FF)\n    val GlowCyan = Color(0xFF4DEBFF)\n    val NeonStroke = Color(0xCCFF4FCB)\n    val PanelDark = Color(0xF20C0717)\n    val CardDark = Color(0xD91B102B)", tokens, count=1)
+    tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xD91B102B)", tokens, count=1)
+    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x99FF4FCB)", tokens, count=1)
     tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
     tokens_path.write_text(tokens, encoding="utf-8")
 
@@ -49,11 +49,11 @@ palette_old = re.search(r"object YagodkaPalette \{.*?\n\}", presets, re.S)
 if not palette_old:
     raise RuntimeError("YagodkaPalette object not found")
 presets = presets.replace(palette_old.group(0), '''object YagodkaPalette {
-    val Accent = Color(0xFFA463FF)
-    val AccentSoft = Color(0xFFC39BFF)
-    val Muted = Color(0xFFD8C8E4)
-    val Surface = Color(0xFF1B1120)
-    val RailIndicator = Color(0xFF66365F)
+    val Accent = Color(0xFFFF35B8)
+    val AccentSoft = Color(0xFFE7A6FF)
+    val Muted = Color(0xFFC9B8DA)
+    val Surface = Color(0xFF10091B)
+    val RailIndicator = Color(0xFF6724A8)
 }''', 1)
 presets_path.write_text(presets, encoding="utf-8")
 
@@ -73,25 +73,25 @@ if MARKER not in app_theme:
     )
     if len(dark_block.findall(app_theme)) != 1:
         raise RuntimeError("AppTheme dark scheme block not found exactly once")
-    violet = '''            // ''' + MARKER + ''': velvet-plum surfaces, strawberry-pink accent, lilac highlights.
+    violet = '''            // ''' + MARKER + ''': near-black plum surfaces, electric pink/violet glow, cyan edge highlights.
             scheme.copy(
-                primary = Color(0xFFFFA0D0), onPrimary = Color(0xFF351327),
-                primaryContainer = Color(0xFF66365F), onPrimaryContainer = Color(0xFFFFE5F3),
-                inversePrimary = Color(0xFF6A2BD9),
-                secondary = Color(0xFFD5B9F0), onSecondary = Color(0xFF2D1A35),
-                secondaryContainer = Color(0xFF50304F), onSecondaryContainer = Color(0xFFFFEAF7),
-                tertiary = Color(0xFFFFB0D8), onTertiary = Color(0xFF35152B),
-                tertiaryContainer = Color(0xFF61334F), onTertiaryContainer = Color(0xFFFFE3F0),
-                background = Color(0xFF100916), onBackground = Color(0xFFFFF5FB),
-                surface = Color(0xFF1B1120), onSurface = Color(0xFFFFF5FB),
-                surfaceVariant = Color(0xFF35243A), onSurfaceVariant = Color(0xFFE0CDE0),
-                surfaceDim = Color(0xFF0C0813), surfaceBright = Color(0xFF30244A),
-                surfaceContainerLowest = Color(0xFF09060F), surfaceContainerLow = Color(0xFF110C1C),
-                surfaceContainer = Color(0xFF171024), surfaceContainerHigh = Color(0xFF1F1730),
-                surfaceContainerHighest = Color(0xFF281E3D),
-                outline = Color(0xFFB69BB8), outlineVariant = Color(0xFF60445F),
-                scrim = Color(0xFF050009),
-                inverseSurface = Color(0xFFF4EEFF), inverseOnSurface = Color(0xFF21182F)
+                primary = Color(0xFFFF35B8), onPrimary = Color(0xFF2D0924),
+                primaryContainer = Color(0xFF76205F), onPrimaryContainer = Color(0xFFFFD8F4),
+                inversePrimary = Color(0xFF9B42FF),
+                secondary = Color(0xFFC99BFF), onSecondary = Color(0xFF24103D),
+                secondaryContainer = Color(0xFF48246D), onSecondaryContainer = Color(0xFFF3DEFF),
+                tertiary = Color(0xFF4DEBFF), onTertiary = Color(0xFF002B33),
+                tertiaryContainer = Color(0xFF07515D), onTertiaryContainer = Color(0xFFC9F9FF),
+                background = Color(0xFF080510), onBackground = Color(0xFFFFF5FF),
+                surface = Color(0xFF120B1D), onSurface = Color(0xFFFFF5FF),
+                surfaceVariant = Color(0xFF241633), onSurfaceVariant = Color(0xFFE0D0EF),
+                surfaceDim = Color(0xFF080510), surfaceBright = Color(0xFF38234C),
+                surfaceContainerLowest = Color(0xFF07040D), surfaceContainerLow = Color(0xFF10091A),
+                surfaceContainer = Color(0xFF180F25), surfaceContainerHigh = Color(0xFF211431),
+                surfaceContainerHighest = Color(0xFF2B1A3F),
+                outline = Color(0xFFFF62C8), outlineVariant = Color(0x997D3EAA),
+                scrim = Color(0xFF030107),
+                inverseSurface = Color(0xFFF7ECFF), inverseOnSurface = Color(0xFF21152D)
             )
 '''
     app_theme = dark_block.sub(lambda m: m.group(1) + violet + m.group(2), app_theme, count=1)
@@ -109,7 +109,7 @@ if "ForceBrandDarkTheme" not in ext:
     ext = ext[:first_import.start()] + "import dev.meloda.fast.ui.theme.YagodkaGlassTokens\n" + ext[first_import.start():]
     extensions.write_text(ext, encoding="utf-8")
 
-# Keep Settings honest: the approved dark violet brand palette is fixed for this UI pass.
+# Keep Settings honest: the approved dark Neon UI brand palette is fixed for this UI pass.
 # Hide controls that would promise a theme change but are intentionally overridden by this palette.
 settings_vm_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
 settings_vm = read(settings_vm_path)
@@ -138,7 +138,7 @@ appearance_title_pattern = re.compile(
     r'title = UiText\.Resource\(R\.string\.settings_appearance_title\)'
 )
 settings_vm, title_replaced = appearance_title_pattern.subn(
-    'title = UiText.Simple("Внешний вид · фиолетовая тема")',
+    'title = UiText.Simple("Внешний вид · Neon UI")',
     settings_vm,
     count=1
 )
@@ -147,4 +147,4 @@ if title_replaced == 1:
 else:
     print("Settings appearance title uses a different upstream representation; keeping the existing label.")
 
-print("YAGODKA NEXT 2.0 violet palette applied")
+print("YAGODKA NEXT Neon UI palette applied")
