@@ -9,6 +9,7 @@ path.parent.mkdir(parents=True, exist_ok=True)
 
 source = r'''package dev.meloda.fast.settings.presentation
 
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -184,8 +186,7 @@ fun SettingsScreen(
                     photoUrl = accountPhoto
                 )
                 VoiceStudioSettingsCard(
-                    onOpen = { navController.navigate("yagodka_voice_studio") },
-                    onChanged = { key, value -> onSettingsItemValueChanged(key, value) }
+                    onOpen = { navController?.navigate("yagodka_voice_studio") }
                 )
             }
 
@@ -240,18 +241,19 @@ fun SettingsScreen(
 
 
 @Composable
-private fun VoiceStudioSettingsCard(
-    onOpen: () -> Unit,
-    onChanged: (String, Any?) -> Unit
-) {
-    var profile by rememberSaveable { mutableStateOf("Original") }
+private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("yagodka_voice_settings", Context.MODE_PRIVATE)
+    }
+    var profile by rememberSaveable { mutableStateOf(preferences.getString("profile", "Original") ?: "Original") }
     var profileMenu by remember { mutableStateOf(false) }
-    var noise by rememberSaveable { mutableStateOf(true) }
-    var echo by rememberSaveable { mutableStateOf(true) }
-    var autoGain by rememberSaveable { mutableStateOf(true) }
-    var speechFilter by rememberSaveable { mutableStateOf(false) }
-    var compressor by rememberSaveable { mutableStateOf(false) }
-    var limiter by rememberSaveable { mutableStateOf(true) }
+    var noise by rememberSaveable { mutableStateOf(preferences.getBoolean("noise_suppression", true)) }
+    var echo by rememberSaveable { mutableStateOf(preferences.getBoolean("echo_cancellation", true)) }
+    var autoGain by rememberSaveable { mutableStateOf(preferences.getBoolean("auto_gain", true)) }
+    var speechFilter by rememberSaveable { mutableStateOf(preferences.getBoolean("speech_filter", false)) }
+    var compressor by rememberSaveable { mutableStateOf(preferences.getBoolean("compression", false)) }
+    var limiter by rememberSaveable { mutableStateOf(preferences.getBoolean("peak_limiter", true)) }
 
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -294,7 +296,7 @@ private fun VoiceStudioSettingsCard(
                             onClick = {
                                 profile = option
                                 profileMenu = false
-                                onChanged("voice_profile", option)
+                                preferences.edit().putString("profile", option).apply()
                             }
                         )
                     }
@@ -303,27 +305,27 @@ private fun VoiceStudioSettingsCard(
             Spacer(Modifier.height(8.dp))
             VoiceSettingSwitchRow("Шумоподавление", noise) {
                 noise = it
-                onChanged("voice_noise_suppression", it)
+                preferences.edit().putBoolean("noise_suppression", it).apply()
             }
             VoiceSettingSwitchRow("Эхоподавление", echo) {
                 echo = it
-                onChanged("voice_echo_cancellation", it)
+                preferences.edit().putBoolean("echo_cancellation", it).apply()
             }
             VoiceSettingSwitchRow("Автоматическое усиление", autoGain) {
                 autoGain = it
-                onChanged("voice_auto_gain", it)
+                preferences.edit().putBoolean("auto_gain", it).apply()
             }
             VoiceSettingSwitchRow("Фильтрация речи", speechFilter) {
                 speechFilter = it
-                onChanged("voice_speech_filter", it)
+                preferences.edit().putBoolean("speech_filter", it).apply()
             }
             VoiceSettingSwitchRow("Компрессия", compressor) {
                 compressor = it
-                onChanged("voice_compression", it)
+                preferences.edit().putBoolean("compression", it).apply()
             }
             VoiceSettingSwitchRow("Ограничение пиков", limiter) {
                 limiter = it
-                onChanged("voice_peak_limiter", it)
+                preferences.edit().putBoolean("peak_limiter", it).apply()
             }
             Spacer(Modifier.height(8.dp))
             Surface(
