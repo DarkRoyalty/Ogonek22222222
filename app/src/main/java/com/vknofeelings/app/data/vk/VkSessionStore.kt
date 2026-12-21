@@ -11,21 +11,34 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Stores VK credentials encrypted with a non-exportable Android Keystore key.
- * Plaintext credentials are never written to preferences or logs.
+ * Stores VK credentials and pending OAuth values encrypted with Android Keystore.
  */
 class VkSessionStore(context: Context) : VkAccessTokenProvider {
     private val preferences = context.applicationContext
         .getSharedPreferences("yagodka_vk_session", Context.MODE_PRIVATE)
 
     override fun getAccessToken(): String? = decrypt(KEY_IV, KEY_TOKEN)
-
     fun getRefreshToken(): String? = decrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN)
     fun getDeviceId(): String? = decrypt(KEY_DEVICE_IV, KEY_DEVICE_ID)
+    fun getPendingVerifier(): String? = decrypt(KEY_PENDING_VERIFIER_IV, KEY_PENDING_VERIFIER)
+    fun getPendingState(): String? = decrypt(KEY_PENDING_STATE_IV, KEY_PENDING_STATE)
 
     fun saveAccessToken(accessToken: String) {
         require(accessToken.isNotBlank()) { "Access token must not be blank" }
         encrypt(KEY_IV, KEY_TOKEN, accessToken)
+    }
+
+    fun savePendingAttempt(verifier: String, state: String) {
+        require(verifier.isNotBlank() && state.isNotBlank()) { "Pending OAuth values must not be blank" }
+        encrypt(KEY_PENDING_VERIFIER_IV, KEY_PENDING_VERIFIER, verifier)
+        encrypt(KEY_PENDING_STATE_IV, KEY_PENDING_STATE, state)
+    }
+
+    fun clearPendingAttempt() {
+        preferences.edit()
+            .remove(KEY_PENDING_VERIFIER_IV).remove(KEY_PENDING_VERIFIER)
+            .remove(KEY_PENDING_STATE_IV).remove(KEY_PENDING_STATE)
+            .apply()
     }
 
     fun saveOAuthSession(accessToken: String, refreshToken: String, deviceId: String) {
@@ -35,14 +48,11 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         encrypt(KEY_IV, KEY_TOKEN, accessToken)
         encrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN, refreshToken)
         encrypt(KEY_DEVICE_IV, KEY_DEVICE_ID, deviceId)
+        clearPendingAttempt()
     }
 
     fun clear() {
-        preferences.edit()
-            .remove(KEY_IV).remove(KEY_TOKEN)
-            .remove(KEY_REFRESH_IV).remove(KEY_REFRESH_TOKEN)
-            .remove(KEY_DEVICE_IV).remove(KEY_DEVICE_ID)
-            .apply()
+        preferences.edit().clear().apply()
     }
 
     private fun encrypt(ivKey: String, valueKey: String, value: String) {
@@ -70,7 +80,6 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
     private fun getOrCreateKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
-
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
         generator.init(
             KeyGenParameterSpec.Builder(
@@ -96,5 +105,9 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         const val KEY_REFRESH_TOKEN = "refresh_token_ciphertext"
         const val KEY_DEVICE_IV = "device_id_iv"
         const val KEY_DEVICE_ID = "device_id_ciphertext"
+        const val KEY_PENDING_VERIFIER_IV = "pending_verifier_iv"
+        const val KEY_PENDING_VERIFIER = "pending_verifier_ciphertext"
+        const val KEY_PENDING_STATE_IV = "pending_state_iv"
+        const val KEY_PENDING_STATE = "pending_state_ciphertext"
     }
 }
