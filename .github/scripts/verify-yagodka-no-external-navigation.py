@@ -6,7 +6,7 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 targets = (
-    "app/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
