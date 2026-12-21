@@ -146,6 +146,12 @@ replace_once(
 )
 replace_once(
     media,
+    '                                    onClick = { if (selectedTab == 0) loadMorePhotos() else loadMoreVideos() },\n',
+    '                                    onClick = { loadMorePhotos() },\n',
+    "remove VK Video pagination action"
+)
+replace_once(
+    media,
     '''    fun loadMoreVideos() {
         if (accountId == null || videoLoadingMore || videoOffset >= videoTotal) return
         scope.launch {
