@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the canonical YAGODKA NEXT Compose design tokens.
+"""Generate the canonical YAGODKA NEXT Neon UI Compose design tokens.
 
 This is intentionally a token-only first pass: screen migration follows after the
 palette, spacing, shape and motion values have one source of truth.
@@ -21,36 +21,36 @@ import androidx.compose.ui.unit.sp
  * Canonical YAGODKA NEXT 2.0 design tokens.
  *
  * VKUI is used as a behavioral and compositional reference. These are native
- * Compose tokens and deliberately retain the YAGODKA plum / violet identity.
+ * Compose tokens and deliberately retain the YAGODKA electric pink / violet / cyan neon identity.
  */
 object YagodkaDesignTokens {
     object Colors {
-        val Background = Color(0xFF0C0813)
-        val Surface = Color(0xFF130E1F)
-        val SurfaceLow = Color(0xFF110C1C)
-        val SurfaceContainer = Color(0xFF171024)
-        val SurfaceHigh = Color(0xFF1F1730)
-        val SurfaceHighest = Color(0xFF281E3D)
-        val Primary = Color(0xFFA463FF)
-        val PrimarySoft = Color(0xFFC39BFF)
-        val PrimaryContainer = Color(0xFF5B2AB8)
-        val Secondary = Color(0xFFC9B6F0)
-        val Tertiary = Color(0xFFFF7BB5)
+        val Background = Color(0xFF080510)
+        val Surface = Color(0xFF120B1D)
+        val SurfaceLow = Color(0xFF10091A)
+        val SurfaceContainer = Color(0xFF180F25)
+        val SurfaceHigh = Color(0xFF211431)
+        val SurfaceHighest = Color(0xFF2B1A3F)
+        val Primary = Color(0xFFFF35B8)
+        val PrimarySoft = Color(0xFFE7A6FF)
+        val PrimaryContainer = Color(0xFF76205F)
+        val Secondary = Color(0xFFC99BFF)
+        val Tertiary = Color(0xFF4DEBFF)
         val TextPrimary = Color(0xFFF4EEFF)
         val TextSecondary = Color(0xFFB9AECE)
         val TextMuted = Color(0xFF8E83A5)
-        val Outline = Color(0xFF7A6B99)
-        val OutlineSubtle = Color(0xFF3A2D57)
-        val Success = Color(0xFF69D6A5)
+        val Outline = Color(0xFFFF62C8)
+        val OutlineSubtle = Color(0xFF5A2A7A)
+        val Success = Color(0xFFBFFF72)
         val Warning = Color(0xFFFFC66D)
         val Error = Color(0xFFFF8B9A)
         val Overlay = Color(0x99090010)
-        // VK-inspired semantic states, adapted to the YAGODKA plum/violet palette.
+        // VK-inspired semantic states, adapted to the YAGODKA electric Neon UI palette.
         val Like = Color(0xFF9A8DAE)
-        val LikeActive = Color(0xFFFF6F91)
+        val LikeActive = Color(0xFFFF35B8)
         val Online = Color(0xFF69D6A5)
         val Separator = Color(0xFF3A2D57)
-        val IconSecondary = Color(0xFF9D91B2)
+        val IconSecondary = Color(0xFF4DEBFF)
         val Skeleton = Color(0xFF281E3D)
     }
 
@@ -122,4 +122,4 @@ required = [
 missing = [item for item in required if item not in written]
 if missing:
     raise RuntimeError("YAGODKA token contract incomplete: " + ", ".join(missing))
-print("YAGODKA NEXT canonical Compose design tokens generated and verified.")
+print("YAGODKA NEXT Neon UI design tokens generated and verified.")
