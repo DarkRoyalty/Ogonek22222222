@@ -97,9 +97,6 @@ neon_contract = {
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
         "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
-    "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt": (
-        "0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"
-    ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
         "0xFFB238F5", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
     ),
@@ -138,22 +135,23 @@ if voice_path.is_file():
 else:
     missing.append("Voice Studio: source panel is missing")
 
-# Voice capture settings live in their own Settings folder and persist to AppSettings.Voice.
-voice_settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
+# Voice capture preferences are managed in Settings, independently from the deferred Studio module.
+voice_settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 if voice_settings.is_file():
     settings_source = voice_settings.read_text(encoding="utf-8")
     settings_contract = (
-        "Voice Studio", "Профиль записи", "Качество Opus", "Шумоподавление",
-        "Подавление эха", "Автоматическая регулировка уровня",
-        "KEY_VOICE_PROFILE", "KEY_VOICE_BITRATE", "KEY_VOICE_NOISE_SUPPRESSION",
-        "KEY_VOICE_ECHO_CANCELLATION", "KEY_VOICE_AUTO_GAIN",
-        "AppSettings.Voice.profileId", "AppSettings.Voice.bitrateKbps",
+        "VOICE STUDIO", "Original", "Clean", "Studio", "Шумоподавление",
+        "Эхоподавление", "Автоматическое усиление", "Фильтрация речи",
+        "Компрессия", "Ограничение пиков", 'getSharedPreferences("yagodka_voice_settings"',
+        'putString("profile"', 'putBoolean("noise_suppression"', 'putBoolean("echo_cancellation"',
+        'putBoolean("auto_gain"', 'putBoolean("speech_filter"', 'putBoolean("compression"',
+        'putBoolean("peak_limiter"',
     )
     absent = [item for item in settings_contract if item not in settings_source]
     if absent:
         missing.append("Voice Studio Settings: missing controls or persistence: " + ", ".join(absent))
 else:
-    missing.append("Voice Studio Settings: SettingsViewModel source is missing")
+    missing.append("Voice Studio Settings: SettingsScreen source is missing")
 
 # The recording screen must not duplicate capture settings.
 if voice_path.is_file() and ("Настройки записи" in voice_source or "showSettingsDialog" in voice_source):
@@ -181,7 +179,7 @@ if drawer_generator.is_file():
     for route in ("YagodkaHome", "ConvoGraph", "YagodkaDiscoveryHub", "Friends", "Profile", "YagodkaMediaHub", "YagodkaSystems"):
         if route not in drawer_source:
             missing.append("Navigation drawer: missing destination " + route)
-    for marker in ("БЫСТРЫЙ ДОСТУП", "Voice Studio", "showVoiceStudio", "YagodkaVoiceStudioScreen(onClose"):
+    for marker in ("Voice Studio", "yagodka_voice_studio", 'composable("yagodka_voice_studio")', "YagodkaVoiceStudioScreen(onClose", "isVoiceStudio"):
         if marker not in drawer_source:
             missing.append("Navigation drawer: Voice Studio quick access missing " + marker)
     if "LocalUser.current?.fullName" not in drawer_source or "LocalUser.current?.id" not in drawer_source:
