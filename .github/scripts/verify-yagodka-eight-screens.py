@@ -32,7 +32,7 @@ screens = {
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "VoiceStudioSettingsCard", "VOICE STUDIO", "Шумоподавление", "Ограничение пиков"),
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -68,7 +68,7 @@ screens = {
     ),
     "16 Settings design": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "ic_music_note_round_24", "onSettingsItemValueChanged"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "ic_music_note_round_24", "onSettingsItemValueChanged", "getSharedPreferences(\"yagodka_voice_settings\""),
     ),
 }
 
