@@ -1,20 +1,16 @@
-# VK ID PKCE prototype (isolated)
+# VK ID PKCE prototype
 
-This prototype is intentionally separate from the active WebView sign-in flow.
+This module follows the request construction and authorization-code exchange shape in VKCOM/vkid-web-sdk:
+- authorize URL: `https://id.vk.ru/authorize`
+- token exchange: `POST https://id.vk.ru/oauth2/auth`
+- PKCE S256, `state`, `device_id`, and exact Android redirect URI
+- exchange parameters: `grant_type=authorization_code`, `redirect_uri`, `client_id`, `code_verifier`, `state`, `device_id`; authorization code is form-encoded in the POST body
+- no `client_secret` is sent by this public-client exchange implementation
 
-## Current behavior
-- Creates a random PKCE `code_verifier` and `state`.
-- Calculates an S256 `code_challenge`.
-- Builds an authorization URL for app ID `54943948`.
-- Validates the exact candidate Android redirect URI and checks `state`.
-- Requires both `code` and `device_id` in the callback.
-- Never logs or persists authorization values.
-
-## Explicit limitations
-- It does not launch a browser or register an Android intent filter.
-- It does not exchange the authorization code for tokens.
-- It does not call VK API methods.
-- VK's official Android SDK currently documents a protected client key. A third-party PKCE implementation is not proof that VK accepts a public Android client without that key.
-- The callback URI is a candidate taken from third-party package documentation, not yet confirmed for this exact app in VK's official console.
-
-Do not connect this prototype to the main login flow until VK confirms the public-client token exchange contract. The next validation must establish whether `POST https://id.vk.ru/oauth2/auth` accepts authorization-code exchange without `client_secret` for this Android app.
+## Safety and integration boundaries
+- The prototype does not change the existing WebView login route.
+- Do not treat VK ID tokens as proof that every VK API method is available; VK ID user-info endpoints and VK API methods have separate authorization requirements.
+- Tokens, refresh token, and device ID are stored encrypted with Android Keystore by `VkSessionStore`.
+- Never log authorization codes, verifiers, access tokens, refresh tokens, or device IDs.
+- The candidate Android redirect is `vk54943948://vk.ru/blank.html`, matching the Android URI documented by the third-party Dart package. Confirm actual acceptance in a real VK ID authorization attempt before making this the primary login flow.
+- Network exchange has not been executed against VK. Build and unit tests have not been run in this change.
