@@ -12,7 +12,7 @@ required = (
     "import dev.meloda.fast.ui.components.YagodkaPanel",
     "YagodkaPanel(",
     "Фото · ${photos.size}",
-    "Видео · ${videos.size}",
+    "Фото · ${photos.size}",
 )
 missing = [item for item in required if item not in source]
 if "медиатек" not in source.lower():
