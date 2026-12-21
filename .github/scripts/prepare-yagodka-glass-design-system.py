@@ -284,6 +284,18 @@ for folder in (root / "app", root / "feature", root / "features"):
 main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 if main.exists():
     source = main.read_text(encoding="utf-8")
+    if "import androidx.compose.foundation.Canvas\\n" not in source:
+        source = source.replace(
+            "import androidx.compose.foundation.background\\n",
+            "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.Canvas\\n",
+            1
+        )
+    if "import androidx.compose.ui.geometry.Offset\\n" not in source:
+        source = source.replace(
+            "import androidx.compose.ui.graphics.Brush\\n",
+            "import androidx.compose.ui.geometry.Offset\\nimport androidx.compose.ui.graphics.Brush\\n",
+            1
+        )
     source = source.replace(
         "Box(modifier = Modifier.fillMaxSize()) {",
         """Box(
@@ -299,7 +311,37 @@ if main.exists():
                             )
                         )
                     )
-            ) {""",
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0x77FF2EAA), Color.Transparent),
+                            center = Offset(size.width * 0.18f, size.height * 0.14f),
+                            radius = size.width * 0.76f
+                        ),
+                        radius = size.width * 0.76f,
+                        center = Offset(size.width * 0.18f, size.height * 0.14f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0x668A35FF), Color.Transparent),
+                            center = Offset(size.width * 0.94f, size.height * 0.56f),
+                            radius = size.width * 0.70f
+                        ),
+                        radius = size.width * 0.70f,
+                        center = Offset(size.width * 0.94f, size.height * 0.56f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0x334DEBFF), Color.Transparent),
+                            center = Offset(size.width * 0.52f, size.height * 0.98f),
+                            radius = size.width * 0.62f
+                        ),
+                        radius = size.width * 0.62f,
+                        center = Offset(size.width * 0.52f, size.height * 0.98f)
+                    )
+                }
+            }""",
         1
     )
     source = source.replace(
