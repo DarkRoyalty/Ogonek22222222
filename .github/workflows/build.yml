@@ -133,6 +133,9 @@ jobs:
       - name: Connect profile menu to internal VK sections
         run: python3 .github/scripts/prepare-yagodka-profile-navigation.py vendor/fast-messenger
 
+      - name: Verify profile routes and VK Video exclusion
+        run: python3 .github/scripts/verify-yagodka-profile-navigation.py vendor/fast-messenger
+
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
 
