@@ -1,22 +1,37 @@
 plugins {
-    alias(libs.plugins.fast.android.feature)
-    alias(libs.plugins.fast.android.library.compose)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "dev.meloda.yagodka.voice"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
 }
 
 dependencies {
-    implementation(project(":core:datastore"))
-
-    // VoiceStudioPanel uses Compose Material 3, Foundation and Activity Result launchers.
-    implementation(platform(libs.compose.bom))
-    implementation(libs.bundles.compose)
-    // Activity Result APIs are not versioned by the Compose BOM used in the upstream catalog.
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation(libs.core.ktx)
-
-    // Pure-Java Opus encoder used by the local OGG recorder.
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("io.github.jaredmdobson:concentus:1.0.2")
 }
