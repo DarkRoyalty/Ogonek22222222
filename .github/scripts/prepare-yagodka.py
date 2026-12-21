@@ -495,7 +495,7 @@ private fun YagodkaSplash() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF080510), Color(0xFF170B29), Color(0xFF080510)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF08050E), Color(0xFF170B29), Color(0xFF08050E)))),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
