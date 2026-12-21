@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun VkIdLoginScreen(
     callbackUri: Uri?,
+    onCallbackHandled: () -> Unit,
     onBack: () -> Unit,
     onUseWebLogin: () -> Unit
 ) {
