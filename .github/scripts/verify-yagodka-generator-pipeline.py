@@ -50,6 +50,7 @@ def main() -> int:
         ("prepare-yagodka-compose-components.py", "prepare-yagodka-conversation-components.py"),
         ("prepare-yagodka-compose-components.py", "prepare-yagodka-feed-post-card.py"),
         ("prepare-yagodka-voice-codec.py", "prepare-yagodka-voice-runtime.py"),
+        ("prepare-yagodka-voice-studio-main.py", "prepare-yagodka-strict-ui.py"),
         ("prepare-yagodka-voice-runtime.py", "prepare-yagodka-voice-transcription.py"),
         ("prepare-yagodka-voice-transcription.py", "verify-yagodka-voice.py"),
         ("prepare-voice-studio-center.py", "prepare-yagodka-neon-ui.py"),
