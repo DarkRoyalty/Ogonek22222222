@@ -108,11 +108,11 @@ private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
             quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
             close()
         }
-        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFBFFF72), Color(0xFF31D6B0)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
-        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFF9BFFDF), Color(0xFF22AFA5)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFFFC5F2), Color(0xFFFF35B8), Color(0xFF8A35FF), Color(0xFF350B62)),
+                colors = listOf(Color(0xFFE3A6FF), Color(0xFFB238F5), Color(0xFFFF4DB8), Color(0xFF350B62)),
                 center = Offset(w * 0.39f, h * 0.48f),
                 radius = w * 0.58f
             ),
@@ -121,7 +121,7 @@ private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
         )
         drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
         drawLine(Color.White.copy(alpha = 0.32f), Offset(w * 0.42f, h * 0.45f), Offset(w * 0.47f, h * 0.43f), w * 0.018f)
-        drawLine(Color(0xFF4DEBFF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+        drawLine(Color(0xFFFF5BBE), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
         drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
@@ -135,7 +135,7 @@ fun LoginScreen(
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val berry = Color(0xFFFF35B8)
+    val berry = Color(0xFFB238F5)
     val panel = Color(0xE6120B1D)
     val brightText = Color(0xFFFFF5FF)
     val mutedText = Color(0xFFD4C3E5)
@@ -168,10 +168,10 @@ fun LoginScreen(
                 Spacer(Modifier.height(12.dp))
                 YagodkaBerryMark()
                 Spacer(Modifier.height(18.dp))
-                Text("Ягодка", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                Text("YAGODKA NEXT", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Твой VK-клиент\nс заботой о тебе ♡",
+                    "Твой мир. Твои возможности. ♡",
                     color = mutedText,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
@@ -201,7 +201,7 @@ fun LoginScreen(
             ) {
                 Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(18.dp))
-                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 1.dp, shadowElevation = 20.dp, border = BorderStroke(1.dp, Color(0xCCFF4FCB))) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 1.dp, shadowElevation = 20.dp, border = BorderStroke(1.dp, Color(0xCCB84BFF))) {
                     Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("С возвращением ♡", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = brightText)
                         Text("Войдите в свой аккаунт VK, чтобы продолжить.", style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -607,4 +607,4 @@ login_text = login_text.replace(
 )
 login.write_text(login_text, encoding="utf-8")
 
-print("YAGODKA NEXT Neon UI sign-in and two-factor screens installed.")
+print("YAGODKA NEXT purple-pink Neon UI sign-in and two-factor screens installed.")
