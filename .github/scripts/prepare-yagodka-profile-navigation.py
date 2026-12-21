@@ -79,7 +79,7 @@ replace_once(
 # Do not fetch, count, or expose the VK Video catalog. Ordinary video attachments in chats are separate.
 replace_once(
     media,
-    '            Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)\n',
+    '                        Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)\n',
     "",
     "remove VK Video count"
 )
