@@ -13,13 +13,15 @@ def read(relative: str) -> str:
     return candidate.read_text(encoding="utf-8")
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
-    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "Color(0xFFA463FF)"]),
+    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "Color(0xFFFF35B8)"]),
     "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "Ягодка", "ТВОЙ VK-КЛИЕНТ С ЗАБОТОЙ О ТЕБЕ", "drawPath(leafLeft", "showYagodkaSplash", "delay(1400)"]),
-    "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["Ягодка", "Твой VK-клиент", "Войти ВКонтакте", "Другой аккаунт", "Телефон или e-mail", "Скопировать диагностику входа", "YagodkaBerryMark(", "Color(0xFF100916)"]),
+    "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["Ягодка", "Твой VK-клиент", "Войти ВКонтакте", "Другой аккаунт", "Телефон или e-mail", "Скопировать диагностику входа", "YagodkaBerryMark(", "Color(0xFF080510)"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS", "showExitAlert = true", "Прервать вход?"]),
+    "global Neon UI palette pass": (".github/scripts/prepare-yagodka-neon-ui.py", ["0xFFFF35B8", "0xFF4DEBFF", "0xFF080510", "YAGODKA Neon UI applied across generated screens"]),
+    "Neon UI theme generator": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "Внешний вид · Neon UI"]),
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub", "YagodkaDiscoveryHub"]),
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["ModalNavigationDrawer", "NavigationDrawerItem", "LocalUser.current", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen", "YagodkaDiscoveryScreen", "discoveryStartTab", "visibleBottomIndexes", "Сообщества", "yagodkaEnterTransition"]),
-    "shared YAGODKA violet accent tokens": ("core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt", ["val Accent = Color(0xFFA463FF)", "val AccentSoft = Color(0xFFD8C2FF)", "val RailIndicator = Color(0xFF4A2398)"]),
+    "shared YAGODKA Neon UI accent tokens": ("core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt", ["val Accent = Color(0xFFA463FF)", "val AccentSoft = Color(0xFFD8C2FF)", "val RailIndicator = Color(0xFF4A2398)"]),
     "live VK discovery feed": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["NewsfeedService", "feedFilter", "nextFeedCursor"]),
     "VK discovery feed service registration": ("core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt", ["NewsfeedService", "service(NewsfeedService::class.java)"]),
     "VK photo, video and documents catalog endpoints": (".github/scripts/prepare-yagodka.py", ["@POST(\"photos.getAll\")", "fun getMyPhotos(", "@POST(\"video.get\")", "fun getMyVideos(", "@POST(\"docs.get\")", "fun getMyDocuments("]),
@@ -91,7 +93,7 @@ checks = {
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
     "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFF8F3D68", "0xFFF0B0CF", "0xFFF7F1F8", "0xFF151019", "surfaceContainerHighest"]),
-    "approved violet dark palette (YAGODKA NEXT 2.0)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT 2.0 violet palette", "0xFFFFA0D0", "0xFF0C0813", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
+    "approved violet dark palette (YAGODKA NEXT 2.0)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT 2.0 Neon UI palette", "0xFFFFA0D0", "0xFF0C0813", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
     "Settings hides inactive theme controls": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["appearanceList = listOf(", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage", "Внешний вид · фиолетовая тема"]),
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
     "Canonical YAGODKA Compose components": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt", ["YagodkaPanel", "YagodkaSectionHeader", "YagodkaButton", "YagodkaActionChip"]),
@@ -109,7 +111,7 @@ checks = {
     "Messages search uses shared action chip": (".github/scripts/prepare-yagodka-messages-visual-polish.py", ["YagodkaActionChip(", "dev.meloda.fast.ui.components.YagodkaActionChip"]),
     "Profile screen preserves live VK identity": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["Keep the real VK ProfileScreen", "ProfileRoute receives ProfileScreenState", "live VK profile preserved"]),
     "Official VK-inspired conversation identity pass": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["MaterialTheme.colorScheme.onSurface", "MaterialTheme.colorScheme.onSurfaceVariant"]),
-    "Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
+    "Neon Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
     "Full YAGODKA NEXT 2.0 conversation surfaces": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["surface.copy(alpha = 0.78f)", "primary.copy(alpha = 0.075f)", "YAGODKA NEXT  /  MESSAGES", "containerColor = MaterialTheme.colorScheme.background", "FriendItem(", "onProfileClicked = { selectedFriend = it }", "RoundedCornerShape(22.dp)", "BorderStroke(", "YAGODKA NEXT  /  CONVERSATION"]),
     # The canonical profile currently displays the authenticated VK identity.
     # Wall, comments, likes and people lists remain deferred until their API contracts
@@ -136,10 +138,10 @@ for relative in [
         missing.append(f"Voice Studio engine file missing: {relative}")
 
 workflow_source = read(".github/workflows/build.yml")
-violet_step = workflow_source.find("prepare-yagodka-next-violet-theme.py")
+neon_step = workflow_source.find("prepare-yagodka-next-violet-theme.py")
 verify_step = workflow_source.find("verify-yagodka-ui.py")
 if violet_step < 0 or verify_step < 0 or violet_step > verify_step:
-    missing.append("approved violet theme must be installed before strict UI verification")
+    missing.append("approved Neon UI theme must be installed before strict UI verification")
 
 systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
 if "VoiceStudioPanel" in systems_screen:
@@ -154,7 +156,7 @@ else:
     appearance_block = settings_view_model[appearance_start:appearance_end]
     inactive_theme_controls = ["appearanceColorScheme", "appearanceDarkTheme", "appearanceUseAmoledDarkTheme", "appearanceUseDynamicColors"]
     if any(control in appearance_block for control in inactive_theme_controls):
-        missing.append("Settings must not expose controls overridden by the fixed violet theme")
+        missing.append("Settings must not expose controls overridden by the fixed Neon UI theme")
 
 main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
 navigation_order = [
@@ -186,4 +188,4 @@ reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT strict UI verification passed: Glass / Compact / Smooth design, Onest Cyrillic typography and license, adaptive navigation, VK screens and enabled interface areas are present.")
+print("YAGODKA NEXT strict UI verification passed: Neon Glass / Compact / Smooth design, Onest Cyrillic typography and license, adaptive navigation, VK screens and enabled interface areas are present.")
