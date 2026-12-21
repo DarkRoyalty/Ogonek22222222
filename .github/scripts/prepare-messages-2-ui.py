@@ -33,7 +33,7 @@ rep(bubble,
                                 )
                             )
                         )
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
 """)
 # Replace the complete color function by its stable declaration boundary.
 bubble_path = root / bubble
