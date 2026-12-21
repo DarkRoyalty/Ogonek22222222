@@ -226,16 +226,12 @@ fun ProfileScreen(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        screenState.userId?.let { ProfileInfoRow("VK ID", it.toString()) }
-                        screenState.onlineLabel?.let { ProfileInfoRow("Статус", it) }
-                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("День рождения", it) }
-                        if (screenState.userId == null && screenState.onlineLabel == null && screenState.birthday.isNullOrBlank()) {
-                            Text(
-                                "Дополнительные сведения не предоставлены VK для этого профиля.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+                        screenState.fullName?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("Имя аккаунта", it) }
+                        Text(
+                            "Пока доступны только имя и фотография аккаунта. Остальные поля подключим после реализации загрузки и сохранения через VK.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
