@@ -42,6 +42,15 @@ topbar_path.write_text(topbar_source, encoding="utf-8")
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
 container_path = root / container
 container_source = container_path.read_text(encoding="utf-8")
+if "import androidx.compose.material3.MaterialTheme\\n" not in container_source:
+    import_anchor = "import androidx.compose.material3.LinearProgressIndicator\\n"
+    if container_source.count(import_anchor) != 1:
+        raise RuntimeError(f"{container}: MaterialTheme import anchor missing or ambiguous")
+    container_source = container_source.replace(
+        import_anchor,
+        import_anchor + "import androidx.compose.material3.MaterialTheme\\n",
+        1
+    )
 # The search field is already present from Messages 2.0. Give it a clearer branded result strip.
 result_anchor = '''                text = if (searchQuery.isBlank()) {
                     "Поиск выполняется по уже загруженной истории"
