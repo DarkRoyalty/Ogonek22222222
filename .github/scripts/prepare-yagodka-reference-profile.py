@@ -179,42 +179,6 @@ new_cover = """            item {
 """
 patch(old_cover, new_cover, "profile cover and centered avatar")
 
-old_info = """            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            "ИНФОРМАЦИЯ",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        screenState.fullName?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("Имя аккаунта", it) }
-                        Text(
-                            "Пока доступны только имя и фотография аккаунта. Остальные поля подключим после реализации загрузки и сохранения через VK.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-
-            item {
-                Text(
-                    "Данные профиля загружаются из подключённого аккаунта. Недоступные VK сведения не подменяются демонстрационными значениями.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-"""
-patch(old_info, new_info, "profile stats, status, edit action and menu")
-
 helpers = """
 @Composable
 private fun ProfileStatCard(
