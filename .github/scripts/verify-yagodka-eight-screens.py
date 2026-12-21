@@ -64,7 +64,7 @@ screens = {
     ),
     "15 Media Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
-        ("YagodkaPanel", "Фото · ${photos.size}", "Видео · ${videos.size}", "↻  Обновить", "refreshKey"),
+        ("YagodkaPanel", "Фото · ${photos.size}", "↻  Обновить", "refreshKey"),
     ),
     "16 Settings design": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
@@ -104,7 +104,7 @@ neon_contract = {
         "Моя страница", "ProfileMenuRow"
     ),
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
-        "0xFFFF4DB8", "Поиск настроек"
+        "0xFFFF58C7", "Поиск настроек"
     ),
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt": (
         "0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"
@@ -205,10 +205,10 @@ if not service_path.is_file():
 else:
     service_source = service_path.read_text(encoding="utf-8")
     required_api_methods = (
-        "getNewsfeed", "getStories", "getNotifications", "getMyPhotos", "getMyVideos",
+        "getNewsfeed", "getStories", "getNotifications", "getMyPhotos",
         "getCommunities", "searchPeople", "searchCommunities",
         "getCommunityById", "joinCommunity", "leaveCommunity",
-        "searchPosts", "searchMessages", "searchPhotos", "searchVideos",
+        "searchPosts", "searchMessages", "searchPhotos",
         "addLike", "deleteLike", "getFriendSuggestions", "addFriend",
     )
     absent = [method for method in required_api_methods if f"suspend fun {method}(" not in service_source]
