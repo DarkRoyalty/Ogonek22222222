@@ -13,6 +13,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +38,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,11 +54,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardActions
 import androidx.compose.ui.text.input.KeyboardOptions
@@ -85,113 +91,118 @@ fun LoginRoute(
 }
 
 @Composable
+private fun YagodkaBerryMark(modifier: Modifier = Modifier.size(190.dp)) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val leftLeaf = Path().apply {
+            moveTo(w * 0.49f, h * 0.36f)
+            quadraticTo(w * 0.20f, h * 0.04f, w * 0.17f, h * 0.17f)
+            quadraticTo(w * 0.18f, h * 0.36f, w * 0.47f, h * 0.45f)
+            close()
+        }
+        val rightLeaf = Path().apply {
+            moveTo(w * 0.51f, h * 0.36f)
+            quadraticTo(w * 0.75f, h * 0.02f, w * 0.84f, h * 0.16f)
+            quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
+            close()
+        }
+        drawPath(leftLeaf, Brush.linearGradient(listOf(Color(0xFFB7F28B), Color(0xFF438B64)), Offset(w * 0.2f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawPath(rightLeaf, Brush.linearGradient(listOf(Color(0xFFB5F08C), Color(0xFF347C61)), Offset(w * 0.8f, h * 0.1f), Offset(w * 0.5f, h * 0.45f)))
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFF0C5FF), Color(0xFFB65BFA), Color(0xFF7135C7), Color(0xFF3B1A72)),
+                center = Offset(w * 0.39f, h * 0.48f),
+                radius = w * 0.58f
+            ),
+            radius = w * 0.34f,
+            center = Offset(w * 0.5f, h * 0.62f)
+        )
+        drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.045f, center = Offset(w * 0.39f, h * 0.50f))
+        drawLine(Color.White.copy(alpha = 0.32f), Offset(w * 0.42f, h * 0.45f), Offset(w * 0.47f, h * 0.43f), w * 0.018f)
+        drawLine(Color(0xFFFFD8FF), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+        drawLine(Color(0xFFFFD8FF), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
+        drawLine(Color(0xFFFFD8FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
+        drawLine(Color(0xFFFFD8FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
+    }
+}
+
+@Composable
 fun LoginScreen(
     handleIntent: (LoginIntent) -> Unit,
     screenState: LoginScreenState
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val berry = Color(0xFFA463FF)
+    val berry = Color(0xFF9A5BEE)
+    val panel = Color(0xE51D1429)
+    val brightText = Color(0xFFFFF5FF)
+    val mutedText = Color(0xFFD4C3E5)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF241A38),
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.background
-                    )
-                )
-            )
+            .background(Brush.verticalGradient(listOf(Color(0xFF100916), Color(0xFF1D102B), Color(0xFF100916))))
             .imePadding()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 26.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x664E2B82), Color.Transparent), center = Offset(size.width * 0.50f, size.height * 0.34f), radius = size.width * 0.82f),
+                radius = size.width * 0.82f,
+                center = Offset(size.width * 0.50f, size.height * 0.34f)
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0x333C1B68), Color.Transparent), center = Offset(size.width * 0.95f, size.height * 0.88f), radius = size.width * 0.58f),
+                radius = size.width * 0.58f,
+                center = Offset(size.width * 0.95f, size.height * 0.88f)
+            )
+        }
+
+        if (screenState.showLogo) {
+            Column(
+                modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Surface(
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)),
-                    color = berry
+                Spacer(Modifier.height(12.dp))
+                YagodkaBerryMark()
+                Spacer(Modifier.height(18.dp))
+                Text("Ягодка", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Твой VK-клиент\nс заботой о тебе ♡",
+                    color = mutedText,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    lineHeight = MaterialTheme.typography.titleMedium.lineHeight
+                )
+                Spacer(Modifier.height(48.dp))
+                Button(
+                    onClick = { handleIntent(LoginIntent.SignInButtonClick) },
+                    modifier = Modifier.fillMaxWidth().height(56.dp).testTag("sing_in_fab"),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = berry, contentColor = Color.White)
                 ) {
-                    Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
-                        Text("Я", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                    }
+                    Text("Войти ВКонтакте", fontWeight = FontWeight.Bold)
                 }
-                Spacer(Modifier.width(8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    Text("YAGODKA", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
-                    Text("NEXT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { handleIntent(LoginIntent.SignInButtonClick) }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text("Другой аккаунт", color = Color(0xFFC9A7FF))
                 }
+                Spacer(Modifier.height(22.dp))
+                Text("YAGODKA NEXT", color = Color(0xFF9D7DC4), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
             }
-
-            Spacer(Modifier.height(34.dp))
-
-            if (screenState.showLogo) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(30.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 5.dp
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 34.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Box(modifier = Modifier.padding(horizontal = 32.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
-                                Text("Я", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black)
-                            }
-                        }
-                        Spacer(Modifier.height(26.dp))
-                        Text(
-                            "Твой VK.\nТвои правила.",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            "Знакомый VK — в новом оформлении YAGODKA NEXT.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(28.dp))
-                        Button(
-                            onClick = { handleIntent(LoginIntent.SignInButtonClick) },
-                            modifier = Modifier.fillMaxWidth().height(54.dp).testTag("sing_in_fab"),
-                            shape = RoundedCornerShape(17.dp)
-                        ) {
-                            Text("Войти через VK", fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(8.dp))
-                            Icon(Icons.Outlined.ArrowForward, contentDescription = null)
-                        }
-                    }
-                }
-            } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(30.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 5.dp
-                ) {
-                    Column(
-                        modifier = Modifier.padding(22.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Text("С возвращением", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Войдите в свой аккаунт VK, чтобы продолжить.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("YAGODKA NEXT", color = Color(0xFFD7B5FF), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Spacer(Modifier.height(18.dp))
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 4.dp) {
+                    Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text("С возвращением ♡", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = brightText)
+                        Text("Войдите в свой аккаунт VK, чтобы продолжить.", style = MaterialTheme.typography.bodyMedium, color = mutedText)
                         OutlinedTextField(
                             value = screenState.login,
                             onValueChange = { handleIntent(LoginIntent.LoginInputChange(it)) },
@@ -202,10 +213,7 @@ fun LoginScreen(
                             isError = screenState.loginError,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
                         )
-                        if (screenState.loginError) {
-                            Text("Укажите телефон или e-mail.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        }
-
+                        if (screenState.loginError) Text("Укажите телефон или e-mail.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(
                             value = screenState.password,
                             onValueChange = { handleIntent(LoginIntent.PasswordInputChange(it)) },
@@ -214,10 +222,7 @@ fun LoginScreen(
                             leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                             trailingIcon = {
                                 IconButton(onClick = { handleIntent(LoginIntent.PasswordVisibilityButtonClick) }) {
-                                    Icon(
-                                        if (screenState.passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        contentDescription = if (screenState.passwordVisible) "Скрыть пароль" else "Показать пароль"
-                                    )
+                                    Icon(if (screenState.passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, contentDescription = if (screenState.passwordVisible) "Скрыть пароль" else "Показать пароль")
                                 }
                             },
                             singleLine = true,
@@ -229,10 +234,7 @@ fun LoginScreen(
                                 handleIntent(LoginIntent.PasswordFieldGoKeyClick)
                             })
                         )
-                        if (screenState.passwordError) {
-                            Text("Введите пароль.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        }
-
+                        if (screenState.passwordError) Text("Введите пароль.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Button(
                             onClick = {
                                 if (!screenState.isLoading) {
@@ -242,10 +244,11 @@ fun LoginScreen(
                             },
                             modifier = Modifier.fillMaxWidth().height(54.dp).testTag("sing_in_fab"),
                             enabled = !screenState.isLoading,
-                            shape = RoundedCornerShape(17.dp)
+                            shape = RoundedCornerShape(17.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = berry, contentColor = Color.White)
                         ) {
                             if (screenState.isLoading) {
-                                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)
+                                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.height(20.dp), color = Color.White)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Выполняется вход…")
                             } else {
@@ -254,7 +257,6 @@ fun LoginScreen(
                                 Icon(Icons.Outlined.ArrowForward, contentDescription = null)
                             }
                         }
-
                         if (screenState.authStage.isNotBlank() && screenState.isLoading) {
                             Text(
                                 text = when (screenState.authStage) {
@@ -264,16 +266,12 @@ fun LoginScreen(
                                     "profile_request" -> "Загружаем профиль…"
                                     else -> "Подготавливаем вход…"
                                 },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = mutedText,
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
                         if (screenState.authStageError != null) {
-                            Text(
-                                "Не удалось завершить вход: ${screenState.authStageError}",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            Text("Не удалось завершить вход: \${screenState.authStageError}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         }
                         if (screenState.authDiagnosticsReport.isNotBlank()) {
                             TextButton(
@@ -282,39 +280,24 @@ fun LoginScreen(
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport))
                                 },
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
-                            ) { Text("Скопировать диагностику входа") }
+                            ) { Text("Скопировать диагностику входа", color = Color(0xFFD7B5FF)) }
                         }
                     }
                 }
-
                 Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) {
-                        Text("Создать аккаунт")
-                    }
-                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) {
-                        Text("Не помню пароль")
-                    }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) { Text("Создать аккаунт", color = Color(0xFFC9A7FF)) }
+                    Text("·", color = mutedText)
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) { Text("Не помню пароль", color = Color(0xFFC9A7FF)) }
                 }
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    "Продолжая, вы входите в свой аккаунт VK. Пароль обрабатывается существующим механизмом авторизации приложения.",
+                    color = mutedText,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center
+                )
             }
-
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "YAGODKA NEXT · НЕОФИЦИАЛЬНЫЙ КЛИЕНТ VK",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Продолжая, вы входите в свой аккаунт VK. Пароль обрабатывается существующим механизмом авторизации приложения.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }
