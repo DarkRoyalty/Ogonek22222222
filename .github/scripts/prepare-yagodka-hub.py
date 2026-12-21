@@ -159,16 +159,16 @@ fun YagodkaSystemsScreen() {
             HubCard("Сервисы VK", "Быстрый доступ к основным разделам твоего аккаунта VK.") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { navController.navigate(Friends) }) { Text("Друзья") }
-                        Button(onClick = { navController.navigate(YagodkaDiscoveryHub) }) { Text("Сообщества") }
+                        Button(onClick = { navController?.navigate(Friends) }) { Text("Друзья") }
+                        Button(onClick = { navController?.navigate(YagodkaDiscoveryHub) }) { Text("Сообщества") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Фотографии") }
-                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Видео") }
+                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Фотографии") }
+                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Видео") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { navController.navigate(YagodkaMediaHub) }) { Text("Музыка") }
-                        OutlinedButton(onClick = { navController.navigate(YagodkaHome) }) { Text("Стена") }
+                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Музыка") }
+                        OutlinedButton(onClick = { navController?.navigate(YagodkaHome) }) { Text("Стена") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { selectedVkPage = "Закладки" to "https://vk.com/bookmarks" }) { Text("Закладки") }
