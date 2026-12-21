@@ -273,21 +273,23 @@ patch(
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
 icon_imports = (
-    "import androidx.compose.foundation.Canvas\\n",
-    "import androidx.compose.foundation.layout.size\\n",
-    "import androidx.compose.ui.geometry.CornerRadius\\n",
-    "import androidx.compose.ui.geometry.Offset\\n",
-    "import androidx.compose.ui.geometry.Size\\n",
-    "import androidx.compose.ui.graphics.Path\\n",
-    "import androidx.compose.ui.graphics.StrokeCap\\n",
-    "import androidx.compose.ui.graphics.drawscope.Stroke\\n",
+    "import androidx.compose.foundation.Canvas\n",
+    "import androidx.compose.foundation.layout.size\n",
+    "import androidx.compose.ui.geometry.CornerRadius\n",
+    "import androidx.compose.ui.geometry.Offset\n",
+    "import androidx.compose.ui.geometry.Size\n",
+    "import androidx.compose.ui.graphics.Path\n",
+    "import androidx.compose.ui.graphics.StrokeCap\n",
+    "import androidx.compose.ui.graphics.drawscope.Stroke\n",
 )
-package_line = "package dev.meloda.yagodka.home\\n"
-if package_line not in home_source:
+package_match = re.search(r"(?m)^package\\s+[A-Za-z0-9_.]+\\s*$", home_source)
+if package_match is None:
     raise RuntimeError("Home screen package declaration missing")
+package_end = package_match.end()
 for import_line in icon_imports:
-    if import_line not in home_source:
-        home_source = home_source.replace(package_line, package_line + import_line, 1)
+    if import_line.strip() not in home_source:
+        home_source = home_source[:package_end] + "\n" + import_line + home_source[package_end:]
+        package_end += len(import_line) + 1
 tile = """
 @Composable
 private fun HomeQuickTileIcon(marker: String) {
