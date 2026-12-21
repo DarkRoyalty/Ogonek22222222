@@ -331,7 +331,7 @@ fun MainScreen(
                     )
                     NavigationDrawerItem(
                         label = { Text("Voice Studio", fontWeight = FontWeight.SemiBold) },
-                        selected = showVoiceStudio,
+                        selected = isVoiceStudio,
                         onClick = {
                             scope.launch {
                                 drawerState.close()
