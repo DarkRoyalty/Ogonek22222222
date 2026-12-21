@@ -124,6 +124,8 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
 screen = r'''package dev.meloda.fast.presentation
 
 import android.widget.Toast
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
