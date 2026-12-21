@@ -27,7 +27,7 @@ forbidden = (
     re.compile(r"WebView\s*\("),
     re.compile(r"\.loadUrl\s*\("),
     re.compile(r"CustomTabsIntent"),
-    re.compile(r"uriHandler\\.openUri\\s*\\("),
+    re.compile(r"uriHandler\.openUri\s*\("),
     re.compile(r"LocalUriHandler"),
 )
 failures = []
