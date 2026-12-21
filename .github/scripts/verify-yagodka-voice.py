@@ -37,6 +37,32 @@ for relative, markers in checks.items():
         if marker not in content:
             errors.append(f"{relative}: missing marker {marker!r}")
 
+# Voice Studio is part of the canonical :app module, not a standalone Gradle project.
+studio_sources = [
+    "OggOpusWriter.kt",
+    "PcmAudioProcessor.kt",
+    "VoiceConfigStore.kt",
+    "VoiceRecorder.kt",
+    "VoiceRecordingProfile.kt",
+    "VoiceStudioPanel.kt",
+    "VoiceStudioPreferences.kt",
+]
+studio_root = root / "app/src/main/kotlin/dev/meloda/yagodka/voice"
+for name in studio_sources:
+    source = studio_root / name
+    if not source.is_file():
+        errors.append(f"Missing integrated Voice Studio source: {source.relative_to(root)}")
+    elif "package dev.meloda.yagodka.voice" not in source.read_text(encoding="utf-8")[:160]:
+        errors.append(f"Invalid Voice Studio package declaration: {source.relative_to(root)}")
+
+app_gradle = root / "app/build.gradle.kts"
+if not app_gradle.is_file() or 'io.github.jaredmdobson:concentus:1.0.2' not in app_gradle.read_text(encoding="utf-8"):
+    errors.append("Voice Studio Concentus dependency is missing from the canonical app module.")
+
+voice_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVoiceStudioScreen.kt"
+if not voice_screen.is_file() or "dev.meloda.yagodka.voice.VoiceStudioPanel" not in voice_screen.read_text(encoding="utf-8"):
+    errors.append("Media Hub Voice Studio screen is not connected to the integrated app source.")
+
 if errors:
     raise SystemExit("\n".join(errors))
 
