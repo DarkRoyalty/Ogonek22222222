@@ -9,7 +9,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 palette = {
     "0xFFA463FF": "0xFFFF35B8",
     "0xFFC39BFF": "0xFFE7A6FF",
-    "0xFFD8C2FF": "0xFF4DEBFF",
+    "0xFFD8C2FF": "0xFFE7A6FF",
     "0xFF4A2398": "0xFF6724A8",
     "0xFF17131F": "0xFF120B1D",
     "0xFF100D17": "0xFF080510",
