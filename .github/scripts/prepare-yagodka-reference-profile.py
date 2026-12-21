@@ -216,55 +216,29 @@ old_info = """            item {
             }
 """
 new_info = """            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ProfileStatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "VK ID",
-                        value = screenState.userId?.toString() ?: "—"
-                    )
-                    ProfileStatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "СТАТУС",
-                        value = screenState.onlineLabel ?: "Неизвестен"
-                    )
-                }
-            }
-
-            item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("♛", color = MaterialTheme.colorScheme.primary, fontSize = 27.sp)
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Статус", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelMedium)
-                            Text("Живи. Общайся. Создавай. ♡", color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "ИНФОРМАЦИЯ",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        screenState.fullName?.takeIf { it.isNotBlank() }?.let {
+                            ProfileInfoRow("Имя аккаунта", it)
                         }
-                    }
-                }
-            }
-
-            screenState.birthday?.takeIf { it.isNotBlank() }?.let { birthday ->
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            ProfileInfoRow("День рождения", birthday)
-                        }
+                        Text(
+                            "Сейчас VK предоставляет приложению имя и фотографию аккаунта. Остальные личные данные пока не загружаются.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
@@ -272,18 +246,17 @@ new_info = """            item {
             item {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = screenState.userId != null,
                     onClick = onSettingsButtonClicked,
                     shape = RoundedCornerShape(18.dp)
-                ) { Text("Редактировать профиль") }
+                ) { Text("Настройки приложения") }
             }
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    ProfileMenuRow("Друзья", "♙", screenState.userId != null, onOpenFriends)
-                    ProfileMenuRow("Фотографии", "▧", screenState.userId != null, onOpenPhotos)
-                    ProfileMenuRow("Музыка", "♫", screenState.userId != null, onOpenMusic)
-                    ProfileMenuRow("Подписки", "♧", screenState.userId != null, onOpenSubscriptions)
+                    ProfileMenuRow("Друзья", "♙", true, onOpenFriends)
+                    ProfileMenuRow("Фотографии", "▧", true, onOpenPhotos)
+                    ProfileMenuRow("Музыка", "♫", true, onOpenMusic)
+                    ProfileMenuRow("Подписки", "♧", true, onOpenSubscriptions)
                 }
             }
 """
