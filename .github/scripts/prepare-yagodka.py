@@ -1164,7 +1164,6 @@ replace_once("feature/messageshistory/build.gradle.kts",
     "    implementation(projects.core.domain)\n",
     "    implementation(projects.core.domain)\n"
     "    implementation(project(\":core:data\"))\n"
-    "    implementation(project(\":feature:voice-studio\"))\n"
 )
 replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt",
     "    override fun intercept(chain: Interceptor.Chain): Response {\n        val builder = chain.request().url.newBuilder()\n",
