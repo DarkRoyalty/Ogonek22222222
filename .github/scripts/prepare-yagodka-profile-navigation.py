@@ -60,11 +60,11 @@ replace_once(
 )
 replace_once(
     media,
-    """            listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
+    """            listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос").forEachIndexed { index, title ->
                 Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
             }""",
-    """            listOf("Фото", "Музыка", "Документы").forEachIndexed { index, title ->
-                val destinationTab = listOf(0, 2, 3)[index]
+    """            listOf("Фото", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос").forEachIndexed { index, title ->
+                val destinationTab = listOf(0, 2, 3, 4, 5, 6, 7)[index]
                 Tab(selected = selectedTab == destinationTab, onClick = { selectedTab = destinationTab }, text = { Text(title) })
             }""",
     "Media Hub tabs without VK Video"
