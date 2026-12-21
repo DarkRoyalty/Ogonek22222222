@@ -114,7 +114,7 @@ neon_contract = {
     ),
 }
 for relative, anchors in neon_contract.items():
-    path = root / relative
+    path = Path(relative) if relative.startswith("features/") else root / relative
     if not path.is_file():
         missing.append("Neon UI: missing generated source " + relative)
         continue
