@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         oauthCallback = intent?.data
-        setContent { NoFeelingsTheme { YagodkaRoot(oauthCallback) } }
+        setContent { NoFeelingsTheme { YagodkaRoot(oauthCallback, onOAuthCallbackHandled = { oauthCallback = null }) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -45,9 +45,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun YagodkaRoot(oauthCallback: Uri?) {
+private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit) {
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
+    var useWebLogin by remember { mutableStateOf(false) }
 
     LaunchedEffect(oauthCallback) {
         if (oauthCallback != null) page = YagodkaPage.AUTH
@@ -125,11 +126,20 @@ private fun YagodkaRoot(oauthCallback: Uri?) {
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
                 YagodkaPage.API_STATUS -> YagodkaApiStatusScreen()
-                YagodkaPage.AUTH -> VkIdLoginScreen(
-                    callbackUri = oauthCallback,
-                    onBack = ::goBack,
-                    onUseWebLogin = { navigate(YagodkaPage.FULL_PROFILE) }
-                )
+                YagodkaPage.AUTH -> if (useWebLogin) {
+                    VkWebLoginScreen(
+                        onBack = { useWebLogin = false },
+                        initialUrl = "https://vk.com/login",
+                        pageTitle = "Вход в VK"
+                    )
+                } else {
+                    VkIdLoginScreen(
+                        callbackUri = oauthCallback,
+                        onCallbackHandled = onOAuthCallbackHandled,
+                        onBack = ::goBack,
+                        onUseWebLogin = { useWebLogin = true }
+                    )
+                }
                 YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/video", pageTitle = "Видео")
