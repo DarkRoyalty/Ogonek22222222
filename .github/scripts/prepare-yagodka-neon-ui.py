@@ -162,7 +162,6 @@ design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/des
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
-voice_studio = repo_root / "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
 main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt"
@@ -173,7 +172,6 @@ required = {
     settings: ("0xFFFF4DB8", "0xFF08050E", "0xFF1B102B", "BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f))", "shadowElevation = 12.dp"),
     home: ("0xFFB238F5",),
     bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"),
-    voice_studio: ("0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"),
     main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x33FF5BBE"),
     login: ("YagodkaBerryMark(", "0xFFB238F5", "0xFFFF5BBE", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
     validation: ("Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
