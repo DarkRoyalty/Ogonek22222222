@@ -12,7 +12,7 @@ required = (
     "import dev.meloda.fast.ui.components.YagodkaPanel",
     "YagodkaPanel(",
     "Фото · ${photos.size}",
-    "Фото · ${photos.size}",
+    "YAGODKA NEXT  /  MEDIA",
 )
 missing = [item for item in required if item not in source]
 if "медиатек" not in source.lower():
@@ -26,4 +26,4 @@ if source.lower().count("медиатек") != 1 or source.count("YagodkaPanel("
 if "↻  Обновить" not in source or "refreshKey" not in source:
     raise RuntimeError(f"{relative}: Media Hub refresh control is missing")
 
-print("YAGODKA NEXT Media Hub verified: canonical hero, refresh action, live VK photo/video counts and branded empty states.")
+print("YAGODKA NEXT Media Hub verified: canonical hero, refresh action, live VK photo count and branded empty states.")
