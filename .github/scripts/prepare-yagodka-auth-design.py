@@ -168,7 +168,7 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF080510), Color(0xFF170B29), Color(0xFF080510))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF08050E), Color(0xFF170B29), Color(0xFF08050E))))
             .imePadding()
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -213,7 +213,7 @@ fun LoginScreen(
                     Text("Войти ВКонтакте", fontWeight = FontWeight.Bold)
                 }
                 TextButton(onClick = { handleIntent(LoginIntent.SignInButtonClick) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Другой аккаунт", color = Color(0xFF4DEBFF))
+                    Text("Другой аккаунт", color = Color(0xFFFF5BBE))
                 }
                 Spacer(Modifier.height(22.dp))
                 Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
@@ -308,15 +308,15 @@ fun LoginScreen(
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport))
                                 },
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
-                            ) { Text("Скопировать диагностику входа", color = Color(0xFF4DEBFF)) }
+                            ) { Text("Скопировать диагностику входа", color = Color(0xFFFF5BBE)) }
                         }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) { Text("Создать аккаунт", color = Color(0xFF4DEBFF)) }
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/join".toUri())) }) { Text("Создать аккаунт", color = Color(0xFFFF5BBE)) }
                     Text("·", color = mutedText)
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) { Text("Не помню пароль", color = Color(0xFF4DEBFF)) }
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.ru/restore".toUri())) }) { Text("Не помню пароль", color = Color(0xFFFF5BBE)) }
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -533,7 +533,7 @@ fun ValidationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)),
-                border = BorderStroke(1.dp, Color(0xCCFF4FCB)),
+                border = BorderStroke(1.dp, Color(0xCCB84BFF)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
             ) {
                 Column(
