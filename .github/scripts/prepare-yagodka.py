@@ -4009,7 +4009,7 @@ media_effect = """    LaunchedEffect(newsfeedService, accountId) {
                 }.requireResponse()
                 parseHomeMedia(response, "photo")
             }
-remove Home VK Video fetch            mediaItems = photosAttempt.getOrDefault(emptyList()).distinctBy { it.key }
+            mediaItems = photosAttempt.getOrDefault(emptyList()).distinctBy { it.key }
             mediaError = photosAttempt.exceptionOrNull()?.message
             mediaLoading = false
         }
