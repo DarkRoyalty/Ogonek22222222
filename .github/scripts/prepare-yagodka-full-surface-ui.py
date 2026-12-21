@@ -39,14 +39,7 @@ box_anchor = """    Box(
 box_replacement = """    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f),
-                shape = RoundedCornerShape(24.dp)
-            )
+            .padding(horizontal = 6.dp, vertical = 2.dp)
             .combinedClickable(
 """
 if item_source.count(box_anchor) != 1:
