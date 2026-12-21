@@ -4154,7 +4154,7 @@ main_screen_path.write_text(
     main_screen.replace(account_name_anchor, account_name_replacement, 1),
     encoding="utf-8"
 )
-print("Yagodka NEXT live VK photo and video media shelf applied.")
+print("Yagodka NEXT live VK photo media shelf applied.")
 
 
 # --- YAGODKA NEXT / Module 13: open media items from the VK shelf ---
@@ -4321,7 +4321,7 @@ elif home_text.count(shortcut_new) + home_text.count(shortcut_card_new) != 1:
 
 home_source_path.write_text(home_text, encoding="utf-8")
 print("YAGODKA NEXT Home now uses shared components without replacing live VK data wiring.")
-print("Yagodka NEXT photo viewer and VK video opening applied.")
+print("Yagodka NEXT internal photo viewer applied.")
 
 # --- YAGODKA NEXT / Module 14: persisted Theme Engine presets ---
 # Theme selection is stored locally, exposed as observable UserSettings state,
