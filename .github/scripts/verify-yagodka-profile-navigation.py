@@ -46,7 +46,7 @@ if media.is_file():
     source = media.read_text(encoding="utf-8")
     if 'listOf("Фото", "Видео", "Музыка", "Документы")' in source:
         failures.append("Media Hub still exposes a VK Video tab")
-    if "service.getMyVideos(" in source or 'Видео · ${videos.size}' in source:
+    if "service.getMyVideos(" in source or "loadMoreVideos(" in source or 'Видео · ${videos.size}' in source:
         failures.append("Media Hub still fetches or displays the VK Video catalog")
 discovery = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt")
 if discovery.is_file():
