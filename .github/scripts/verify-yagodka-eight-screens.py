@@ -32,7 +32,7 @@ screens = {
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "VoiceStudioSettingsCard", "VOICE STUDIO", "Шумоподавление", "Ограничение пиков"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "VoiceStudioSettingsCard", "VOICE STUDIO", "Качество Opus", "bitrate_kbps", "Шумоподавление", "Ограничение пиков"),
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -140,7 +140,7 @@ voice_settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settin
 if voice_settings.is_file():
     settings_source = voice_settings.read_text(encoding="utf-8")
     settings_contract = (
-        "VOICE STUDIO", "Original", "Clean", "Studio", "Шумоподавление",
+        "VOICE STUDIO", "Original", "Clean", "Studio", "Качество Opus", "bitrate_kbps", "Шумоподавление",
         "Эхоподавление", "Автоматическое усиление", "Фильтрация речи",
         "Компрессия", "Ограничение пиков", 'getSharedPreferences("yagodka_voice_settings"',
         'putString("profile"', 'putBoolean("noise_suppression"', 'putBoolean("echo_cancellation"',
