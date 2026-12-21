@@ -11,6 +11,7 @@ source = r'''package dev.meloda.fast.settings.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -235,7 +236,9 @@ private fun SettingsAccountCard(name: String, photoUrl: String?) {
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         shape = RoundedCornerShape(22.dp),
-        color = SettingsReferencePalette.Card
+        color = SettingsReferencePalette.Card,
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
+        shadowElevation = 12.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -292,7 +295,9 @@ private fun SettingsSearchField(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp),
         shape = RoundedCornerShape(28.dp),
-        color = SettingsReferencePalette.Card
+        color = SettingsReferencePalette.Card,
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
+        shadowElevation = 12.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -344,7 +349,9 @@ private fun SettingsSectionCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 5.dp),
         shape = RoundedCornerShape(24.dp),
-        color = SettingsReferencePalette.Card
+        color = SettingsReferencePalette.Card,
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
+        shadowElevation = 12.dp
     ) {
         Column {
             items.forEachIndexed { index, item ->
@@ -559,4 +566,4 @@ required = (
 missing = [token for token in required if token not in source]
 if missing:
     raise RuntimeError("Reference settings contract missing: " + ", ".join(missing))
-print("Reference-matched YAGODKA NEXT SettingsScreen.kt generated.")
+print("Reference-matched YAGODKA NEXT Neon UI SettingsScreen.kt generated.")
