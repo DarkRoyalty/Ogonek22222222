@@ -3,8 +3,9 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
-  push:
-    branches: [main]
+  # Builds are intentionally manual during active UI implementation.
+  # Run workflow_dispatch only after the interface is ready for final verification.
+  workflow_dispatch:
 
 permissions:
   contents: read
