@@ -134,7 +134,7 @@ new_cover = """            item {
                         )
                     )
                     Text(
-                        "♛  🍓  ♡",
+                        "♛  🍇  ♡",
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp),
                         color = Color(0xFFFF8FC1),
                         fontSize = 25.sp,
