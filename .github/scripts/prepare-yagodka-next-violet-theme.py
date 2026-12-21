@@ -89,7 +89,7 @@ if MARKER not in app_theme:
                 surfaceContainerLowest = Color(0xFF07040D), surfaceContainerLow = Color(0xFF10091A),
                 surfaceContainer = Color(0xFF180F25), surfaceContainerHigh = Color(0xFF211431),
                 surfaceContainerHighest = Color(0xFF2B1A3F),
-                outline = Color(0xFFFF62C8), outlineVariant = Color(0x997D3EAA),
+                outline = Color(0xFFFF62C8), outlineVariant = Color(0x99FF4FCB),
                 scrim = Color(0xFF030107),
                 inverseSurface = Color(0xFFF7ECFF), inverseOnSurface = Color(0xFF21152D)
             )
