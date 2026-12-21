@@ -41,6 +41,7 @@ palette = {
     "0xFF35243A": "0xFF241633",
     "0xFF60445F": "0xFF6724A8",
     "0xE6211725": "0xE61B102B",
+    "0x997D3EAA": "0x99FF4FCB",
 }
 
 changed_files = 0
