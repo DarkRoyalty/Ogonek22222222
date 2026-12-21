@@ -282,7 +282,7 @@ icon_imports = (
     "import androidx.compose.ui.graphics.StrokeCap\n",
     "import androidx.compose.ui.graphics.drawscope.Stroke\n",
 )
-package_match = re.search(r"(?m)^package\\s+[A-Za-z0-9_.]+\\s*$", home_source)
+package_match = re.search(r"(?m)^package[ \t]+[A-Za-z0-9_.]+[ \t]*$", home_source)
 if package_match is None:
     raise RuntimeError("Home screen package declaration missing")
 package_end = package_match.end()
