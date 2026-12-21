@@ -67,10 +67,6 @@ discovery_methods = """
     suspend fun searchPhotos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
     @FormUrlEncoded
-    @POST("video.search")
-    suspend fun searchVideos(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
-
-    @FormUrlEncoded
     @POST("likes.add")
     suspend fun addLike(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Int>, RestApiError>
 
@@ -203,10 +199,6 @@ private fun discoveryAttachmentPhotos(post: Map<*, *>): List<String> {
                 val photo = attachment["photo"] as Map<*, *>
                 discoverySizesUrl(photo["sizes"])
             }
-            attachment["video"] is Map<*, *> -> {
-                val video = attachment["video"] as Map<*, *>
-                discoveryVideoImageUrl(video["image"])
-            }
             else -> null
         }
     }.distinct().take(8)
@@ -217,10 +209,6 @@ private fun discoveryAttachmentSummary(post: Map<*, *>): List<String> {
     return attachments.mapNotNull { raw ->
         val attachment = raw as? Map<*, *> ?: return@mapNotNull null
         when {
-            attachment["video"] is Map<*, *> -> {
-                val video = attachment["video"] as Map<*, *>
-                "Видео: " + ((video["title"] as? String)?.takeIf { it.isNotBlank() } ?: "открыть публикацию")
-            }
             attachment["audio"] is Map<*, *> -> {
                 val audio = attachment["audio"] as Map<*, *>
                 "Аудио: " + listOfNotNull(audio["artist"] as? String, audio["title"] as? String).joinToString(" — ").ifBlank { "вложение" }
@@ -328,7 +316,7 @@ fun YagodkaDiscoveryScreen() {
     val feedRepository = koinInject<YagodkaFeedRepository>()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
-    var feedFilter by remember { mutableStateOf("post,photo,video") }
+    
     var feedMode by remember { mutableStateOf("for_you") }
     var communityFilter by remember { mutableStateOf("mine") }
     var query by remember { mutableStateOf("") }
@@ -595,10 +583,6 @@ fun YagodkaDiscoveryScreen() {
                             service.searchPhotos(mapOf("q" to q, "count" to "20", "sort" to "0"))
                                 .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
                         }.onFailure { failedSources += "фотографии" }.getOrNull()
-                        val videoResponse = runCatching {
-                            service.searchVideos(mapOf("q" to q, "count" to "20", "sort" to "2", "adult" to "0", "extended" to "1"))
-                                .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
-                        }.onFailure { failedSources += "видео" }.getOrNull()
                         val messageRows = (messageResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
                             val item = raw as? Map<*, *> ?: return@mapNotNull null
                             val peerId = (item["peer_id"] as? Number)?.toLong()
@@ -623,23 +607,10 @@ fun YagodkaDiscoveryScreen() {
                                 imageUrl = discoverySizesUrl(item["sizes"])
                             )
                         }
-                        val videoRows = (videoResponse?.get("items") as? List<*>).orEmpty().mapNotNull { raw ->
-                            val item = raw as? Map<*, *> ?: return@mapNotNull null
-                            val ownerId = (item["owner_id"] as? Number)?.toLong()
-                            val videoId = item["id"]
-                            DiscoveryRow(
-                                key = "video_" + (videoId ?: item.hashCode()),
-                                title = (item["title"] as? String).orEmpty().ifBlank { "Видео VK" }.take(140),
-                                subtitle = "Видео · VK",
-                                detail = (item["description"] as? String).orEmpty().take(120),
-                                url = if (ownerId != null && videoId != null) "https://vk.com/video" + ownerId + "_" + videoId else null,
-                                imageUrl = discoveryVideoImageUrl(item["image"])
-                            )
-                        }
                         if (failedSources.isNotEmpty()) {
                             error = "Часть источников поиска недоступна: " + failedSources.joinToString()
                         }
-                        peopleRows + groupRows + postRows + messageRows + photoRows + videoRows
+
                     }
                 }
                 if (currentRequest != requestId) return@launch
@@ -771,10 +742,7 @@ fun YagodkaDiscoveryScreen() {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
-                    "Все" to "post,photo,video",
-                    "Посты" to "post",
-                    "Фото" to "photo",
-                    "Видео" to "video"
+
                 ).forEach { (label, value) ->
                     FilterChip(
                         selected = feedFilter == value,
