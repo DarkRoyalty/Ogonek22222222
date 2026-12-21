@@ -52,6 +52,7 @@ fun VkIdLoginScreen(
         if (expectedState.isNullOrBlank() || verifier.isNullOrBlank()) {
             status = "Не найдена ожидающая попытка входа. Начните авторизацию заново."
             busy = false
+            onCallbackHandled()
             return@LaunchedEffect
         }
 
