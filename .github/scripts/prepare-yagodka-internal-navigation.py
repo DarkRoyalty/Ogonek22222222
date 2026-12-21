@@ -97,8 +97,8 @@ for relative, function_name in TARGETS:
     source = path.read_text(encoding="utf-8")
     source = add_local_context(source, function_name, relative)
     source, count = replace_external_launches(source)
-    source = source.replace("import android.content.Intent\n", "")
-    source = source.replace("import android.net.Uri\n", "")
+    # Keep platform imports: some screens also use Uri for local validation
+    # and may retain Intent types outside intercepted browser-launch calls.
     for pattern in FORBIDDEN:
         match = pattern.search(source)
         if match:
