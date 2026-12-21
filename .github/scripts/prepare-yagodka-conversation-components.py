@@ -29,14 +29,14 @@ old = "        Column(modifier = Modifier.fillMaxWidth()) {\n            Spacer(
 new = """        YagodkaPanel(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(22.dp),
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
+            shape = RoundedCornerShape(16.dp),
             containerColor = MaterialTheme.colorScheme.surface.copy(
                 alpha = if (convo.isUnread) 0.98f else 0.84f
             )
         ) {
-            Spacer(modifier = Modifier.height(4.dp))"""
+            Spacer(modifier = Modifier.height(2.dp))"""
 if source.count(old) != 1:
     raise RuntimeError(
         f"{relative}: expected one conversation content column, found {source.count(old)}"
