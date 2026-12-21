@@ -160,6 +160,51 @@ if chat_source.count(chat_title) != 1:
 chat_source = chat_source.replace(chat_title, chat_title_new, 1)
 chat_path.write_text(chat_source, encoding="utf-8")
 
+# Give the active conversation header the same rounded neon-glass treatment as the
+# navigation surfaces, while keeping the existing haze effect and VK actions intact.
+chat_container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
+chat_container_path = root / chat_container
+chat_container_source = chat_container_path.read_text(encoding="utf-8")
+for import_line, anchor in [
+    ("import androidx.compose.foundation.border\n", "import androidx.compose.foundation.background\n"),
+    ("import androidx.compose.ui.draw.clip\n", "import androidx.compose.ui.Modifier\n"),
+    ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.ui.Modifier\n"),
+    ("import androidx.compose.ui.unit.dp\n", "import androidx.compose.ui.text.AnnotatedString\n"),
+    ("import androidx.compose.material3.MaterialTheme\n", "import androidx.compose.material3.LinearProgressIndicator\n"),
+]:
+    if import_line not in chat_container_source:
+        if chat_container_source.count(anchor) != 1:
+            raise RuntimeError(f"{chat_container}: cannot place import {import_line.strip()}")
+        chat_container_source = chat_container_source.replace(anchor, anchor + import_line, 1)
+
+column_anchor = """    val theme = LocalThemeConfig.current
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(topBarContainerColor.copy(alpha = topBarContainerColorAlpha))
+"""
+column_replacement = """    val theme = LocalThemeConfig.current
+    val headerShape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(headerShape)
+            .background(topBarContainerColor.copy(alpha = topBarContainerColorAlpha))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                shape = headerShape
+            )
+"""
+if chat_container_source.count(column_anchor) != 1:
+    raise RuntimeError(f"{chat_container}: active chat header surface anchor missing or ambiguous")
+chat_container_path.write_text(
+    chat_container_source.replace(column_anchor, column_replacement, 1),
+    encoding="utf-8"
+)
+
 # Friends: turn the live VK friend rows into compact, individually surfaced cards.
 friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 friends_path = root / friends
