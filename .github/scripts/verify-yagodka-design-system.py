@@ -30,10 +30,10 @@ checks = {
         "MaterialTheme.colorScheme.onPrimaryContainer"
     ),
     Path(".github/scripts/prepare-yagodka-next-violet-theme.py"): (
-        "YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "Внешний вид · Neon UI"
+        "YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "Внешний вид · Neon UI"
     ),
     Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
-        "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510", "YAGODKA Neon UI applied across generated screens"
+        "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E", "YAGODKA Neon UI applied across generated screens"
     ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
@@ -44,7 +44,7 @@ checks = {
     ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFFF35B8)", "Color(0xFF4DEBFF)"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFB238F5)", "Color(0xFFFF5BBE)"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
@@ -143,4 +143,4 @@ if "Color(0xFFA463FF)" in settings_polish:
 if errors:
     raise RuntimeError("YAGODKA design-system verification failed:\n- " + "\n- ".join(errors))
 
-print("YAGODKA Neon UI design-system contract passed: shared glow tokens, reusable components, VK feed, conversations, profile, friends, media and settings surfaces.")
+print("YAGODKA purple-pink Neon UI design-system contract passed: shared glow tokens, reusable components, VK feed, conversations, profile, friends, media and settings surfaces.")
