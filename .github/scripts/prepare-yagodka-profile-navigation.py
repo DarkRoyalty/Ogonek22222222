@@ -76,6 +76,97 @@ replace_once(
     "Media Hub selected tab index mapping"
 )
 
+# Do not fetch, count, or expose the VK Video catalog. Ordinary video attachments in chats are separate.
+replace_once(
+    media,
+    '            Text("Видео · ${videos.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)\n',
+    "",
+    "remove VK Video count"
+)
+replace_once(
+    media,
+    '            videoError = "Не удалось определить аккаунт VK."\n',
+    "",
+    "remove VK Video account error"
+)
+replace_once(
+    media,
+    '        videos = emptyList()\n',
+    "",
+    "remove VK Video reset"
+)
+replace_once(
+    media,
+    '        videoOffset = 0\n',
+    "",
+    "remove VK Video offset reset"
+)
+replace_once(
+    media,
+    '        videoTotal = 0\n',
+    "",
+    "remove VK Video total reset"
+)
+replace_once(
+    media,
+    '        videoError = null\n',
+    "",
+    "remove VK Video error reset"
+)
+replace_once(
+    media,
+    '''        val videoResult = runCatching {
+            val payload = service.getMyVideos(
+                mapOf("owner_id" to accountId.toString(), "count" to "40", "offset" to "0")
+            ).successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+            videoTotal = (payload["count"] as? Number)?.toInt() ?: 0
+            parseMediaEntries(payload, accountId, true)
+        }
+''',
+    "",
+    "remove VK Video API request"
+)
+replace_once(
+    media,
+    '        videos = videoResult.getOrDefault(emptyList()).distinctBy { it.key }\n',
+    "",
+    "remove VK Video result assignment"
+)
+replace_once(
+    media,
+    '        videoOffset = videos.size\n',
+    "",
+    "remove VK Video offset assignment"
+)
+replace_once(
+    media,
+    '        videoError = videoResult.exceptionOrNull()?.message\n',
+    "",
+    "remove VK Video error assignment"
+)
+replace_once(
+    media,
+    '''    fun loadMoreVideos() {
+        if (accountId == null || videoLoadingMore || videoOffset >= videoTotal) return
+        scope.launch {
+            videoLoadingMore = true
+            videoError = null
+            runCatching {
+                val page = service.getMyVideos(mapOf("owner_id" to accountId.toString(), "count" to "40", "offset" to videoOffset.toString()))
+                    .successOrElse { throw IllegalStateException(it.toString()) }.requireResponse()
+                videoTotal = (page["count"] as? Number)?.toInt() ?: videoTotal
+                val next = parseMediaEntries(page, accountId, true)
+                videos = (videos + next).distinctBy { it.key }
+                videoOffset += (page["items"] as? List<*>)?.size ?: next.size
+            }.onFailure { videoError = it.message ?: "Не удалось загрузить видео." }
+            videoLoadingMore = false
+        }
+    }
+''',
+    "",
+    "remove VK Video pagination"
+)
+
 # Discovery's Communities tab is the real subscriptions destination.
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 replace_once(
