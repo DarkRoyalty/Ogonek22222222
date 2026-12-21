@@ -11,6 +11,9 @@ source = path.read_text(encoding="utf-8")
 def replace_once(old: str, new: str, label: str) -> None:
     global source
     count = source.count(old)
+    if count == 0 and new in source:
+        print(f"Skip {label}: already applied by an earlier generator.")
+        return
     if count != 1:
         raise RuntimeError(f"{label}: expected one anchor, found {count}")
     source = source.replace(old, new, 1)
@@ -18,6 +21,9 @@ def replace_once(old: str, new: str, label: str) -> None:
 def remove_block(pattern: str, label: str, following: str = "") -> None:
     global source
     updated, count = re.subn(pattern, following, source, count=1, flags=re.S)
+    if count == 0:
+        print(f"Skip {label}: already absent from generated source.")
+        return
     if count != 1:
         raise RuntimeError(f"{label}: expected one block, found {count}")
     source = updated
@@ -37,9 +43,11 @@ for line in (
     "        videoOffset = videos.size\n",
     "        videoError = videoResult.exceptionOrNull()?.message\n",
 ):
-    if source.count(line) != 1:
-        raise RuntimeError(f"Expected exactly one video state anchor: {line.strip()}")
-    source = source.replace(line, "", 1)
+    count = source.count(line)
+    if count > 1:
+        raise RuntimeError(f"Expected at most one video state anchor: {line.strip()}")
+    if count == 1:
+        source = source.replace(line, "", 1)
 
 remove_block(r"        val videoResult = runCatching \{.*?\n        \}\n(?=        val documentResult)", "initial VK Video request")
 remove_block(r"    fun loadMoreVideos\(\) \{.*?\n    \}\n(?=    fun loadMoreDocuments)", "VK Video pagination")
