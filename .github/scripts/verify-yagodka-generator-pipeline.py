@@ -57,6 +57,7 @@ def main() -> int:
         ("prepare-yagodka-chat-wallpaper.py", "prepare-yagodka-neon-ui.py"),
         ("prepare-yagodka-neon-ui.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-neon-ui.py", "verify-yagodka-eight-screens.py"),
+        ("prepare-yagodka-internal-navigation.py", "verify-yagodka-no-external-navigation.py"),
     )
     for before, after in required_order:
         if before not in positions or after not in positions:
