@@ -393,31 +393,8 @@ if "private fun HomeQuickTile(" not in home_source:
     home_path.write_text(home_source, encoding="utf-8")
 
 
-# Allow the two discovery subtabs and Media Hub tabs to be opened directly from Home.
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-    "fun YagodkaDiscoveryScreen() {",
-    "fun YagodkaDiscoveryScreen(initialTab: Int = 0) {",
-    "Discovery initial tab parameter"
-)
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-    "    var tab by remember { mutableIntStateOf(0) }",
-    "    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 3)) }",
-    "Discovery initial tab state"
-)
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
-    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {",
-    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit, initialTab: Int = 0) {",
-    "Media Hub initial tab parameter"
-)
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
-    "    var selectedTab by remember { mutableIntStateOf(0) }",
-    "    var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 3)) }",
-    "Media Hub initial tab state"
-)
+# Discovery and Media Hub initialTab parameters are installed earlier by
+# prepare-yagodka-profile-navigation.py. Keep this stage focused on Home routing.
 
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 patch(
