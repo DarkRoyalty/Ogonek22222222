@@ -284,16 +284,16 @@ for folder in (root / "app", root / "feature", root / "features"):
 main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 if main.exists():
     source = main.read_text(encoding="utf-8")
-    if "import androidx.compose.foundation.Canvas\\n" not in source:
+    if "import androidx.compose.foundation.Canvas\n" not in source:
         source = source.replace(
-            "import androidx.compose.foundation.background\\n",
-            "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.Canvas\\n",
+            "import androidx.compose.foundation.background\n",
+            "import androidx.compose.foundation.background\nimport androidx.compose.foundation.Canvas\n",
             1
         )
-    if "import androidx.compose.ui.geometry.Offset\\n" not in source:
+    if "import androidx.compose.ui.geometry.Offset\n" not in source:
         source = source.replace(
-            "import androidx.compose.ui.graphics.Brush\\n",
-            "import androidx.compose.ui.geometry.Offset\\nimport androidx.compose.ui.graphics.Brush\\n",
+            "import androidx.compose.ui.graphics.Brush\n",
+            "import androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.graphics.Brush\n",
             1
         )
     source = source.replace(
@@ -341,7 +341,7 @@ if main.exists():
                         center = Offset(size.width * 0.52f, size.height * 0.98f)
                     )
                 }
-            }""",
+""",
         1
     )
     source = source.replace(
