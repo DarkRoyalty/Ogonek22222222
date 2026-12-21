@@ -13,10 +13,10 @@ targets = (
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
 )
 forbidden = (
-    re.compile(r"Intent\\s*\\(\\s*Intent\\.ACTION_VIEW"),
-    re.compile(r"startActivity\\s*\\("),
-    re.compile(r"WebView\\s*\\("),
-    re.compile(r"\\.loadUrl\\s*\\("),
+    re.compile(r"Intent\s*\(\s*Intent\.ACTION_VIEW"),
+    re.compile(r"startActivity\s*\("),
+    re.compile(r"WebView\s*\("),
+    re.compile(r"\.loadUrl\s*\("),
     re.compile(r"CustomTabsIntent"),
 )
 failures = []
@@ -29,8 +29,8 @@ for relative in targets:
     for pattern in forbidden:
         match = pattern.search(source)
         if match:
-            line = source.count("\\n", 0, match.start()) + 1
+            line = source.count("\n", 0, match.start()) + 1
             failures.append(f"{relative}:{line}: forbidden external navigation ({pattern.pattern})")
 if failures:
-    raise SystemExit("YAGODKA external-navigation verification failed:\\n- " + "\\n- ".join(failures))
+    raise SystemExit("YAGODKA external-navigation verification failed:\n- " + "\n- ".join(failures))
 print("YAGODKA core screens contain no external browser/WebView navigation.")
