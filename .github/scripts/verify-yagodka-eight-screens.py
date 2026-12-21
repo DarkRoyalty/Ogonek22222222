@@ -97,6 +97,9 @@ neon_contract = {
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
         "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
+    "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt": (
+        "0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"
+    ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
         "0xFFB238F5", "YAGODKA NEXT"
     ),
@@ -232,4 +235,4 @@ if feed_repository.is_file():
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT purple-pink Neon UI screen and VK service contract passed: auth, startup, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
+print("YAGODKA NEXT purple-pink Neon UI screen and VK service contract passed: auth, startup, Voice Studio, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
