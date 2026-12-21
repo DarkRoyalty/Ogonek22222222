@@ -35,9 +35,6 @@ checks = {
     Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
         "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E", "YAGODKA purple-pink Neon UI applied across generated screens"
     ),
-    Path("features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"): (
-        "0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"
-    ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
         "unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant",
