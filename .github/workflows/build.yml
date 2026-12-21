@@ -275,6 +275,9 @@ jobs:
       - name: Verify all eight approved YAGODKA NEXT reference screens
         run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
+      - name: Verify core screens never open external websites
+        run: python3 .github/scripts/verify-yagodka-no-external-navigation.py vendor/fast-messenger
+
       # Normalize the pinned vendor dependency after every generator has finished.
       # The earlier identity step runs too early: later source preparation can restore this file.
       - name: Normalize Koin Compose accessor after source generation
