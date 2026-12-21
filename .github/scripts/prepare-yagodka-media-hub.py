@@ -89,8 +89,7 @@ screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHu
 screen.parent.mkdir(parents=True, exist_ok=True)
 screen.write_text(r'''package dev.meloda.fast.presentation
 
-import android.content.Intent
-import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -357,9 +356,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                                         if (selectedTab == 0) {
                                             entry.previewUrl?.let(onPhotoClicked)
                                         } else {
-                                            context.startActivity(
-                                                Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/video" + entry.ownerId + "_" + entry.id))
-                                            )
+                                            Toast.makeText(context, "Внешний переход к видео отключён. VK Видео не входит в приложение.", Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                 contentPadding = PaddingValues(10.dp)
@@ -427,7 +424,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                         ) {
                             items(documents, key = { it.key }) { entry ->
                                 YagodkaPanel(modifier = Modifier.fillMaxWidth().clickable {
-                                    entry.openUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                    Toast.makeText(context, "Внутренний просмотр документа ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
                                 }, contentPadding = PaddingValues(14.dp)) {
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text("▤", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
