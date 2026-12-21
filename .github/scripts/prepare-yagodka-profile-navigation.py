@@ -24,6 +24,15 @@ def remove_all(relative: str, old: str, label: str) -> None:
     path.write_text(source.replace(old, ""), encoding="utf-8")
 
 
+def remove_if_present(relative: str, old: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    if old not in source:
+        print(f"Skip {label}: already absent from generated source.")
+        return
+    path.write_text(source.replace(old, ""), encoding="utf-8")
+
+
 # Profile navigation adapter: keep the feature module independent of app routes.
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 replace_once(
@@ -158,7 +167,7 @@ replace_once(
     '                                    onClick = { loadMorePhotos() },\n',
     "remove VK Video pagination action"
 )
-replace_once(
+remove_if_present(
     media,
     '''    fun loadMoreVideos() {
         if (accountId == null || videoLoadingMore || videoOffset >= videoTotal) return
@@ -177,7 +186,6 @@ replace_once(
         }
     }
 ''',
-    "",
     "remove VK Video pagination"
 )
 
