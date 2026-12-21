@@ -24,6 +24,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Validate Python generator and verifier syntax
+        run: python3 -m py_compile .github/scripts/*.py
+
       - name: Preflight ordered YAGODKA generator pipeline
         run: python3 .github/scripts/verify-yagodka-generator-pipeline.py
 
@@ -132,9 +135,6 @@ jobs:
 
       - name: Connect profile menu to internal VK sections
         run: python3 .github/scripts/prepare-yagodka-profile-navigation.py vendor/fast-messenger
-
-      - name: Verify profile routes and VK Video exclusion
-        run: python3 .github/scripts/verify-yagodka-profile-navigation.py vendor/fast-messenger
 
       - name: Apply unified YAGODKA NEXT berry and plum visual system
         run: python3 .github/scripts/prepare-yagodka-visual-system.py vendor/fast-messenger
@@ -283,6 +283,9 @@ jobs:
 
       - name: Verify core screens never open external websites
         run: python3 .github/scripts/verify-yagodka-no-external-navigation.py vendor/fast-messenger
+
+      - name: Final verification of profile routes and VK Video exclusion
+        run: python3 .github/scripts/verify-yagodka-profile-navigation.py vendor/fast-messenger
 
       # Normalize the pinned vendor dependency after every generator has finished.
       # The earlier identity step runs too early: later source preparation can restore this file.
