@@ -44,7 +44,7 @@ checks = {
     ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFB238F5)", "Color(0xFFFF5BBE)"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFF044B8)", "Color(0xFFB238F5)", "Color(0xFFFF69C9)"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
