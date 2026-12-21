@@ -4,7 +4,6 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-repo_root = Path(__file__).resolve().parents[2]
 
 # Exact legacy brand colors only. Semantic status colors and user content are untouched.
 palette = {
@@ -137,7 +136,7 @@ palette = {
 changed_files = 0
 replacement_count = 0
 seen_paths = set()
-for base in (root, repo_root):
+for base in (root,):
     for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
         folder = base / folder_name
         if not folder.exists():
