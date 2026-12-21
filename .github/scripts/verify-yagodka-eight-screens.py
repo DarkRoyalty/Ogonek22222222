@@ -101,7 +101,7 @@ neon_contract = {
         "0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"
     ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
-        "0xFFB238F5", "YAGODKA NEXT"
+        "0xFFB238F5", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "0xFFB238F5", "Моя страница"
