@@ -33,7 +33,7 @@ checks = {
         "YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "Внешний вид · Neon UI"
     ),
     Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
-        "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E", "YAGODKA Neon UI applied across generated screens"
+        "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E", "YAGODKA purple-pink Neon UI applied across generated screens"
     ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
