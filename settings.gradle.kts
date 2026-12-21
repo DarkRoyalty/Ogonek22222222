@@ -16,4 +16,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "YAGODKA NEXT"
 include(":app")
-include(":features:voice-studio")
