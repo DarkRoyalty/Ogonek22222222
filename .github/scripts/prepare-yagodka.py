@@ -3956,7 +3956,7 @@ service_replacement = """    @FormUrlEncoded
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
-remove VK Video API endpoint    @FormUrlEncoded
+    @FormUrlEncoded
     @POST("docs.get")
     suspend fun getMyDocuments(
         @FieldMap params: Map<String, String>
