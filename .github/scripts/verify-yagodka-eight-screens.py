@@ -140,6 +140,9 @@ if profile_source_path.is_file():
     profile_source = profile_source_path.read_text(encoding="utf-8")
     if 'ProfileMenuRow("Видео"' in profile_source or "VK Видео" in profile_source:
         missing.append("Profile: VK Video must not appear in the YAGODKA profile menu")
+    for token in ("screenState.userId", "screenState.onlineLabel", "screenState.birthday"):
+        if token in profile_source:
+            missing.append("Profile: references unavailable ProfileScreenState field " + token)
 else:
     missing.append("Profile: generated profile screen is missing")
 
