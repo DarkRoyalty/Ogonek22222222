@@ -220,7 +220,9 @@ old_info = """            item {
                         enabled = screenState.userId != null,
                         onClick = {
                             screenState.userId?.let { id ->
-                                Toast.makeText(context, "Открытие профиля через сайт отключено.", Toast.LENGTH_SHORT).show()
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
+                                )
                             }
                         },
                         shape = RoundedCornerShape(16.dp)
