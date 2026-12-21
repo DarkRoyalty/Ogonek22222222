@@ -281,6 +281,9 @@ jobs:
       - name: Verify all eight approved YAGODKA NEXT reference screens
         run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
+      - name: Intercept browser launches in core YAGODKA screens
+        run: python3 .github/scripts/prepare-yagodka-internal-navigation.py vendor/fast-messenger
+
       - name: Verify core screens never open external websites
         run: python3 .github/scripts/verify-yagodka-no-external-navigation.py vendor/fast-messenger
 
