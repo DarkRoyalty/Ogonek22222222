@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the YAGODKA NEXT Glass / Compact / Smooth design-system baseline."""
+"""Apply the YAGODKA NEXT Neon Glass / Compact / Smooth design-system baseline."""
 from pathlib import Path
 import re
 import sys
@@ -292,10 +292,10 @@ if main.exists():
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                Color(0xFF241A2B),
-                                Color(0xFF38243B),
-                                Color(0xFF1D1726),
-                                Color(0xFF2D1D30)
+                                Color(0xFF080510),
+                                Color(0xFF170B29),
+                                Color(0xFF0C071A),
+                                Color(0xFF1B0921)
                             )
                         )
                     )
@@ -424,4 +424,4 @@ for folder in (root / "app", root / "feature", root / "features"):
                     source = source[:package_line.end()] + "import androidx.compose.ui.unit.dp\n" + source[package_line.end():]
             kotlin_file.write_text(source, encoding="utf-8")
 
-print("YAGODKA NEXT Glass / Compact / Smooth design-system baseline installed.")
+print("YAGODKA NEXT Neon Glass / Compact / Smooth design-system baseline installed.")
