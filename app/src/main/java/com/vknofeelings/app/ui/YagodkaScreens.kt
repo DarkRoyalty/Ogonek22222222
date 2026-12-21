@@ -1,5 +1,7 @@
 package com.vknofeelings.app.ui
 
+import dev.meloda.yagodka.voice.VoiceStudioPanel
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -274,23 +276,7 @@ fun YagodkaGenericScreen(page: YagodkaPage) {
 
 @Composable
 fun YagodkaVoiceScreen(onBack: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("Голосовое сообщение", color = White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(34.dp))
-        Box(
-            Modifier.size(176.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color(0xFF8B2469), Color(0xFF261023)))),
-            contentAlignment = Alignment.Center
-        ) { Icon(Icons.Default.Mic, null, tint = PinkSoft, modifier = Modifier.size(58.dp)) }
-        Spacer(Modifier.height(22.dp))
-        Text("Запись станет доступна после подключения к VK", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
-        TextButton(onClick = onBack) { Text("Назад") }
-    }
+    VoiceStudioPanel(onClose = onBack)
 }
 
 @Composable
