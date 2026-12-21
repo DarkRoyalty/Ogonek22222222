@@ -86,7 +86,7 @@ for name, (relative, anchors) in screens.items():
 # All reference surfaces share the same electric Neon UI palette, including auth and startup.
 neon_contract = {
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt": (
-        "YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E"
+        "YAGODKA NEXT NEON UI palette", "0xFFF044B8", "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
         "YagodkaSplash()", "0xFF08050E", "0xFFB238F5"
@@ -119,6 +119,15 @@ for relative, anchors in neon_contract.items():
     absent = [item for item in anchors if item not in source]
     if absent:
         missing.append("Neon UI: " + relative + " missing " + ", ".join(absent))
+
+# The profile reference has no VK Video destination; ordinary video attachments remain supported elsewhere.
+profile_source_path = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+if profile_source_path.is_file():
+    profile_source = profile_source_path.read_text(encoding="utf-8")
+    if 'ProfileMenuRow("Видео"' in profile_source or "VK Видео" in profile_source:
+        missing.append("Profile: VK Video must not appear in the YAGODKA profile menu")
+else:
+    missing.append("Profile: generated profile screen is missing")
 
 # Voice Studio must preserve the complete reference composition, not only its title.
 voice_path = root / "app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
