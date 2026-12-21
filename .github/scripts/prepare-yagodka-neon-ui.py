@@ -66,6 +66,8 @@ design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/des
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
+main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 
 required = {
     app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510"),
@@ -73,6 +75,8 @@ required = {
     settings: ("0xFFFF35B8", "0xFF080510", "0xFF1B102B"),
     home: ("0xFFFF35B8",),
     bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE7A6FF"),
+    main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x334DEBFF"),
+    login: ("YagodkaBerryMark(", "0xFFFF35B8", "0xFF4DEBFF", "BorderStroke(1.dp, Color(0xCCFF4FCB))"),
 }
 missing = []
 for path, markers in required.items():
