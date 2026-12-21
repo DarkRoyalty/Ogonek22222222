@@ -63,6 +63,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import coil.compose.SubcomposeAsyncImage
@@ -130,15 +132,14 @@ fun MainScreen(
     }
 
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }
-    var showVoiceStudio by rememberSaveable { mutableStateOf(false) }
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val isVoiceStudio = currentBackStackEntry?.destination?.route == "yagodka_voice_studio"
     var tabReselected by remember {
         mutableStateOf(navigationItems.associate { it.route to false })
     }
 
-    BackHandler(enabled = drawerState.isOpen || showVoiceStudio || selectedItemIndex != homeIndex) {
-        if (showVoiceStudio) {
-            showVoiceStudio = false
-        } else if (drawerState.isOpen) {
+    BackHandler(enabled = drawerState.isOpen || selectedItemIndex != homeIndex) {
+        if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
             selectedItemIndex = homeIndex
@@ -334,7 +335,7 @@ fun MainScreen(
                         onClick = {
                             scope.launch {
                                 drawerState.close()
-                                showVoiceStudio = true
+                                navController.navigate("yagodka_voice_studio") { launchSingleTop = true }
                             }
                         },
                         icon = {
@@ -353,7 +354,7 @@ fun MainScreen(
     ) {
         Scaffold(
             bottomBar = {
-                NavigationBar(
+                if (!isVoiceStudio) NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                     tonalElevation = 0.dp
                 ) {
@@ -475,6 +476,9 @@ fun MainScreen(
                             composable<YagodkaSystems> {
                             YagodkaSystemsScreen()
                         }
+                        composable("yagodka_voice_studio") {
+                            YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })
+                        }
                         composable<YagodkaDiscoveryHub> {
                             YagodkaDiscoveryScreen()
                         }
@@ -507,11 +511,7 @@ fun MainScreen(
                     }
                 }
 
-                if (showVoiceStudio) {
-                    YagodkaVoiceStudioScreen(onClose = { showVoiceStudio = false })
-                }
-
-                Surface(
+                if (!isVoiceStudio) Surface(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = 4.dp),
