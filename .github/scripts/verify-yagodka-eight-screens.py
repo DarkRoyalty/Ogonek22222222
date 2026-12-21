@@ -23,6 +23,11 @@ screens = {
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt",
         ("RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)", ".clip(headerShape)", "primary.copy(alpha = 0.20f)", "HazeMaterials.thick()"),
     ),
+
+    "03b Conversation composer glass": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+        ("color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)", "shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
+    ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
         ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "YAGODKA ♡", "ProfileStatCard", "ProfileMenuRow", "Редактировать профиль", "onSettingsButtonClicked", "onPhotoClicked"),
