@@ -21,27 +21,27 @@ import androidx.compose.ui.unit.sp
  * Canonical YAGODKA NEXT 2.0 design tokens.
  *
  * VKUI is used as a behavioral and compositional reference. These are native
- * Compose tokens and deliberately retain the YAGODKA electric pink / violet / cyan neon identity.
+ * Compose tokens and deliberately retain the YAGODKA purple / magenta Neon UI identity.
  */
 object YagodkaDesignTokens {
     object Colors {
-        val Background = Color(0xFF080510)
-        val Surface = Color(0xFF120B1D)
+        val Background = Color(0xFF08050E)
+        val Surface = Color(0xFF140B1D)
         val SurfaceLow = Color(0xFF10091A)
         val SurfaceContainer = Color(0xFF180F25)
         val SurfaceHigh = Color(0xFF211431)
         val SurfaceHighest = Color(0xFF2B1A3F)
-        val Primary = Color(0xFFFF35B8)
-        val PrimarySoft = Color(0xFFE7A6FF)
-        val PrimaryContainer = Color(0xFF76205F)
-        val Secondary = Color(0xFFC99BFF)
-        val Tertiary = Color(0xFF4DEBFF)
+        val Primary = Color(0xFFB238F5)
+        val PrimarySoft = Color(0xFFE3A6FF)
+        val PrimaryContainer = Color(0xFF6320A0)
+        val Secondary = Color(0xFFE55BC8)
+        val Tertiary = Color(0xFFFF5BBE)
         val TextPrimary = Color(0xFFF4EEFF)
         val TextSecondary = Color(0xFFB9AECE)
         val TextMuted = Color(0xFF8E83A5)
-        val Outline = Color(0xFFFF62C8)
+        val Outline = Color(0xFFC84BFF)
         val OutlineSubtle = Color(0xFF5A2A7A)
-        val Success = Color(0xFFBFFF72)
+        val Success = Color(0xFF69D6A5)
         val Warning = Color(0xFFFFC66D)
         val Error = Color(0xFFFF8B9A)
         val Overlay = Color(0x99090010)
@@ -50,7 +50,7 @@ object YagodkaDesignTokens {
         val LikeActive = Color(0xFFFF35B8)
         val Online = Color(0xFF69D6A5)
         val Separator = Color(0xFF3A2D57)
-        val IconSecondary = Color(0xFF4DEBFF)
+        val IconSecondary = Color(0xFFFF5BBE)
         val Skeleton = Color(0xFF281E3D)
     }
 
