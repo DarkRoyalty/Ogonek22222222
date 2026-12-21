@@ -21,16 +21,16 @@ rep(bubble,
     """                        .background(colors.container)
 """,
     """                        .background(colors.container)
-                        .then(
-                            if (isOut) Modifier else Modifier.border(
-                                width = 0.7.dp,
-                                color = colors.content.copy(alpha = if (theme.darkMode) 0.12f else 0.08f),
-                                shape = RoundedCornerShape(
-                                    topStart = if (replyTitle == null) 24.dp else 0.dp,
-                                    topEnd = if (replyTitle == null) 24.dp else 0.dp,
-                                    bottomStart = if (attachments != null) 0.dp else 24.dp,
-                                    bottomEnd = if (attachments != null) 0.dp else 24.dp
-                                )
+                        .border(
+                            width = 0.9.dp,
+                            color = MaterialTheme.colorScheme.primary.copy(
+                                alpha = if (isOut) 0.28f else if (theme.darkMode) 0.16f else 0.10f
+                            ),
+                            shape = RoundedCornerShape(
+                                topStart = if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (attachments != null) 0.dp else 24.dp
                             )
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -157,4 +157,4 @@ rep(reply,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
 """)
 
-print("Messages 2.0 visual pass applied: custom outgoing/incoming plum palette, refined bubble geometry, subtle incoming outline and updated reply preview.")
+print("Messages 2.0 visual pass applied: custom outgoing/incoming plum palette, refined bubble geometry, balanced neon outline on incoming and outgoing bubbles and updated reply preview.")
