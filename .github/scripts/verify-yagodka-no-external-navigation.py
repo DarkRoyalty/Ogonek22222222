@@ -11,6 +11,13 @@ targets = (
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
+    "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
 )
 forbidden = (
     re.compile(r"Intent\s*\(\s*Intent\.ACTION_VIEW"),
