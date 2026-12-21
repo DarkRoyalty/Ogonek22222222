@@ -27,7 +27,7 @@ screens = {
         ("feedRepository.fetchFeed", "fetchSubscriptionsFeed", "feedMode", "Для вас", "Подписки", "feedFilter", "nextFeedCursor", "row.authorAvatarUrl", "row.publishedAt", "Фото публикации", "row.communityId", "Вы администратор", "Вы подписаны · Отписаться", "YagodkaPanel", "Лента"),
     ),
     "06 Voice recorder": (
-        "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
+        "app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
         ("VoiceRecorder", "fun VoiceStudioPanel(onClose: () -> Unit = {})", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
@@ -101,7 +101,7 @@ neon_contract = {
         "0xFFB238F5", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "0xFFB238F5", "Моя страница"
+        "Моя страница", "ProfileMenuRow"
     ),
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
         "0xFFFF4DB8", "Поиск настроек"
@@ -121,7 +121,7 @@ for relative, anchors in neon_contract.items():
         missing.append("Neon UI: " + relative + " missing " + ", ".join(absent))
 
 # Voice Studio must preserve the complete reference composition, not only its title.
-voice_path = root / "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
+voice_path = root / "app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
 if voice_path.is_file():
     voice_source = voice_path.read_text(encoding="utf-8")
     voice_contract = (
