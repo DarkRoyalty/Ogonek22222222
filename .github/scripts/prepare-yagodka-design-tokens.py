@@ -47,7 +47,7 @@ object YagodkaDesignTokens {
         val Overlay = Color(0x99090010)
         // VK-inspired semantic states, adapted to the YAGODKA electric Neon UI palette.
         val Like = Color(0xFF9A8DAE)
-        val LikeActive = Color(0xFFFF35B8)
+        val LikeActive = Color(0xFFFF4DB8)
         val Online = Color(0xFF69D6A5)
         val Separator = Color(0xFF3A2D57)
         val IconSecondary = Color(0xFFFF5BBE)
