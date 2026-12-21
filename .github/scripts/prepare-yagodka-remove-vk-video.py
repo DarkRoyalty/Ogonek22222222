@@ -11,7 +11,7 @@ source = path.read_text(encoding="utf-8")
 def replace_once(old: str, new: str, label: str) -> None:
     global source
     count = source.count(old)
-    if count == 0 and new in source:
+    if count == 0 and (new == "" or new in source):
         print(f"Skip {label}: already applied by an earlier generator.")
         return
     if count != 1:
