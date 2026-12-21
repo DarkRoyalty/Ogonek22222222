@@ -28,6 +28,10 @@ screens = {
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
         ("color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)", "shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
     ),
+    "03c Neon message bubbles": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt",
+        ("width = 0.9.dp", "alpha = if (isOut) 0.28f else if (theme.darkMode) 0.16f else 0.10f", "shape = RoundedCornerShape(", "container = outgoing", "container = incoming"),
+    ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
         ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "YAGODKA ♡", "ProfileStatCard", "ProfileMenuRow", "Редактировать профиль", "onSettingsButtonClicked", "onPhotoClicked"),
