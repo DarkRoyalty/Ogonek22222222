@@ -168,7 +168,7 @@ validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validatio
 required = {
     app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E"),
     design_system: ("0xFFB238F5", "0xFFE3A6FF", "0xFF6724A8"),
-    settings: ("0xFFFF4DB8", "0xFF08050E", "0xFF1B102B", "BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f))", "shadowElevation = 12.dp"),
+    settings: ("0xFFFF58C7", "0xFF0B0610", "0xFF1D1020", "BorderStroke(1.dp, Color(0xCCB84BFF))", "shadowElevation = 14.dp"),
     home: ("0xFFB238F5",),
     bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"),
     main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x33FF5BBE"),
