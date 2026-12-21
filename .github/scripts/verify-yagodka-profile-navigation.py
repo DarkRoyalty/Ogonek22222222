@@ -20,7 +20,7 @@ checks = {
         "onOpenPhotos =", "onOpenMusic =", "onOpenSubscriptions ="
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
-        "initialTab: Int = 0", "listOf(\"Фото\", \"Музыка\", \"Документы\")", "indexOf(selectedTab).coerceAtLeast(0)"
+        "initialTab: Int = 0", "listOf(\"Фото\", \"Музыка\", \"Документы\", \"Редактор\", \"Истории\", \"Видеостудия\", \"Голос\")", "indexOf(selectedTab).coerceAtLeast(0)"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))"
