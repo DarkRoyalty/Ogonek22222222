@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Apply one final YAGODKA NEXT Neon UI palette pass to every generated Compose screen."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+# Exact legacy brand colors only. Semantic status colors and user content are untouched.
+palette = {
+    "0xFFA463FF": "0xFFFF35B8",
+    "0xFFC39BFF": "0xFFE7A6FF",
+    "0xFFD8C2FF": "0xFF4DEBFF",
+    "0xFF4A2398": "0xFF6724A8",
+    "0xFF17131F": "0xFF120B1D",
+    "0xFF100D17": "0xFF080510",
+    "0xFF292130": "0xFF241633",
+    "0xFFC7B5C9": "0xFFE0D0EF",
+    "0xFF776477": "0xFFFF62C8",
+    "0xFFE6537D": "0xFFFF35B8",
+    "0xFF986A8D": "0xFFC99BFF",
+    "0xFF9B6251": "0xFF4DEBFF",
+    "0xFF0C0813": "0xFF080510",
+    "0xFF1B1529": "0xFF1B102B",
+    "0xFFB58AFF": "0xFFFF35B8",
+    "0xFF3A2D57": "0xFF5A2A7A",
+    "0xFF4B233D": "0xFF210F32",
+    "0xFF8C3E61": "0xFFFF35B8",
+    "0xFF301D38": "0xFF140B20",
+    "0xFFFFC2D5": "0xFFFFD8F4",
+    "0x661A0718": "0x668A35FF",
+    "0xF0170B19": "0xF20C0717",
+    "0xFFFF8FC1": "0xFFFF4FCB",
+    "0xFFFF83B8": "0xFF4DEBFF",
+    "0xFFFFB4D1": "0xFFE7A6FF",
+    "0xFF45236F": "0xFF6F1F72",
+    "0xFF241A38": "0xFF1B102B",
+    "0xFFC9B6F0": "0xFFE7A6FF",
+    "0xFF241B29": "0xFF1B102B",
+    "0xFFB9AECE": "0xFFE0D0EF",
+}
+
+changed_files = 0
+replacement_count = 0
+for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
+    folder = root / folder_name
+    if not folder.exists():
+        continue
+    for path in folder.rglob("*.kt"):
+        source = path.read_text(encoding="utf-8")
+        updated = source
+        for old, new in palette.items():
+            updated = updated.replace(old, new)
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            changed_files += 1
+            replacement_count += sum(source.count(old) for old in palette)
+
+# The global palette must be the same in MaterialTheme and the adaptive design system.
+app_theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt"
+design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
+home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
+
+required = {
+    app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510"),
+    design_system: ("0xFFFF35B8", "0xFFE7A6FF", "0xFF6724A8"),
+    settings: ("0xFFFF35B8", "0xFF080510", "0xFF1B102B"),
+    home: ("0xFFFF35B8",),
+    bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE7A6FF"),
+}
+missing = []
+for path, markers in required.items():
+    if not path.is_file():
+        missing.append(f"missing generated screen: {path.relative_to(root)}")
+        continue
+    source = path.read_text(encoding="utf-8")
+    absent = [marker for marker in markers if marker not in source]
+    if absent:
+        missing.append(f"{path.relative_to(root)}: " + ", ".join(absent))
+
+if missing:
+    raise RuntimeError("YAGODKA Neon UI palette pass failed:\n- " + "\n- ".join(missing))
+
+print(
+    "YAGODKA Neon UI applied across generated screens: "
+    f"{changed_files} Kotlin files, {replacement_count} legacy palette values normalized."
+)
