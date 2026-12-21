@@ -1015,14 +1015,8 @@ replace_all(
 )
 
 # --- Voice Studio: integrated directly into the canonical app module ---
-# The source installer runs as a dedicated workflow stage. Never recreate a
-# standalone Gradle module or look for the removed features/voice-studio folder.
-replace_once(
-    "app/src/main/AndroidManifest.xml",
-    '    <uses-permission android:name="android.permission.INTERNET" />\\n',
-    '    <uses-permission android:name="android.permission.INTERNET" />\\n'
-    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
-)
+# The dedicated source installer owns RECORD_AUDIO permission in the canonical app manifest.
+# Do not patch against a vendor manifest line that may differ between upstream revisions.
 
 # --- Voice Studio: persistent capture profile and quality controls ---
 replace_once(
