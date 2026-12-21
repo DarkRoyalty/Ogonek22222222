@@ -9,17 +9,14 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
- * Isolated VK ID OAuth 2.1 + PKCE prototype.
- *
- * This class only creates an authorization request and validates its redirect.
- * It deliberately does NOT exchange the authorization code for tokens: support
- * for a public Android client without client_secret has not been confirmed by VK.
+ * VK ID OAuth 2.1 authorization-code + PKCE request builder.
+ * The parameter layout follows VKCOM/vkid-web-sdk.
  */
 object VkIdPkcePrototype {
     const val CLIENT_ID = "54943948"
     const val REDIRECT_URI = "vk54943948://vk.ru/blank.html"
     const val AUTHORIZATION_ENDPOINT = "https://id.vk.ru/authorize"
-    const val SCOPE = "vkid.personal_info"
+    const val TOKEN_ENDPOINT = "https://id.vk.ru/oauth2/auth"
 
     data class Attempt(
         val codeVerifier: String,
@@ -45,14 +42,16 @@ object VkIdPkcePrototype {
             .encodeToString(MessageDigest.getInstance("SHA-256")
                 .digest(verifier.toByteArray(StandardCharsets.US_ASCII)))
 
+        // Mirrors VKCOM/vkid-web-sdk URL construction. No client_secret is sent.
         val parameters = linkedMapOf(
             "response_type" to "code",
             "client_id" to CLIENT_ID,
             "redirect_uri" to REDIRECT_URI,
-            "scope" to SCOPE,
             "state" to state,
             "code_challenge" to challenge,
-            "code_challenge_method" to "S256"
+            "code_challenge_method" to "s256",
+            "app_id" to CLIENT_ID,
+            "sdk_type" to "vkid"
         )
         val query = parameters.entries.joinToString("&") { (key, value) ->
             "${encode(key)}=${encode(value)}"
