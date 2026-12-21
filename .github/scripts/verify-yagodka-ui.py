@@ -138,7 +138,7 @@ for relative in [
         missing.append(f"Voice Studio engine file missing: {relative}")
 
 workflow_source = read(".github/workflows/build.yml")
-neon_step = workflow_source.find("prepare-yagodka-next-violet-theme.py")
+neon_step = workflow_source.find("prepare-yagodka-neon-ui.py")
 verify_step = workflow_source.find("verify-yagodka-ui.py")
 if neon_step < 0 or verify_step < 0 or neon_step > verify_step:
     missing.append("approved Neon UI theme must be installed before strict UI verification")
