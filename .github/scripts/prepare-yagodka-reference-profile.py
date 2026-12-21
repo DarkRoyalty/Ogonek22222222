@@ -294,9 +294,7 @@ new_info = """            item {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = screenState.userId != null,
-                    onClick = {
-                        Toast.makeText(context, "Редактирование профиля будет доступно во внутреннем редакторе.", Toast.LENGTH_SHORT).show()
-                    },
+                    onClick = onSettingsButtonClicked,
                     shape = RoundedCornerShape(18.dp)
                 ) { Text("Редактировать профиль") }
             }
@@ -316,11 +314,6 @@ new_info = """            item {
                     ProfileMenuRow("Музыка", "♫", screenState.userId != null) {
                         screenState.userId?.let { id ->
                             Toast.makeText(context, "Раздел «Музыка» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileMenuRow("Видео", "▶", screenState.userId != null) {
-                        screenState.userId?.let { id ->
-                            Toast.makeText(context, "VK Видео не входит в приложение.", Toast.LENGTH_SHORT).show()
                         }
                     }
                     ProfileMenuRow("Подписки", "♧", screenState.userId != null) {
