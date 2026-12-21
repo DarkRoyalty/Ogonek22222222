@@ -79,12 +79,12 @@ import dev.meloda.fast.ui.theme.LocalUser
 import dev.meloda.fast.ui.theme.LocalNavController
 
 private object SettingsReferencePalette {
-    val Background = Color(0xFF0C0813)
-    val Card = Color(0xFF1B1529)
-    val Accent = Color(0xFFB58AFF)
-    val PrimaryText = Color(0xFFF4EEFF)
-    val SecondaryText = Color(0xFFB9AECE)
-    val Divider = Color(0xFF3A2D57)
+    val Background = Color(0xFF0B0610)
+    val Card = Color(0xFF1D1020)
+    val Accent = Color(0xFFFF58C7)
+    val PrimaryText = Color(0xFFFFF0F8)
+    val SecondaryText = Color(0xFFC5AFC8)
+    val Divider = Color(0xFF49233F)
 }
 
 private data class SettingsSection(
