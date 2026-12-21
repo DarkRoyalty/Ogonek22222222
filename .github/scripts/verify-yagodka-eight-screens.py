@@ -48,7 +48,7 @@ screens = {
     ),
     "11 Conversation row": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
-        ("localMeta?.alias", "titleMedium.copy(fontWeight = FontWeight.Bold)"),
+        ("localMeta?.alias", "titleMedium.copy(fontWeight = FontWeight.Bold)", "YagodkaPanel(", "PaddingValues(horizontal = 12.dp, vertical = 8.dp)", "RoundedCornerShape(20.dp)"),
     ),
     "12 Chat toolbar": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
