@@ -127,8 +127,7 @@ replace_once("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
 
 screen = r'''package dev.meloda.fast.presentation
 
-import android.content.Intent
-import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -871,7 +870,7 @@ fun YagodkaDiscoveryScreen() {
                         YagodkaStoryStrip(
                             stories = storyRows,
                             onStoryClick = { url ->
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                Toast.makeText(context, "Внутренний просмотр этой публикации ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -898,7 +897,7 @@ fun YagodkaDiscoveryScreen() {
                                 }
                             }
                         } else if (row.url != null) Modifier.clickable {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(row.url)))
+                            Toast.makeText(context, "Внутренний просмотр этого материала ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
                         } else Modifier
                     ), shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
