@@ -160,7 +160,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -681,7 +681,7 @@ fun YagodkaDiscoveryScreen() {
                 ) { Text("↻") }
             }
         }
-        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
+        PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
             listOf("Лента", "Сообщества", "Уведомления", "Поиск").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = {
                     tab = index
