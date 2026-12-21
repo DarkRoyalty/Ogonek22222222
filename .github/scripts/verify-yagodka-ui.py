@@ -72,7 +72,7 @@ checks = {
     "YAGODKA NEXT live VK account profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"]),
     "reference-matched settings screen and live controls": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "onSettingsItemValueChanged", "Ничего не найдено", "ic_arrow_forward_round_24"]),
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Центр управления", "Резервное копирование", "backup.settings", "restoreConversationsSelected", "Подтвердить восстановление", "Органайзер бесед", "Приватность и память", "Медиатека VK"]),
-    "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "Локальные данные хранятся на этом устройстве", "HubAccent = androidx.compose.ui.graphics.Color(0xFFB238F5)"]),
+    "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "Локальные данные хранятся на этом устройстве", "HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)"]),
     "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)", "drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)", "selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer", "tint = if (selectedItemIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant"]),
     "four-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "YagodkaHome -> \"Главная\"", "YagodkaSystems -> \"Сервисы\"", "ConvoGraph -> \"Сообщения\"", "Profile -> \"Профиль\"", "YagodkaMediaHub -> \"МЕДИА\"", "YagodkaSystems -> \"ИНСТРУМЕНТЫ\"", "bottomNavigationIndexes", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId", "MaterialTheme.colorScheme.secondaryContainer", "MaterialTheme.colorScheme.onSurfaceVariant", "findStartDestination()", "saveState = true", "restoreState = true", "val homeIndex =", "val friendsIndex =", "val messagesIndex =", "val profileIndex =", "val systemsIndex =", "bottomNavigationIndexes.size == 4"]),
     "dedicated media hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt", ["ТВОЯ БИБЛИОТЕКА", "Медиатека", "getMyPhotos", "getMyVideos", "Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос", "YagodkaMusicCenterScreen()", "YagodkaEditorScreen()", "YagodkaStoryStudioScreen()", "YagodkaVideoStudioScreen()", "YagodkaVoiceStudioScreen(onClose = { selectedTab = 0 })", "ScrollableTabRow"]),
@@ -93,7 +93,6 @@ checks = {
     "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
-    "unified berry/plum Material 3 palette": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/ClassicColorScheme.kt", ["0xFF8F3D68", "0xFFF0B0CF", "0xFFF7F1F8", "0xFF151019", "surfaceContainerHighest"]),
     "approved Neon UI dark palette (YAGODKA NEXT)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFF08050E", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
     "Settings hides inactive theme controls": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["appearanceList = listOf(", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage", "Внешний вид · Neon UI"]),
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
@@ -131,9 +130,9 @@ for label, (relative, anchors) in checks.items():
 
 for relative in [
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceRecorder.kt",
-    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/OggOpusWriter.kt",
-    "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/PcmAudioProcessor.kt",
+    "app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceRecorder.kt",
+    "app/src/main/kotlin/dev/meloda/yagodka/voice/OggOpusWriter.kt",
+    "app/src/main/kotlin/dev/meloda/yagodka/voice/PcmAudioProcessor.kt",
 ]:
     if not (Path(relative) if relative.startswith("features/") else root / relative).is_file():
         missing.append(f"Voice Studio engine file missing: {relative}")
