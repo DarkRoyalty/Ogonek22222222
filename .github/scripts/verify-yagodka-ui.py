@@ -112,7 +112,7 @@ checks = {
     "Profile screen preserves live VK identity": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["Keep the real VK ProfileScreen", "ProfileRoute receives ProfileScreenState", "live VK profile preserved"]),
     "Official VK-inspired conversation identity pass": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["MaterialTheme.colorScheme.onSurface", "MaterialTheme.colorScheme.onSurfaceVariant"]),
     "Neon Glass / Compact / Smooth installer": (".github/scripts/prepare-yagodka-glass-design-system.py", ["Glass / Compact / Smooth", "YagodkaGlassSurface.kt", "MotionStandardMillis", "copy(alpha = 0.82f)"]),
-    "Full YAGODKA NEXT 2.0 conversation surfaces": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["surface.copy(alpha = 0.78f)", "primary.copy(alpha = 0.075f)", "YAGODKA NEXT  /  MESSAGES", "containerColor = MaterialTheme.colorScheme.background", "FriendItem(", "onProfileClicked = { selectedFriend = it }", "RoundedCornerShape(22.dp)", "BorderStroke(", "YAGODKA NEXT  /  CONVERSATION"]),
+    "Full YAGODKA NEXT 2.0 conversation surfaces": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["surface.copy(alpha = 0.78f)", "primary.copy(alpha = 0.075f)", "R.string.title_convos", "containerColor = MaterialTheme.colorScheme.background", "FriendItem(", "onProfileClicked = { selectedFriend = it }", "RoundedCornerShape(22.dp)", "BorderStroke(", "style = MaterialTheme.typography.titleMedium"]),
     # The canonical profile currently displays the authenticated VK identity.
     # Wall, comments, likes and people lists remain deferred until their API contracts
     # are implemented and compile-tested; do not require experimental generator code.
