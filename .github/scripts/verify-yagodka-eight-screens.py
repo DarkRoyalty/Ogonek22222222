@@ -18,6 +18,11 @@ screens = {
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
         ("messageSearchQuery", "filteredUiMessages", "draftRestorePending", "uiMessages = filteredUiMessages", "text = \"♛\"", "🍇", "alpha = 0.045f"),
     ),
+
+    "03a Conversation header glass": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt",
+        ("RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)", ".clip(headerShape)", "primary.copy(alpha = 0.20f)", "HazeMaterials.thick()"),
+    ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
         ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "YAGODKA ♡", "ProfileStatCard", "ProfileMenuRow", "Редактировать профиль", "onSettingsButtonClicked", "onPhotoClicked"),
