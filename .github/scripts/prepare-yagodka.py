@@ -1014,52 +1014,15 @@ replace_all(
     "snapshotConvos().toMutableList()"
 )
 
-# --- Modular Yagodka feature: Voice Studio ---
-# Keep feature source in the top-level repository, then stage it into the pinned
-# upstream build tree. This avoids editing the vendor submodule by hand.
-feature_source = Path(__file__).resolve().parents[2] / "features" / "voice-studio"
-feature_target = root / "feature" / "voice-studio"
-if not feature_source.is_dir():
-    raise RuntimeError(f"Missing Yagodka Voice Studio source directory: {feature_source}")
-shutil.copytree(feature_source, feature_target, dirs_exist_ok=True)
-
-# Ensure the encoder dependency is applied to the generated vendor module itself.
-# The source module is copied into the upstream build tree immediately above.
-voice_gradle = feature_target / "build.gradle.kts"
-voice_gradle_text = voice_gradle.read_text(encoding="utf-8")
-concentus_dependency = '    implementation("io.github.jaredmdobson:concentus:1.0.2")'
-if concentus_dependency not in voice_gradle_text:
-    if "dependencies {\n" not in voice_gradle_text:
-        raise RuntimeError("Voice Studio Gradle dependencies block was not found")
-    voice_gradle_text = voice_gradle_text.replace(
-        "dependencies {\n",
-        "dependencies {\n" + concentus_dependency + "\n",
-        1
-    )
-    voice_gradle.write_text(voice_gradle_text, encoding="utf-8")
-
-settings_file = root / "settings.gradle.kts"
-settings_text = settings_file.read_text(encoding="utf-8")
-voice_module_include = 'include(":feature:voice-studio")'
-if voice_module_include not in settings_text:
-    settings_file.write_text(
-        settings_text.rstrip() + "\n\n" + voice_module_include + "\n",
-        encoding="utf-8"
-    )
-
-replace_once(
-    "app/build.gradle.kts",
-    "dependencies {\n",
-    "dependencies {\n    implementation(project(\":feature:voice-studio\"))\n"
-)
-
+# --- Voice Studio: integrated directly into the canonical app module ---
+# The source installer runs as a dedicated workflow stage. Never recreate a
+# standalone Gradle module or look for the removed features/voice-studio folder.
 replace_once(
     "app/src/main/AndroidManifest.xml",
-    '    <uses-permission android:name="android.permission.INTERNET" />\n',
-    '    <uses-permission android:name="android.permission.INTERNET" />\n'
-    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+    '    <uses-permission android:name="android.permission.INTERNET" />\\n',
+    '    <uses-permission android:name="android.permission.INTERNET" />\\n'
+    '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
 )
-
 
 # --- Voice Studio: persistent capture profile and quality controls ---
 replace_once(
