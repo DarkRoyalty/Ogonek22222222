@@ -64,6 +64,17 @@ def main() -> int:
         if positions[before] >= positions[after]:
             raise RuntimeError(f"Invalid generator order: {before} must run before {after}")
 
+    # Voice Studio is integrated into :app; legacy module staging must stay removed.
+    main_generator = (ROOT / ".github/scripts/prepare-yagodka.py").read_text(encoding="utf-8")
+    forbidden_voice_module_refs = (
+        'Path(__file__).resolve().parents[2] / "features" / "voice-studio"',
+        'implementation(project(":feature:voice-studio"))',
+        'include(":feature:voice-studio")',
+    )
+    for reference in forbidden_voice_module_refs:
+        if reference in main_generator:
+            raise RuntimeError("Legacy standalone Voice Studio reference remains in prepare-yagodka.py: " + reference)
+
     # SettingsScreen has one generator owner. Other generators must not mutate it.
     settings_target = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
     settings_owner = ROOT / ".github/scripts/prepare-yagodka-settings-groups.py"
