@@ -26,7 +26,7 @@ screens = {
 
     "03b Conversation composer glass": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-        ("color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)", "shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
+        ("alpha = if (theme.darkMode) 0.30f else 0.20f", "alpha = if (theme.darkMode) 0.055f else 0.025f", "shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
     ),
     "03c Neon message bubbles": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt",
