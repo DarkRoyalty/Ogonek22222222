@@ -9,8 +9,6 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 profile = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 profile.write_text(r'''package dev.meloda.fast.profile.presentation
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,7 +86,6 @@ fun ProfileScreen(
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {}
 ) {
-    val context = LocalContext.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -185,19 +180,6 @@ fun ProfileScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        screenState.onlineLabel?.let { label ->
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    label,
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -233,27 +215,6 @@ fun ProfileScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        enabled = screenState.userId != null,
-                        onClick = {
-                            screenState.userId?.let { id ->
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
-                                )
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Открыть VK") }
                 }
             }
 
