@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+repo_root = Path(__file__).resolve().parents[2]
 
 # Exact legacy brand colors only. Semantic status colors and user content are untouched.
 palette = {
@@ -136,19 +137,25 @@ palette = {
 
 changed_files = 0
 replacement_count = 0
-for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
-    folder = root / folder_name
-    if not folder.exists():
-        continue
-    for path in folder.rglob("*.kt"):
-        source = path.read_text(encoding="utf-8")
-        updated = source
-        for old, new in palette.items():
-            updated = updated.replace(old, new)
-        if updated != source:
-            path.write_text(updated, encoding="utf-8")
-            changed_files += 1
-            replacement_count += sum(source.count(old) for old in palette)
+seen_paths = set()
+for base in (root, repo_root):
+    for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
+        folder = base / folder_name
+        if not folder.exists():
+            continue
+        for path in folder.rglob("*.kt"):
+            resolved = path.resolve()
+            if resolved in seen_paths:
+                continue
+            seen_paths.add(resolved)
+            source = path.read_text(encoding="utf-8")
+            updated = source
+            for old, new in palette.items():
+                updated = updated.replace(old, new)
+            if updated != source:
+                path.write_text(updated, encoding="utf-8")
+                changed_files += 1
+                replacement_count += sum(source.count(old) for old in palette)
 
 # The global palette must be the same in MaterialTheme and the adaptive design system.
 app_theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt"
@@ -156,6 +163,7 @@ design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/des
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
+voice_studio = repo_root / "features/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
 main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt"
@@ -166,6 +174,7 @@ required = {
     settings: ("0xFFFF4DB8", "0xFF08050E", "0xFF1B102B", "BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f))", "shadowElevation = 12.dp"),
     home: ("0xFFB238F5",),
     bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"),
+    voice_studio: ("0xFFB238F5", "0xFFE3A6FF", "0xFF6320A0"),
     main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x33FF5BBE"),
     login: ("YagodkaBerryMark(", "0xFFB238F5", "0xFFFF5BBE", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
     validation: ("Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
