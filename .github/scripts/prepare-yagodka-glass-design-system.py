@@ -304,10 +304,10 @@ if main.exists():
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                Color(0xFF080510),
-                                Color(0xFF170B29),
-                                Color(0xFF0C071A),
-                                Color(0xFF1B0921)
+                                Color(0xFF08050E),
+                                Color(0xFF1B0B29),
+                                Color(0xFF10091A),
+                                Color(0xFF1A0B22)
                             )
                         )
                     )
