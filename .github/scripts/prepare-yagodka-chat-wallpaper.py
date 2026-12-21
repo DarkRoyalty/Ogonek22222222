@@ -29,7 +29,7 @@ new = """        ) {
                 fontWeight = FontWeight.Black
             )
             Text(
-                text = "🍓",
+                text = "🍇",
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 116.dp, end = 22.dp),
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                 fontSize = 28.sp
