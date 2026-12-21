@@ -41,6 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -72,6 +73,7 @@ import dev.meloda.fast.settings.presentation.item.TextFieldItem
 import coil.compose.AsyncImage
 import dev.meloda.fast.ui.R
 import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.ui.theme.LocalNavController
 
 private object SettingsReferencePalette {
     val Background = Color(0xFF0C0813)
@@ -96,6 +98,7 @@ fun SettingsScreen(
     var settingsSearch by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     val currentUser = LocalUser.current
+    val navController = LocalNavController.current
     val accountName = currentUser?.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK"
     val accountPhoto = currentUser?.photo200
 
@@ -180,6 +183,10 @@ fun SettingsScreen(
                     name = accountName,
                     photoUrl = accountPhoto
                 )
+                VoiceStudioSettingsCard(
+                    onOpen = { navController.navigate("yagodka_voice_studio") },
+                    onChanged = { key, value -> onSettingsItemValueChanged(key, value) }
+                )
             }
 
             if (searchExpanded) {
@@ -228,6 +235,129 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.navigationBarsPadding())
             }
         }
+    }
+}
+
+
+@Composable
+private fun VoiceStudioSettingsCard(
+    onOpen: () -> Unit,
+    onChanged: (String, Any?) -> Unit
+) {
+    var profile by rememberSaveable { mutableStateOf("Original") }
+    var profileMenu by remember { mutableStateOf(false) }
+    var noise by rememberSaveable { mutableStateOf(true) }
+    var echo by rememberSaveable { mutableStateOf(true) }
+    var autoGain by rememberSaveable { mutableStateOf(true) }
+    var speechFilter by rememberSaveable { mutableStateOf(false) }
+    var compressor by rememberSaveable { mutableStateOf(false) }
+    var limiter by rememberSaveable { mutableStateOf(true) }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = SettingsReferencePalette.Card,
+        border = BorderStroke(1.dp, Color(0xCCB84BFF)),
+        shadowElevation = 14.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("VOICE STUDIO", color = SettingsReferencePalette.Accent,
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Обработка и качество голоса", color = SettingsReferencePalette.PrimaryText,
+                        fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Text("♫", color = SettingsReferencePalette.Accent, fontSize = 26.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("Профиль обработки", color = SettingsReferencePalette.SecondaryText, fontSize = 13.sp)
+            Box {
+                Surface(
+                    onClick = { profileMenu = true },
+                    shape = RoundedCornerShape(14.dp),
+                    color = SettingsReferencePalette.Background,
+                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.65f))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(profile, color = SettingsReferencePalette.PrimaryText, modifier = Modifier.weight(1f))
+                        Text("⌄", color = SettingsReferencePalette.Accent, fontSize = 20.sp)
+                    }
+                }
+                DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
+                    listOf("Original", "Clean", "Studio").forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = {
+                                profile = option
+                                profileMenu = false
+                                onChanged("voice_profile", option)
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            VoiceSettingSwitchRow("Шумоподавление", noise) {
+                noise = it
+                onChanged("voice_noise_suppression", it)
+            }
+            VoiceSettingSwitchRow("Эхоподавление", echo) {
+                echo = it
+                onChanged("voice_echo_cancellation", it)
+            }
+            VoiceSettingSwitchRow("Автоматическое усиление", autoGain) {
+                autoGain = it
+                onChanged("voice_auto_gain", it)
+            }
+            VoiceSettingSwitchRow("Фильтрация речи", speechFilter) {
+                speechFilter = it
+                onChanged("voice_speech_filter", it)
+            }
+            VoiceSettingSwitchRow("Компрессия", compressor) {
+                compressor = it
+                onChanged("voice_compression", it)
+            }
+            VoiceSettingSwitchRow("Ограничение пиков", limiter) {
+                limiter = it
+                onChanged("voice_peak_limiter", it)
+            }
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                onClick = onOpen,
+                shape = RoundedCornerShape(16.dp),
+                color = SettingsReferencePalette.Accent.copy(alpha = 0.18f),
+                border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.85f))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Открыть Voice Studio", color = SettingsReferencePalette.PrimaryText,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("→", color = SettingsReferencePalette.Accent, fontSize = 20.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VoiceSettingSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, color = SettingsReferencePalette.PrimaryText,
+            fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
