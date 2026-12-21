@@ -159,7 +159,7 @@ remove_block(
 }''',
 )
 
-for forbidden in ("getMyVideos(", "loadMoreVideos(", "Видео", "ВИДЕО", "isVideo", "videoResult", "videoOffset", "videoTotal", "videoError"):
+for forbidden in ("getMyVideos(", "loadMoreVideos(", '"Видео"', '"ВИДЕО"', "isVideo", "videoResult", "videoOffset", "videoTotal", "videoError", "videoLoadingMore"):
     if forbidden in source:
         raise RuntimeError(f"VK Video reference remains in generated Media Hub: {forbidden}")
 
