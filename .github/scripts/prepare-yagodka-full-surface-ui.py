@@ -229,9 +229,13 @@ composer_replacement = """                    .background(
                         if (theme.enableBlur) Color.Transparent
                         else MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp)
                     )
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.055f else 0.025f),
+                        shape = inputBarShape
+                    )
                     .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        width = 1.1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.30f else 0.20f),
                         shape = inputBarShape
                     )
                     .onGloballyPositioned {
