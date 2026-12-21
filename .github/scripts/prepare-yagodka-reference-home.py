@@ -272,7 +272,82 @@ patch(
 
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
+icon_imports = (
+    "import androidx.compose.foundation.Canvas\\n",
+    "import androidx.compose.foundation.layout.size\\n",
+    "import androidx.compose.ui.geometry.CornerRadius\\n",
+    "import androidx.compose.ui.geometry.Offset\\n",
+    "import androidx.compose.ui.geometry.Size\\n",
+    "import androidx.compose.ui.graphics.Path\\n",
+    "import androidx.compose.ui.graphics.StrokeCap\\n",
+    "import androidx.compose.ui.graphics.drawscope.Stroke\\n",
+)
+package_line = "package dev.meloda.yagodka.home\\n"
+if package_line not in home_source:
+    raise RuntimeError("Home screen package declaration missing")
+for import_line in icon_imports:
+    if import_line not in home_source:
+        home_source = home_source.replace(package_line, package_line + import_line, 1)
 tile = """
+@Composable
+private fun HomeQuickTileIcon(marker: String) {
+    val accent = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    Canvas(modifier = Modifier.size(28.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 2.2.dp.toPx()
+        val outline = Stroke(width = stroke, cap = StrokeCap.Round)
+        drawCircle(
+            color = secondary.copy(alpha = 0.12f),
+            radius = w * 0.49f,
+            center = Offset(w * 0.5f, h * 0.5f)
+        )
+        when (marker) {
+            "✉" -> {
+                drawRoundRect(accent, Offset(w * 0.12f, h * 0.22f), Size(w * 0.76f, h * 0.56f), CornerRadius(w * 0.08f), style = outline)
+                drawLine(accent, Offset(w * 0.16f, h * 0.28f), Offset(w * 0.5f, h * 0.53f), stroke, StrokeCap.Round)
+                drawLine(accent, Offset(w * 0.84f, h * 0.28f), Offset(w * 0.5f, h * 0.53f), stroke, StrokeCap.Round)
+            }
+            "★" -> {
+                drawRoundRect(accent, Offset(w * 0.18f, h * 0.14f), Size(w * 0.64f, h * 0.72f), CornerRadius(w * 0.09f), style = outline)
+                for (line in 0..2) {
+                    val y = h * (0.36f + line * 0.17f)
+                    drawLine(accent, Offset(w * 0.32f, y), Offset(w * 0.68f, y), stroke, StrokeCap.Round)
+                }
+            }
+            "♙" -> {
+                drawCircle(accent, radius = w * 0.14f, center = Offset(w * 0.5f, h * 0.30f), style = outline)
+                drawArc(accent, 180f, 180f, false, Offset(w * 0.15f, h * 0.44f), Size(w * 0.7f, h * 0.5f), style = outline)
+            }
+            "♧" -> {
+                drawLine(accent, Offset(w * 0.5f, h * 0.32f), Offset(w * 0.28f, h * 0.70f), stroke, StrokeCap.Round)
+                drawLine(accent, Offset(w * 0.5f, h * 0.32f), Offset(w * 0.72f, h * 0.70f), stroke, StrokeCap.Round)
+                drawLine(accent, Offset(w * 0.28f, h * 0.70f), Offset(w * 0.72f, h * 0.70f), stroke, StrokeCap.Round)
+                drawCircle(accent, radius = w * 0.12f, center = Offset(w * 0.5f, h * 0.22f), style = outline)
+                drawCircle(accent, radius = w * 0.12f, center = Offset(w * 0.22f, h * 0.70f), style = outline)
+                drawCircle(accent, radius = w * 0.12f, center = Offset(w * 0.78f, h * 0.70f), style = outline)
+            }
+            "♫" -> {
+                drawLine(accent, Offset(w * 0.62f, h * 0.18f), Offset(w * 0.62f, h * 0.67f), stroke, StrokeCap.Round)
+                drawLine(accent, Offset(w * 0.62f, h * 0.18f), Offset(w * 0.87f, h * 0.13f), stroke, StrokeCap.Round)
+                drawCircle(accent, radius = w * 0.12f, center = Offset(w * 0.43f, h * 0.73f))
+                drawCircle(secondary, radius = w * 0.12f, center = Offset(w * 0.68f, h * 0.67f))
+            }
+            else -> {
+                drawRoundRect(accent, Offset(w * 0.10f, h * 0.18f), Size(w * 0.80f, h * 0.64f), CornerRadius(w * 0.10f), style = outline)
+                val play = Path().apply {
+                    moveTo(w * 0.42f, h * 0.34f)
+                    lineTo(w * 0.42f, h * 0.66f)
+                    lineTo(w * 0.68f, h * 0.5f)
+                    close()
+                }
+                drawPath(play, accent)
+            }
+        }
+    }
+}
+
 @Composable
 private fun HomeQuickTile(
     modifier: Modifier,
@@ -294,12 +369,7 @@ private fun HomeQuickTile(
             horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = marker,
-                color = YagodkaAccent,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold
-            )
+            HomeQuickTileIcon(marker)
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = title,
