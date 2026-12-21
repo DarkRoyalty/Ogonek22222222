@@ -182,7 +182,7 @@ required = {
 missing = []
 for path, markers in required.items():
     if not path.is_file():
-        missing.append(f"missing generated screen: {path.relative_to(root)}")
+        missing.append(f"missing generated screen: {path}")
         continue
     source = path.read_text(encoding="utf-8")
     absent = [marker for marker in markers if marker not in source]
