@@ -301,26 +301,10 @@ new_info = """            item {
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    ProfileMenuRow("Друзья", "♙", screenState.userId != null) {
-                        screenState.userId?.let { id ->
-                            Toast.makeText(context, "Раздел «Друзья» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileMenuRow("Фотографии", "▧", screenState.userId != null) {
-                        screenState.userId?.let { id ->
-                            Toast.makeText(context, "Раздел «Фотографии» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileMenuRow("Музыка", "♫", screenState.userId != null) {
-                        screenState.userId?.let { id ->
-                            Toast.makeText(context, "Раздел «Музыка» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileMenuRow("Подписки", "♧", screenState.userId != null) {
-                        screenState.userId?.let { id ->
-                            Toast.makeText(context, "Раздел «Подписки» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
+                    ProfileMenuRow("Друзья", "♙", screenState.userId != null, onOpenFriends)
+                    ProfileMenuRow("Фотографии", "▧", screenState.userId != null, onOpenPhotos)
+                    ProfileMenuRow("Музыка", "♫", screenState.userId != null, onOpenMusic)
+                    ProfileMenuRow("Подписки", "♧", screenState.userId != null, onOpenSubscriptions)
                 }
             }
 """
