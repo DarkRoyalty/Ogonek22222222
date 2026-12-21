@@ -248,6 +248,8 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
     }
     var profile by rememberSaveable { mutableStateOf(preferences.getString("profile", "Original") ?: "Original") }
     var profileMenu by remember { mutableStateOf(false) }
+    var bitrate by rememberSaveable { mutableIntStateOf(preferences.getInt("bitrate_kbps", 128)) }
+    var bitrateMenu by remember { mutableStateOf(false) }
     var noise by rememberSaveable { mutableStateOf(preferences.getBoolean("noise_suppression", true)) }
     var echo by rememberSaveable { mutableStateOf(preferences.getBoolean("echo_cancellation", true)) }
     var autoGain by rememberSaveable { mutableStateOf(preferences.getBoolean("auto_gain", true)) }
@@ -297,6 +299,36 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
                                 profile = option
                                 profileMenu = false
                                 preferences.edit().putString("profile", option).apply()
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("Качество Opus", color = SettingsReferencePalette.SecondaryText, fontSize = 13.sp)
+            Box {
+                Surface(
+                    onClick = { bitrateMenu = true },
+                    shape = RoundedCornerShape(14.dp),
+                    color = SettingsReferencePalette.Background,
+                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.65f))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("$bitrate кбит/с", color = SettingsReferencePalette.PrimaryText, modifier = Modifier.weight(1f))
+                        Text("⌄", color = SettingsReferencePalette.Accent, fontSize = 20.sp)
+                    }
+                }
+                DropdownMenu(expanded = bitrateMenu, onDismissRequest = { bitrateMenu = false }) {
+                    listOf(64, 96, 128, 160).forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text("$option кбит/с") },
+                            onClick = {
+                                bitrate = option
+                                bitrateMenu = false
+                                preferences.edit().putInt("bitrate_kbps", option).apply()
                             }
                         )
                     }
