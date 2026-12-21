@@ -1,5 +1,7 @@
 package com.vknofeelings.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -27,14 +29,23 @@ private data class YagodkaNavItem(
 )
 
 class MainActivity : ComponentActivity() {
+    private var oauthCallback by mutableStateOf<Uri?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NoFeelingsTheme { YagodkaRoot() } }
+        oauthCallback = intent?.data
+        setContent { NoFeelingsTheme { YagodkaRoot(oauthCallback) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        oauthCallback = intent.data
     }
 }
 
 @Composable
-private fun YagodkaRoot() {
+private fun YagodkaRoot(oauthCallback: Uri?) {
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
 
@@ -74,12 +85,8 @@ private fun YagodkaRoot() {
     }
 
     val showBottomBar = page in setOf(
-        YagodkaPage.HOME,
-        YagodkaPage.SERVICES,
-        YagodkaPage.MESSAGES,
-        YagodkaPage.PROFILE,
-        YagodkaPage.FEED,
-        YagodkaPage.COMMUNITIES
+        YagodkaPage.HOME, YagodkaPage.SERVICES, YagodkaPage.MESSAGES,
+        YagodkaPage.PROFILE, YagodkaPage.FEED, YagodkaPage.COMMUNITIES
     )
 
     Scaffold(
@@ -114,7 +121,11 @@ private fun YagodkaRoot() {
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
                 YagodkaPage.API_STATUS -> YagodkaApiStatusScreen()
-                YagodkaPage.AUTH -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/login", pageTitle = "Вход в VK")
+                YagodkaPage.AUTH -> VkIdLoginScreen(
+                    callbackUri = oauthCallback,
+                    onBack = ::goBack,
+                    onUseWebLogin = { navigate(YagodkaPage.FULL_PROFILE) }
+                )
                 YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, initialUrl = "https://vk.com/video", pageTitle = "Видео")
