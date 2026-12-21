@@ -205,6 +205,44 @@ chat_container_path.write_text(
     encoding="utf-8"
 )
 
+# Keep the message composer visually attached to the conversation with a restrained
+# neon outline; all existing text, attachment, emoji and voice actions remain untouched.
+composer = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"
+composer_path = root / composer
+composer_source = composer_path.read_text(encoding="utf-8")
+composer_border_import = "import androidx.compose.foundation.border\n"
+if composer_border_import not in composer_source:
+    composer_import_anchor = "import androidx.compose.foundation.background\n"
+    if composer_source.count(composer_import_anchor) != 1:
+        raise RuntimeError(f"{composer}: cannot place border import")
+    composer_source = composer_source.replace(
+        composer_import_anchor, composer_import_anchor + composer_border_import, 1
+    )
+
+composer_anchor = """                    .background(
+                        if (theme.enableBlur) Color.Transparent
+                        else MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp)
+                    )
+                    .onGloballyPositioned {
+"""
+composer_replacement = """                    .background(
+                        if (theme.enableBlur) Color.Transparent
+                        else MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp)
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        shape = inputBarShape
+                    )
+                    .onGloballyPositioned {
+"""
+if composer_source.count(composer_anchor) != 1:
+    raise RuntimeError(f"{composer}: composer glass border anchor missing or ambiguous")
+composer_path.write_text(
+    composer_source.replace(composer_anchor, composer_replacement, 1),
+    encoding="utf-8"
+)
+
 # Friends: turn the live VK friend rows into compact, individually surfaced cards.
 friends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 friends_path = root / friends
