@@ -32,7 +32,7 @@ screens = {
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "VoiceStudioSettingsCard", "VOICE STUDIO", "Качество Opus", "bitrate_kbps", "Шумоподавление", "Ограничение пиков"),
+        ("SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "VoiceStudioSettingsCard", "VOICE STUDIO", "Качество Opus", "bitrate_kbps", 'putInt("bitrate_kbps"', "Шумоподавление", "Ограничение пиков"),
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
