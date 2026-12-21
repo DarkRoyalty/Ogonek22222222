@@ -4166,7 +4166,7 @@ home_text = home_text.replace(
     'parseHomeMedia(response, "photo", ownerId)',
     1
 )
-remove Home video parser bindingmedia_card_anchor = """                        Card(
+media_card_anchor = """                        Card(
                             modifier = Modifier.width(190.dp),
                             shape = RoundedCornerShape(18.dp),"""
 media_card_replacement = """                        Card(
