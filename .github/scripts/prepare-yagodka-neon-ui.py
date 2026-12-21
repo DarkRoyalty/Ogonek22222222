@@ -72,7 +72,7 @@ login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presenta
 required = {
     app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510"),
     design_system: ("0xFFFF35B8", "0xFFE7A6FF", "0xFF6724A8"),
-    settings: ("0xFFFF35B8", "0xFF080510", "0xFF1B102B"),
+    settings: ("0xFFFF35B8", "0xFF080510", "0xFF1B102B", "BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f))", "shadowElevation = 12.dp"),
     home: ("0xFFFF35B8",),
     bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFE7A6FF"),
     main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x334DEBFF"),
