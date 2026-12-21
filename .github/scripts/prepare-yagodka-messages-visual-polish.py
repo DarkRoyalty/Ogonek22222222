@@ -58,6 +58,27 @@ result_replacement = '''                text = if (searchQuery.isBlank()) {
 if container_source.count(result_anchor) != 1:
     raise RuntimeError(f"{container}: search result label anchor missing or ambiguous")
 container_source = container_source.replace(result_anchor, result_replacement, 1)
+
+# Compact the search controls and result counter. Search matches are rendered
+# from the filtered message list, whose bubbles receive compact spacing from
+# prepare-messages-2-ui.py.
+search_row_anchor = "modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),"
+search_row_compact = "modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),"
+if container_source.count(search_row_anchor) != 1:
+    raise RuntimeError(f"{container}: search row spacing anchor missing or ambiguous")
+container_source = container_source.replace(search_row_anchor, search_row_compact, 1)
+
+result_text_anchor = """                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
+                color = Color(0xFFFF8EAC)
+"""
+result_text_compact = """                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
+                color = Color(0xFFFF8EAC),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+"""
+if container_source.count(result_text_anchor) != 1:
+    raise RuntimeError(f"{container}: search result counter style anchor missing or ambiguous")
+container_source = container_source.replace(result_text_anchor, result_text_compact, 1)
 container_path.write_text(container_source, encoding="utf-8")
 
 # Make the conversation title area use the local alias and metadata already installed
