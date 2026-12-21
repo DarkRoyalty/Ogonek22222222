@@ -318,6 +318,7 @@ fun YagodkaDiscoveryScreen() {
     var tab by remember { mutableIntStateOf(0) }
     
     var feedMode by remember { mutableStateOf("for_you") }
+    var feedFilter by remember { mutableStateOf("post") }
     var communityFilter by remember { mutableStateOf("mine") }
     var query by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<DiscoveryRow>>(emptyList()) }
@@ -610,7 +611,7 @@ fun YagodkaDiscoveryScreen() {
                         if (failedSources.isNotEmpty()) {
                             error = "Часть источников поиска недоступна: " + failedSources.joinToString()
                         }
-
+                        peopleRows + groupRows + postRows + messageRows + photoRows
                     }
                 }
                 if (currentRequest != requestId) return@launch
@@ -742,7 +743,8 @@ fun YagodkaDiscoveryScreen() {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
-
+                    "Публикации" to "post",
+                    "Фотографии" to "photo"
                 ).forEach { (label, value) ->
                     FilterChip(
                         selected = feedFilter == value,
