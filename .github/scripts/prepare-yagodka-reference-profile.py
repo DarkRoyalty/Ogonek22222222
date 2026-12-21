@@ -195,11 +195,9 @@ old_info = """            item {
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        screenState.fullName?.takeIf { it.isNotBlank() }?.let {
-                            ProfileInfoRow("Имя аккаунта", it)
-                        }
+                        screenState.fullName?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("Имя аккаунта", it) }
                         Text(
-                            "Сейчас из VK загружаются имя и фотография. Редактирование личных данных появится после подключения безопасного сохранения через VK.",
+                            "Пока доступны только имя и фотография аккаунта. Остальные поля подключим после реализации загрузки и сохранения через VK.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -208,56 +206,11 @@ old_info = """            item {
             }
 
             item {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onSettingsButtonClicked,
-                    shape = RoundedCornerShape(18.dp)
-                ) { Text("Настройки приложения") }
-            }
-"""
-new_info = """            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            "ИНФОРМАЦИЯ",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        screenState.fullName?.takeIf { it.isNotBlank() }?.let {
-                            ProfileInfoRow("Имя аккаунта", it)
-                        }
-                        Text(
-                            "Сейчас VK предоставляет приложению имя и фотографию аккаунта. Остальные личные данные пока не загружаются.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-
-            item {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onSettingsButtonClicked,
-                    shape = RoundedCornerShape(18.dp)
-                ) { Text("Настройки приложения") }
-            }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    ProfileMenuRow("Друзья", "♙", true, onOpenFriends)
-                    ProfileMenuRow("Фотографии", "▧", true, onOpenPhotos)
-                    ProfileMenuRow("Музыка", "♫", true, onOpenMusic)
-                    ProfileMenuRow("Подписки", "♧", true, onOpenSubscriptions)
-                }
+                Text(
+                    "Данные профиля загружаются из подключённого аккаунта. Недоступные VK сведения не подменяются демонстрационными значениями.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
 """
 patch(old_info, new_info, "profile stats, status, edit action and menu")
