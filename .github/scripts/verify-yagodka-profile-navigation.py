@@ -53,6 +53,11 @@ if discovery.is_file():
     source = discovery.read_text(encoding="utf-8")
     if "service.searchVideos(" in source or '"Видео" to "video"' in source:
         failures.append("Discovery still exposes VK Video search/feed")
+home = (root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
+if home.is_file():
+    source = home.read_text(encoding="utf-8")
+    if "getMyVideos(" in source or "https://vk.com/video" in source:
+        failures.append("Home still fetches or opens VK Video")
 if failures:
     raise SystemExit("YAGODKA profile navigation verification failed:\n- " + "\n- ".join(failures))
 print("YAGODKA profile menu routes and VK Video exclusion verified.")
