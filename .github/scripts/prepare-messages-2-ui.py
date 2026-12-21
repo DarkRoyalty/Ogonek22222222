@@ -16,7 +16,7 @@ def rep(relative: str, old: str, new: str) -> None:
 bubble = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
 rep(bubble,
     "import androidx.compose.foundation.background\n",
-    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
+    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\nimport androidx.compose.foundation.layout.padding\n")
 rep(bubble,
     """                        .background(colors.container)
 """,
@@ -33,6 +33,7 @@ rep(bubble,
                                 )
                             )
                         )
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
 """)
 # Replace the complete color function by its stable declaration boundary.
 bubble_path = root / bubble
