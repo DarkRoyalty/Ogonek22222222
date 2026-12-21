@@ -13,7 +13,7 @@ def read(relative: str) -> str:
     return candidate.read_text(encoding="utf-8")
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
-    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "Color(0xFFB238F5)"]),
+    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YAGODKA NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))", "Color(0xFFB238F5)"]),
     "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "YAGODKA NEXT", "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ.", "drawPath(leafLeft", "showYagodkaSplash", "delay(1400)"]),
     "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YAGODKA NEXT", "Твой мир. Твои возможности.", "Войти ВКонтакте", "Другой аккаунт", "Телефон или e-mail", "Скопировать диагностику входа", "YagodkaBerryMark(", "Color(0xFF08050E)"]),
     "branded two-factor screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt", ["Подтверждение", "Защита аккаунта", "Код подтверждения", "Запросить SMS", "showExitAlert = true", "Прервать вход?", "BorderStroke(1.dp, Color(0xCCB84BFF))", "Canvas(modifier = Modifier.fillMaxSize())", "Color(0xFF170B29)"]),
