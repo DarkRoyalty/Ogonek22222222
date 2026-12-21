@@ -83,6 +83,40 @@ for name, (relative, anchors) in screens.items():
     if absent:
         missing.append(f"{name}: missing required UI/behavior anchors: {', '.join(absent)}")
 
+# All reference surfaces share the same electric Neon UI palette, including auth and startup.
+neon_contract = {
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt": (
+        "YAGODKA NEXT NEON UI palette", "0xFFFF35B8", "0xFF4DEBFF", "0xFF080510"
+    ),
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
+        "YagodkaSplash()", "0xFF080510", "0xFFFF35B8"
+    ),
+    "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
+        "YagodkaBerryMark(", "0xFFFF35B8", "0xFF4DEBFF", "BorderStroke(1.dp, Color(0xCCFF4FCB))"
+    ),
+    "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
+        "0xFFFF35B8", "YAGODKA NEXT"
+    ),
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
+        "0xFFFF35B8", "Моя страница"
+    ),
+    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
+        "0xFFFF35B8", "Поиск настроек"
+    ),
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt": (
+        "0xFF6F1F72", "0xFF1B102B", "0xFFE7A6FF"
+    ),
+}
+for relative, anchors in neon_contract.items():
+    path = root / relative
+    if not path.is_file():
+        missing.append("Neon UI: missing generated source " + relative)
+        continue
+    source = path.read_text(encoding="utf-8")
+    absent = [item for item in anchors if item not in source]
+    if absent:
+        missing.append("Neon UI: " + relative + " missing " + ", ".join(absent))
+
 # Voice Studio must preserve the complete reference composition, not only its title.
 voice_path = root / "feature/voice-studio/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"
 if voice_path.is_file():
@@ -195,4 +229,4 @@ if feed_repository.is_file():
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT screen and VK service contract passed: screens, shared NewsfeedService, live feed, discovery, media and navigation.")
+print("YAGODKA NEXT Neon UI screen and VK service contract passed: auth, startup, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
