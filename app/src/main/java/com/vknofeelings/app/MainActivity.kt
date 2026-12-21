@@ -49,6 +49,10 @@ private fun YagodkaRoot(oauthCallback: Uri?) {
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
 
+    LaunchedEffect(oauthCallback) {
+        if (oauthCallback != null) page = YagodkaPage.AUTH
+    }
+
     fun navigate(target: YagodkaPage) {
         if (target != page) {
             history.add(page)
