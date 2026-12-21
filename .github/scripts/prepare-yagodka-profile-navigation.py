@@ -69,6 +69,12 @@ replace_once(
             }""",
     "Media Hub tabs without VK Video"
 )
+replace_once(
+    media,
+    "ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp)",
+    "ScrollableTabRow(selectedTabIndex = listOf(0, 2, 3).indexOf(selectedTab).coerceAtLeast(0), edgePadding = 12.dp)",
+    "Media Hub selected tab index mapping"
+)
 
 # Discovery's Communities tab is the real subscriptions destination.
 discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
