@@ -85,7 +85,7 @@ if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
         raise RuntimeError(f"{convos}: typography import anchor missing or ambiguous")
     convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
-if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
+if "YAGODKA NEXT  /  MESSAGES" in convos_source or "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" in convos_source:
     top_bar_start = convos_source.find("TopAppBar(")
     title_start = convos_source.find("title = {", top_bar_start)
     navigation_start = convos_source.find("navigationIcon = {", title_start)
@@ -95,32 +95,22 @@ if "YAGODKA NEXT  /  MESSAGES" not in convos_source:
     navigation_line_start = convos_source.rfind("\n", 0, navigation_start) + 1
     title_indent = convos_source[title_line_start:title_start]
     title_replacement = f"""{title_indent}title = {{
-{title_indent}    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {{
-{title_indent}        Text(
-{title_indent}            text = if (isArchive) "ЛИЧНОЕ ПРОСТРАНСТВО  /  АРХИВ" else "YAGODKA NEXT  /  MESSAGES",
-{title_indent}            color = MaterialTheme.colorScheme.primary,
-{title_indent}            style = MaterialTheme.typography.labelSmall,
-{title_indent}            fontWeight = FontWeight.ExtraBold,
-{title_indent}            letterSpacing = 1.15.sp
-{title_indent}        )
-{title_indent}        Text(
-{title_indent}            text = stringResource(
-{title_indent}                id = when {{
-{title_indent}                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
-{title_indent}                    screenState.isLoading -> R.string.title_loading
-{title_indent}                    isArchive -> R.string.title_archive
-{title_indent}                    else -> R.string.title_convos
-{title_indent}                }}
-{title_indent}            ),
-{title_indent}            maxLines = 1,
-{title_indent}            overflow = TextOverflow.Ellipsis,
-{title_indent}            style = MaterialTheme.typography.titleLarge,
-{title_indent}            fontWeight = FontWeight.Bold
-{title_indent}        )
-{title_indent}    }}
+{title_indent}    Text(
+{title_indent}        text = stringResource(
+{title_indent}            id = when {{
+{title_indent}                networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
+{title_indent}                screenState.isLoading -> R.string.title_loading
+{title_indent}                isArchive -> R.string.title_archive
+{title_indent}                else -> R.string.title_convos
+{title_indent}            }}
+{title_indent}        ),
+{title_indent}        maxLines = 1,
+{title_indent}        overflow = TextOverflow.Ellipsis,
+{title_indent}        style = MaterialTheme.typography.titleLarge,
+{title_indent}        fontWeight = FontWeight.Bold
+{title_indent}    )
 {title_indent}}},
-"""
-    convos_source = convos_source[:title_line_start] + title_replacement + convos_source[navigation_line_start:]
+"""convos_source = convos_source[:title_line_start] + title_replacement + convos_source[navigation_line_start:]
 
 scaffold_anchor = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -155,28 +145,15 @@ chat_title = """                Text(
                     style = MaterialTheme.typography.headlineSmall
                 )
 """
-chat_title_new = """                androidx.compose.foundation.layout.Column(
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)
-                ) {
-                    Text(
-                        "YAGODKA NEXT  /  CONVERSATION",
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                        letterSpacing = 1.05.sp,
-                        maxLines = 1
-                    )
-                    Text(
-                        modifier = Modifier.animateContentSize(),
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                    )
-                }
-"""
-if chat_source.count(chat_title) != 1:
+chat_title_new = """                Text(
+                    modifier = Modifier.animateContentSize(),
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
+"""if chat_source.count(chat_title) != 1:
     raise RuntimeError(f"{chat_topbar}: active dialog title anchor missing or ambiguous")
 chat_source = chat_source.replace(chat_title, chat_title_new, 1)
 chat_path.write_text(chat_source, encoding="utf-8")
