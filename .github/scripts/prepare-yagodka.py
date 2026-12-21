@@ -3956,13 +3956,7 @@ service_replacement = """    @FormUrlEncoded
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
 
-    @FormUrlEncoded
-    @POST("video.get")
-    suspend fun getMyVideos(
-        @FieldMap params: Map<String, String>
-    ): ApiResult<ApiResponse<Map<String, Any?>>, RestApiError>
-
-    @FormUrlEncoded
+remove VK Video API endpoint    @FormUrlEncoded
     @POST("docs.get")
     suspend fun getMyDocuments(
         @FieldMap params: Map<String, String>
@@ -4015,21 +4009,8 @@ media_effect = """    LaunchedEffect(newsfeedService, accountId) {
                 }.requireResponse()
                 parseHomeMedia(response, "photo")
             }
-            val videosAttempt = runCatching {
-                val response = newsfeedService.getMyVideos(
-                    mapOf(
-                        "owner_id" to ownerId.toString(),
-                        "count" to "8"
-                    )
-                ).successOrElse { failure ->
-                    throw IllegalStateException(failure.toString())
-                }.requireResponse()
-                parseHomeMedia(response, "video")
-            }
-            mediaItems = (photosAttempt.getOrDefault(emptyList()) + videosAttempt.getOrDefault(emptyList()))
-                .distinctBy { it.key }
+remove Home VK Video fetch            mediaItems = photosAttempt.getOrDefault(emptyList()).distinctBy { it.key }
             mediaError = photosAttempt.exceptionOrNull()?.message
-                ?: videosAttempt.exceptionOrNull()?.message
             mediaLoading = false
         }
     }
@@ -4185,13 +4166,7 @@ home_text = home_text.replace(
     'parseHomeMedia(response, "photo", ownerId)',
     1
 )
-home_text = home_text.replace(
-    'parseHomeMedia(response, "video")',
-    'parseHomeMedia(response, "video", ownerId)',
-    1
-)
-
-media_card_anchor = """                        Card(
+remove Home video parser bindingmedia_card_anchor = """                        Card(
                             modifier = Modifier.width(190.dp),
                             shape = RoundedCornerShape(18.dp),"""
 media_card_replacement = """                        Card(
@@ -4200,13 +4175,6 @@ media_card_replacement = """                        Card(
                                 .clickable {
                                     if (media.kind == "ФОТО") {
                                         media.previewUrl?.let(onOpenStory)
-                                    } else {
-                                        context.startActivity(
-                                            Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse("https://vk.com/video" + media.ownerId + "_" + media.id)
-                                            )
-                                        )
                                     }
                                 },
                             shape = RoundedCornerShape(18.dp),"""
