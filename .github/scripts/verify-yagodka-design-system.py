@@ -86,11 +86,11 @@ checks = {
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt": (
-        "YAGODKA NEXT  /  MESSAGES", "MaterialTheme.colorScheme.primary",
+        "R.string.title_convos", "MaterialTheme.typography.titleLarge",
         "Scaffold("
     ),
     root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
-        "YAGODKA NEXT  /  CONVERSATION", "Modifier.animateContentSize()",
+        "Modifier.animateContentSize()", "text = title",
         "MaterialTheme.typography.titleMedium", "YagodkaActionChip("
     ),
     root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
