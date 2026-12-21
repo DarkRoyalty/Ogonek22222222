@@ -62,11 +62,7 @@ replace_once(
     "",
     "VK Video counter",
 )
-replace_once(
-    '            listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->',
-    '            listOf("Фото", "Музыка", "Документы").forEachIndexed { index, title ->',
-    "Media Hub tabs",
-)
+# Profile-navigation generator already removes the VK Video tab and preserves route indices.
 replace_once("            0, 1 -> {\n                val entries = if (selectedTab == 0) photos else videos", "            0 -> {\n                val entries = photos", "photo-only tab branch")
 replace_once(
     '                                if (selectedTab == 0) "Фотографии пока не найдены" else "Видео пока не найдены",',
