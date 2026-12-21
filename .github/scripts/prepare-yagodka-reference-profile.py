@@ -195,47 +195,24 @@ old_info = """            item {
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        screenState.userId?.let { ProfileInfoRow("VK ID", it.toString()) }
-                        screenState.onlineLabel?.let { ProfileInfoRow("Статус", it) }
-                        screenState.birthday?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("День рождения", it) }
-                        if (screenState.userId == null && screenState.onlineLabel == null && screenState.birthday.isNullOrBlank()) {
-                            Text(
-                                "Дополнительные сведения не предоставлены VK для этого профиля.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                        screenState.fullName?.takeIf { it.isNotBlank() }?.let {
+                            ProfileInfoRow("Имя аккаунта", it)
                         }
+                        Text(
+                            "Сейчас из VK загружаются имя и фотография. Редактирование личных данных появится после подключения безопасного сохранения через VK.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
 
             item {
-                Row(
+                Button(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        enabled = screenState.userId != null,
-                        onClick = {
-                            screenState.userId?.let { id ->
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
-                                )
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text("Открыть VK") }
-                }
-            }
-
-            item {
-                Text(
-                    "Данные профиля загружаются из подключённого аккаунта. Недоступные VK сведения не подменяются демонстрационными значениями.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                    onClick = onSettingsButtonClicked,
+                    shape = RoundedCornerShape(18.dp)
+                ) { Text("Настройки приложения") }
             }
 """
 new_info = """            item {
