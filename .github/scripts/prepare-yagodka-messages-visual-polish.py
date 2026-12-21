@@ -101,7 +101,7 @@ if "import androidx.compose.foundation.border\n" not in convo_source:
         raise RuntimeError(f"{convo_item}: card border import anchor missing or ambiguous")
     convo_source = convo_source.replace(
         border_import_anchor,
-        border_import_anchor + "import androidx.compose.foundation.border\\n",
+        border_import_anchor + "import androidx.compose.foundation.border\n",
         1
     )
 card_modifier_anchor = """        modifier = modifier
