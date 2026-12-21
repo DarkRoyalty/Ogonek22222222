@@ -220,9 +220,7 @@ old_info = """            item {
                         enabled = screenState.userId != null,
                         onClick = {
                             screenState.userId?.let { id ->
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/id" + id))
-                                )
+                                Toast.makeText(context, "Открытие профиля через сайт отключено.", Toast.LENGTH_SHORT).show()
                             }
                         },
                         shape = RoundedCornerShape(16.dp)
@@ -297,9 +295,7 @@ new_info = """            item {
                     modifier = Modifier.fillMaxWidth(),
                     enabled = screenState.userId != null,
                     onClick = {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/edit"))
-                        )
+                        Toast.makeText(context, "Редактирование профиля будет доступно во внутреннем редакторе.", Toast.LENGTH_SHORT).show()
                     },
                     shape = RoundedCornerShape(18.dp)
                 ) { Text("Редактировать профиль") }
@@ -309,27 +305,27 @@ new_info = """            item {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     ProfileMenuRow("Друзья", "♙", screenState.userId != null) {
                         screenState.userId?.let { id ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/friends?id=$id")))
+                            Toast.makeText(context, "Раздел «Друзья» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
                         }
                     }
                     ProfileMenuRow("Фотографии", "▧", screenState.userId != null) {
                         screenState.userId?.let { id ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/albums$id")))
+                            Toast.makeText(context, "Раздел «Фотографии» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
                         }
                     }
                     ProfileMenuRow("Музыка", "♫", screenState.userId != null) {
                         screenState.userId?.let { id ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/audios$id")))
+                            Toast.makeText(context, "Раздел «Музыка» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
                         }
                     }
                     ProfileMenuRow("Видео", "▶", screenState.userId != null) {
                         screenState.userId?.let { id ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/videos$id")))
+                            Toast.makeText(context, "VK Видео не входит в приложение.", Toast.LENGTH_SHORT).show()
                         }
                     }
                     ProfileMenuRow("Подписки", "♧", screenState.userId != null) {
                         screenState.userId?.let { id ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/followers?id=$id")))
+                            Toast.makeText(context, "Раздел «Подписки» будет открыт во внутреннем интерфейсе.", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
