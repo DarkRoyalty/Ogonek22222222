@@ -146,7 +146,7 @@ patch(
 """,
     """            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = Color.Transparent,
                 shape = RoundedCornerShape(24.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
@@ -154,7 +154,16 @@ patch(
                 ),
                 shadowElevation = 0.dp
             ) {
-                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF5B1FA8), Color(0xFF8A2BE2), Color(0xFFC03AB8))
+                            )
+                        )
+                ) {
                     mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->
                         AsyncImage(
                             model = imageUrl,
@@ -166,11 +175,13 @@ patch(
                                 .clip(RoundedCornerShape(20.dp)),
                             contentScale = ContentScale.Crop
                         )
-                    } ?: Text(
-                        "🍓",
-                        modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = 24.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontSize = 54.sp
+                    } ?: Box(
+                        modifier = Modifier
+                            .align(androidx.compose.ui.Alignment.CenterEnd)
+                            .padding(10.dp)
+                            .size(width = 136.dp, height = 176.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White.copy(alpha = 0.06f))
                     )
                     Column(
                         modifier = Modifier.fillMaxWidth(0.72f).padding(20.dp),
