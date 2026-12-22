@@ -25,7 +25,7 @@ replace_once(
         "photo_50,photo_100,photo_200,photo_400_orig,status,screen_name,online_info,last_seen,verified,sex,bdate"
 
     const val PROFILE_USER_FIELDS =
-        "$USER_FIELDS,counters,city,career,cover,friend_status"
+        "$USER_FIELDS,counters,city,career,friend_status"
 ''',
     "profile users.get fields"
 )
