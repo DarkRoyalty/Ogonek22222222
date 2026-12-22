@@ -11,6 +11,9 @@ data class ProfileScreenState(
     val isLoading: Boolean,
     val avatarUrl: String?,
     val fullName: String?,
+    val userId: Long? = null,
+    val birthday: String? = null,
+    val onlineLabel: String? = null,
     val friendsCount: Int? = null,
     val mutualFriendsCount: Int? = null,
     val followersCount: Int? = null,
@@ -40,24 +43,12 @@ old_local = """avatarUrl = user?.photo200,
                             fullName = user?.fullName"""
 new_local = """avatarUrl = user?.photo200,
                             fullName = user?.fullName,
-                            online = user?.onlineInfo?.let { info ->
-                                when {
-                                    info.isOnline == true || info.isOnlineMobile == true -> true
-                                    info.isOnline == false && info.isOnlineMobile == false -> false
-                                    else -> null
-                                }
-                            }"""
+                            online = user?.onlineStatus?.isOnline()"""
 old_remote = """avatarUrl = user.photo200,
                             fullName = user.fullName"""
 new_remote = """avatarUrl = user.photo200,
                             fullName = user.fullName,
-                            online = user.onlineInfo?.let { info ->
-                                when {
-                                    info.isOnline == true || info.isOnlineMobile == true -> true
-                                    info.isOnline == false && info.isOnlineMobile == false -> false
-                                    else -> null
-                                }
-                            }"""
+                            online = user.onlineStatus.isOnline()"""
 if old_local in source:
     source = source.replace(old_local, new_local, 1)
 elif new_local not in source:
