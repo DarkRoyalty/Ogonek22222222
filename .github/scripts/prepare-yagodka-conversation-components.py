@@ -75,8 +75,14 @@ replace_once(
 replace_once(
     item,
     """                        minLines = 1,
-                        maxLines = maxLines,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),""",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 15.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            lineHeight = 18.sp
+                        ),
+                        color = Color.White,""",
     """                        minLines = 1,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
