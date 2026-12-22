@@ -108,6 +108,8 @@ tools_path = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScree
 tools_source = read(systems_path)
 tools_source = tools_source.replace("fun YagodkaSystemsScreen()", "fun YagodkaToolsScreen()", 1)
 tools_source = tools_source.replace('Text("Сервисы", style = MaterialTheme.typography.headlineMedium', 'Text("Инструменты Ягодка NEXT", style = MaterialTheme.typography.headlineMedium', 1)
+for moved_or_unsupported in ("Поиск и сканер", "Разделы VK", "VK Pay", "Мини-приложения", "Медиатека VK"):
+    tools_source = remove_item_containing(tools_source, moved_or_unsupported)
 write(tools_path, tools_source)
 
 # Services now contains only destinations with real in-app handlers.
@@ -369,23 +371,30 @@ write(main_path, main)
 settings_path = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 settings = read(settings_path)
 settings_anchor = '''            if (visibleSections.isEmpty()) {'''
-settings_insert = r'''            if (screenState.settings.none { settingsItemMatches(it, "органайзер") }) {
+settings_insert = r'''            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "органайзер") }) {
                 item {
                     YagodkaSettingsToolsGroup("Сообщения", listOf("Органайзер бесед")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
             }
-            if (screenState.settings.none { settingsItemMatches(it, "приватность") }) {
+            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "приватность") }) {
                 item {
                     YagodkaSettingsToolsGroup("Приватность и уведомления", listOf("Приватность")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
             }
-            if (screenState.settings.none { settingsItemMatches(it, "хранилище") }) {
+            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "хранилище") }) {
                 item {
-                    YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки", "Резервная копия")) {
+                    YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки")) {
+                        navController?.navigate("yagodka_tools")
+                    }
+                }
+            }
+            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "резервная копия") }) {
+                item {
+                    YagodkaSettingsToolsGroup("Система", listOf("Резервная копия")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
