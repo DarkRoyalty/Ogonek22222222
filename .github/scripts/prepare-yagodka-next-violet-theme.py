@@ -92,7 +92,7 @@ if MARKER not in app_theme:
     violet = '''            // ''' + MARKER + ''': near-black plum surfaces, electric pink/violet glow, cyan edge highlights.
             scheme.copy(
                 primary = Color(0xFFFF4DB8), onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFF6D245D), onPrimaryContainer = Color(0xFFFFE5F7),
+                primaryContainer = Color(0xFFB03AE0), onPrimaryContainer = Color(0xFFFFE5F7),
                 inversePrimary = Color(0xFFFF70D5),
                 secondary = Color(0xFFB03AE0), onSecondary = Color(0xFFFFFFFF),
                 secondaryContainer = Color(0xFF48234F), onSecondaryContainer = Color(0xFFF8DDFB),
@@ -101,8 +101,8 @@ if MARKER not in app_theme:
                 background = Color(0xFF0E0810), onBackground = Color(0xFFFFFFFF),
                 surface = Color(0xFF0E0810), onSurface = Color(0xFFFFFFFF),
                 surfaceVariant = Color(0x08FFFFFF), onSurfaceVariant = Color(0xFFB8A8C2),
-                surfaceDim = Color(0xFF0E0810), surfaceBright = Color(0xFF3B2A40),
-                surfaceContainerLowest = Color(0xFF0E0810), surfaceContainerLow = Color(0xFF0E0810),
+                surfaceDim = Color(0xFF0E0810), surfaceBright = Color(0xFF2A1428),
+                surfaceContainerLowest = Color(0xFF0E0810), surfaceContainerLow = Color(0x08FFFFFF),
                 surfaceContainer = Color(0x08FFFFFF), surfaceContainerHigh = Color(0x08FFFFFF),
                 surfaceContainerHighest = Color(0x12FFFFFF),
                 outline = Color(0xFFFF4DB8), outlineVariant = Color(0x29FF8CDC),
