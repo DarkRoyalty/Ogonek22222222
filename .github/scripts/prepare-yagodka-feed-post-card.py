@@ -6,6 +6,7 @@ target = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPos
 screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 component = r'''package dev.meloda.fast.presentation
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.border
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,13 +69,15 @@ fun YagodkaFeedPostCard(
             val initials = authorName.trim().split(Regex("\\s+"))
                 .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
             androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape)
+                modifier = Modifier.size(46.dp).clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!authorAvatarUrl.isNullOrBlank()) {
                     AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
-                        modifier = Modifier.size(44.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                        modifier = Modifier.size(46.dp).clip(CircleShape)
+                            .then(Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f), CircleShape)),
+                        contentScale = ContentScale.Crop)
                 } else {
                     Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
@@ -114,15 +119,57 @@ fun YagodkaFeedPostCard(
         }
         if (detail.isNotBlank()) Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(2.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onLike) {
-                Text((if (isLiked) "♥ " else "♡ ") + likesCount,
-                    color = if (isLiked) YagodkaDesignTokens.Colors.LikeActive else YagodkaDesignTokens.Colors.Like)
+        Spacer(Modifier.height(4.dp))
+        androidx.compose.material3.HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f),
+            thickness = 1.dp
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Surface(
+                onClick = onLike,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text((if (isLiked) "♥ " else "♡ ") + likesCount,
+                        color = if (isLiked) YagodkaDesignTokens.Colors.LikeActive else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                }
             }
-            TextButton(onClick = onOpen) { Text("Комментарии", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            TextButton(onClick = onShare) { Text("Поделиться", color = MaterialTheme.colorScheme.primary) }
+            Surface(
+                onClick = onOpen,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.Center) {
+                    Text("Комментарии", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Surface(
+                onClick = onShare,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.Center) {
+                    Text("Поделиться", color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
     selectedImage?.let { imageUrl ->
