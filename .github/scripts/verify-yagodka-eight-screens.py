@@ -92,7 +92,7 @@ screens = {
 
 missing = []
 main_drawer = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt").read_text(encoding="utf-8")
-for forbidden in ("Akane VK", 'Text("Медиа"'):
+for forbidden in ("Akane" + " VK", 'Text("Медиа"'):
     if forbidden in main_drawer:
         missing.append("Navigation drawer retained removed branding/item: " + forbidden)
 for required in ('"yagodka_music"', '"yagodka_video_studio"', '"Настройки Ягодка NEXT"'):
