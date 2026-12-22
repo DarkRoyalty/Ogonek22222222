@@ -21,24 +21,25 @@ title_anchor = '''                        text = convo.title,
 '''
 title_replacement = title_anchor + '''                        color = MaterialTheme.colorScheme.onSurface,
 '''
-if source := (root / convo).read_text(encoding="utf-8"):
-    if source.count(title_anchor) == 1:
-        path = root / convo
-        path.write_text(source.replace(title_anchor, title_replacement, 1), encoding="utf-8")
-    elif "color = MaterialTheme.colorScheme.onSurface" not in source:
-        raise RuntimeError(f"{convo}: expected one live conversation title anchor, found {source.count(title_anchor)}")
-    preview_anchor = '''                                    style = MaterialTheme.typography.bodyLarge,
+path = root / convo
+source = path.read_text(encoding="utf-8")
+if source.count(title_anchor) == 1:
+    source = source.replace(title_anchor, title_replacement, 1)
+elif "color = MaterialTheme.colorScheme.onSurface" not in source:
+    raise RuntimeError(f"{convo}: expected one live conversation title anchor, found {source.count(title_anchor)}")
+
+preview_anchor = '''                                    style = MaterialTheme.typography.bodyLarge,
                                     overflow = TextOverflow.Ellipsis
 '''
-    preview_replacement = '''                                    style = MaterialTheme.typography.bodyLarge,
+preview_replacement = '''                                    style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     overflow = TextOverflow.Ellipsis
 '''
-    source = path.read_text(encoding="utf-8")
-    if source.count(preview_anchor) == 1:
-        path.write_text(source.replace(preview_anchor, preview_replacement, 1), encoding="utf-8")
-    elif "color = MaterialTheme.colorScheme.onSurfaceVariant" not in source:
-        raise RuntimeError(f"{convo}: expected one live conversation preview anchor, found {source.count(preview_anchor)}")
+if source.count(preview_anchor) == 1:
+    source = source.replace(preview_anchor, preview_replacement, 1)
+elif "color = MaterialTheme.colorScheme.onSurfaceVariant" not in source:
+    raise RuntimeError(f"{convo}: expected one live conversation preview anchor, found {source.count(preview_anchor)}")
+path.write_text(source, encoding="utf-8")
 # Timestamp styling is installed earlier by prepare-yagodka-full-surface-ui.py.
 
 # Discovery already receives extended VK metadata and resolves profile/group authors
