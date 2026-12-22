@@ -1244,25 +1244,6 @@ discovery_replace(
     "shared panel import"
 )
 discovery_replace(
-    """        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-""",
-    """        YagodkaPanel(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-""",
-    "discovery header panel"
-)
-discovery_replace(
     """                    Card(Modifier.fillMaxWidth().then(
 """,
     """                    YagodkaPanel(modifier = Modifier.fillMaxWidth().then(
