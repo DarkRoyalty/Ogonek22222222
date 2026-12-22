@@ -36,6 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,24 +74,24 @@ fun YagodkaFeedPostCard(
                 .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier.size(44.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                    .background(Color.White.copy(alpha = 0.035f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!authorAvatarUrl.isNullOrBlank()) {
                     AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
                         modifier = Modifier.size(44.dp).clip(CircleShape)
-                            .then(Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f), CircleShape)),
+                            .then(Modifier.shadow(10.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0)).border(2.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)),
                         contentScale = ContentScale.Crop)
                 } else {
-                    Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    if (initials.isNotBlank()) Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
             Column(modifier = Modifier.weight(1f).clickable(onClick = onAuthorClick),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(authorName.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurface,
+                if (authorName.isNotBlank()) Text(authorName, color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(publishedAt.ifBlank { "Публикация VK" }, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (publishedAt.isNotBlank()) Text(publishedAt, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
             androidx.compose.foundation.layout.Box {
