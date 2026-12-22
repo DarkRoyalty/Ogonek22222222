@@ -10,7 +10,7 @@ source = path.read_text(encoding="utf-8")
 
 
 # Modifier.border belongs to androidx.compose.foundation, not androidx.compose.ui.draw.
-source = source.replace("import androidx.compose.ui.draw.border\\n", "import androidx.compose.foundation.border\\n")
+source = source.replace("import androidx.compose.ui.draw.border\n", "import androidx.compose.foundation.border\n")
 
 
 def patch(old: str, new: str, label: str) -> None:
