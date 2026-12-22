@@ -272,4 +272,38 @@ patch(main, "                            onMessageClicked = onMessageClicked,\n 
       "                            onMessageClicked = onMessageClicked,\n                            onProfileClicked = { userId -> navController.navigate(\"profile/$userId\") },\n                            onScrolledToTop = {", "friends to profile route")
 patch(main, "                                onMessageClicked = { currentUserId?.let(onMessageClicked) },",
       "                                onMessageClicked = onMessageClicked,\n                                onBack = { navController.popBackStack() },", "profile actions")
-print("Friends, requests, people search/suggestions and profile action are routed through profile/{userId}.")
+# Request the cover field that the existing users.get parser already understands.
+vk_constants = "core/common/src/main/kotlin/dev/meloda/fast/common/VkConstants.kt"
+patch(vk_constants,
+      '"$USER_FIELDS,counters,city,career,friend_status"',
+      '"$USER_FIELDS,counters,city,career,friend_status,cover"',
+      "profile cover field")
+
+# Feed authors are real user IDs on positive owners; route them in-app, never to a browser.
+discovery = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
+patch(discovery,
+      "fun YagodkaDiscoveryScreen(initialTab: Int = 0) {",
+      "fun YagodkaDiscoveryScreen(initialTab: Int = 0, onOpenProfile: (Long) -> Unit = {}) {",
+      "discovery profile callback")
+patch(discovery,
+      """                            onAuthorClick = {
+                                val ownerId = row.postOwnerId ?: 0L
+                                val profileUrl = if (ownerId < 0) "https://vk.com/club\${-ownerId}" else "https://vk.com/id\${ownerId}"
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl)))
+                            },""",
+      """                            onAuthorClick = {
+                                row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)
+                            },""",
+      "feed author in-app profile")
+patch(main,
+      """                        composable<YagodkaDiscoveryHub> {
+                            YagodkaDiscoveryScreen()
+                        }""",
+      """                        composable<YagodkaDiscoveryHub> {
+                            YagodkaDiscoveryScreen(onOpenProfile = { userId ->
+                                navController.navigate("profile/$userId")
+                            })
+                        }""",
+      "discovery profile route")
+
+print("Friends, requests, people search/suggestions and feed authors now open the shared profile/{userId} destination.")
