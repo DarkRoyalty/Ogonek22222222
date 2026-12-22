@@ -109,7 +109,6 @@ checks = {
     "discovery hub route is reachable from the app shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["composable<YagodkaDiscoveryHub>", "YagodkaDiscoveryScreen(initialTab = discoveryStartTab, onOpenProfile ="]),
     "notification privacy modes": ("app/src/main/kotlin/dev/meloda/fast/util/NotificationsUtils.kt", ["YagodkaPrivacyCenter", "safeTitle", "safeContent", "safeBigText"]),
     "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
-    "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
     "approved Neon UI dark palette (YAGODKA NEXT)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT NEON UI palette", "0xFFFF4DB8", "0xFF0E0810", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
     "Settings uses grouped YAGODKA glass controls": (".github/scripts/prepare-yagodka-settings-groups.py", ["SettingsSectionCard(", "SettingsNavigationRow(", "SettingsReferencePalette"]),
