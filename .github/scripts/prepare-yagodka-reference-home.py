@@ -34,22 +34,6 @@ patch(
     "Home quick-access callbacks"
 )
 
-# Keep the new live-avatar parameter wired at the existing Home call site.
-main_screen_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
-main_screen = (root / main_screen_path).read_text(encoding="utf-8")
-home_call_anchor = "accountName = LocalUser.current?.fullName,"
-if home_call_anchor in main_screen:
-    call_start = main_screen.rfind("YagodkaHomeScreen(", 0, main_screen.index(home_call_anchor))
-    call_end = main_screen.find("\\n                            )", call_start)
-    call_text = main_screen[call_start:call_end if call_end >= 0 else len(main_screen)]
-    if "accountPhotoUrl =" not in call_text:
-        main_screen = main_screen.replace(
-            home_call_anchor,
-            home_call_anchor + "\\n                                accountPhotoUrl = LocalUser.current?.photo200 ?: LocalUser.current?.photo100,",
-            1
-        )
-        (root / main_screen_path).write_text(main_screen, encoding="utf-8")
-
 # The reference uses a compact 3x2 launcher grid, not three wide descriptive rows.
 old_quick_access = """        item {
             Text(
