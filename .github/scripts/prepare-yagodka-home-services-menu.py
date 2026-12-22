@@ -102,6 +102,18 @@ def remove_item_containing(source, marker):
     return source[:start] + source[end + 1:]
 
 
+def extract_item_containing(source, marker):
+    at = source.find(marker)
+    if at < 0:
+        return source, None
+    start = source.rfind("        item {", 0, at)
+    if start < 0:
+        raise RuntimeError(f"Could not find LazyColumn item for {marker!r}")
+    opening = source.find("{", start)
+    end = matching_brace(source, opening)
+    return source[:start] + source[end + 1:], source[start:end + 1]
+
+
 # Keep the existing Systems Hub implementation as the local tools/system screen.
 systems_path = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
 tools_path = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt"
@@ -468,11 +480,13 @@ if "import androidx.compose.runtime.rememberCoroutineScope\n" not in media:
 write(media_path, media)
 
 # Remove stale Akane branding from generated app sources and repository generators.
-for base in (root / "app", root / "feature", root / "core", root / ".github/scripts"):
+repo_root = Path(__file__).resolve().parents[2]
+brand_roots = (root / "app", root / "feature", root / "core", repo_root / ".github" / "scripts", repo_root / ".github" / "workflows")
+for base in brand_roots:
     if not base.exists():
         continue
     for file in base.rglob("*"):
-        if not file.is_file() or file.suffix.lower() not in {".kt", ".xml", ".py", ".kts", ".md"}:
+        if not file.is_file() or file.suffix.lower() not in {".kt", ".xml", ".py", ".kts", ".md", ".yml", ".yaml"}:
             continue
         try:
             value = file.read_text(encoding="utf-8")
@@ -500,13 +514,24 @@ story_modifier_old = """                                modifier = Modifier
                                     .size(62.dp)
                                     .clip(CircleShape),"""
 story_modifier_new = """                                modifier = Modifier
-                                    .size(62.dp)
+                                    .size(60.dp)
                                     .shadow(12.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73B03AE0))
                                     .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
                                     .padding(2.5.dp)
                                     .clip(CircleShape),"""
 if story_modifier_old in home:
     home = replace_once(home, story_modifier_old, story_modifier_new, "Home story gradient ring")
+
+# Move the real VK story strip directly below the Home welcome/header and before the feed.
+home, stories_item = extract_item_containing(home, 'text = "ИСТОРИИ"')
+if stories_item is not None:
+    stories_item = stories_item.replace('text = "ИСТОРИИ"', 'text = "Истории"')
+    feed_header = home.find('text = "ЛЕНТА VK"')
+    if feed_header < 0:
+        raise RuntimeError("Home VK feed header was not found for story placement")
+    feed_header_start = home.rfind("        item {", 0, feed_header)
+    home = home[:feed_header_start] + stories_item + "\n\n" + home[feed_header_start:]
+
 
 home = ensure_import(home, "import android.text.format.DateUtils\n", "package dev.meloda.yagodka.home\n")
 home = ensure_import(home, "import androidx.compose.foundation.border\n", "import androidx.compose.foundation.clickable\n")
