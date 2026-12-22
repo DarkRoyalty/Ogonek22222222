@@ -16,7 +16,7 @@ checks = {
         "PROFILE_USER_FIELDS", "userId = user.id", "birthday = user.birthday",
         "friendsCount = user.friendsCount", "statusText = user.statusText",
         "fun loadProfile(userId: Long?)", "userId = userId",
-        "isOwnProfile = user.id == UserConfig.userId", "loadTargetProfilePhotos(user.id)",
+        "isOwnProfile = false", "isOwnProfile = true", "loadTargetProfilePhotos(user.id)",
         "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()",
         "online = user.onlineStatus.isOnline()"
     ),
