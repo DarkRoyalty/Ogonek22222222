@@ -87,7 +87,7 @@ checks = {
 
     "local conversation metadata filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["local_archive", "localSearchText", "loadYagodkaLocalConvoMetadata"]),
     "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
-    "YAGODKA NEXT live VK account profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"]),
+    "YAGODKA NEXT live VK account profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["fun ProfileRoute(", "fun ProfileScreen(", "state.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"]),
     "reference-matched settings screen and live controls": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "onSettingsItemValueChanged", "Ничего не найдено", "ic_arrow_forward_round_24"]),
     "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Сервисы", "Резервное копирование", "Подтвердить восстановление", "Приватность и память", "Медиатека VK"]),
     "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "Локальные данные хранятся на этом устройстве", "HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)"]),
@@ -257,7 +257,7 @@ for token, label in [
         missing.append(label)
 for token, label in [
     ("YagodkaPanel(", "profile information must use the shared panel component"),
-    ("contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)", "profile information panel must use consistent VK spacing"),
+    ("contentPadding = PaddingValues(16.dp)", "profile information panel must use consistent VK spacing"),
 ]:
     if token not in profile_generator_script:
         missing.append(label)
@@ -298,8 +298,9 @@ for token, label in [
     if token not in feed_card_generator_script:
         missing.append(label)
 for token, label in [
-    ("Brush.sweepGradient", "profile avatar must use a sweep-gradient neon ring"),
-    ("Color(0x66FF4DB8)", "profile avatar neon ring must include the approved pink glow"),
+    ("state.coverUrl?.takeIf", "profile cover must use only a real VK cover URL"),
+    ("Brush.linearGradient(listOf(Color(0xFF24112C)", "profile must retain a non-empty YAGODKA gradient cover fallback"),
+    ("state.avatarUrl", "profile must render the existing VK avatar when available"),
 ]:
     if token not in profile_generator_script:
         missing.append(label)
