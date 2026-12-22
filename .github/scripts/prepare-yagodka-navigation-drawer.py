@@ -16,6 +16,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -412,12 +415,35 @@ fun MainScreen(
                                 }
                             },
                             icon = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (selectedItemIndex == index) item.selectedIconResId else item.unselectedIconResId
-                                    ),
-                                    contentDescription = null
-                                )
+                                if (selectedItemIndex == index) {
+                                    Box(
+                                        modifier = Modifier
+                                            .shadow(
+                                                elevation = 14.dp,
+                                                shape = RoundedCornerShape(999.dp),
+                                                ambientColor = Color(0x73FF4DB8),
+                                                spotColor = Color(0x40B03AE0)
+                                            )
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))
+                                                ),
+                                                RoundedCornerShape(999.dp)
+                                            )
+                                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(id = item.selectedIconResId),
+                                            contentDescription = null,
+                                            tint = Color.White
+                                        )
+                                    }
+                                } else {
+                                    Icon(
+                                        painter = painterResource(id = item.unselectedIconResId),
+                                        contentDescription = null
+                                    )
+                                }
                             },
                             label = {
                                 Text(
@@ -443,27 +469,31 @@ fun MainScreen(
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))) {
+                // Independent, non-interactive lighting layer behind every destination.
+                // Gradients are anchored to the actual screen edges, not centered in small child boxes.
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(380.dp)
-                        .align(Alignment.TopCenter)
-                        .background(
-                            Brush.radialGradient(
-                                listOf(Color(0x59BE288C), Color(0x33460F3C), Color.Transparent)
+                        .fillMaxSize()
+                        .drawWithCache {
+                            val topGlow = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0x59BE288C),
+                                    Color(0x33460F3C),
+                                    Color.Transparent
+                                ),
+                                center = Offset(size.width * 0.5f, 0f),
+                                radius = size.width * 0.92f
                             )
-                        )
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(280.dp)
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            Brush.radialGradient(
-                                listOf(Color(0x26FF3CB4), Color.Transparent)
+                            val bottomGlow = Brush.radialGradient(
+                                colors = listOf(Color(0x26FF3CB4), Color.Transparent),
+                                center = Offset(size.width * 0.5f, size.height),
+                                radius = size.width * 0.72f
                             )
-                        )
+                            onDrawBehind {
+                                drawRect(topGlow)
+                                drawRect(bottomGlow)
+                            }
+                        }
                 )
                 CompositionLocalProvider(
                     LocalHazeState provides hazeState,
