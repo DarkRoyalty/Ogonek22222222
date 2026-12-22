@@ -24,7 +24,7 @@ new = """        ) {
             Text(
                 text = "♛",
                 modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
                 fontSize = 196.sp,
                 fontWeight = FontWeight.Black
             )
@@ -43,7 +43,7 @@ new = """        ) {
             Text(
                 text = "♛",
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 172.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
                 fontSize = 36.sp
             )
 
