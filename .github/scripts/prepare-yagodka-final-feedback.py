@@ -42,16 +42,19 @@ p.write_text(s, encoding="utf-8")
 
 # 2) Profile heading and nickname use explicit light theme colors.
 profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
-patch(profile,
-"""Text("Моя страница", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)""",
-"""Text("Моя страница", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground)""")
-patch(profile,
-"""Text("Профиль VK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)""",
-"""Text("Профиль VK", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)""")
 profile_source = (root / profile).read_text(encoding="utf-8")
-if "screenState.fullName?.takeIf" not in profile_source or "color = Color.White" not in profile_source:
+legacy_heading = 'Text("Моя страница", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)'
+if legacy_heading in profile_source:
+    patch(profile, legacy_heading,
+          'Text("Моя страница", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)')
+    profile_source = (root / profile).read_text(encoding="utf-8")
+elif 'Text("Моя страница", color = Color.White' in profile_source:
+    print("Profile heading already uses explicit light text color.")
+else:
+    raise RuntimeError("Profile heading missing from generated screen.")
+if "Профиль VK" in profile_source and "color = MaterialTheme.colorScheme.onSurfaceVariant" not in profile_source:
+    raise RuntimeError("Profile subtitle must use a light theme color.")
+if "state.fullName?.takeIf" not in profile_source or "color = Color.White" not in profile_source:
     raise RuntimeError("Profile cover name must retain high-contrast white text.")
 
 # 3) Persistent YAGODKA privacy preferences.
