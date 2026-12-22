@@ -69,6 +69,40 @@ def main() -> int:
         if positions[before] >= positions[after]:
             raise RuntimeError(f"Invalid generator order: {before} must run before {after}")
 
+    # Final visual normalizer is the last source-mutating generator before UI verification.
+    final_normalizer = "prepare-yagodka-neon-ui.py"
+    if final_normalizer not in positions:
+        raise RuntimeError("Final YAGODKA Neon UI normalizer is missing.")
+    normalizer_index = positions[final_normalizer]
+    required_visual_generators = (
+        "prepare-messages-2-ui.py",
+        "prepare-yagodka-next-violet-theme.py",
+        "prepare-yagodka-navigation-drawer.py",
+        "prepare-yagodka-discovery.py",
+        "prepare-yagodka-feed-post-card.py",
+        "prepare-yagodka-chat-voice.py",
+        "prepare-yagodka-settings-groups.py",
+        "prepare-yagodka-reference-home.py",
+        "prepare-yagodka-internal-navigation.py",
+    )
+    for generator in required_visual_generators:
+        if generator not in positions or positions[generator] >= normalizer_index:
+            raise RuntimeError(
+                f"Visual generator must run before final normalizer: {generator}"
+            )
+    for index, generator in enumerate(scripts):
+        if index > normalizer_index and not Path(generator).name.startswith("verify-"):
+            raise RuntimeError(
+                "A source-mutating generator appears after final Neon normalizer: "
+                + generator
+            )
+    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py")
+    for verifier_name in verifier_names:
+        if verifier_name not in positions or positions[verifier_name] <= normalizer_index:
+            raise RuntimeError(
+                f"UI verifier must run after final Neon normalizer: {verifier_name}"
+            )
+
     # Voice Studio is integrated into :app; legacy module staging must stay removed.
     main_generator = (ROOT / ".github/scripts/prepare-yagodka.py").read_text(encoding="utf-8")
     forbidden_voice_module_refs = (
