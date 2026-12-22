@@ -21,10 +21,7 @@ patch(convo, '''                                    style = MaterialTheme.typogr
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     overflow = TextOverflow.Ellipsis
 ''', "conversation preview color")
-patch(convo, '''                            style = MaterialTheme.typography.labelSmall
-''', '''                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-''', "conversation time color")
+# Timestamp styling is installed earlier by prepare-yagodka-full-surface-ui.py.
 
 # Discovery already receives extended VK metadata and resolves profile/group authors
 # in prepare-yagodka-discovery.py. Do not re-patch its generated screen here.
