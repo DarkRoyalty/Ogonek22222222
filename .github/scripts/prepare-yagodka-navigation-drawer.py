@@ -113,7 +113,7 @@ fun MainScreen(
     navigationItems: ImmutableList<BottomNavigationItem>,
     onError: (BaseError) -> Unit = {},
     onSettingsButtonClicked: () -> Unit = {},
-    onNavigateToMessagesHistory: (convoId: Long) -> Unit = {},
+    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit = { _, _ -> },
     onPhotoClicked: (url: String) -> Unit = {},
     onMessageClicked: (userid: Long) -> Unit = {},
     onNavigateToCreateChat: () -> Unit = {}
@@ -623,7 +623,7 @@ fun MainScreen(
                                         ConvoNavigationIntent.Back -> {}
                                         ConvoNavigationIntent.Archive -> {}
                                         ConvoNavigationIntent.CreateChat -> onNavigateToCreateChat()
-                                        is ConvoNavigationIntent.MessagesHistory -> onNavigateToMessagesHistory(intent.convoId)
+                                        is ConvoNavigationIntent.MessagesHistory -> onNavigateToMessagesHistory(intent.convoId, null)
                                     }
                                 },
                                 activity = activity,
