@@ -81,6 +81,7 @@ old_cover = """            item {
                         modifier = Modifier
                             .size(94.dp)
                             .clip(CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f), CircleShape)
                             .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
                                 onPhotoClicked(screenState.avatarUrl.orEmpty())
                             },
