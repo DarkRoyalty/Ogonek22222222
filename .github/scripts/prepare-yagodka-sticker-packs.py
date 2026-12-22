@@ -236,8 +236,10 @@ patch(
     "    private fun loadFavoriteStickers() {\n",
     """    private fun loadPurchasedStickerPacks() {
         messagesUseCase.getPurchasedStickerPacks().listenValue(viewModelScope) { state ->
+            // Sticker packs are optional UI data. A VK response without a product_id
+            // must not surface a blocking/global error over the chat composer.
             state.processState(
-                error = ::handleError,
+                error = { },
                 success = { packs -> stickerPacks.setValue { packs } }
             )
         }
