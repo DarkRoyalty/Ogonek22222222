@@ -295,7 +295,7 @@ for token, label in [
     if token not in feed_card_generator_script:
         missing.append(label)
 for token, label in [
-    (".border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)", "profile avatar must have a subtle berry ring"),
+    ("Brush.sweepGradient", "Color(0x66FF4DB8)", "profile avatar must have a glowing neon ring"),
 ]:
     if token not in profile_generator_script:
         missing.append(label)
@@ -311,11 +311,11 @@ for token, label in [
         missing.append(label)
 for token, label in [
     ("RoundedCornerShape(20.dp)", "shared panels must use the compact VK-like radius"),
-    ("containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow", "shared panels must use the dark plum surface"),
-    ("shadowElevation = 7.dp", "shared panels must use restrained elevation"),
-    ("primary.copy(alpha = 0.30f)", "shared panels must use a visible berry outline"),
-    ("surfaceVariant.copy(alpha = 0.82f)", "action chips must use muted plum fills"),
-    ("defaultElevation = 1.dp, pressedElevation = 3.dp", "primary actions must avoid oversized shadows"),
+    ("containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow", "shared panels must use the dark glass surface"),
+    ("Color.White.copy(alpha = 0.035f)", "shared panels must use translucent glass"),
+    ("Color(0x29FF8CDC)", "shared panels must use a fine pink glass outline"),
+    ("Brush.verticalGradient", "shared panels must retain the upper glass highlight"),
+    ("Brush.linearGradient", "primary actions must use the neon gradient"),
 ]:
     if token not in components_script:
         missing.append(label)
