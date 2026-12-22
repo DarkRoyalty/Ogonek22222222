@@ -324,7 +324,7 @@ if policy not in source:
     anchor = "private val Pink ="
     if source.count(anchor) != 1:
         raise RuntimeError("Profile palette anchor missing for truthful-data policy marker")
-    source = source.replace(anchor, policy + "\\n" + anchor, 1)
+    source = source.replace(anchor, policy + "\n" + anchor, 1)
 if "state.coverUrl?.takeIf" not in source or "Brush.linearGradient(listOf(Color(0xFF24112C), Color(0xFF100A17), Color(0xFF32142F)))" not in source:
     raise RuntimeError("Profile must show the YAGODKA gradient fallback when coverUrl is null")
 if "state.avatarUrl" not in source or "color = Color.White" not in source:
