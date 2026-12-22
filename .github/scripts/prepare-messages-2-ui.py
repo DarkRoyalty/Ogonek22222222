@@ -15,8 +15,8 @@ def rep(relative: str, old: str, new: str) -> None:
 
 bubble = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
 rep(bubble,
-    "    onBubbleWidthChange: (Int) -> Unit = {},\n) {",
-    "    onBubbleWidthChange: (Int) -> Unit = {},\n    isGroupStart: Boolean = true,\n    isGroupEnd: Boolean = true,\n) {")
+    "    onBubbleWidthChange: (Int) -> Unit = {},\n",
+    "    onBubbleWidthChange: (Int) -> Unit = {},\n    isGroupStart: Boolean = true,\n    isGroupEnd: Boolean = true,\n")
 # The upstream bubble geometry is stable in structure but may be reformatted;
 # replace only the first clip block between widthIn and the bubble background.
 bubble_path = root / bubble
