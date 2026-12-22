@@ -323,6 +323,49 @@ for friend_anchor, spacer in friend_rows:
 
 friends_path.write_text(friends_source, encoding="utf-8")
 
+# Give friend avatars the same restrained berry ring as conversation avatars.
+# Keep the original VK image loaders, click targets and online-state overlays intact.
+friend_item = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
+friend_item_path = root / friend_item
+friend_item_source = friend_item_path.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.border\\n" not in friend_item_source:
+    anchor = "import androidx.compose.foundation.background\\n"
+    if friend_item_source.count(anchor) != 1:
+        raise RuntimeError(f"{friend_item}: cannot place avatar border import")
+    friend_item_source = friend_item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\\n", 1)
+friend_avatar_anchor = """.clip(CircleShape),
+                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
+friend_avatar_replacement = """.clip(CircleShape)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                        shape = CircleShape
+                    ),
+                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
+if friend_item_source.count(friend_avatar_anchor) != 1:
+    raise RuntimeError(f"{friend_item}: friend avatar image anchor missing or ambiguous")
+friend_item_source = friend_item_source.replace(friend_avatar_anchor, friend_avatar_replacement, 1)
+friend_item_source = friend_item_source.replace(
+    "style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),",
+    "style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),",
+    1
+)
+friend_item_path.write_text(friend_item_source, encoding="utf-8")
+
+# Conversation avatars get a matching fine outline without changing their image source.
+convo_avatar_anchor = """.clip(CircleShape),
+                                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
+convo_avatar_replacement = """.clip(CircleShape)
+                                    .border(
+                                        width = 1.dp,
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                        shape = CircleShape
+                                    ),
+                                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
+if item_source.count(convo_avatar_anchor) != 1:
+    raise RuntimeError(f"{convo_item}: conversation avatar image anchor missing or ambiguous")
+item_source = item_source.replace(convo_avatar_anchor, convo_avatar_replacement, 1)
+item_path.write_text(item_source, encoding="utf-8")
 
 # SettingsScreen is generated only by prepare-yagodka-settings-groups.py.
 
