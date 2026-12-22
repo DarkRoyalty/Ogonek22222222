@@ -97,11 +97,11 @@ fun ProfileScreen(
                 }
             }
 
-            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null || screenState.followersCount != null) {
+            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null || screenState.followersCount != null || screenState.friendAvatars.isNotEmpty()) {
                 item {
                     YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(20.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null) {
+                            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null || screenState.friendAvatars.isNotEmpty()) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(buildString {
