@@ -138,7 +138,8 @@ object YagodkaVoicePlayer {
             mediaUrl = url,
             currentTitle = item.title,
             queue = listOf(item),
-            source = "voice"
+            source = "voice",
+            speed = player.playbackParameters.speed
         )
         player.setMediaItem(toMediaItem(item))
         player.prepare()
@@ -155,8 +156,9 @@ object YagodkaVoicePlayer {
             currentIndex = safeIndex,
             queue = items,
             source = "music",
-            shuffleEnabled = mutableState.value.shuffleEnabled,
-            repeatOneEnabled = mutableState.value.repeatOneEnabled
+            speed = player.playbackParameters.speed,
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatOneEnabled = player.repeatMode == Player.REPEAT_MODE_ONE
         )
         player.setMediaItems(items.map(::toMediaItem), safeIndex, 0L)
         player.shuffleModeEnabled = mutableState.value.shuffleEnabled
