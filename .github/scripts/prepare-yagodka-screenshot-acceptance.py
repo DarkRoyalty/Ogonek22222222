@@ -40,9 +40,9 @@ source = source[:glow_start] + """                // Glows are ordinary first-la
                         .fillMaxSize()
                         .drawWithCache {
                             val topGlow = Brush.radialGradient(
-                                colors = listOf(Color(0x59BE288C), Color(0x33460F3C), Color.Transparent),
+                                colors = listOf(Color(0x66BE288C), Color(0x40460F3C), Color.Transparent),
                                 center = Offset(size.width * 0.5f, 0f),
-                                radius = size.width * 0.92f
+                                radius = size.width * 1.05f
                             )
                             onDrawBehind { drawRect(topGlow) }
                         }
@@ -52,9 +52,9 @@ source = source[:glow_start] + """                // Glows are ordinary first-la
                         .fillMaxSize()
                         .drawWithCache {
                             val bottomGlow = Brush.radialGradient(
-                                colors = listOf(Color(0x26FF3CB4), Color.Transparent),
+                                colors = listOf(Color(0x40FF3CB4), Color.Transparent),
                                 center = Offset(size.width * 0.5f, size.height),
-                                radius = size.width * 0.72f
+                                radius = size.width * 0.90f
                             )
                             onDrawBehind { drawRect(bottomGlow) }
                         }
@@ -104,6 +104,13 @@ source = once(
     "MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)",
     "Floating drawer button outline"
 )
+# The selected icon already owns the gradient capsule; remove Material3's
+# second flat indicator so it cannot flatten or double-layer the active state.
+nav_indicator = "indicatorColor = Color(0x33FF4DB8)"
+if nav_indicator in source:
+    source = once(source, nav_indicator, "indicatorColor = Color.Transparent", "Native navigation indicator")
+elif "indicatorColor = Color.Transparent" not in source:
+    raise RuntimeError("Bottom navigation indicator anchor missing")
 path.write_text(source, encoding="utf-8")
 
 # ---------------------------------------------------------------------------
@@ -147,11 +154,14 @@ for match in reversed(text_calls):
     if end < 0:
         continue
     block = source[opening:end + 1]
-    if ("С возвращением" in block or "Привет, $" in block or "text = displayName" in block) and "color =" not in block:
-        inner = block[:-1].rstrip()
-        separator = "" if inner.endswith(",") else ","
-        patched = inner + separator + "\n" + " " * 20 + "color = Color.White\n" + ")"
-        source = source[:opening] + patched + source[end + 1:]
+    if "С возвращением" in block or "Привет, $" in block or "text = displayName" in block:
+        if re.search(r"\bcolor\s*=", block):
+            block = re.sub(r"\bcolor\s*=\s*[^,\n]+", "color = Color.White", block, count=1)
+        else:
+            inner = block[:-1].rstrip()
+            separator = "" if inner.endswith(",") else ","
+            block = inner + separator + "\n" + " " * 20 + "color = Color.White\n" + ")"
+        source = source[:opening] + block + source[end + 1:]
 
 if "import androidx.compose.foundation.border" not in source:
     source = once(
@@ -160,6 +170,17 @@ if "import androidx.compose.foundation.border" not in source:
         "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n",
         "Home media slot border import"
     )
+
+hero_shadow_anchor = """                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            Brush.linearGradient("""
+hero_shadow_replacement = """                        .fillMaxWidth()
+                        .shadow(18.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            Brush.linearGradient("""
+source = once(source, hero_shadow_anchor, hero_shadow_replacement, "Welcome banner glow shadow", allow_already=True)
 
 media_anchor = "                    mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->"
 if media_anchor in source and "Color.White.copy(alpha = 0.12f)" not in source:
@@ -318,6 +339,7 @@ required_panel = (
     "Color(0x29FF8CDC)",
     "Brush.verticalGradient",
     "shadowElevation = 10.dp",
+    "Color(0x73FF4DB8)",
 )
 missing = [marker for marker in required_panel if marker not in source]
 if missing:
@@ -380,12 +402,12 @@ for marker in (
 
 # Final acceptance markers.
 main_source = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt").read_text(encoding="utf-8")
-for marker in ("0x59BE288C", "0x26FF3CB4", ".blur(80.dp)", "Alignment.TopStart", "LocalContentColor provides Color.White", "HazeMaterials.thick()"):
+for marker in ("0x66BE288C", "0x40FF3CB4", ".blur(80.dp)", "Alignment.TopStart", "LocalContentColor provides Color.White", "HazeMaterials.thick()", "indicatorColor = Color.Transparent"):
     if marker not in main_source:
         raise RuntimeError("MainScreen acceptance marker missing: " + marker)
 
 home_source = (root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt").read_text(encoding="utf-8")
-for marker in ("statusBarsPadding()", "Color.White.copy(alpha = 0.12f)", "Color.White.copy(alpha = 0.15f)", "HomeQuickTile"):
+for marker in ("statusBarsPadding()", "Color.White.copy(alpha = 0.12f)", "Color.White.copy(alpha = 0.15f)", "HomeQuickTile", "Brush.linearGradient", ".shadow(18.dp, RoundedCornerShape(24.dp)", "Color.White.copy(alpha = 0.06f)"):
     if marker not in home_source:
         raise RuntimeError("Home acceptance marker missing: " + marker)
 
