@@ -286,7 +286,7 @@ for token, label in [
     ('Text("Комментарии"', "feed action row must retain comments"),
     ('Text("Поделиться"', "feed action row must retain share"),
     ("HorizontalDivider(", "feed card must separate content and actions"),
-    ("Modifier.border(1.dp", "feed author avatar must have a subtle berry ring"),
+    (".border(2.dp, Brush.sweepGradient", "feed author avatar must have a visible gradient berry ring"),
     ("imageUrls.size == 1", "single-image feed posts must use a full-width preview"),
     (".height(236.dp)", "single-image feed previews must have a stable editorial height"),
     ("Modifier.size(164.dp)", "multi-image feed posts must use compact horizontal thumbnails"),
