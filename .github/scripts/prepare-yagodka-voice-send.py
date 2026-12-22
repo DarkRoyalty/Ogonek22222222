@@ -625,12 +625,12 @@ if not send_match:
 indent, params = send_match.group(1), send_match.group(2)
 if "onComplete:" not in params:
     new_decl = (
-        indent + "private fun sendMessage(\\n"
-        + indent + "    attachments: List<VkAttachment>? = null,\\n"
-        + indent + "    messageText: String? = screenState.value.message.text,\\n"
-        + indent + "    onSuccess: () -> Unit = {},\\n"
-        + indent + "    onFailure: (State.Error) -> Unit = {},\\n"
-        + indent + "    onComplete: () -> Unit = {}\\n"
+        indent + "private fun sendMessage(\n"
+        + indent + "    attachments: List<VkAttachment>? = null,\n"
+        + indent + "    messageText: String? = screenState.value.message.text,\n"
+        + indent + "    onSuccess: () -> Unit = {},\n"
+        + indent + "    onFailure: (State.Error) -> Unit = {},\n"
+        + indent + "    onComplete: () -> Unit = {}\n"
         + indent + ") {"
     )
     vm_source = vm_source[:send_match.start()] + new_decl + vm_source[send_match.end():]
