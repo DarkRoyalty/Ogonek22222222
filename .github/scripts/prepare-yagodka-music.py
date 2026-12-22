@@ -140,12 +140,22 @@ patch("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
 screen = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 # MediaPlayer is imported by the isolated YagodkaMusicCenterScreen.kt generated below.
 # The Media Hub no longer needs android.content.Intent for music playback.
-patch(screen, '''import androidx.compose.material3.PrimaryScrollableTabRow
-''', '''import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.IconButton
-''')
+# The media-hub generator already selects the Material3-compatible ScrollableTabRow.
+# Add the music-player imports without depending on which tab-row symbol it generated.
+screen_path = root / screen
+screen_source = screen_path.read_text(encoding="utf-8")
+if "import androidx.compose.material3.Slider" not in screen_source:
+    if "import androidx.compose.material3.ScrollableTabRow\n" not in screen_source:
+        raise RuntimeError("Media Hub tab-row import anchor missing")
+    screen_source = screen_source.replace(
+        "import androidx.compose.material3.ScrollableTabRow\n",
+        "import androidx.compose.material3.ScrollableTabRow\n"
+        "import androidx.compose.material3.Slider\n"
+        "import androidx.compose.material3.OutlinedTextField\n"
+        "import androidx.compose.material3.IconButton\n",
+        1,
+    )
+screen_path.write_text(screen_source, encoding="utf-8")
 patch(screen, '''import androidx.compose.runtime.Composable
 ''', '''import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
