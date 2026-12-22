@@ -86,7 +86,7 @@ checks = {
 
 
     "local conversation metadata filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["local_archive", "localSearchText", "loadYagodkaLocalConvoMetadata"]),
-    "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
+    "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "convo.title"]),
     "YAGODKA NEXT live VK account profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["fun ProfileRoute(", "fun ProfileScreen(", "state.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"]),
     "reference-matched settings screen and live controls": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "onSettingsItemValueChanged", "Ничего не найдено", "ic_arrow_forward_round_24"]),
     "clean Services screen": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["GridCells.Fixed(4)", "Меню", "statusBarsPadding()", "LocalUser.current", "Друзья", "Сообщества", "Музыка", "Видео", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "yagodka_video_studio", "onOpenSettings"]),
@@ -99,8 +99,8 @@ checks = {
     "VK discovery hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["Лента", "Сообщества", "Уведомления", "Поиск", "feedFilter", "feedMode", "Для вас", "Подписки", "fetchSubscriptionsFeed", "communityFilter", "Ваши", "Рекомендации", "getCommunityCatalogInfo", "isAdmin", "Фото", "Загрузить ещё", "Подписаться", "Отписаться", "service.joinCommunity", "service.leaveCommunity", "getCommunityById", "AlertDialog", "discoveryAttachmentPhotos", "discoveryAttachmentSummary", "horizontalScroll", "ScrollableTabRow"]),
     "VK voice message playback": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/AudioMessage.kt", ["audioUrl: String", "durationSeconds: Int", "positionMs", "formatAudioTime", "detectTapGestures", "pointerInput", "Canvas"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "YagodkaQrCode::decode", "Считать QR с изображения", "favoritesStore.replaceAll"]),
-    "music center": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt", ["YagodkaMusicCenterScreen", "YagodkaMusicQueueStore", "MediaPlayer", "Добавить в очередь", "СЕЙЧАС В ПЛЕЕРЕ", "Перемешать", "Повтор", "playbackSpeed"]),
-    "Music player releases failed sources and clears stale player state": (".github/scripts/prepare-yagodka-music.py", ["next.setOnErrorListener { media, what, extra ->", "if (player.value === media) player.value = null", "if (player.value === next) player.value = null"]),
+    "music center": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt", ["YagodkaMusicCenterScreen", "YagodkaMusicQueueStore", "YagodkaVoicePlayer", "playQueue", "OpenDocument", "takePersistableUriPermission", "Добавить в очередь", "СЕЙЧАС В ПЛЕЕРЕ", "Перемешать", "Повтор", "playbackSpeed"]),
+    "Shared ExoPlayer reports failed audio sources": (".github/scripts/prepare-yagodka-voice-runtime.py", ["override fun onPlayerError(error: PlaybackException)", "hasError = true", "Player.Listener"]),
     "original photo editor": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorScreen.kt", ["YagodkaEditorScreen", "GetContent", "Повернуть", "Квадрат", "Сохранить копию", "Сохранить черновик истории"]),
     "biometric privacy gate": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaPrivacyGate.kt", ["YagodkaPrivacyGate", "BiometricPrompt", "BIOMETRIC_STRONG", "Приложение заблокировано"]),
     "biometric privacy gate is active in the app shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["YagodkaPrivacyGate {", "setContent"]),
@@ -289,7 +289,14 @@ for token, label in [
     if token not in settings_generator_script:
         missing.append(label)
 for token, label in [
-    ("YagodkaPanel(", "conversation rows must use the shared panel component"),
+    ("size(50.dp)", "conversation avatars must be 50dp"),
+    ("fontSize = 15.sp", "conversation titles must use compact 15sp typography"),
+    ("fontSize = 13.sp", "conversation previews must use compact 13sp typography"),
+    ("Color(0xFF3DDC84)", "online indicator must use the real online state and green accent"),
+    ("Brush.linearGradient", "unread badges must use the YAGODKA gradient"),
+    ("shadow(", "unread badges must have a restrained accent glow"),
+    ("HorizontalDivider(", "conversation rows must use inset separators"),
+    ("99+", "large unread counts must cap at 99+"),
 ]:
     if token not in conversation_generator_script:
         missing.append(label)
