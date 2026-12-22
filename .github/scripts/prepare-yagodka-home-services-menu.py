@@ -617,7 +617,6 @@ recommendation_load_insert = recommendation_load_anchor + """
 if recommendation_load_anchor in home and "parseHomeAuthorRecommendations(" not in home:
     home = home.replace(recommendation_load_anchor, recommendation_load_insert, 1)
 
-join_effect_anchor = "    LazyColumn(\n        modifier = Modifier.fillMaxSize(),"
 join_effect = """    LaunchedEffect(joiningAuthorId) {
         val targetId = joiningAuthorId ?: return@LaunchedEffect
         runCatching {
@@ -634,7 +633,10 @@ join_effect = """    LaunchedEffect(joiningAuthorId) {
 
 """
 if "LaunchedEffect(joiningAuthorId)" not in home:
-    home = replace_once(home, join_effect_anchor, join_effect + join_effect_anchor, "Home recommendation join effect")
+    lazy_column_start = home.find("    LazyColumn(")
+    if lazy_column_start < 0:
+        raise RuntimeError("Home recommendation LazyColumn insertion point could not be found")
+    home = home[:lazy_column_start] + join_effect + home[lazy_column_start:]
 
 # Replace the old joined-communities shelf with real catalog recommendations.
 communities_start = home.find('''        item {
