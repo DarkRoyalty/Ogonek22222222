@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -484,16 +485,26 @@ fun MainScreen(
                                 center = Offset(size.width * 0.5f, 0f),
                                 radius = size.width * 0.92f
                             )
+                            onDrawBehind {
+                                drawRect(topGlow)
+                            }
+                        }
+                )
+                // Soft 80dp bloom behind the translucent bottom navigation.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .align(Alignment.BottomCenter)
+                        .drawWithCache {
                             val bottomGlow = Brush.radialGradient(
                                 colors = listOf(Color(0x26FF3CB4), Color.Transparent),
                                 center = Offset(size.width * 0.5f, size.height),
                                 radius = size.width * 0.72f
                             )
-                            onDrawBehind {
-                                drawRect(topGlow)
-                                drawRect(bottomGlow)
-                            }
+                            onDrawBehind { drawRect(bottomGlow) }
                         }
+                        .blur(80.dp)
                 )
                 CompositionLocalProvider(
                     LocalHazeState provides hazeState,
