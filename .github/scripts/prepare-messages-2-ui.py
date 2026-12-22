@@ -20,10 +20,10 @@ rep(bubble,
 rep(bubble,
     """                        .clip(
                             RoundedCornerShape(
-                                topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
-                                topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
-                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp,
-                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
+                                topStart = if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (attachments != null) 0.dp else 24.dp
                             )
                         )
 """,
@@ -55,7 +55,6 @@ rep(bubble,
                                 bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
                             )
                         )
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
 """)
 # Replace the complete color function by its stable declaration boundary.
 bubble_path = root / bubble
