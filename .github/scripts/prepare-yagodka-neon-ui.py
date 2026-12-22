@@ -185,7 +185,7 @@ if "val bubbleBorderColor = when {" not in bubble_source:
     bubble_source = bubble_source.replace(color_anchor, color_replacement, 1)
 
 background_anchor = "                        .background(colors.container)\n"
-border_replacement = background_anchor + """                        .border(
+border_replacement = background_anchor + """                        .then(Modifier.border(
                             width = 1.dp,
                             color = bubbleBorderColor,
                             shape = RoundedCornerShape(
@@ -194,7 +194,7 @@ border_replacement = background_anchor + """                        .border(
                                 bottomStart = if (attachments != null) 0.dp else 24.dp,
                                 bottomEnd = if (attachments != null) 0.dp else 24.dp
                             )
-                        )
+                        ))
 """
 if ".border(\n                            width = 1.dp,\n                            color = bubbleBorderColor," not in bubble_source:
     if bubble_source.count(background_anchor) != 1:
