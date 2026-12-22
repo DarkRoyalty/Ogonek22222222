@@ -58,6 +58,22 @@ checks = {
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt": (
         "onProfileClicked: (UiFriend) -> Unit = {}", "onProfileClicked(friend)"
     ),
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
+        "onProfileClicked: (Long) -> Unit = {}", "onProfileClicked(convo.id)",
+        "convo.id in 1L until 2_000_000_000L"
+    ),
+    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt": (
+        'navController.navigate("profile/$userId")'
+    ),
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
+        "canOpenProfile", "Modifier.clickable(onClick = onProfileClicked)"
+    ),
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt": (
+        "onOpenProfile: (Long) -> Unit = {}", "canOpenProfile = screenState.convoId"
+    ),
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt": (
+        "profileScreen(", 'navController.navigate("profile/$userId")'
+    ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))",
         "onOpenProfile: (Long) -> Unit = {}", "row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)"
