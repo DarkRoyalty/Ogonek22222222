@@ -305,20 +305,11 @@ patch_once(
     "import dev.meloda.fast.model.api.data.VkUserData\nimport dev.meloda.fast.model.api.data.VkStickerData\n",
     "favorite sticker response import"
 )
-append_to_class(
-    "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt",
-    """@JsonClass(generateAdapter = true)
-data class StoreGetFavoriteStickersResponse(
-    val count: Int,
-    val items: List<VkStickerData>
-)""",
-    "StoreGetFavoriteStickersResponse"
-)
 patch_once(
     "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt",
     "import dev.meloda.fast.model.api.responses.MessagesSendResponse\n",
-    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\nimport dev.meloda.fast.model.api.responses.StoreGetFavoriteStickersResponse\n",
-    "favorite sticker service import"
+    "import dev.meloda.fast.model.api.responses.MessagesSendResponse\nimport dev.meloda.fast.model.api.data.VkStickerData\n",
+    "favorite sticker service sticker data import"
 )
 append_to_class(
     "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt",
@@ -326,7 +317,7 @@ append_to_class(
     @POST("store.getFavoriteStickers")
     suspend fun getFavoriteStickers(
         @FieldMap params: Map<String, String>
-    ): ApiResult<ApiResponse<StoreGetFavoriteStickersResponse>, RestApiError>""",
+    ): ApiResult<ApiResponse<List<VkStickerData>>, RestApiError>""",
     "getFavoriteStickers"
 )
 
@@ -355,7 +346,7 @@ patch_once(
         withContext(Dispatchers.IO) {
             messagesService.getFavoriteStickers(mapOf("count" to "200")).mapApiResult(
                 successMapper = { response ->
-                    response.requireResponse().items.map { it.toDomain() }
+                    response.requireResponse().map { it.toDomain() }
                 },
                 errorMapper = { error -> error?.toDomain() }
             )
