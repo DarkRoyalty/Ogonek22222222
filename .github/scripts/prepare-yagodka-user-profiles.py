@@ -325,6 +325,34 @@ patch(discovery,
                                 row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)
                             },""",
       "feed author in-app profile")
+# Discovery people-search cards and notifications expose a user profile only when
+# the payload contains a real positive from_id/user id.
+patch(discovery,
+      """                                url = "https://vk.com/id$id",
+                                imageUrl = item["photo_100"] as? String
+                            )""",
+      """                                url = "https://vk.com/id$id",
+                                imageUrl = item["photo_100"] as? String,
+                                postOwnerId = id
+                            )""",
+      "discovery people search user ID")
+patch(discovery,
+      """                                (item["text"] as? String).orEmpty().ifBlank { "Событие аккаунта VK" })""",
+      """                                (item["text"] as? String).orEmpty().ifBlank { "Событие аккаунта VK" },
+                                postOwnerId = (item["from_id"] as? Number)?.toLong()?.takeIf { it > 0L })""",
+      "notification actor user ID")
+patch(discovery,
+      """                        } else if (row.url != null) Modifier.clickable {
+                            Toast.makeText(context, "Внутренний просмотр этого материала ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
+                        } else Modifier""",
+      """                        } else if (row.postOwnerId != null &&
+                            (row.key.startsWith("person_") || row.key.startsWith("notification_"))) {
+                            Modifier.clickable { onOpenProfile(row.postOwnerId) }
+                        } else if (row.url != null) Modifier.clickable {
+                            Toast.makeText(context, "Внутренний просмотр этого материала ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
+                        } else Modifier""",
+      "discovery people and notification profile click")
+
 main_source = (root / main).read_text(encoding="utf-8")
 discovery_calls = list(re.finditer(r"(composable<YagodkaDiscoveryHub>\s*\{\s*)YagodkaDiscoveryScreen\((?:initialTab\s*=\s*0)?\)", main_source))
 if len(discovery_calls) != 1:
