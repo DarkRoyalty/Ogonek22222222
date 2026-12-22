@@ -253,7 +253,19 @@ replace_once(
     '''                        old.copy(
                             avatarUrl = user.photo200,
                             fullName = user.fullName,
-                            online = user.onlineStatus.isOnline()
+                            online = user.onlineStatus.isOnline(),
+                            userId = user.id,
+                            birthday = user.birthday,
+                            onlineLabel = profileOnlineLabel(user),
+                            friendsCount = user.friendsCount,
+                            mutualFriendsCount = user.mutualFriendsCount,
+                            followersCount = user.followersCount,
+                            city = user.city,
+                            workplace = user.workplace,
+                            statusText = user.statusText,
+                            coverUrl = user.coverUrl,
+                            friendStatus = user.friendStatus,
+                            isFriend = user.friendStatus?.let { it == 3 }
                         )
                     }
 ''',
