@@ -15,14 +15,14 @@ patch(convo, '''                        style = MaterialTheme.typography.titleMe
 ''', '''                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
 ''', "conversation title color")
-patch(convo, '''                                    style = MaterialTheme.typography.bodyLarge,
+patch(convo, '''                                    style = MaterialTheme.typography.bodyMedium,
                                     overflow = TextOverflow.Ellipsis
-''', '''                                    style = MaterialTheme.typography.bodyLarge,
+''', '''                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     overflow = TextOverflow.Ellipsis
 ''', "conversation preview color")
-patch(convo, '''                            style = MaterialTheme.typography.bodySmall
-''', '''                            style = MaterialTheme.typography.bodySmall,
+patch(convo, '''                            style = MaterialTheme.typography.labelSmall
+''', '''                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
 ''', "conversation time color")
 
