@@ -371,7 +371,7 @@ patch(topbar,
       "chat topbar profile callback")
 patch(topbar,
       """            Row(
-                // modifier = Modifier.weight(1f),
+                //                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {""",
       """            Row(
