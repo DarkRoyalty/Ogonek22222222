@@ -303,7 +303,8 @@ if "import androidx.compose.ui.graphics.Brush" not in settings:
     settings = settings.replace("import androidx.compose.ui.graphics.Color", "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color", 1)
 settings = settings.replace(
     '    var searchExpanded by rememberSaveable { mutableStateOf(false) }',
-    '    var searchExpanded by rememberSaveable { mutableStateOf(true) }\\n    var overflowExpanded by rememberSaveable { mutableStateOf(false) }'
+    '''    var searchExpanded by rememberSaveable { mutableStateOf(true) }
+    var overflowExpanded by rememberSaveable { mutableStateOf(false) }'''
 )
 settings = settings.replace(
 '''                actions = {
