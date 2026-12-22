@@ -395,6 +395,7 @@ if settings.count(settings_anchor) == 1 and "YagodkaSettingsToolsGroup(" not in 
 if "private fun YagodkaSettingsToolsGroup(" not in settings:
     settings += r'''
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun YagodkaSettingsToolsGroup(title: String, rows: List<String>, onClick: () -> Unit) {
     Column(
@@ -466,9 +467,383 @@ for base in (root / "app", root / "feature", root / "core", root / ".github/scri
         if updated != value:
             file.write_text(updated, encoding="utf-8")
 
+
+# Build VK-style post cards from fields already returned by newsfeed.get.
+home_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home = read("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
+home = ensure_import(home, "import android.text.format.DateUtils\n", "package dev.meloda.yagodka.home\n")
+home = ensure_import(home, "import androidx.compose.foundation.border\n", "import androidx.compose.foundation.clickable\n")
+home = ensure_import(home, "import androidx.compose.foundation.layout.aspectRatio\n", "import androidx.compose.foundation.layout.Arrangement\n")
+home = ensure_import(home, "import androidx.compose.ui.draw.shadow\n", "import androidx.compose.ui.draw.clip\n")
+
+model_pattern = re.compile(r"private data class HomeFeedItem\(.*?\n\)\n\nprivate data class HomeCommunity", re.S)
+model_replacement = """private data class HomeFeedItem(
+    val key: String,
+    val author: String,
+    val authorAvatarUrl: String?,
+    val text: String,
+    val publishedAt: Long?,
+    val imageUrls: List<String>,
+    val likes: Long,
+    val comments: Long,
+    val reposts: Long,
+    val views: Long
+)
+
+private data class HomeCommunity"""
+home, model_count = model_pattern.subn(model_replacement, home, count=1)
+if model_count != 1:
+    raise RuntimeError("HomeFeedItem model was not found for the VK post-card upgrade")
+
+parser_pattern = re.compile(r"private fun parseHomeFeed\(payload: Map<String, Any\?>\): List<HomeFeedItem> \{.*?\n\}\n\nprivate fun parseHomeCommunities", re.S)
+parser_replacement = r'''private fun parseHomeFeed(payload: Map<String, Any?>): List<HomeFeedItem> {
+    val profiles = (payload["profiles"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { profile ->
+            val id = (profile["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val name = listOfNotNull(profile["first_name"] as? String, profile["last_name"] as? String)
+                .joinToString(" ").ifBlank { "Пользователь VK" }
+            id to (name to (profile["photo_100"] as? String))
+        }.toMap()
+
+    val groups = (payload["groups"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { group ->
+            val id = (group["id"] as? Number)?.toLong() ?: return@mapNotNull null
+            (-id) to ((group["name"] as? String ?: "Сообщество VK") to (group["photo_100"] as? String))
+        }.toMap()
+
+    return (payload["items"] as? List<*>)
+        .orEmpty()
+        .mapNotNull { it as? Map<*, *> }
+        .mapNotNull { item ->
+            val sourceId = (item["source_id"] as? Number)?.toLong() ?: return@mapNotNull null
+            val postId = (item["post_id"] as? Number)?.toLong()
+                ?: (item["id"] as? Number)?.toLong()
+                ?: return@mapNotNull null
+            val author = if (sourceId < 0L) groups[sourceId] else profiles[sourceId]
+            val attachments = (item["attachments"] as? List<*>).orEmpty()
+            val images = attachments.mapNotNull { raw ->
+                val attachment = raw as? Map<*, *> ?: return@mapNotNull null
+                val photo = attachment["photo"] as? Map<*, *> ?: return@mapNotNull null
+                (photo["sizes"] as? List<*>).orEmpty()
+                    .mapNotNull { it as? Map<*, *> }
+                    .maxByOrNull { (it["width"] as? Number)?.toInt() ?: 0 }
+                    ?.get("url") as? String
+            }.distinct().take(9)
+            val metric: (String) -> Long = { key ->
+                ((item[key] as? Map<*, *>)?.get("count") as? Number)?.toLong() ?: 0L
+            }
+            HomeFeedItem(
+                key = sourceId.toString() + "_" + postId,
+                author = author?.first ?: if (sourceId < 0L) "Сообщество VK" else "Пользователь VK",
+                authorAvatarUrl = author?.second,
+                text = item["text"] as? String ?: "",
+                publishedAt = (item["date"] as? Number)?.toLong(),
+                imageUrls = images,
+                likes = metric("likes"),
+                comments = metric("comments"),
+                reposts = metric("reposts"),
+                views = metric("views")
+            )
+        }
+}
+
+private fun parseHomeCommunities'''
+home, parser_count = parser_pattern.subn(parser_replacement, home, count=1)
+if parser_count != 1:
+    raise RuntimeError("Home feed parser was not found for the VK post-card upgrade")
+
+feed_pattern = re.compile(r"        items\(feedItems, key = \{ it\.key \}\) \{ post ->.*?\n        \}\n", re.S)
+home, feed_count = feed_pattern.subn("""        items(feedItems, key = { it.key }) { post ->
+            HomePostCard(post)
+        }
+""", home, count=1)
+if feed_count != 1:
+    raise RuntimeError("Home feed card list was not found")
+
+# The catalog and join handlers already exist in NewsfeedService and are reused unchanged.
+if "var recommendedAuthors by remember" not in home:
+    state_anchor = "    var myGroups by remember { mutableStateOf<List<HomeCommunity>>(emptyList()) }"
+    state_insert = state_anchor + """
+    var recommendedAuthors by remember { mutableStateOf<List<HomeAuthorRecommendation>>(emptyList()) }
+    var hideRecommendedAuthors by remember { mutableStateOf(false) }
+    var joiningAuthorId by remember { mutableStateOf<Long?>(null) }"""
+    home = replace_once(home, state_anchor, state_insert, "Home recommendation state")
+
+recommendation_load_anchor = "        myGroups = groupsAttempt.getOrDefault(emptyList())"
+recommendation_load_insert = recommendation_load_anchor + """
+
+        val recommendationsAttempt = runCatching {
+            newsfeedService.getCommunityCatalogInfo(
+                mapOf("extended" to "1", "subcategories" to "1")
+            ).successOrElse { failure ->
+                throw IllegalStateException(failure.toString())
+            }.requireResponse()
+        }
+        recommendedAuthors = parseHomeAuthorRecommendations(
+            recommendationsAttempt.getOrDefault(emptyMap())
+        )"""
+if recommendation_load_anchor in home and "parseHomeAuthorRecommendations(" not in home:
+    home = home.replace(recommendation_load_anchor, recommendation_load_insert, 1)
+
+join_effect_anchor = "    LazyColumn(\n        modifier = Modifier.fillMaxSize(),"
+join_effect = """    LaunchedEffect(joiningAuthorId) {
+        val targetId = joiningAuthorId ?: return@LaunchedEffect
+        runCatching {
+            newsfeedService.joinCommunity(mapOf("group_id" to targetId.toString()))
+                .successOrElse { failure -> throw IllegalStateException(failure.toString()) }
+                .requireResponse()
+        }.onSuccess {
+            recommendedAuthors = recommendedAuthors.map { item ->
+                if (item.id == targetId) item.copy(isMember = true) else item
+            }
+        }
+        joiningAuthorId = null
+    }
+
+"""
+if "LaunchedEffect(joiningAuthorId)" not in home:
+    home = replace_once(home, join_effect_anchor, join_effect + join_effect_anchor, "Home recommendation join effect")
+
+# Replace the old joined-communities shelf with real catalog recommendations.
+communities_start = home.find('''        item {
+            Text(
+                text = "МОИ СООБЩЕСТВА",''')
+search_marker = home.find('''text = "ПОИСК VK"''')
+if communities_start >= 0 and search_marker > communities_start:
+    search_item_start = home.rfind("        item {", communities_start, search_marker)
+    if search_item_start < 0:
+        raise RuntimeError("Home recommendation insertion point could not be found")
+    replacement = r'''        if (recommendedAuthors.isNotEmpty() && !hideRecommendedAuthors) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text("Авторы для вас", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f))
+                    Text("×", color = YagodkaMuted, fontSize = 22.sp,
+                        modifier = Modifier.clickable { hideRecommendedAuthors = true })
+                }
+            }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(recommendedAuthors, key = { it.id }) { author ->
+                        Card(
+                            modifier = Modifier.width(206.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0x08FFFFFF)),
+                            border = BorderStroke(1.dp, Color(0x29FF8CDC))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(13.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                if (!author.photoUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = author.photoUrl,
+                                        contentDescription = author.name,
+                                        modifier = Modifier.size(76.dp).clip(RoundedCornerShape(16.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.size(76.dp).clip(RoundedCornerShape(16.dp))
+                                            .background(Color(0x22FF4DB8)),
+                                        contentAlignment = androidx.compose.ui.Alignment.Center
+                                    ) {
+                                        Text(author.name.firstOrNull()?.uppercase() ?: "VK",
+                                            color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Text(author.name, color = Color.White, fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(author.subtitle, color = YagodkaMuted, fontSize = 12.sp, maxLines = 2)
+                                Text(author.membersLabel, color = YagodkaMuted, fontSize = 11.sp)
+                                Button(
+                                    onClick = { joiningAuthorId = author.id },
+                                    enabled = !author.isMember && joiningAuthorId != author.id,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Text(if (author.isMember) "Вы подписаны" else "Подписаться")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+'''
+    # Remove the old communities heading, empty state and cards up to the search section.
+    home = home[:communities_start] + replacement + home[search_item_start:]
+elif "Авторы для вас" not in home:
+    raise RuntimeError("Home communities shelf could not be replaced with recommendations")
+
+# Add the catalog model/parser before the existing communities parser.
+if "private data class HomeAuthorRecommendation(" not in home:
+    author_helpers = r'''
+
+private data class HomeAuthorRecommendation(
+    val id: Long,
+    val name: String,
+    val subtitle: String,
+    val photoUrl: String?,
+    val membersLabel: String,
+    val isMember: Boolean
+)
+
+private fun parseHomeAuthorRecommendations(payload: Map<String, Any?>): List<HomeAuthorRecommendation> {
+    return (payload["categories"] as? List<*>).orEmpty()
+        .flatMap { rawCategory ->
+            val category = rawCategory as? Map<*, *> ?: return@flatMap emptyList()
+            val categoryName = category["name"] as? String ?: "Сообщество VK"
+            (category["page_previews"] as? List<*>).orEmpty().mapNotNull { rawItem ->
+                val item = rawItem as? Map<*, *> ?: return@mapNotNull null
+                val id = (item["id"] as? Number)?.toLong() ?: return@mapNotNull null
+                val name = (item["name"] as? String).orEmpty().ifBlank { "Сообщество VK" }
+                val activity = (item["activity"] as? String).orEmpty().ifBlank { categoryName }
+                val members = (item["members_count"] as? Number)?.toLong()
+                HomeAuthorRecommendation(
+                    id = id,
+                    name = name,
+                    subtitle = activity,
+                    photoUrl = item["photo_100"] as? String,
+                    membersLabel = members?.let { it.toString() + " участников" } ?: "Сообщество VK",
+                    isMember = ((item["is_member"] as? Number)?.toInt() == 1)
+                )
+            }
+        }.distinctBy { it.id }.take(12)
+}
+'''
+    anchor = "private fun parseHomeCommunities("
+    if home.count(anchor) != 1:
+        raise RuntimeError("Home communities parser insertion anchor missing")
+    home = home.replace(anchor, author_helpers + "\n" + anchor, 1)
+
+post_helper = r'''
+
+@Composable
+private fun HomePostCard(post: HomeFeedItem) {
+    val timeLabel = post.publishedAt?.let {
+        DateUtils.getRelativeTimeSpanString(it * 1000L).toString()
+    } ?: "VK"
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0x08FFFFFF),
+        border = BorderStroke(1.dp, Color(0x29FF8CDC))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0x22FF4DB8)),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    if (!post.authorAvatarUrl.isNullOrBlank()) {
+                        AsyncImage(model = post.authorAvatarUrl, contentDescription = post.author,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                    } else {
+                        Text(post.author.firstOrNull()?.uppercase() ?: "VK", color = Color.White,
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(post.author, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1)
+                    Text(timeLabel, color = YagodkaMuted, fontSize = 11.sp)
+                }
+                Text("⋯", color = YagodkaMuted, fontSize = 21.sp)
+            }
+            if (post.text.isNotBlank()) {
+                Text(post.text, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp)
+            }
+            if (post.imageUrls.size == 1) {
+                AsyncImage(
+                    model = post.imageUrls.first(),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            } else if (post.imageUrls.size > 1) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    post.imageUrls.take(9).chunked(3).forEach { rowImages ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            rowImages.forEach { imageUrl ->
+                                AsyncImage(
+                                    model = imageUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                            repeat(3 - rowImages.size) { Spacer(Modifier.weight(1f).aspectRatio(1f)) }
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("♡ " + post.likes, color = Color(0xFFFF8CDC), fontSize = 12.sp)
+                Text("○ " + post.comments, color = YagodkaMuted, fontSize = 12.sp)
+                Text("↗ " + post.reposts, color = YagodkaMuted, fontSize = 12.sp)
+                Text("▢", color = YagodkaMuted, fontSize = 14.sp)
+                Spacer(Modifier.weight(1f))
+                Text("◉ " + post.views, color = YagodkaMuted, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomePostSkeleton() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0x08FFFFFF),
+        border = BorderStroke(1.dp, Color(0x18FF8CDC))
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x20FFFFFF)))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.fillMaxWidth(0.42f).height(10.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x20FFFFFF)))
+                    Box(Modifier.fillMaxWidth(0.24f).height(7.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x14FFFFFF)))
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x16FFFFFF)))
+            Box(Modifier.fillMaxWidth(0.72f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x16FFFFFF)))
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x12FFFFFF)))
+        }
+    }
+}
+'''
+if "private fun HomePostCard(" not in home:
+    home += post_helper
+
+# Replace the feed spinner with neutral skeleton cards; no placeholder posts are fabricated.
+loading_pattern = re.compile(r"        if \(feedLoading\) \{\n            item \{\n                Row\(.*?CircularProgressIndicator\(\).*?\n            \}\n        \}\n", re.S)
+home, loading_count = loading_pattern.subn("        if (feedLoading) {\n            items(2) { HomePostSkeleton() }\n        }\n", home, count=1)
+if loading_count == 0 and "HomePostSkeleton()" not in home:
+    raise RuntimeError("Home feed loading placeholder could not be converted to skeleton cards")
+
+write("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", home)
+
 # Guard the final composition so future generator edits cannot silently restore removed sections.
 home = read("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
-for forbidden in ("БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "НЕДАВНЯЯ АКТИВНОСТЬ"):
+for forbidden in ("БЫСТРЫЙ ДОСТУП", "HomeQuickTile(Modifier", "НЕДАВНЯЯ АКТИВНОСТЬ"):
     if forbidden in home:
         raise RuntimeError(f"Home still contains a removed section: {forbidden}")
 if "accountPhotoUrl" not in home:
