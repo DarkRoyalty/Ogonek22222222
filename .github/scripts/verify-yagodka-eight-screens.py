@@ -8,7 +8,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 screens = {
     "01 Home": (
         "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
-        ("YAGODKA NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
+        ("YAGODKA NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "BorderStroke(", "height(108.dp)", "alpha = 0.24f", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
