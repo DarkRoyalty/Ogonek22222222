@@ -50,7 +50,7 @@ screens = {
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("getCommunities", "getCommunityCatalogInfo", "communityFilter", "Ваши", "Рекомендации", "68.dp", "Рекомендация для вас", "＋  Подписаться", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
+        ("getCommunities", "getCommunityCatalogInfo", "communityFilter", "Ваши", "Рекомендации", "64.dp", "Рекомендация для вас", "＋  Подписаться", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
     ),
     "09 Friends": (
         "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
