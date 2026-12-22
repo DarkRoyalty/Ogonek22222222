@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Wire real VK user IDs to the existing YAGODKA profile screen."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def patch(rel, old, new, label):
+    p = root / rel
+    s = p.read_text(encoding="utf-8")
+    n = s.count(old)
+    if n != 1:
+        raise RuntimeError(f"{rel}: expected one {label} anchor, found {n}")
+    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+
+def ensure_import(rel, line, anchor):
+    p = root / rel
+    s = p.read_text(encoding="utf-8")
+    if line not in s:
+        if s.count(anchor) != 1:
+            raise RuntimeError(f"{rel}: import anchor missing")
+        p.write_text(s.replace(anchor, anchor + line, 1), encoding="utf-8")
+
+# Reuse LoadUserByIdUseCase/users.get; no new VK method is introduced.
+state = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt"
+patch(state, "    val isOwnProfile: Boolean = true,\n",
+      "    val isOwnProfile: Boolean = true,\n    val loadError: String? = null,\n", "profile error state")
+vm = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt"
+ensure_import(vm, "import dev.meloda.fast.data.UserConfig\n", "import dev.meloda.fast.data.processState\n")
+patch(vm, "    private fun getLocalAccountInfo() {\n", """    fun loadProfile(userId: Long?) {
+        if (userId == null || userId == UserConfig.userId) {
+            getLocalAccountInfo()
+            return
+        }
+        screenState.setValue {
+            ProfileScreenState.EMPTY.copy(isLoading = true, isOwnProfile = false, userId = userId)
+        }
+        loadAccountInfo(userId)
+    }
+
+    private fun getLocalAccountInfo() {
+""", "public profile loader")
+patch(vm, "    private fun loadAccountInfo() {\n", "    private fun loadAccountInfo(userId: Long? = null) {\n", "profile loader parameter")
+patch(vm, "            userId = null,\n            fields = VkConstants.PROFILE_USER_FIELDS,",
+      "            userId = userId,\n            fields = VkConstants.PROFILE_USER_FIELDS,", "users.get user_id")
+patch(vm, """                error = { error ->
+                    // TODO: 12/07/2024, Danil Nikolaev: if local info is null then show error view
+                },""",
+      """                error = { error ->
+                    screenState.setValue { old -> old.copy(isLoading = false, loadError = error.toString()) }
+                },""", "profile error")
+patch(vm, "                            userId = user.id,\n                            birthday = user.birthday,",
+      "                            userId = user.id,\n                            isOwnProfile = user.id == UserConfig.userId,\n                            loadError = null,\n                            birthday = user.birthday,", "profile ownership")
+patch(vm, "                    loadProfileExtras(user.id)\n",
+      """                    if (user.id == UserConfig.userId) {
+                        loadProfileExtras(user.id)
+                    } else {
+                        screenState.setValue { old -> old.copy(friendAvatars = emptyList()) }
+                        loadTargetProfilePhotos(user.id)
+                    }
+""", "target profile extras")
+patch(vm, """        // photos.get is a public VK API method; absent/denied albums leave the grid empty.
+        viewModelScope.launch {""",
+      """        loadTargetProfilePhotos(userId)
+    }
+
+    private fun loadTargetProfilePhotos(userId: Long) {
+        // Reuse the already registered photos.get endpoint for the requested profile.
+        viewModelScope.launch {""", "target photo loader")
+
+# Add the parameterized destination beside the existing own Profile route.
+route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
+ensure_import(route, "import androidx.compose.runtime.LaunchedEffect\n", "import androidx.compose.runtime.getValue\n")
+patch(route, "    onMessageClicked: () -> Unit,\n", "    onMessageClicked: (Long) -> Unit,\n    onBack: () -> Unit = {},\n", "profile route callback")
+patch(route, "            onMessageClicked = onMessageClicked,\n",
+      "            onMessageClicked = onMessageClicked,\n            onBack = onBack,\n", "profile route forwarding")
+patch(route, """            onOpenSubscriptions = onOpenSubscriptions
+        )
+    }
+}""",
+      """            onOpenSubscriptions = onOpenSubscriptions
+        )
+    }
+
+    composable("profile/{userId}") { entry ->
+        val userId = entry.arguments?.getString("userId")?.toLongOrNull()
+        val viewModel: ProfileViewModel = activity.getViewModel()
+        LaunchedEffect(userId) { viewModel.loadProfile(userId) }
+        val screenState by viewModel.screenStateFlow.collectAsStateWithLifecycle()
+        ProfileRoute(
+            screenState = screenState,
+            onSettingsButtonClicked = onSettingsButtonClicked,
+            onPhotoClicked = onPhotoClicked,
+            onMessageClicked = onMessageClicked,
+            onBack = onBack,
+            onOpenFriends = onOpenFriends,
+            onOpenPhotos = onOpenPhotos,
+            onOpenMusic = onOpenMusic,
+            onOpenSubscriptions = onOpenSubscriptions,
+            onRetry = { viewModel.loadProfile(userId) }
+        )
+    }
+}""", "user profile route")
+patch(route, """        val viewModel: ProfileViewModel = activity.getViewModel()
+        val screenState by viewModel.screenStateFlow.collectAsStateWithLifecycle()
+
+        ProfileRoute(""",
+      """        val viewModel: ProfileViewModel = activity.getViewModel()
+        LaunchedEffect(Unit) { viewModel.loadProfile(null) }
+        val screenState by viewModel.screenStateFlow.collectAsStateWithLifecycle()
+
+        ProfileRoute(""", "own profile reset")
+
+# Mode-aware profile controls, no self-message action, and a retry state for missing/closed profiles.
+screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+patch(screen, "    onMessageClicked: () -> Unit = {},\n",
+      "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n", "profile route args")
+patch(screen,
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)\n",
+      "profile screen call")
+patch(screen, "    onMessageClicked: () -> Unit = {},\n    onOpenFriends: () -> Unit = {},",
+      "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n    onOpenFriends: () -> Unit = {},", "profile screen callbacks")
+patch(screen, "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
+      "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }", "profile cover")
+patch(screen, """                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp).clickable(onClick = onMessageClicked),
+                        shape = RoundedCornerShape(15.dp),
+                        color = Color.Transparent
+                    ) {
+                        Box(Modifier.background(Brush.horizontalGradient(listOf(Pink, Purple, Violet))), contentAlignment = Alignment.Center) {
+                            Text("Сообщение", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
+                    }
+                    if (!screenState.isOwnProfile""",
+      """                    if (!screenState.isOwnProfile && screenState.userId != null) {
+                        Surface(
+                            modifier = Modifier.weight(1f).height(48.dp).clickable { onMessageClicked(screenState.userId) },
+                            shape = RoundedCornerShape(15.dp),
+                            color = Color.Transparent
+                        ) {
+                            Box(Modifier.background(Brush.horizontalGradient(listOf(Pink, Purple, Violet))), contentAlignment = Alignment.Center) {
+                                Text("Сообщение", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                    if (!screenState.isOwnProfile""", "foreign message button")
+patch(screen, """            if (screenState.isLoading && screenState.fullName == null) {
+                item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pink) } }
+            }""",
+      """            if (screenState.isLoading && screenState.fullName == null) {
+                item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pink) } }
+            } else if (screenState.fullName.isNullOrBlank()) {
+                item {
+                    YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        contentPadding = PaddingValues(18.dp), shape = RoundedCornerShape(20.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(screenState.loadError ?: "Профиль недоступен: пользователь не найден или закрыл доступ.", color = MainText)
+                            TextButton(onClick = onRetry) { Text("Повторить", color = Pink) }
+                        }
+                    }
+                }
+            }""", "profile retry UI")
+patch(screen, "private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {",
+      "private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {",
+      "profile cover back")
+patch(screen, """        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 22.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Моя страница", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Spacer(Modifier.weight(1f))
+            Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
+                Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+            }
+        }""",
+      """        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 22.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (state.isOwnProfile) {
+                Text("Моя страница", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            } else {
+                Text("‹ Назад", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                    modifier = Modifier.clickable(onClick = onBack))
+            }
+            Spacer(Modifier.weight(1f))
+            if (state.isOwnProfile) {
+                Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
+                    Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }""", "profile cover own/foreign header")
+
+# Propagate a profile callback through the existing friends navigation chain.
+nav = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/FriendsNavigation.kt"
+patch(nav, "    onMessageClicked: (userId: Long) -> Unit,\n",
+      "    onMessageClicked: (userId: Long) -> Unit,\n    onProfileClicked: (userId: Long) -> Unit = {},\n", "friends nav callback")
+patch(nav, "            onMessageClicked = onMessageClicked,\n            onScrolledToTop = onScrolledToTop",
+      "            onMessageClicked = onMessageClicked,\n            onProfileClicked = onProfileClicked,\n            onScrolledToTop = onScrolledToTop", "friends route callback")
+rootFriends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/RootFriendsScreen.kt"
+patch(rootFriends, "    onMessageClicked: (userid: Long) -> Unit,\n    onScrolledToTop: () -> Unit,",
+      "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n    onScrolledToTop: () -> Unit,", "friends route profile callback")
+patch(rootFriends, "                onMessageClicked = onMessageClicked,\n                setCanScrollBackward =",
+      "                onMessageClicked = onMessageClicked,\n                onProfileClicked = onProfileClicked,\n                setCanScrollBackward =", "friends pager callback")
+friendsScreen = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsScreen.kt"
+patch(friendsScreen, "    onMessageClicked: (userid: Long) -> Unit = {},\n",
+      "    onMessageClicked: (userid: Long) -> Unit = {},\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends screen callback")
+patch(friendsScreen, "                    onMessageClicked = onMessageClicked,\n                    setCanScrollBackward =",
+      "                    onMessageClicked = onMessageClicked,\n                    onProfileClicked = onProfileClicked,\n                    setCanScrollBackward =", "friends list callback")
+friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
+      "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
+patch(friendsList, "                onMessageClicked = onMessageClicked\n",
+      "                onMessageClicked = onMessageClicked,\n                onProfileClicked = { onProfileClicked(it.userId) }\n", "friend row callback")
+ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.background\n")
+patch(friendsList, """                            AsyncImage(
+                                model = request["photo_100"] as? String,
+                                contentDescription = null,
+                                modifier = Modifier.size(44.dp).clip(CircleShape)
+                            )""",
+      """                            AsyncImage(
+                                model = request["photo_100"] as? String,
+                                contentDescription = null,
+                                modifier = Modifier.size(44.dp).clip(CircleShape).clickable { onProfileClicked(id) }
+                            )""", "request avatar")
+patch(friendsList, """                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    listOf(first, last).filter { it.isNotBlank() }""",
+      """                            Column(modifier = Modifier.weight(1f).clickable { onProfileClicked(id) }) {
+                                Text(
+                                    listOf(first, last).filter { it.isNotBlank() }""", "request name")
+patch(friendsList, """                                    modifier = Modifier.size(48.dp).clip(CircleShape)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""",
+      """                                    modifier = Modifier.size(48.dp).clip(CircleShape).clickable { onProfileClicked(id) }
+                                )
+                                Column(modifier = Modifier.weight(1f).clickable { onProfileClicked(id) }) {
+                                    Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""", "people search result")
+patch(friendsList, """                                modifier = Modifier.size(52.dp).clip(CircleShape)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""",
+      """                                modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onProfileClicked(id) }
+                            )
+                            Column(modifier = Modifier.weight(1f).clickable { onProfileClicked(id) }) {
+                                Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""", "friend suggestions")
+patch(friendsList, """            confirmButton = {
+                TextButton(onClick = {
+                    onMessageClicked(friend.userId)
+                    selectedFriend = null
+                }) { Text("Написать") }
+            },""",
+      """            confirmButton = {
+                TextButton(onClick = {
+                    onProfileClicked(friend.userId)
+                    selectedFriend = null
+                }) { Text("Профиль") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    onMessageClicked(friend.userId)
+                    selectedFriend = null
+                }) { Text("Написать") }
+            },""", "quick profile action")
+
+# MainScreen uses the existing profile destination and preserves the previous list in the back stack.
+main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+patch(main, "                            onMessageClicked = onMessageClicked,\n                            onScrolledToTop = {",
+      "                            onMessageClicked = onMessageClicked,\n                            onProfileClicked = { userId -> navController.navigate(\"profile/$userId\") },\n                            onScrolledToTop = {", "friends to profile route")
+patch(main, "                                onMessageClicked = { currentUserId?.let(onMessageClicked) },",
+      "                                onMessageClicked = onMessageClicked,\n                                onBack = { navController.popBackStack() },", "profile actions")
+print("Friends, requests, people search/suggestions and profile action are routed through profile/{userId}.")
