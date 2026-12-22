@@ -86,8 +86,8 @@ patch(
 
 patch(
     item,
-    "import androidx.compose.ui.graphics.ColorFilter\\n",
-    "import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.graphics.ColorFilter\\n",
+    "import androidx.compose.ui.graphics.ColorFilter\n",
+    "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.ColorFilter\n",
     "friend row color import"
 )
 
