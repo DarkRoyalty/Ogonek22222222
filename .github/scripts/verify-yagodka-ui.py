@@ -289,7 +289,13 @@ for token, label in [
     if token not in settings_generator_script:
         missing.append(label)
 for token, label in [
-    ("YagodkaPanel(", "conversation rows must use the shared panel component"),
+    ("size(50.dp)", "conversation avatars must be 50dp"),
+    ("fontSize = 15.sp", "conversation titles must use compact 15sp typography"),
+    ("fontSize = 13.sp", "conversation previews must use compact 13sp typography"),
+    ("Color(0xFF3DDC84)", "online indicator must use the real online state and green accent"),
+    ("Brush.linearGradient", "unread badges must use the YAGODKA gradient"),
+    ("HorizontalDivider(", "conversation rows must use inset separators"),
+    ("99+", "large unread counts must cap at 99+"),
 ]:
     if token not in conversation_generator_script:
         missing.append(label)
