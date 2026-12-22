@@ -318,7 +318,7 @@ patch(discovery,
       """                            onAuthorClick = {
                                 val ownerId = row.postOwnerId ?: 0L
                                 val profileUrl = if (ownerId < 0) "https://vk.com/club${-ownerId}" else "https://vk.com/id${ownerId}"
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl)))
+                                android.widget.Toast.makeText(yagodkaSafeContext, "Внешний переход отключён: откройте соответствующий раздел Ягодки", android.widget.Toast.LENGTH_SHORT).show()
                             },""",
       """                            onAuthorClick = {
                                 row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)
