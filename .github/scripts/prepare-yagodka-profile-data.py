@@ -195,6 +195,19 @@ data class PhotosGetResponse(
 )
 """, encoding="utf-8")
 
+# Profile uses the existing registered PhotosService for the public photos.get call.
+replace_once(
+    "feature/profile/build.gradle.kts",
+    '''    implementation(projects.core.model)
+    implementation(projects.core.ui)
+''',
+    '''    implementation(projects.core.model)
+    implementation(projects.core.network)
+    implementation(projects.core.ui)
+''',
+    "profile network dependency"
+)
+
 # Reuse the already registered FriendsUseCase (friends.get) and PhotosService.
 view_model = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt"
 replace_once(
