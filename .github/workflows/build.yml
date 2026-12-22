@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main, feature/yagodka-block-1-mainline]
+    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
