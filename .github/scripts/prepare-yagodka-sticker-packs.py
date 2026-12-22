@@ -10,6 +10,11 @@ import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 screen = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
 source = screen.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.layout.size\n" not in source:
+    anchor = "import androidx.compose.foundation.layout.padding\n"
+    if source.count(anchor) != 1:
+        raise RuntimeError("sticker pack size import anchor missing")
+    source = source.replace(anchor, anchor + "import androidx.compose.foundation.layout.size\n", 1)
 
 
 def patch(old: str, new: str, label: str) -> None:
@@ -54,7 +59,7 @@ patch(
                                 ?: favoriteStickers.values
 
                             if (stickerPacksByProduct.isNotEmpty()) {
-                                Row(
+                                androidx.compose.foundation.layout.Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
@@ -70,7 +75,7 @@ patch(
                                     }
                                     stickerPacksByProduct.entries.sortedBy { it.key }.forEach { (productId, packStickers) ->
                                         TextButton(onClick = { selectedStickerPackId = productId }) {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                 AsyncImage(
                                                     model = packStickers.firstOrNull()?.getUrl(width = 64),
                                                     contentDescription = "Набор стикеров $productId",
