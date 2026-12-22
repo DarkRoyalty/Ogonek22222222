@@ -175,7 +175,7 @@ for base in (root,):
 
 # The global palette must be the same in MaterialTheme and the adaptive design system.
 app_theme = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt"
-design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/designsystem/YagodkaDesignSystem.kt"
+design_system = root / "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTokens.kt"
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
@@ -228,9 +228,9 @@ validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validatio
 
 required = {
     app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFB03AE0", "0xFFFF4DB8", "0xFF0E0810"),
-    design_system: ("YagodkaDesignSystem",),
+    design_system: ("object YagodkaDesignTokens", "object Colors", "object Spacing", "object Radius", "object Motion"),
     settings: ("SettingsReferencePalette", "SettingsSectionCard", "SettingsNavigationRow"),
-    home: ("YAGODKA",),
+    home: ("fun YagodkaHomeScreen(",),
     bubble: ("messageBubbleColors",),
     main_screen: ("Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"),
     login: ("YagodkaBerryMark(",),
