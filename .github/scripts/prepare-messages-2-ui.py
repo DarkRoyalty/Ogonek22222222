@@ -75,7 +75,7 @@ new_function = """@Composable
 private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
     val dark = LocalThemeConfig.current.darkMode
     return if (isOut) {
-        val outgoing = if (dark) Color(0xFF8A2BE2) else Color(0xFFF4D8E3)
+        val outgoing = if (dark) Color(0xFFB03AE0) else Color(0xFFF4D8E3)
         val outgoingReply = if (dark) Color(0xFF7A2BD9) else Color(0xFFEBC5D4)
         MessageBubbleColors(
             container = outgoing,
@@ -221,4 +221,4 @@ rep(date_status,
             letterSpacing = 0.1.sp
 """)
 
-print("Messages 2.0 visual pass applied: plum bubbles, grouped geometry, compact timestamps, attachment cards and refined reply preview.")
+print("Messages 2.0 visual pass applied: three-stop YAGODKA gradient bubbles (#FF4DB8 -> #B03AE0 -> #7A2BD9), grouped geometry, compact timestamps, attachment cards and refined reply preview.")
