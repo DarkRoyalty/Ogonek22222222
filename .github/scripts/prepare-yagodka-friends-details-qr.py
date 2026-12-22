@@ -312,7 +312,7 @@ friends_path = root / friends
 friends_source = friends_path.read_text(encoding="utf-8")
 callback_anchor = "onToggleImportant = toggleImportant"
 callback_count = friends_source.count(callback_anchor)
-profile_callback = "onProfileClicked = { selectedFriend = it }"
+profile_callback = "onProfileClicked = { onProfileClicked(it.userId) }"
 if callback_count == 2:
     friends_source = friends_source.replace(
         callback_anchor,
