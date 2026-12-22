@@ -81,7 +81,6 @@ jobs:
       - name: Polish YAGODKA NEXT VK discovery glass interface
         run: python3 .github/scripts/prepare-yagodka-discovery-visual.py vendor/fast-messenger
 
-
       - name: Install Yagodka local conversation organizer
         run: python3 .github/scripts/prepare-yagodka-organizer.py vendor/fast-messenger
 
@@ -210,9 +209,6 @@ jobs:
       - name: Apply YAGODKA NEXT adaptive glass and chat performance pass
         run: python3 .github/scripts/prepare-yagodka-adaptive-performance.py vendor/fast-messenger
 
-      - name: Apply the approved YAGODKA NEXT Neon UI theme
-        run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
-
       - name: Generate canonical YAGODKA NEXT Home screen
         run: python3 .github/scripts/prepare-yagodka-home-screen.py vendor/fast-messenger
 
@@ -233,7 +229,6 @@ jobs:
 
       - name: Migrate live VK conversation rows to shared YAGODKA components
         run: python3 .github/scripts/prepare-yagodka-conversation-components.py vendor/fast-messenger
-
 
       - name: Match official VK message layout and install independent local profile
         run: python3 .github/scripts/prepare-yagodka-official-profile-messages.py vendor/fast-messenger
@@ -283,6 +278,12 @@ jobs:
 
       - name: Normalize every generated screen to the YAGODKA Neon UI palette
         run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
+
+      - name: Apply the approved YAGODKA NEXT Neon UI theme
+        run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
+
+      - name: Reapply final Messages 2.0 bubble rendering after the global theme pass
+        run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
