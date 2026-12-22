@@ -139,8 +139,6 @@ jobs:
       - name: Generate canonical YAGODKA NEXT live VK profile
         run: python3 .github/scripts/prepare-yagodka-profile-screen.py vendor/fast-messenger
 
-      - name: Match live VK profile composition to the reference screen
-
       - name: Connect profile menu to internal VK sections
         run: python3 .github/scripts/prepare-yagodka-profile-navigation.py vendor/fast-messenger
 
@@ -285,8 +283,6 @@ jobs:
 
       - name: Normalize every generated screen to the YAGODKA Neon UI palette
         run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
-
-      - name: Apply strict YAGODKA NEXT profile, feed and chat reference
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
