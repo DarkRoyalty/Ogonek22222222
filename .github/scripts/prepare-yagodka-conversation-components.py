@@ -177,14 +177,6 @@ replace_once(
 )
 replace_once(
     item,
-    """                Spacer(modifier = Modifier.height(6.dp))
-                        Box(""",
-    """                Spacer(modifier = Modifier.height(4.dp))
-                        Box(""",
-    "compact unread badge spacing"
-)
-replace_once(
-    item,
     """            Spacer(modifier = Modifier.height(bottomSpacerHeight))""",
     """            Spacer(modifier = Modifier.height(if (convo.isExpanded) 4.dp else 0.dp))""",
     "remove idle bottom whitespace"
