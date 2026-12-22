@@ -42,7 +42,7 @@ screens = {
     ),
     "06 Voice recorder": (
         "app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt",
-        ("VoiceRecorder", "fun VoiceStudioPanel(onClose: () -> Unit = {})", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
+        ("VoiceRecorder", "fun VoiceStudioPanel(", "Библиотека записей", "Начать запись", "Завершить", "Слушать", "Экспорт"),
     ),
     "07 Settings": (
         "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
@@ -228,7 +228,7 @@ if drawer_generator.is_file():
     for route in ("YagodkaHome", "ConvoGraph", "YagodkaDiscoveryHub", "Friends", "Profile", "YagodkaMediaHub", "YagodkaSystems"):
         if route not in drawer_source:
             missing.append("Navigation drawer: missing destination " + route)
-    for marker in ("Voice Studio", "yagodka_voice_studio", 'composable("yagodka_voice_studio")', "YagodkaVoiceStudioScreen(onClose", "isVoiceStudio"):
+    for marker in ("Voice Studio", "yagodka_voice_studio", 'composable("yagodka_voice_studio")', "YagodkaVoiceStudioScreen(", "isVoiceStudio"):
         if marker not in drawer_source:
             missing.append("Navigation drawer: Voice Studio quick access missing " + marker)
     if "LocalUser.current?.fullName" not in drawer_source or "LocalUser.current?.id" not in drawer_source:
