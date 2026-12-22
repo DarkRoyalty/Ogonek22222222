@@ -364,15 +364,15 @@ fun MainScreen(
                 if (!isVoiceStudio) Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(Color(0xD9140A16))
                 ) {
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        color = Color(0x1FFF8CDC),
                         thickness = 1.dp
                     )
                     NavigationBar(
                         modifier = Modifier.fillMaxWidth(),
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = Color(0xD9140A16),
                         tonalElevation = 0.dp
                     ) {
                     bottomNavigationIndexes.sortedBy { index ->
@@ -428,9 +428,9 @@ fun MainScreen(
                             },
                             alwaysShowLabel = true,
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.surface,
+                                selectedIconColor = Color.White,
+                                selectedTextColor = Color.White,
+                                indicatorColor = Color(0x33FF4DB8),
                                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
