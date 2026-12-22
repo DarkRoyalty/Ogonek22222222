@@ -502,7 +502,7 @@ fun YagodkaMusicCenterScreen() {
                 runCatching { store.add(title, url) }
                     .onSuccess { queue = store.getAll(); title = ""; url = ""; error = null }
                     .onFailure { error = it.message ?: "Не удалось добавить трек." }
-            }) { Text("Добавить ссылку") }
+            }) { Text("Добавить в очередь") }
             OutlinedButton(onClick = { localAudioPicker.launch(arrayOf("audio/*")) }) {
                 Text("Выбрать файл")
             }
