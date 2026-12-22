@@ -998,7 +998,7 @@ fun YagodkaDiscoveryScreen() {
                                                 model = row.imageUrls.first(),
                                                 contentDescription = "Фото публикации",
                                                 modifier = Modifier.fillMaxWidth().height(210.dp)
-                                                    .clip(RoundedCornerShape(16.dp)),
+                                                    .clip(RoundedCornerShape(20.dp)),
                                                 contentScale = ContentScale.Crop
                                             )
                                             if (row.imageUrls.size > 1) {
@@ -1010,7 +1010,7 @@ fun YagodkaDiscoveryScreen() {
                                                         AsyncImage(
                                                             model = imageUrl,
                                                             contentDescription = "Вложение ${imageIndex + 2}",
-                                                            modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)),
+                                                            modifier = Modifier.size(92.dp).clip(RoundedCornerShape(14.dp)),
                                                             contentScale = ContentScale.Crop
                                                         )
                                                     }
@@ -1025,7 +1025,7 @@ fun YagodkaDiscoveryScreen() {
                                                     AsyncImage(
                                                         model = imageUrl,
                                                         contentDescription = "Вложение ${imageIndex + 1}",
-                                                        modifier = Modifier.size(116.dp).clip(RoundedCornerShape(12.dp)),
+                                                        modifier = Modifier.size(116.dp).clip(RoundedCornerShape(14.dp)),
                                                         contentScale = ContentScale.Crop
                                                     )
                                                 }
