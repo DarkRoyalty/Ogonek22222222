@@ -67,6 +67,15 @@ patch(vm, """        // photos.get is a public VK API method; absent/denied albu
         // Reuse the already registered photos.get endpoint for the requested profile.
         viewModelScope.launch {""", "target photo loader")
 
+patch(vm, "                    val user = requireNotNull(response)\n",
+      """                    val user = response ?: run {
+                        screenState.setValue { old ->
+                            old.copy(isLoading = false, loadError = "Профиль недоступен: пользователь не найден или закрыл доступ.")
+                        }
+                        return@processState
+                    }
+""", "missing/deleted profile handling")
+
 # Add the parameterized destination beside the existing own Profile route.
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 ensure_import(route, "import androidx.compose.runtime.LaunchedEffect\n", "import androidx.compose.runtime.getValue\n")
