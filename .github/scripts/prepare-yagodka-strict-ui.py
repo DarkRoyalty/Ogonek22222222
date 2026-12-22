@@ -113,10 +113,19 @@ voice_screen.write_text(r'''package dev.meloda.fast.presentation
 
 import androidx.compose.runtime.Composable
 import dev.meloda.yagodka.voice.VoiceStudioPanel
+import java.io.File
 
 @Composable
-fun YagodkaVoiceStudioScreen(onClose: () -> Unit) {
-    VoiceStudioPanel(onClose = onClose)
+fun YagodkaVoiceStudioScreen(
+    onClose: () -> Unit,
+    onNavigateToMessagesHistory: (Long, String?) -> Unit,
+) {
+    VoiceStudioPanel(
+        onClose = onClose,
+        onSendToMessage = { peerId, file ->
+            onNavigateToMessagesHistory(peerId, file.absolutePath)
+        }
+    )
 }
 ''', encoding="utf-8")
 
@@ -158,6 +167,6 @@ media_lines[music_index:route_end + 1] = [
     indent + '4 -> YagodkaEditorScreen()',
     indent + '5 -> YagodkaStoryStudioScreen()',
     indent + '6 -> YagodkaVideoStudioScreen()',
-    indent + 'else -> YagodkaVoiceStudioScreen(onClose = { selectedTab = 0 })'
+    indent + 'else -> YagodkaVoiceStudioScreen(onClose = { selectedTab = 0 }, onNavigateToMessagesHistory = onNavigateToMessagesHistory)'
 ]
 media_path.write_text("\n".join(media_lines) + "\n", encoding="utf-8")
