@@ -263,6 +263,19 @@ replace_once(
                             isFriend = user.friendStatus?.let { it == 3 }''',
     "ProfileViewModel users.get profile mapping"
 )
+replace_once(
+    view_model,
+    '''                            isFriend = user.friendStatus?.let { it == 3 }
+                        )
+                    }
+''',
+    '''                            isFriend = user.friendStatus?.let { it == 3 }
+                        )
+                    }
+                    loadProfileExtras(user.id)
+''',
+    "ProfileViewModel profile extras invocation"
+)
 
 anchor = '''    private fun emit(state: ProfileScreenState) {
 '''
