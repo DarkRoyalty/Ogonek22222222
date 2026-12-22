@@ -174,7 +174,7 @@ patch(
                                 .align(androidx.compose.ui.Alignment.CenterEnd)
                                 .padding(10.dp)
                                 .size(width = 136.dp, height = 176.dp)
-                                .clip(RoundedCornerShape(20.dp)),
+                                .clip(RoundedCornerShape(18.dp)),
                             contentScale = ContentScale.Crop
                         )
                     } ?: Box(
