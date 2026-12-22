@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.offset
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,8 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -467,6 +470,49 @@ fun MainScreen(
                     }
                 }
             },
+            floatingActionButton = {
+                if (selectedItemIndex == messagesIndex) {
+                    FloatingActionButton(
+                        onClick = onNavigateToCreateChat,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .shadow(
+                                18.dp,
+                                CircleShape,
+                                ambientColor = Color(0x80FF4DB8),
+                                spotColor = Color(0x66B03AE0)
+                            )
+                            .offset(y = (-16).dp),
+                        shape = CircleShape,
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White,
+                        elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
+                            defaultElevation = 12.dp,
+                            pressedElevation = 16.dp
+                        )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))
+                                    ),
+                                    CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "+",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            },
+            floatingActionButtonPosition = FabPosition.Center,
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))) {
