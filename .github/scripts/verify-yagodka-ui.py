@@ -62,13 +62,13 @@ checks = {
     "photo and document picker UI": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt", ["rememberLauncherForActivityResult", "photoPicker.launch(\"image/*\")", "documentPicker.launch(\"*/*\")", "onPhotoSelected", "onDocumentSelected"]),
     "YAGODKA conversation wallpaper": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["text = \"♛\"", "🍇", "alpha = 0.045f"]),
     "Messages 2.0 custom chat bubbles": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["Color(0xFF6F1F72)", "Color(0xFF1B102B)", "Color(0xFFE3A6FF)", "Modifier.border", "RoundedCornerShape"]),
-    "Messages 2.0 attachment cards": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/File.kt", ["RoundedCornerShape(14.dp)", "surfaceColorAtElevation(2.dp)", "outlineVariant.copy(alpha = 0.42f)"]),
+    "Messages 2.0 attachment cards": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/File.kt", ["RoundedCornerShape(14.dp)", "surfaceVariant.copy(alpha = 0.72f)", "primary.copy(alpha = 0.24f)"]),
     "Messages 2.0 link preview cards": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/Link.kt", ["RoundedCornerShape(14.dp)", "surfaceColorAtElevation(2.dp)", "outlineVariant.copy(alpha = 0.42f)"]),
     "Messages 2.0 compact message timestamps": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/DateStatus.kt", ["fontSize = 10.sp", "fontWeight = FontWeight.Medium", "letterSpacing = 0.1.sp"]),
     "Messages 2.0 grouped bubble geometry": (".github/scripts/prepare-messages-2-ui.py", ["isGroupStart: Boolean = true", "isGroupEnd: Boolean = true", "if (!isGroupStart) 9.dp", "if (!isGroupEnd) 9.dp"]),
     "Messages 2.0 grouped incoming message rhythm": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt", ["top = if (item.showName || !item.isInChat) 4.dp else 1.dp", "bottom = if (item.showAvatar) 4.dp else 1.dp"]),
     "Messages 2.0 reaction picker and counters": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", ["DropdownMenu", "onReactionSelected", "availableReactions", "AsyncImage"]),
-    "Messages 2.0 direction-aware reaction row": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", [".align(if (isOut) Alignment.End else Alignment.Start)", "alpha = if (reaction.selectedByMe) 0.48f else 0.12f"]),
+    "Messages 2.0 direction-aware reaction row": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt", [".align(if (isOut) Alignment.End else Alignment.Start)", "alpha = if (reaction.selectedByMe) 0.58f else 0.22f"]),
     "Messages 2.0 reaction state and VK sync": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt", ["loadReactionAssets", "refreshMessageReactions", "sendReaction(peerId, cmId, reactionId)", "deleteReaction(peerId, cmId)", "selectedByMe = UserConfig.userId in counter.userIds"]),
     "Messages 2.0 reaction UI models": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/model/vk/MessageUiItem.kt", ["data class MessageReactionUi", "data class MessageReactionAssetUi", "availableReactions: List<MessageReactionAssetUi>"]),
     "Messages 2.0 reaction participant API response": (".github/scripts/prepare-messages-2-reactions-api.py", ["MessagesGetReactedPeersResponse", "profiles: List<VkUserData>", "MessageReactedPeer"]),
@@ -312,9 +312,9 @@ for token, label in [
 for token, label in [
     ("RoundedCornerShape(20.dp)", "shared panels must use the compact VK-like radius"),
     ("containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow", "shared panels must use the dark plum surface"),
-    ("shadowElevation = 2.dp", "shared panels must use restrained elevation"),
-    ("primary.copy(alpha = 0.16f)", "shared panels must use a subtle berry outline"),
-    ("surfaceVariant.copy(alpha = 0.62f)", "action chips must use muted plum fills"),
+    ("shadowElevation = 7.dp", "shared panels must use restrained elevation"),
+    ("primary.copy(alpha = 0.30f)", "shared panels must use a visible berry outline"),
+    ("surfaceVariant.copy(alpha = 0.82f)", "action chips must use muted plum fills"),
     ("defaultElevation = 1.dp, pressedElevation = 3.dp", "primary actions must avoid oversized shadows"),
 ]:
     if token not in components_script:
