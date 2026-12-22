@@ -40,6 +40,7 @@ replace_once(
     """    onPhotoClicked: (url: String) -> Unit
 ) {""",
     """    onPhotoClicked: (url: String) -> Unit,
+    onMessageClicked: () -> Unit,
     onOpenFriends: () -> Unit,
     onOpenPhotos: () -> Unit,
     onOpenMusic: () -> Unit,
@@ -54,6 +55,7 @@ replace_once(
         )""",
     """            onSettingsButtonClicked = onSettingsButtonClicked,
             onPhotoClicked = onPhotoClicked,
+            onMessageClicked = onMessageClicked,
             onOpenFriends = onOpenFriends,
             onOpenPhotos = onOpenPhotos,
             onOpenMusic = onOpenMusic,
@@ -214,6 +216,12 @@ replace_once(
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
     main,
+    "val profileImageUrl = LocalUser.current?.photo100",
+    "val profileImageUrl = LocalUser.current?.photo100\n    val currentUserId = LocalUser.current?.id",
+    "capture existing current VK user id for profile message callback"
+)
+replace_once(
+    main,
     """                        composable("yagodka_voice_studio") {
                             YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })
                         }
@@ -244,6 +252,7 @@ replace_once(
                                 activity = activity,
                                 onSettingsButtonClicked = onSettingsButtonClicked,
                                 onPhotoClicked = onPhotoClicked,
+                                onMessageClicked = { currentUserId?.let(onMessageClicked) },
                                 onOpenFriends = {
                                     selectedItemIndex = friendsIndex
                                     navController.navigate(Friends) { launchSingleTop = true }
