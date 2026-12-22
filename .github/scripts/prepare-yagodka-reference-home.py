@@ -241,9 +241,36 @@ close_replacement = """                    Text(
             }
         }
 """
-if home_source.count(close_anchor) != 1:
-    raise RuntimeError("Home banner closing scope anchor missing")
-home_source = home_source.replace(close_anchor, close_replacement, 1)
+close_count = home_source.count(close_anchor)
+if close_count == 1:
+    home_source = home_source.replace(close_anchor, close_replacement, 1)
+else:
+    # The canonical Home generator has several valid text/style variants.
+    # Locate the final banner caption, then add the extra Box scope introduced
+    # by the live-media hero without depending on its exact formatting.
+    caption_marker = 'text = "Твоя новая VK. Тут красиво. ♡"'
+    if home_source.count(caption_marker) != 1:
+        raise RuntimeError(
+            "Home banner closing scope anchor missing and caption is ambiguous: "
+            f"{home_source.count(caption_marker)}"
+        )
+    caption_start = home_source.index(caption_marker)
+    caption_end = home_source.find(")", caption_start)
+    if caption_end < 0:
+        raise RuntimeError("Home banner caption Text call is not closed")
+    column_close = home_source.find("}", caption_end)
+    if column_close < 0:
+        raise RuntimeError("Home banner text Column closing brace is missing")
+    # Idempotence guard: the Box scope may already have been added by a
+    # partially prepared source snapshot.
+    following = home_source[column_close + 1:column_close + 40]
+    if "}" not in following:
+        raise RuntimeError("Home banner parent scopes are incomplete")
+    home_source = (
+        home_source[:column_close + 1]
+        + "\\n                }"
+        + home_source[column_close + 1:]
+    )
 home_path.write_text(home_source, encoding="utf-8")
 
 patch(
