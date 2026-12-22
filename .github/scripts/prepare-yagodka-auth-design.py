@@ -192,7 +192,11 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Spacer(Modifier.height(12.dp))
-                YagodkaBerryMark()
+                Surface(modifier = Modifier.size(76.dp), shape = CircleShape, color = Color(0xFF0077FF)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("VK", color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
+                    }
+                }
                 Spacer(Modifier.height(18.dp))
                 Text("Ягодка NEXT", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
@@ -211,7 +215,7 @@ fun LoginScreen(
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 12.dp, pressedElevation = 16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = berry, contentColor = Color.White)
                 ) {
-                    Text("Войти ВКонтакте", fontWeight = FontWeight.Bold)
+                    Text("Войти", fontWeight = FontWeight.Bold)
                 }
                 TextButton(onClick = { handleIntent(LoginIntent.SignInButtonClick) }, modifier = Modifier.padding(top = 8.dp)) {
                     Text("Другой аккаунт", color = Color(0xFFFF5BBE))
@@ -235,7 +239,7 @@ fun LoginScreen(
                             value = screenState.login,
                             onValueChange = { handleIntent(LoginIntent.LoginInputChange(it)) },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Телефон или e-mail") },
+                            label = { Text("Email или телефон") },
                             leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
                             singleLine = true,
                             isError = screenState.loginError,
@@ -263,6 +267,11 @@ fun LoginScreen(
                             })
                         )
                         if (screenState.passwordError) Text("Введите пароль.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.com/restore".toUri())) }
+                            }) { Text("Забыли?", color = Color(0xFFFF5BBE)) }
+                        }
                         Button(
                             onClick = {
                                 if (!screenState.isLoading) {
@@ -281,11 +290,17 @@ fun LoginScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Text("Выполняется вход…")
                             } else {
-                                Text("Продолжить", fontWeight = FontWeight.Bold)
+                                Text("Войти", fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.width(8.dp))
                                 Icon(Icons.Outlined.ArrowForward, contentDescription = null)
                             }
                         }
+                        TextButton(
+                            onClick = {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://vk.com/join".toUri())) }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Зарегистрироваться", color = Color(0xFFFF5BBE)) }
                         if (screenState.authStage.isNotBlank() && screenState.isLoading) {
                             Text(
                                 text = when (screenState.authStage) {
