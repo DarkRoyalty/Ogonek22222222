@@ -475,8 +475,10 @@ patch_once(
     "    override fun onNavigationConsumed() {\n",
     """    private fun loadFavoriteStickers() {
         messagesUseCase.getFavoriteStickers().listenValue(viewModelScope) { state ->
+            // Favorite stickers are optional chat decoration. A malformed or
+            // unavailable VK sticker response must not block message composition.
             state.processState(
-                error = ::handleError,
+                error = { },
                 success = { stickers -> favoriteStickers.setValue { stickers } }
             )
         }
