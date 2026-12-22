@@ -727,7 +727,7 @@ fun YagodkaDiscoveryScreen() {
                     .background(
                         if (tab == index) Brush.linearGradient(
                             listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))
-                        ) else Color.Transparent
+                        ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                     ),
                     text = { Text(label, maxLines = 1, color = if (tab == index) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) })
             }
