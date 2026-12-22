@@ -70,7 +70,7 @@ screens = {
     ),
     "13 Navigation drawer": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-        ("ModalNavigationDrawer", "NavigationDrawerItem", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "bottomNavigationIndexes"),
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "Akane VK · akane132", "Статус не указан", "DrawerStatistic", "fillMaxWidth(0.85f)", "Настройки VK", "bottomNavigationIndexes"),
     ),
     "14 Systems Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
