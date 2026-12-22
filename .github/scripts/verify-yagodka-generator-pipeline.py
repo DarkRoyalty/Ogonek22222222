@@ -57,7 +57,9 @@ def main() -> int:
         ("prepare-yagodka-chat-wallpaper.py", "prepare-yagodka-next-violet-theme.py"),
         ("prepare-yagodka-next-violet-theme.py", "prepare-yagodka-neon-ui.py"),
         ("prepare-messages-2-ui.py", "verify-yagodka-ui.py"),
-        ("prepare-yagodka-neon-ui.py", "verify-yagodka-eight-screens.py"),
+        ("prepare-yagodka-neon-ui.py", "prepare-yagodka-screenshot-acceptance.py"),
+        ("prepare-yagodka-screenshot-acceptance.py", "verify-yagodka-ui.py"),
+        ("prepare-yagodka-screenshot-acceptance.py", "verify-yagodka-eight-screens.py"),
         ("prepare-yagodka-media-visual-polish.py", "prepare-yagodka-remove-vk-video.py"),
         ("prepare-yagodka-remove-vk-video.py", "prepare-yagodka-internal-navigation.py"),
         ("prepare-yagodka-internal-navigation.py", "verify-yagodka-no-external-navigation.py"),
@@ -68,7 +70,7 @@ def main() -> int:
         if positions[before] >= positions[after]:
             raise RuntimeError(f"Invalid generator order: {before} must run before {after}")
 
-    # Final visual normalizer is the last source-mutating generator before UI verification.
+    # Final palette normalizer is followed by one explicitly approved screenshot-acceptance pass.
     final_normalizer = "prepare-yagodka-neon-ui.py"
     if final_normalizer not in positions:
         raise RuntimeError("Final YAGODKA Neon UI normalizer is missing.")
@@ -89,10 +91,12 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
+    approved_final_visual_pass = "prepare-yagodka-screenshot-acceptance.py"
     for index, generator in enumerate(scripts):
-        if index > normalizer_index and not Path(generator).name.startswith("verify-"):
+        name = Path(generator).name
+        if index > normalizer_index and not name.startswith("verify-") and name != approved_final_visual_pass:
             raise RuntimeError(
-                "A source-mutating generator appears after final Neon normalizer: "
+                "An unapproved source-mutating generator appears after final Neon normalizer: "
                 + generator
             )
     verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py")
