@@ -28,8 +28,8 @@ if old_modifier in source:
 elif new_modifier not in source:
     raise RuntimeError("Home LazyColumn modifier anchor is missing.")
 
-if "YagodkaPanel(" not in source:
-    raise RuntimeError("Home source does not contain the shared YAGODKA panel components.")
+if "fun YagodkaHomeScreen(" not in source:
+    raise RuntimeError("Prepared Home source does not contain the canonical YAGODKA Home composable.")
 
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(source, encoding="utf-8")
