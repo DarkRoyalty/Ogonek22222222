@@ -22,6 +22,21 @@ def patch(relative: str, old: str, new: str, label: str, expected: int = 1) -> N
 # Services: "Ещё" must open the existing local Tools hub; unsupported
 # Stickers and VK Bookmarks remain absent until dedicated destinations exist.
 services = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
+# The previous VK Video catalog was explicitly removed; the remaining
+# Video Studio is a local editor, not a VK Videos destination, so do not
+# mislabel it as a VK service.
+patch(
+    services,
+    '        YagodkaServiceTile("Видео", "▶", Color(0xFFFF4B58), Color(0xFF416BEE), {',
+    '        // VK Video has no active in-app destination in this build.',
+    "Hide unsupported VK Video service"
+)
+patch(
+    services,
+    'YagodkaServiceTile("Сообщества", "♙", Color(0xFFFFA43B), Color(0xFFE87524), {\n            navController?.navigate(YagodkaDiscoveryHub)\n        }),',
+    'YagodkaServiceTile("Сообщества", "♙", Color(0xFFFFA43B), Color(0xFFE87524), {\n            navController?.navigate("yagodka_profile_subscriptions")\n        }),',
+    "Communities tile opens the Communities tab"
+)
 patch(
     services,
     'YagodkaServiceTile("Ещё", "›", Color(0xFF302637), Color(0xFF1C1521), null, round = true)',
@@ -183,7 +198,7 @@ for forbidden in ("НЕДАВНЯЯ АКТИВНОСТЬ", "БЫСТРЫЙ ДО�
         raise RuntimeError("Removed Home section returned: " + forbidden)
 
 services_source = (root / services).read_text(encoding="utf-8")
-for required in ('GridCells.Fixed(4)', '"Друзья"', '"Сообщества"', '"Музыка"', '"Видео"', '"Настройки"', '"Ещё"', 'navigate("yagodka_tools")'):
+for required in ('GridCells.Fixed(4)', '"Друзья"', '"Сообщества"', '"Музыка"', '"Настройки"', '"Ещё"', 'navigate("yagodka_profile_subscriptions")', 'navigate("yagodka_tools")'):
     if required not in services_source:
         raise RuntimeError("Services block-1 contract missing: " + required)
 for forbidden in ("VK Pay", "Мини-приложения", '"Стикеры"', '"Закладки"', '"Игры"', '"Шаги"', '"Маркет"', '"Тренировки"'):
