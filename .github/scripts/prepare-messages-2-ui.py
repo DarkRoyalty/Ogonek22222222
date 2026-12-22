@@ -38,7 +38,7 @@ new_clip = """                        .clip(
 bubble_path.write_text(bubble_source[:clip_start] + new_clip + bubble_source[background_start:], encoding="utf-8")
 rep(bubble,
     "import androidx.compose.foundation.background\n",
-    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
+    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\nimport androidx.compose.ui.graphics.Brush\n")
 rep(bubble,
     """                        .background(colors.container)
 """,
