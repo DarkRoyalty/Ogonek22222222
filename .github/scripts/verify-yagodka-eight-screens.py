@@ -256,6 +256,15 @@ if feed_repository.is_file():
     if "fetchSubscriptionsFeed" not in source or "service.getFriends(" not in source:
         missing.append("VK integration: subscriptions feed must combine friends and communities through NewsfeedService")
 
+profile_reference = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+if profile_reference.is_file():
+    profile_source = profile_reference.read_text(encoding="utf-8")
+    if profile_source.count("model = screenState.avatarUrl") != 1:
+        missing.append("04 Profile: avatar must appear once; the cover must use the branded crown-and-strawberry artwork")
+    for anchor in ('"♛"', '"🍓"', '"YAGODKA  ♡"'):
+        if anchor not in profile_source:
+            missing.append("04 Profile: branded cover artwork is incomplete: " + anchor)
+
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
 
