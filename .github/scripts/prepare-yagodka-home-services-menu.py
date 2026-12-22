@@ -647,16 +647,8 @@ if "LaunchedEffect(joiningAuthorId)" not in home:
         raise RuntimeError("Home recommendation LazyColumn insertion point could not be found")
     home = home[:lazy_column_start] + join_effect + home[lazy_column_start:]
 
-# Replace the old joined-communities shelf with real catalog recommendations.
-communities_start = home.find('''        item {
-            Text(
-                text = "МОИ СООБЩЕСТВА",''')
-search_marker = home.find('''text = "ПОИСК VK"''')
-if communities_start >= 0 and search_marker > communities_start:
-    search_item_start = home.rfind("        item {", communities_start, search_marker)
-    if search_item_start < 0:
-        raise RuntimeError("Home recommendation insertion point could not be found")
-    replacement = r'''        if (recommendedAuthors.isNotEmpty() && !hideRecommendedAuthors) {
+# Replace any old joined-communities shelf and place recommendations immediately after VK posts.
+recommendation_block = r'''        if (recommendedAuthors.isNotEmpty() && !hideRecommendedAuthors) {
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -707,7 +699,7 @@ if communities_start >= 0 and search_marker > communities_start:
                                 Text(author.membersLabel, color = YagodkaMuted, fontSize = 11.sp)
                                 Button(
                                     onClick = { joiningAuthorId = author.id },
-                                    enabled = !author.isMember && joiningAuthorId != author.id,
+                                    enabled = !author.isMember && joiningAuthorId == null,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(14.dp)
                                 ) {
@@ -721,10 +713,26 @@ if communities_start >= 0 and search_marker > communities_start:
         }
 
 '''
-    # Remove the old communities heading, empty state and cards up to the search section.
-    home = home[:communities_start] + replacement + home[search_item_start:]
-elif "Авторы для вас" not in home:
-    print("Home community shelf is absent in the approved reference layout; preserving the existing Home structure.")
+if "Авторы для вас" not in home:
+    community_marker = 'text = "МОИ СООБЩЕСТВА"'
+    if community_marker in home:
+        home = remove_item_containing(home, community_marker)
+        home = remove_item_containing(home, "Список сообществ пока пуст")
+        my_groups_start = home.find("items(myGroups, key = { it.id })")
+        if my_groups_start >= 0:
+            lambda_marker = home.find("{ community ->", my_groups_start)
+            if lambda_marker >= 0:
+                block_open = home.find("{", lambda_marker)
+                block_end = matching_brace(home, block_open)
+                home = home[:my_groups_start] + home[block_end + 1:]
+    feed_items_start = home.find("items(feedItems, key = { it.key }) { post ->")
+    if feed_items_start < 0:
+        raise RuntimeError("Home feed item list was not found for author recommendations")
+    lambda_marker = home.find("{ post ->", feed_items_start)
+    block_open = home.find("{", lambda_marker)
+    block_end = matching_brace(home, block_open)
+    insert_at = block_end + 1
+    home = home[:insert_at] + "\n\n" + recommendation_block + home[insert_at:]
 
 # Add the catalog model/parser before the existing communities parser.
 if "private data class HomeAuthorRecommendation(" not in home:
