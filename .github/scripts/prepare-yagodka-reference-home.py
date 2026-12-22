@@ -20,6 +20,7 @@ home = "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.k
 patch(
     home,
     """    onOpenProfile: () -> Unit,
+    accountPhotoUrl: String?,
     onOpenStory: (String) -> Unit
 ) {""",
     """    onOpenProfile: () -> Unit,
@@ -73,44 +74,7 @@ old_quick_access = """        item {
             )
         }
 """
-new_quick_access = """        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "БЫСТРЫЙ ДОСТУП",
-                    color = YagodkaMuted,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = "Все ›",
-                    color = YagodkaAccent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable(onClick = onOpenServices)
-                )
-            }
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)
-                    HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)
-                    HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeQuickTile(Modifier.weight(1f), "♧", "Сообщества", onOpenCommunities)
-                    HomeQuickTile(Modifier.weight(1f), "♫", "Музыка", onOpenMusic)
-                    HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)
-                }
-            }
-        }
-"""
+new_quick_access = ""
 patch(home, old_quick_access, new_quick_access, "six-tile Home quick-access grid")
 
 # Keep the real VK account name, but use the reference welcome wording and remove duplicate hero actions.
@@ -166,7 +130,7 @@ patch(
                             )
                         )
                 ) {
-                    mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->
+                    accountPhotoUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
                         AsyncImage(
                             model = imageUrl,
                             contentDescription = null,
@@ -183,8 +147,17 @@ patch(
                             .padding(10.dp)
                             .size(width = 136.dp, height = 176.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White.copy(alpha = 0.06f))
-                    )
+                            .background(Color(0x33FF4DB8)),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        Text(
+                            displayName.split(Regex("\\s+")).take(2)
+                                .mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "Я" },
+                            color = Color.White,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Column(
                         modifier = Modifier.fillMaxWidth(0.72f).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -270,47 +243,7 @@ else:
     )
 home_path.write_text(home_source, encoding="utf-8")
 
-patch(
-    home,
-    'text = "ТВОЙ АККАУНТ",',
-    'text = "НЕДАВНЯЯ АКТИВНОСТЬ",',
-    "Home recent activity heading"
-)
-patch(
-    home,
-    """                    Text(
-                        text = displayName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (isConnected) "Аккаунт VK подключён" else "Гостевой режим · подключи VK, чтобы работать со своими данными",
-                        color = YagodkaMuted,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedButton(onClick = onOpenProfile) {
-                        Text("Открыть профиль")
-                    }
-""",
-    """                    notificationItems.firstOrNull()?.let { activity ->
-                        Text(
-                            text = activity.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = activity.subtitle,
-                            color = YagodkaMuted,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    } ?: Text(
-                        text = if (isConnected) "Новых событий пока нет" else "Подключи VK, чтобы видеть недавнюю активность",
-                        color = YagodkaMuted,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-""",
-    "Home live recent activity card"
-)
+# Keep the account summary unchanged; recent-activity UI is not part of Home.
 
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
