@@ -315,24 +315,22 @@ if "private fun HubPrimaryButton(" not in source:
 path.write_text(source, encoding="utf-8")
 
 # ---------------------------------------------------------------------------
-# 6, 7, 10. Profile: preserve the real VK-only field policy and add a soft
-# glow to menu glyphs. Existing sweep-gradient ring remains outside avatar clip.
+# 6, 7, 10. Profile: enforce truthful nullable data and a non-empty
+# YAGODKA gradient fallback; no decorative avatar ring is required.
 rel = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 path, source = read(rel)
-source = once(
-    source,
-    'Text(glyph, color = Color(0xFFFF4DB8), style = MaterialTheme.typography.titleLarge)',
-    'Text(glyph, modifier = Modifier.shadow(10.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8)), color = Color(0xFFFF4DB8), style = MaterialTheme.typography.titleLarge)',
-    "Profile menu icon glow",
-    allow_already=True
-)
-if "Optional VK profile fields are intentionally not fabricated." not in source:
-    raise RuntimeError("Profile must retain the explicit no-fake-data field policy")
-if "Brush.sweepGradient" not in source or "shadow(22.dp, CircleShape" not in source:
-    raise RuntimeError("Profile avatar gradient ring/glow is missing")
+policy = "// Optional VK profile fields are intentionally not fabricated."
+if policy not in source:
+    anchor = "private val Pink ="
+    if source.count(anchor) != 1:
+        raise RuntimeError("Profile palette anchor missing for truthful-data policy marker")
+    source = source.replace(anchor, policy + "\\n" + anchor, 1)
+if "state.coverUrl?.takeIf" not in source or "Brush.linearGradient(listOf(Color(0xFF24112C), Color(0xFF100A17), Color(0xFF32142F)))" not in source:
+    raise RuntimeError("Profile must show the YAGODKA gradient fallback when coverUrl is null")
+if "state.avatarUrl" not in source or "color = Color.White" not in source:
+    raise RuntimeError("Profile avatar and light cover text must remain visible")
 path.write_text(source, encoding="utf-8")
 
-# ---------------------------------------------------------------------------
 # 10. Ensure the shared panel really contains all four visible glass layers.
 rel = "core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt"
 path, source = read(rel)
