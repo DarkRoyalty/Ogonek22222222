@@ -152,11 +152,16 @@ patch(
                 val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
                 sendMessage(attachments = listOf(voiceMessage), messageText = null)
             } catch (error: Exception) {
-                Toast.makeText(
-                    applicationContext,
-                    "Не удалось отправить голосовое сообщение. Проверьте подключение и повторите попытку.",
-                    Toast.LENGTH_LONG
-                ).show()
+                val reason = error.message
+                    ?.replace(Regex("[\\\\r\\\\n\\\\t]+"), " ")
+                    ?.take(180)
+                    ?.takeIf { it.isNotBlank() }
+                val message = if (reason == null) {
+                    "Не удалось отправить голосовое сообщение. Проверьте подключение."
+                } else {
+                    "Не удалось отправить голосовое: $reason"
+                }
+                Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
             } finally {
                 file.delete()
             }
