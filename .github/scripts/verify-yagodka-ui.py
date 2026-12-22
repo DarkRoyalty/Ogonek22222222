@@ -214,6 +214,8 @@ profile_generator_script = read(".github/scripts/prepare-yagodka-profile-screen.
 settings_generator_script = read(".github/scripts/prepare-yagodka-settings-groups.py")
 conversation_generator_script = read(".github/scripts/prepare-yagodka-conversation-components.py")
 feed_card_generator_script = read(".github/scripts/prepare-yagodka-feed-post-card.py")
+profile_generator_script = read(".github/scripts/prepare-yagodka-profile-screen.py")
+settings_generator_script = read(".github/scripts/prepare-yagodka-settings-groups.py")
 media_generator_script = read(".github/scripts/prepare-yagodka-media-hub.py")
 for token, label in [
     ("private fun HomeQuickTile(", "Home shortcuts must use the dedicated compact tile component"),
@@ -259,6 +261,25 @@ for token, label in [
     ("YagodkaPanel(", "feed posts must use the shared panel component"),
 ]:
     if token not in feed_card_generator_script:
+        missing.append(label)
+for token, label in [
+    ("BorderStroke(1.dp", "feed action chips must have subtle separators"),
+    ('Text("Комментарии"', "feed action row must retain comments"),
+    ('Text("Поделиться"', "feed action row must retain share"),
+    ("HorizontalDivider(", "feed card must separate content and actions"),
+    ("Modifier.border(1.dp", "feed author avatar must have a subtle berry ring"),
+]:
+    if token not in feed_card_generator_script:
+        missing.append(label)
+for token, label in [
+    (".border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)", "profile avatar must have a subtle berry ring"),
+]:
+    if token not in profile_generator_script:
+        missing.append(label)
+for token, label in [
+    (".border(1.5.dp, SettingsReferencePalette.Accent.copy(alpha = 0.30f)", "settings account avatar must use the shared berry accent"),
+]:
+    if token not in settings_generator_script:
         missing.append(label)
 for token, label in [
     ("YagodkaPanel(", "media entries must use the shared panel component"),
