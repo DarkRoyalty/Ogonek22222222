@@ -159,7 +159,7 @@ new_cover = """            item {
                         )
                     )
                     Text(
-                        "YAGODKA  ♡",
+                        "Ягодка NEXT",
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp),
                         color = Color(0xFFFFB4D1),
                         fontSize = 13.sp,
@@ -193,7 +193,7 @@ new_cover = """            item {
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            "YAGODKA ♡",
+                            "Ягодка NEXT ♡",
                             color = Color(0xFFFFB4D1),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
