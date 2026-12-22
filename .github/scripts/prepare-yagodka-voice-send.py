@@ -705,8 +705,8 @@ fun NavController.navigateToMessagesHistory(convoId: Long, voiceFilePath: String
 # Automatically hand the one-shot file argument to the existing ViewModel handler.
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """        loadMessagesHistory()""",
-    """        loadMessagesHistory()
+    """        screenState.setValue { old -> old.copy(convoId = arguments.convoId) }""",
+    """        screenState.setValue { old -> old.copy(convoId = arguments.convoId) }
 
         val voiceFilePath = arguments.voiceFilePath
         if (!voiceFilePath.isNullOrBlank() &&
