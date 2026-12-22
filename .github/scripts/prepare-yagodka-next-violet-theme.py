@@ -42,6 +42,22 @@ if "ForceBrandDarkTheme" not in tokens:
     tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
     tokens_path.write_text(tokens, encoding="utf-8")
 
+
+# Re-apply the approved palette on every run, including when the marker already exists.
+tokens = re.sub(r"val Accent = Color\\(0x[0-9A-Fa-f]{8}\\)", "val Accent = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val AccentSoft = Color\\(0x[0-9A-Fa-f]{8}\\)", "val AccentSoft = Color(0xFFB8A8C2)", tokens, count=1)
+tokens = re.sub(r"val AccentPink = Color\\(0x[0-9A-Fa-f]{8}\\)", "val AccentPink = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val GlowPink = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowPink = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val GlowViolet = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowViolet = Color(0xFFB03AE0)", tokens, count=1)
+tokens = re.sub(r"val GlowMagenta = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowMagenta = Color(0xFF7A2BD9)", tokens, count=1)
+tokens = re.sub(r"val NeonStroke = Color\\(0x[0-9A-Fa-f]{8}\\)", "val NeonStroke = Color(0x29FF8CDC)", tokens, count=1)
+tokens = re.sub(r"val PanelDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val PanelDark = Color(0x080E0810)", tokens, count=1)
+tokens = re.sub(r"val CardDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val CardDark = Color(0x08FFFFFF)", tokens, count=1)
+tokens = re.sub(r"val GlassDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlassDark = Color(0x08FFFFFF)", tokens, count=1)
+tokens = re.sub(r"val GlassStrokeDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlassStrokeDark = Color(0x29FF8CDC)", tokens, count=1)
+tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
+tokens_path.write_text(tokens, encoding="utf-8")
+
 # ---------------------------------------------------------------- legacy palette object
 presets_path = theme_dir / "YagodkaThemePresets.kt"
 presets = read(presets_path)
@@ -49,11 +65,11 @@ palette_old = re.search(r"object YagodkaPalette \{.*?\n\}", presets, re.S)
 if not palette_old:
     raise RuntimeError("YagodkaPalette object not found")
 presets = presets.replace(palette_old.group(0), '''object YagodkaPalette {
-    val Accent = Color(0xFFF044B8)
-    val AccentSoft = Color(0xFFE3A6FF)
-    val Muted = Color(0xFFC9B8DA)
-    val Surface = Color(0xFF1A1520)
-    val RailIndicator = Color(0xFF9B2FAE)
+    val Accent = Color(0xFFFF4DB8)
+    val AccentSoft = Color(0xFFB8A8C2)
+    val Muted = Color(0xFF7A6A85)
+    val Surface = Color(0xFF0E0810)
+    val RailIndicator = Color(0xFFB03AE0)
 }''', 1)
 presets_path.write_text(presets, encoding="utf-8")
 
