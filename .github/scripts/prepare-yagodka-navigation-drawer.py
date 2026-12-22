@@ -442,7 +442,7 @@ fun MainScreen(
             },
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
