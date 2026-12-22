@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the eight approved YAGODKA NEXT reference screens against accidental removal."""
+"""Run source-marker checks for generated UI; this is not visual acceptance."""
 from pathlib import Path
 import sys
 
@@ -264,4 +264,4 @@ if feed_repository.is_file():
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
 
-print("YAGODKA NEXT purple-pink Neon UI screen and VK service contract passed: auth, startup, Voice Studio, reference screens, shared NewsfeedService, live feed, discovery, media and navigation.")
+print("Marker checks passed; this is not visual acceptance. The APK must be checked by the user on-device.")
