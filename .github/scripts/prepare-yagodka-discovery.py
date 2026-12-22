@@ -666,7 +666,7 @@ fun YagodkaDiscoveryScreen() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Ягодка NEXAT", color = MaterialTheme.colorScheme.primary,
+                    Text("Ягодка NEXT", color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.2.sp)
                     Text(when (tab) { 0 -> "Лента"; 1 -> "Сообщества"; 2 -> "Уведомления"; else -> "Поиск" },
