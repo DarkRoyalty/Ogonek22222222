@@ -256,6 +256,11 @@ for token, label in [
     ("shadowElevation = 1.dp", "settings fields and rows must use restrained elevation"),
     ("Accent.copy(alpha = 0.22f)", "settings cards must use a subtle berry outline"),
     ("RoundedCornerShape(20.dp)", "settings cards must use compact VK-style corners"),
+    ("padding(horizontal = 18.dp, vertical = 13.dp)", "settings rows must use compact VK-style vertical spacing"),
+    ("modifier = Modifier.size(23.dp)", "settings icons must stay compact and aligned"),
+    ("Spacer(modifier = Modifier.width(20.dp))", "settings labels must align closer to their icons"),
+    ("fontSize = 13.sp,\n                    lineHeight = 18.sp", "settings descriptions must use compact readable typography"),
+    ("padding(start = 56.dp, end = 8.dp)", "settings dividers must align with the compact icon column"),
 ]:
     if token not in settings_generator_script:
         missing.append(label)
