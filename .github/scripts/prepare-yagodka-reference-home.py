@@ -426,14 +426,62 @@ action_anchor = "@Composable\nprivate fun HomeActionCard("
 tile_start = home_source.find(tile_anchor)
 if tile_start < 0:
     raise RuntimeError("Could not locate the existing HomeQuickTile declaration for reference replacement")
-# Replace only this top-level composable, regardless of which helper follows it
-# in the pinned upstream snapshot.
-next_composable = re.search(r"(?m)^@Composable\s*$", home_source[tile_start + len(tile_anchor):])
-if next_composable is None:
-    tile_end = len(home_source)
-else:
-    tile_end = tile_start + len(tile_anchor) + next_composable.start()
-home_source = home_source[:tile_start] + tile_function + "\n" + home_source[tile_end:]
+# Find the end of this function by balancing its body braces. Do not use the
+# next @Composable as a boundary: private data classes and parser functions
+# may follow HomeQuickTile and must remain in the generated source file.
+body_start = home_source.find("{", tile_start + len(tile_anchor))
+if body_start < 0:
+    raise RuntimeError("HomeQuickTile function body is missing")
+
+depth = 0
+in_string = False
+in_char = False
+escaped = False
+line_comment = False
+block_comment = False
+tile_end = -1
+position = body_start
+while position < len(home_source):
+    char = home_source[position]
+    following = home_source[position + 1] if position + 1 < len(home_source) else ""
+    if line_comment:
+        if char == "\\n":
+            line_comment = False
+    elif block_comment:
+        if char == "*" and following == "/":
+            block_comment = False
+            position += 1
+    elif in_string or in_char:
+        if escaped:
+            escaped = False
+        elif char == "\\\\":
+            escaped = True
+        elif in_string and char == '"':
+            in_string = False
+        elif in_char and char == "'":
+            in_char = False
+    elif char == "/" and following == "/":
+        line_comment = True
+        position += 1
+    elif char == "/" and following == "*":
+        block_comment = True
+        position += 1
+    elif char == '"':
+        in_string = True
+    elif char == "'":
+        in_char = True
+    elif char == "{":
+        depth += 1
+    elif char == "}":
+        depth -= 1
+        if depth == 0:
+            tile_end = position + 1
+            break
+    position += 1
+
+if tile_end < 0:
+    raise RuntimeError("Could not find the matching end of HomeQuickTile")
+home_source = home_source[:tile_start] + tile_function + home_source[tile_end:]
 home_path.write_text(home_source, encoding="utf-8")
 
 # The canonical Home screen is intentionally split from the VK data layer.
