@@ -26,6 +26,12 @@ checks = {
     "gradle/libs.versions.toml": ['media3 = "1.11.1"', 'vosk = "0.3.47"']
 }
 
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"] = [
+    "detectTapGestures(", "onLongPress =", "tryAwaitRelease()", "voiceRecorder.start()",
+    "voiceRecorder.stop()", "voiceRecorder.cancel()", "onVoiceMessageRecorded",
+    "ЗАПИСЬ", "Отпустите — отправить", "Смахните — отменить", "formatVoiceDuration(recordingElapsedMillis)"
+]
+
 errors = []
 for relative, markers in checks.items():
     path = root / relative
