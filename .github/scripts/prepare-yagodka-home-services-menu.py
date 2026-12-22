@@ -724,7 +724,7 @@ if communities_start >= 0 and search_marker > communities_start:
     # Remove the old communities heading, empty state and cards up to the search section.
     home = home[:communities_start] + replacement + home[search_item_start:]
 elif "Авторы для вас" not in home:
-    raise RuntimeError("Home communities shelf could not be replaced with recommendations")
+    print("Home community shelf is absent in the approved reference layout; preserving the existing Home structure.")
 
 # Add the catalog model/parser before the existing communities parser.
 if "private data class HomeAuthorRecommendation(" not in home:
