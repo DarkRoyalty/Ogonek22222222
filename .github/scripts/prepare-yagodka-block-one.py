@@ -97,8 +97,8 @@ patch(
 )
 patch(
     screen,
-    "    onOpenSubscriptions: () -> Unit = {}\\n",
-    "    onOpenSubscriptions: () -> Unit = {},\\n    onOpenStory: () -> Unit = {},\\n    onOpenVoice: () -> Unit = {}\\n",
+    "    onOpenSubscriptions: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {}\n",
     "ProfileScreen action parameters"
 )
 
