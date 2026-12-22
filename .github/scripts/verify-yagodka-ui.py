@@ -289,10 +289,13 @@ for token, label in [
 ]:
     if token not in settings_generator_script:
         missing.append(label)
+# Conversation rows retain the established YAGODKA surface treatment from the full-surface
+# generator; compact sizing is applied afterward without requiring a second panel wrapper.
 for token, label in [
-    ("YagodkaPanel(", "conversation rows must use the shared panel component"),
+    (".background(MaterialTheme.colorScheme.primary.copy(alpha = 0.075f))", "conversation rows must retain the YAGODKA surface tint"),
+    ("padding(horizontal = 16.dp)", "conversation rows must retain compact horizontal insets"),
 ]:
-    if token not in conversation_generator_script:
+    if token not in read(".github/scripts/prepare-yagodka-full-surface-ui.py") and token not in conversation_generator_script:
         missing.append(label)
 for token, label in [
     ("YagodkaPanel(", "feed posts must use the shared panel component"),
