@@ -300,6 +300,9 @@ jobs:
       - name: Fix YAGODKA NEXT create-conversation picker text contrast
         run: python3 .github/scripts/prepare-yagodka-create-chat-contrast.py vendor/fast-messenger
 
+      - name: Connect VK user rows to reusable YAGODKA profiles
+        run: python3 .github/scripts/prepare-yagodka-user-profiles.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
