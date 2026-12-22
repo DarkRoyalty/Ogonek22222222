@@ -389,6 +389,7 @@ patch(container,
       "            onTopBarClicked = onTopBarClicked,\n            onProfileClicked = onProfileClicked,\n            canOpenProfile = canOpenProfile,\n",
       "chat topbar callback forwarding")
 history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
+ensure_import(history, "import dev.meloda.fast.model.api.PeerType\n", "import dev.meloda.fast.model.api.domain.VkMessage\n")
 patch(history,
       "    onTopBarClicked: () -> Unit = {},\n",
       "    onTopBarClicked: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {},\n",
@@ -396,7 +397,7 @@ patch(history,
 patch(history,
       "                onTopBarClicked = onTopBarClicked,\n",
       """                onTopBarClicked = onTopBarClicked,
-                canOpenProfile = screenState.convoId in 1L until 2_000_000_000L && screenState.convoId != UserConfig.userId,
+                canOpenProfile = screenState.convo.peerType == PeerType.USER && screenState.convoId != UserConfig.userId,
                 onProfileClicked = { onOpenProfile(screenState.convoId) },
 """,
       "chat header profile destination")
@@ -471,6 +472,7 @@ patch(root_screen,
 # Conversation list identity: the row still opens the chat; only the avatar/name
 # opens a one-to-one user's profile. VK group peer IDs (>= 2,000,000,000) are excluded.
 convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+ensure_import(convo_item, "import dev.meloda.fast.model.api.PeerType\n", "import dev.meloda.fast.ui.model.vk.ConvoOption\n")
 ensure_import(convo_item, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.combinedClickable\n")
 patch(convo_item,
       "    convo: UiConvo,\n    modifier: Modifier = Modifier",
@@ -479,7 +481,7 @@ patch(convo_item,
 patch(convo_item,
       "                Box(modifier = Modifier.size(56.dp)) {",
       """                Box(modifier = Modifier.size(56.dp).then(
-                    if (!isUserAccount && convo.id in 1L until 2_000_000_000L) Modifier.clickable { onProfileClicked(convo.id) }
+                    if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) }
                     else Modifier
                 )) {""",
       "conversation avatar profile click")
@@ -489,7 +491,7 @@ patch(convo_item,
                         minLines = 1,""",
       """                    Text(
                         text = convo.title,
-                        modifier = if (!isUserAccount && convo.id in 1L until 2_000_000_000L) Modifier.clickable { onProfileClicked(convo.id) } else Modifier,
+                        modifier = if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) } else Modifier,
                         minLines = 1,""",
       "conversation title profile click")
 convos_list = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
