@@ -134,7 +134,7 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = SettingsReferencePalette.Background,
+        containerColor = Color.Transparent,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.statusBars,
         topBar = {
             TopAppBar(
@@ -168,7 +168,7 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SettingsReferencePalette.Background,
+                    containerColor = Color.Transparent,
                     titleContentColor = SettingsReferencePalette.PrimaryText,
                     navigationIconContentColor = SettingsReferencePalette.PrimaryText,
                     actionIconContentColor = SettingsReferencePalette.PrimaryText
