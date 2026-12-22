@@ -178,15 +178,16 @@ for token in ('"Музыка"', '"Видео"', '"Избранное"', '"QR-и�
         missing.append("Secondary drawer is missing: " + token)
 if "Akane VK" in main_screen:
     missing.append("Legacy Akane VK branding remains in MainScreen")
-for token in ("Хранилище и загрузки", "Резервная копия", "Органайзер бесед"):
-    if token not in settings_screen:
-        missing.append("Settings is missing the moved section: " + token)
 
 systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
 if "VoiceStudioPanel" in systems_screen:
     missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
 
 settings_screen = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt")
+for token in ("Хранилище и загрузки", "Резервная копия", "Органайзер бесед"):
+    if token not in settings_screen:
+        missing.append("Settings is missing the moved section: " + token)
+
 inactive_theme_filters = [
     "SettingsKeys.KEY_APPEARANCE_DARK_MODE",
     "SettingsKeys.KEY_APPEARANCE_AMOLED_THEME",
