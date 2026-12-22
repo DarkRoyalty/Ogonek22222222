@@ -125,4 +125,29 @@ if "ForceBrandDarkTheme" not in ext:
     ext = ext[:first_import.start()] + "import dev.meloda.fast.ui.theme.YagodkaGlassTokens\n" + ext[first_import.start():]
     extensions.write_text(ext, encoding="utf-8")
 
+# Keep the approved Neon UI fixed while retaining useful appearance preferences.
+# Dark mode, AMOLED and dynamic color switches contradict the always-on brand palette.
+settings_vm_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
+settings_vm = read(settings_vm_path)
+appearance_block = """        val appearanceList = listOf(
+            appearanceTitle,
+            appearanceMultiline,
+            appearanceDarkTheme,
+            appearanceUseAmoledDarkTheme,
+            appearanceUseDynamicColors,
+            appearanceUseSystemFont,
+            appearanceLanguage
+        )"""
+appearance_replacement = """        val appearanceList = listOf(
+            appearanceTitle,
+            appearanceMultiline,
+            appearanceUseSystemFont,
+            appearanceLanguage
+        )"""
+if appearance_block in settings_vm:
+    settings_vm = settings_vm.replace(appearance_block, appearance_replacement, 1)
+elif appearance_replacement not in settings_vm:
+    raise RuntimeError("SettingsViewModel.kt: appearance list anchor missing or ambiguous")
+settings_vm_path.write_text(settings_vm, encoding="utf-8")
+
 print("YAGODKA NEXT purple-pink Neon UI palette applied")
