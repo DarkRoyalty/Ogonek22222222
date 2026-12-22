@@ -552,7 +552,7 @@ private fun YagodkaSplash() {
                 drawLine(Color(0xFFE3A6FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
             }
             Spacer(modifier = Modifier.height(22.dp))
-            Text(text = "YAGODKA NEXT", color = Color(0xFFFFF5FF), fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(text = "Ягодка NEXT", color = Color(0xFFFFF5FF), fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ. ♡",
