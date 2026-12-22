@@ -201,6 +201,15 @@ patch(friendsScreen, "    onMessageClicked: (userid: Long) -> Unit = {},\n",
       "    onMessageClicked: (userid: Long) -> Unit = {},\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends screen callback")
 patch(friendsScreen, "                    onMessageClicked = onMessageClicked,\n                    setCanScrollBackward =",
       "                    onMessageClicked = onMessageClicked,\n                    onProfileClicked = onProfileClicked,\n                    setCanScrollBackward =", "friends list callback")
+friendItem = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
+patch(friendItem,
+      """                    .clickable {
+                        friend.photo400Orig
+                            ?.extractUrl()
+                            ?.let(onPhotoClicked)
+                    },""",
+      """                    .clickable { onProfileClicked(friend) },""",
+      "friend avatar profile navigation")
 friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
