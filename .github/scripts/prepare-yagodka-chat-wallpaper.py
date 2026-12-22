@@ -24,20 +24,20 @@ new = """        ) {
             Text(
                 text = "♛",
                 modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.045f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
                 fontSize = 196.sp,
                 fontWeight = FontWeight.Black
             )
             Text(
                 text = "🍇",
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 116.dp, end = 22.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                 fontSize = 28.sp
             )
             Text(
                 text = "♡",
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 112.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                 fontSize = 48.sp
             )
             Text(
