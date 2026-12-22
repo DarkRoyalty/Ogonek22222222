@@ -1,6 +1,11 @@
 package dev.meloda.yagodka.voice
 
 import android.Manifest
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -26,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -358,25 +364,41 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
 
         when (tab) {
             0 -> {
-                Box(Modifier.fillMaxWidth().height(164.dp), contentAlignment = Alignment.Center) {
+                val pulseTransition = rememberInfiniteTransition(label = "voice-recording-pulse")
+                val pulseScale by pulseTransition.animateFloat(
+                    initialValue = 0.88f,
+                    targetValue = 1.08f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 1100),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "voice-recording-pulse-scale"
+                )
+                Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                     LevelBars(waveform.toList(), recording && !recPaused, Modifier.fillMaxSize())
+                    Canvas(Modifier.fillMaxSize()) {
+                        val baseRadius = 100.dp.toPx()
+                        drawCircle(
+                            color = Accent.copy(alpha = if (recording && !recPaused) 0.30f else 0.16f),
+                            radius = baseRadius * pulseScale,
+                            center = center,
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                        drawCircle(
+                            color = Color(0xFFB03AE0).copy(alpha = 0.20f),
+                            radius = baseRadius * 0.88f,
+                            center = center,
+                            style = Stroke(width = 1.5.dp.toPx())
+                        )
+                    }
                     Box(
                         Modifier
-                            .size(144.dp)
-                            .drawBehind {
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        listOf(Accent.copy(alpha = if (recording && !recPaused) 0.55f else 0.3f), Color.Transparent),
-                                        center = center,
-                                        radius = this.size.minDimension * 0.95f,
-                                    ),
-                                )
-                            }
-                            .clip(CircleShape)
-                            .background(PanelBg)
+                            .size(200.dp)
+                            .shadow(28.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
+                            .background(PanelBg, CircleShape)
                             .border(3.dp, AccentBrush, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { VIcon(VIconKind.Mic, AccentSoft, 52.dp) }
+                    ) { VIcon(VIconKind.Mic, Color.White, 56.dp) }
                 }
 
                 Text(
@@ -747,6 +769,7 @@ private fun RoundButton(
     Box(
         Modifier
             .size(size)
+            .shadow(16.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
             .alpha(if (enabled) 1f else 0.4f)
             .then(
                 if (glow) Modifier.drawBehind {
