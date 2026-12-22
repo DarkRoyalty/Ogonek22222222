@@ -214,7 +214,9 @@ border_replacement = background_anchor + """                        .then(Modifi
                             )
                         ))
 """
-if ".border(\n                            width = 1.dp,\n                            color = bubbleBorderColor," not in bubble_source:
+# Messages 2.0 already installs a theme-aware outline before this final pass.
+# Preserve that outline instead of requiring the upstream background(colors.container) anchor.
+if ".border(" not in bubble_source:
     if bubble_source.count(background_anchor) != 1:
         raise RuntimeError("MessageBubble.kt: bubble background anchor missing or ambiguous")
     bubble_source = bubble_source.replace(background_anchor, border_replacement, 1)
