@@ -89,25 +89,7 @@ replace_once(
                         color = Color.White,""",
     "single-line conversation title"
 )
-replace_once(
-    item,
-    """                    if (localMeta != null && (localMeta.category != null || localMeta.labels.isNotEmpty() || localMeta.locallyArchived)) {
-                        Text(
-                            text = listOfNotNull(
-                                localMeta.category,
-                                localMeta.labels.takeIf { it.isNotEmpty() }?.joinToString(" · "),
-                                if (localMeta.locallyArchived) "Локальный архив" else null
-                            ).joinToString("  •  "),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-""",
-    "",
-    "keep conversation rows to two lines"
-)
+# Preserve existing local aliases, labels and archive metadata; compact styling does not disable organizer features.
 replace_once(
     item,
     """                                    minLines = 1,
