@@ -492,6 +492,29 @@ if "private fun HomeQuickTileIcon(" not in home_source:
 if "private fun HomeQuickTile(" not in home_source:
     raise RuntimeError("Home quick tile missing after reference replacement")
 
+# The canonical Home file also contains the live VK models and parsers appended
+# by the earlier app-level generator. Keep them intact when replacing the tile.
+required_live_symbols = (
+    "private data class HomeFeedItem(",
+    "private data class HomeCommunity(",
+    "private data class HomeSearchResult(",
+    "private data class HomeNotification(",
+    "private data class HomeStory(",
+    "private data class HomeMediaItem(",
+    "private fun parseHomeFeed(",
+    "private fun parseHomeCommunities(",
+    "private fun parseHomeSearchResults(",
+    "private fun parseHomeNotifications(",
+    "private fun parseHomeStories(",
+    "private fun parseHomeMedia("
+)
+missing_live_symbols = [symbol for symbol in required_live_symbols if symbol not in home_source]
+if missing_live_symbols:
+    raise RuntimeError(
+        "Home reference replacement removed live VK declarations: "
+        + ", ".join(missing_live_symbols)
+    )
+
 # Discovery and Media Hub initialTab parameters are installed earlier by
 # prepare-yagodka-profile-navigation.py. Keep this stage focused on Home routing.
 
