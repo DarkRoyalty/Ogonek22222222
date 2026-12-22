@@ -335,7 +335,7 @@ settings = settings.replace(
 settings = settings.replace(
 '''private fun groupSettings(items: List<UiItem>): List<SettingsSection> {''',
 '''private fun settingsSectionLabel(section: SettingsSection): String {
-    val identity = "\${section.title?.key.orEmpty()} \${section.title?.title.orEmpty()}".lowercase()
+    val identity = "${section.title?.key.orEmpty()} ${section.title?.title.orEmpty()}".lowercase()
     return when {
         "appearance" in identity || "оформ" in identity -> "Оформление"
         "activity" in identity || "актив" in identity -> "Приватность и уведомления"
