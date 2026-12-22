@@ -143,9 +143,14 @@ if profile_source_path.is_file():
     profile_source = profile_source_path.read_text(encoding="utf-8")
     if 'ProfileMenuRow("Видео"' in profile_source or "VK Видео" in profile_source:
         missing.append("Profile: VK Video must not appear in the YAGODKA profile menu")
-    for token in ("screenState.userId", "screenState.onlineLabel", "screenState.birthday"):
-        if token in profile_source:
-            missing.append("Profile: references unavailable ProfileScreenState field " + token)
+    state_path = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt"
+    if not state_path.is_file():
+        missing.append("Profile: ProfileScreenState source is missing")
+    else:
+        state_source = state_path.read_text(encoding="utf-8")
+        for token in ("userId: Long?", "isOwnProfile: Boolean = true", "birthday: String?", "onlineLabel: String?"):
+            if token not in state_source:
+                missing.append("Profile: ProfileScreenState is missing supported field " + token)
 else:
     missing.append("Profile: generated profile screen is missing")
 
