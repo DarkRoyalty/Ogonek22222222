@@ -250,13 +250,8 @@ replace_once(
 )
 replace_once(
     view_model,
-    '''                        old.copy(
-                            avatarUrl = user.photo200,
-                            fullName = user.fullName,
-                            online = user.onlineStatus.isOnline(),
-                            userId = user.id,
-                            birthday = user.birthday,
-                            onlineLabel = profileOnlineLabel(user),
+    '''                            onlineLabel = profileOnlineLabel(user)''',
+    '''                            onlineLabel = profileOnlineLabel(user),
                             friendsCount = user.friendsCount,
                             mutualFriendsCount = user.mutualFriendsCount,
                             followersCount = user.followersCount,
@@ -265,27 +260,7 @@ replace_once(
                             statusText = user.statusText,
                             coverUrl = user.coverUrl,
                             friendStatus = user.friendStatus,
-                            isFriend = user.friendStatus?.let { it == 3 }
-                        )
-                    }
-''',
-    '''                        old.copy(
-                            avatarUrl = user.photo200,
-                            fullName = user.fullName,
-                            friendsCount = user.friendsCount,
-                            mutualFriendsCount = user.mutualFriendsCount,
-                            followersCount = user.followersCount,
-                            city = user.city,
-                            workplace = user.workplace,
-                            statusText = user.statusText,
-                            coverUrl = user.coverUrl,
-                            friendStatus = user.friendStatus,
-                            isFriend = user.friendStatus?.let { it == 3 },
-                            online = user.onlineStatus.isOnline()
-                        )
-                    }
-                    loadProfileExtras(user.id)
-''',
+                            isFriend = user.friendStatus?.let { it == 3 }''',
     "ProfileViewModel users.get profile mapping"
 )
 
