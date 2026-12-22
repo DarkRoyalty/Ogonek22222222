@@ -296,6 +296,7 @@ icon_imports = (
     "import androidx.compose.foundation.layout.Box\n",
     "import androidx.compose.ui.draw.clip\n",
     "import androidx.compose.ui.draw.shadow\n",
+    "import androidx.compose.foundation.shape.CircleShape\n",
     "import androidx.compose.ui.graphics.Brush\n",
     "import androidx.compose.foundation.Canvas\n",
     "import androidx.compose.foundation.layout.size\n",
@@ -319,7 +320,7 @@ tile = """
 private fun HomeQuickTileIcon(marker: String) {
     val accent = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
-    Canvas(modifier = Modifier.size(28.dp)) {
+    Canvas(modifier = Modifier.size(28.dp).shadow(12.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))) {
         val w = size.width
         val h = size.height
         val stroke = 2.2.dp.toPx()
