@@ -127,123 +127,165 @@ write(tools_path, tools_source)
 # Services now contains only destinations with real in-app handlers.
 services = r'''package dev.meloda.fast.presentation
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.Composable
-import dev.meloda.fast.navigation.YagodkaDiscoveryHub
+import coil.compose.AsyncImage
+import dev.meloda.fast.friends.navigation.Friends
 import dev.meloda.fast.ui.theme.LocalNavController
+import dev.meloda.fast.ui.theme.LocalUser
+import dev.meloda.fast.navigation.YagodkaDiscoveryHub
 
-private val ServicesAccent = Color(0xFFFF4DB8)
-private val ServicesMuted = Color(0xFFB8A8C2)
+private val ServicesText = Color(0xFFF9F2F8)
+private val ServicesMuted = Color(0xFFC9B8C7)
+
+private data class YagodkaServiceTile(
+    val title: String,
+    val marker: String,
+    val start: Color,
+    val end: Color,
+    val onClick: (() -> Unit)? = null,
+    val round: Boolean = false
+)
 
 @Composable
 fun YagodkaSystemsScreen(
-    onOpenSearch: () -> Unit = {},
-    onOpenTools: () -> Unit = {}
+    onOpenSettings: () -> Unit = {}
 ) {
     val navController = LocalNavController.current
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810)),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT", color = ServicesAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
-                Text("Сервисы", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Только разделы с действующими переходами внутри приложения.", color = ServicesMuted, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    modifier = Modifier.weight(1f).height(54.dp).clickable(onClick = onOpenSearch),
-                    shape = RoundedCornerShape(17.dp),
-                    color = Color(0x08FFFFFF),
-                    border = BorderStroke(1.dp, Color(0x29FF8CDC))
-                ) {
-                    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("⌕", color = ServicesAccent, fontSize = 23.sp)
-                        Text("Поиск по VK", color = ServicesMuted, modifier = Modifier.padding(start = 10.dp))
-                    }
-                }
-                Surface(
-                    modifier = Modifier.size(54.dp).clickable(onClick = onOpenTools),
-                    shape = RoundedCornerShape(17.dp),
-                    color = Color(0x08FFFFFF),
-                    border = BorderStroke(1.dp, Color(0x29FF8CDC))
-                ) {
-                    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                        Text("▦", color = ServicesAccent, fontSize = 22.sp)
-                    }
-                }
-            }
-        }
-        item {
-            ServiceDestinationCard("Сообщества", "Группы и страницы VK", "♙") {
-                navController?.navigate(YagodkaDiscoveryHub)
-            }
-        }
-        item {
-            ServiceDestinationCard("Музыка", "Аудиозаписи и очередь воспроизведения", "♫") {
-                navController?.navigate("yagodka_music")
-            }
-        }
-    }
-}
+    val user = LocalUser.current
+    val tiles = listOf(
+        YagodkaServiceTile("Друзья", "♟", Color(0xFFFF654D), Color(0xFFE63C55), {
+            navController?.navigate(Friends)
+        }),
+        YagodkaServiceTile("Сообщества", "♙", Color(0xFFFFA43B), Color(0xFFE87524), {
+            navController?.navigate(YagodkaDiscoveryHub)
+        }),
+        YagodkaServiceTile("Музыка", "♫", Color(0xFFFF58B8), Color(0xFF873CEB), {
+            navController?.navigate("yagodka_music")
+        }),
+        YagodkaServiceTile("Видео", "▶", Color(0xFFFF4B58), Color(0xFF416BEE), {
+            navController?.navigate("yagodka_video_studio")
+        }),
+        YagodkaServiceTile("Настройки", "⚙", Color(0xFF718AAE), Color(0xFF465D7E), onOpenSettings),
+        YagodkaServiceTile("Ещё", "›", Color(0xFF302637), Color(0xFF1C1521), null, round = true)
+    )
 
-@Composable
-private fun ServiceDestinationCard(title: String, subtitle: String, marker: String, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0x08FFFFFF)),
-        border = BorderStroke(1.dp, Color(0x29FF8CDC))
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(Color(0x553E1735), Color(0xFF0E0810), Color(0xFF0E0810)),
+                    radius = 1050f
+                )
+            )
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
         ) {
-            Surface(shape = RoundedCornerShape(14.dp), color = Color(0x22FF4DB8)) {
-                Text(marker, modifier = Modifier.padding(12.dp), color = ServicesAccent, fontSize = 22.sp)
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = CircleShape,
+                color = Color(0xFF342033)
+            ) {
+                if (!user?.photo200.isNullOrBlank() || !user?.photo100.isNullOrBlank()) {
+                    AsyncImage(
+                        model = user?.photo200?.takeIf { it.isNotBlank() } ?: user?.photo100,
+                        contentDescription = "Аватар профиля",
+                        modifier = Modifier.fillMaxSize().clip(CircleShape)
+                    )
+                } else {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            user?.fullName?.firstOrNull()?.uppercase() ?: "Я",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(subtitle, color = ServicesMuted, fontSize = 12.sp)
+            Text(
+                "Меню",
+                modifier = Modifier.weight(1f),
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text("ⓘ", color = ServicesMuted, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Text("⋯", color = ServicesText, fontSize = 25.sp, modifier = Modifier.padding(start = 8.dp))
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(4),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
+        ) {
+            items(tiles) { tile ->
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(enabled = tile.onClick != null) { tile.onClick?.invoke() },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(68.dp)
+                            .clip(if (tile.round) CircleShape else RoundedCornerShape(19.dp))
+                            .background(Brush.linearGradient(listOf(tile.start, tile.end))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            tile.marker,
+                            color = Color.White,
+                            fontSize = if (tile.round) 31.sp else 30.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text(
+                        tile.title,
+                        color = ServicesText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
             }
-            Text("›", color = ServicesAccent, fontSize = 25.sp)
         }
     }
 }
 '''
-services = services.replace("import androidx.compose.foundation.layout.Arrangement", "import androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.Arrangement")
-services = services.replace("modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))", "modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810)).statusBarsPadding().padding(top = 28.dp)")
-services = ensure_import(services, "import androidx.compose.foundation.layout.statusBarsPadding\n", "import androidx.compose.foundation.layout.padding\n")
+
 write(systems_path, services)
 
 # MainScreen: register tools, Music and the existing local Video Studio destinations.
@@ -268,11 +310,7 @@ elif 'composable("yagodka_tools")' not in main:
 
 old_services_call = '''                            YagodkaSystemsScreen()'''
 new_services_call = '''                            YagodkaSystemsScreen(
-                                onOpenSearch = {
-                                    discoveryStartTab = 3
-                                    navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true }
-                                },
-                                onOpenTools = { navController.navigate("yagodka_tools") { launchSingleTop = true } }
+                                onOpenSettings = onSettingsButtonClicked
                             )'''
 main = replace_once(main, old_services_call, new_services_call, "Services screen callbacks")
 
