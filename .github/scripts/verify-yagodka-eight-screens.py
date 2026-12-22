@@ -8,7 +8,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 screens = {
     "01 Home": (
         "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
-        ("Ягодка NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "BorderStroke(", "height(108.dp)", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
+        ("Ягодка NEXT", "ДОБРО ПОЖАЛОВАТЬ", "accountPhotoUrl", "HomePostCard(post)", "HomePostSkeleton()", "Истории", "Авторы для вас", "Brush.sweepGradient", "BorderStroke(", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
@@ -70,11 +70,15 @@ screens = {
     ),
     "13 Navigation drawer": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-        ("ModalNavigationDrawer", "NavigationDrawerItem", "Akane VK · akane132", "Статус не указан", "DrawerStatistic", "fillMaxWidth(0.85f)", "Настройки VK", "bottomNavigationIndexes"),
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "Ягодка NEXT · Твоё пространство", "Статус не указан", "DrawerStatistic", "fillMaxWidth(0.85f)", "Настройки Ягодка NEXT", "Музыка", "Видео", "Избранное", "QR-инструменты", "Разделы VK", "bottomNavigationIndexes"),
     ),
-    "14 Systems Hub": (
+    "14 Services": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
-        ("YagodkaPanel", "Резервное копирование", "Приватность и память", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create"),
+        ("Сервисы", "Сообщества", "Музыка", "onOpenSearch", "onOpenTools"),
+    ),
+    "14a Tools Hub": (
+        "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt",
+        ("Резервное копирование", "Приватность и память", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "Органайзер бесед"),
     ),
     "15 Media Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
@@ -87,6 +91,17 @@ screens = {
 }
 
 missing = []
+main_drawer = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt").read_text(encoding="utf-8")
+for forbidden in ("Akane VK", 'Text("Медиа"'):
+    if forbidden in main_drawer:
+        missing.append("Navigation drawer retained removed branding/item: " + forbidden)
+for required in ('"yagodka_music"', '"yagodka_video_studio"', '"Настройки Ягодка NEXT"'):
+    if required not in main_drawer:
+        missing.append("Navigation drawer is missing: " + required)
+settings_source = (root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt").read_text(encoding="utf-8")
+for required in ("Органайзер бесед", "Приватность", "Хранилище и загрузки", "Резервная копия"):
+    if required not in settings_source:
+        missing.append("Settings is missing moved item: " + required)
 for name, (relative, anchors) in screens.items():
     path = root / relative
     if not path.is_file():
