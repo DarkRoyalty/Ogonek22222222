@@ -14,6 +14,18 @@ source = staged.read_text(encoding="utf-8")
 # The Home route is hosted below a Scaffold without a top app bar.
 status_import = "import androidx.compose.foundation.layout.statusBarsPadding" + chr(10)
 padding_import = "import androidx.compose.foundation.layout.padding" + chr(10)
+for required_import in (
+    "import androidx.compose.foundation.background",
+    "import androidx.compose.foundation.layout.Box",
+    "import androidx.compose.ui.draw.shadow",
+    "import androidx.compose.ui.graphics.Brush",
+):
+    import_line = required_import + chr(10)
+    if import_line not in source:
+        package_end = source.find(chr(10), source.find("package "))
+        if package_end < 0:
+            raise RuntimeError("Home package declaration is missing.")
+        source = source[:package_end + 1] + chr(10) + import_line + source[package_end + 1:]
 if status_import not in source:
     if source.count(padding_import) != 1:
         raise RuntimeError("Home status-bar import anchor is missing or ambiguous.")
