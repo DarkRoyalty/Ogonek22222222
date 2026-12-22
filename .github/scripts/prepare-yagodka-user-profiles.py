@@ -476,8 +476,8 @@ patch(convo_item,
       "    convo: UiConvo,\n    onProfileClicked: (Long) -> Unit = {},\n    modifier: Modifier = Modifier",
       "conversation item profile callback")
 patch(convo_item,
-      "                Box(modifier = Modifier.size(56.dp)) {",
-      """                Box(modifier = Modifier.size(56.dp).then(
+      "                Box(modifier = Modifier.size(50.dp)) {",
+      """                Box(modifier = Modifier.size(50.dp).then(
                     if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) }
                     else Modifier
                 )) {""",
@@ -486,15 +486,27 @@ patch(convo_item,
       """                    Text(
                         text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
                         minLines = 1,
-                        maxLines = maxLines,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 15.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            lineHeight = 18.sp
+                        ),
+                        color = Color.White,
 """,
       """                    Text(
                         text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
                         modifier = if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) } else Modifier,
                         minLines = 1,
-                        maxLines = maxLines,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 15.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            lineHeight = 18.sp
+                        ),
+                        color = Color.White,
 """,
       "conversation title profile click")
 convos_list = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
