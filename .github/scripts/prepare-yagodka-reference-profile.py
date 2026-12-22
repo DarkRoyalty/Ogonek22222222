@@ -42,7 +42,7 @@ old_cover = """            item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(156.dp)
+                        .height(264.dp)
                         .clip(RoundedCornerShape(24.dp))
                         .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(24.dp))
                         .background(
@@ -85,7 +85,7 @@ old_cover = """            item {
                         model = screenState.avatarUrl,
                         contentDescription = "Аватар профиля",
                         modifier = Modifier
-                            .size(94.dp)
+                            .size(108.dp)
                             .clip(CircleShape)
                             .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f), CircleShape)
                             .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
