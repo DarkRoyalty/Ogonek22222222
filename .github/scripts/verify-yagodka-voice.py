@@ -29,7 +29,8 @@ checks = {
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"] = [
     "uploadVoiceMessage(peerId, file)", "sendingVoiceFiles", "sentVoiceFiles",
     "preserveVoiceFileForRetry(file)", "onSuccess =", "onFailure =", "onComplete =",
-    "voice_file_consumed"
+    "attachments = listOf(voiceMessage)", "messagesUseCase.sendMessage(",
+    "attachments = attachments", "voice_file_consumed"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessagesHistoryArguments.kt"] = [
     "voiceFilePath: String? = null"
@@ -48,7 +49,7 @@ checks["app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"] = [
 checks["app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"] = [
     "onSendToMessage", "ConvoUseCase", "Отправить в сообщение", "ConvosFilter.ALL",
     "trimmedAudioExtension", "MUXER_OUTPUT_OGG", "audio/mp4a-latm",
-    "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
+    "file.extension.equals(\"ogg\", ignoreCase = true)", "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
 ]
 
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"] = [
@@ -59,7 +60,8 @@ checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/
 ]
 checks["core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt"] = [
     "uploadVoiceMessage", "requireOggOpus(file)", "OpusHead", 'asRequestBody("audio/ogg".toMediaType())',
-    "M4A/AAC"
+    "filesService.getUploadServer(", "filesService.upload(", "filesService.save(",
+    "saved.voiceMessage?.toDomain()", "M4A/AAC"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt"] = [
     "fun pause()", "fun resume()", "pausedAtMillis", "totalPausedMillis", "elapsedMillis()"
