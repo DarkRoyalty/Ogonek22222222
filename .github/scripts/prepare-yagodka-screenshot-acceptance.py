@@ -292,11 +292,13 @@ private fun HubPrimaryButton(
 @Composable
 private fun HubSecondaryButton(
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(999.dp)
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
+        modifier = modifier,
         shape = shape,
         border = BorderStroke(1.dp, Color(0x29FF8CDC)),
         colors = ButtonDefaults.outlinedButtonColors(
