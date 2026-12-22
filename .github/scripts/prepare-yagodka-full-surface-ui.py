@@ -92,13 +92,13 @@ if item_source.count(trailing_anchor) != 1:
     raise RuntimeError(f"{convo_item}: trailing timestamp anchor missing or ambiguous")
 item_source = item_source.replace(trailing_anchor, trailing_replacement, 1)
 item_source = item_source.replace(
-    "Spacer(modifier = Modifier.height(6.dp))\\n                        Box(",
-    "Spacer(modifier = Modifier.height(4.dp))\\n                        Box(",
+    "Spacer(modifier = Modifier.height(6.dp))\n                        Box(",
+    "Spacer(modifier = Modifier.height(4.dp))\n                        Box(",
     1
 )
 item_source = item_source.replace(
-    "style = MaterialTheme.typography.bodySmall,\\n                                color = MaterialTheme.colorScheme.onPrimary",
-    "style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),\\n                                color = MaterialTheme.colorScheme.onPrimary",
+    "style = MaterialTheme.typography.bodySmall,\n                                color = MaterialTheme.colorScheme.onPrimary",
+    "style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),\n                                color = MaterialTheme.colorScheme.onPrimary",
     1
 )
 item_path.write_text(item_source, encoding="utf-8")
