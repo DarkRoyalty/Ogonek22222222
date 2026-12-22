@@ -29,6 +29,7 @@ def add_import(relative: str, line: str, anchor: str) -> None:
 # Compact the live VK dialog row. The original VK mapper, click handlers, options,
 # avatar sources, presence flag, timestamp and unread count remain authoritative.
 item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+add_import(item, "import androidx.compose.ui.draw.shadow\n", "import androidx.compose.ui.draw.clip\n")
 add_import(item, "import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n")
 
 replace_once(
@@ -169,6 +170,31 @@ replace_once(
                                 .align(Alignment.CenterHorizontally)""",
     "gradient unread badge"
 )
+replace_once(
+    item,
+    """                                .clip(CircleShape)
+                                .defaultMinSize(
+                                    minWidth = 20.dp,
+                                    minHeight = 20.dp
+                                )
+                                .background(
+                                    brush = Brush.linearGradient(""",
+    """                                .shadow(
+                                    elevation = 8.dp,
+                                    shape = CircleShape,
+                                    ambientColor = Color(0xFFFF4DB8),
+                                    spotColor = Color(0xFFB03AE0)
+                                )
+                                .clip(CircleShape)
+                                .defaultMinSize(
+                                    minWidth = 20.dp,
+                                    minHeight = 20.dp
+                                )
+                                .background(
+                                    brush = Brush.linearGradient(""",
+    "unread badge glow"
+)
+
 replace_once(
     item,
     """            Spacer(modifier = Modifier.height(bottomSpacerHeight))""",
