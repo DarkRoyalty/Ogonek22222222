@@ -63,6 +63,8 @@ def main() -> int:
         ("prepare-yagodka-media-visual-polish.py", "prepare-yagodka-remove-vk-video.py"),
         ("prepare-yagodka-remove-vk-video.py", "prepare-yagodka-internal-navigation.py"),
         ("prepare-yagodka-internal-navigation.py", "verify-yagodka-no-external-navigation.py"),
+        ("prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py"),
+        ("prepare-yagodka-create-chat-contrast.py", "verify-yagodka-ui.py"),
     )
     for before, after in required_order:
         if before not in positions or after not in positions:
@@ -91,7 +93,7 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py"}
+    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
         if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
