@@ -150,7 +150,10 @@ private data class YagodkaMediaEntry(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
+fun YagodkaMediaHubScreen(
+    onPhotoClicked: (String) -> Unit,
+    onNavigateToMessagesHistory: (Long, String?) -> Unit,
+) {
     val context = LocalContext.current
     val accountId = LocalUser.current?.id
     val service = koinInject<NewsfeedService>()
