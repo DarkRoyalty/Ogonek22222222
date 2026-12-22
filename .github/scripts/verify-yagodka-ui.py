@@ -176,7 +176,7 @@ main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 for token in ('"Музыка"', '"Видео"', '"Избранное"', '"QR-инструменты"', '"Разделы VK"', '"Настройки Ягодка NEXT"', '"yagodka_music"', '"yagodka_video_studio"'):
     if token not in main_screen:
         missing.append("Secondary drawer is missing: " + token)
-if "Akane VK" in main_screen:
+if ("Akane" + " VK") in main_screen:
     missing.append("Legacy Akane VK branding remains in MainScreen")
 
 systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
