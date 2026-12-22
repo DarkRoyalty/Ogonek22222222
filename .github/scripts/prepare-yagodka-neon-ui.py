@@ -161,6 +161,47 @@ design_system = root / "core/designsystem/src/main/kotlin/dev/meloda/yagodka/des
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 home = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
 bubble = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
+
+# Give the live VK message bubble a real, subtle YAGODKA outline. Keep the
+# original dynamic bubble fill and geometry; only add a theme-aware 1 dp stroke.
+bubble_source = bubble.read_text(encoding="utf-8")
+border_import = "import androidx.compose.foundation.border\n"
+if border_import not in bubble_source:
+    import_anchor = "import androidx.compose.foundation.background\n"
+    if bubble_source.count(import_anchor) != 1:
+        raise RuntimeError("MessageBubble.kt: foundation import anchor missing or ambiguous")
+    bubble_source = bubble_source.replace(import_anchor, import_anchor + border_import, 1)
+
+color_anchor = "    val colors = messageBubbleColors(isOut = isOut)\n"
+color_replacement = color_anchor + """    val bubbleBorderColor = when {
+        isOut -> Color(0xFFE3A6FF).copy(alpha = 0.30f)
+        isSystemInDarkTheme() -> Color(0xFF6F1F72).copy(alpha = 0.72f)
+        else -> Color(0xFF1B102B).copy(alpha = 0.22f)
+    }
+"""
+if "val bubbleBorderColor = when {" not in bubble_source:
+    if bubble_source.count(color_anchor) != 1:
+        raise RuntimeError("MessageBubble.kt: bubble color anchor missing or ambiguous")
+    bubble_source = bubble_source.replace(color_anchor, color_replacement, 1)
+
+background_anchor = "                        .background(colors.container)\n"
+border_replacement = background_anchor + """                        .border(
+                            width = 1.dp,
+                            color = bubbleBorderColor,
+                            shape = RoundedCornerShape(
+                                topStart = if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (attachments != null) 0.dp else 24.dp
+                            )
+                        )
+"""
+if ".border(\n                            width = 1.dp,\n                            color = bubbleBorderColor," not in bubble_source:
+    if bubble_source.count(background_anchor) != 1:
+        raise RuntimeError("MessageBubble.kt: bubble background anchor missing or ambiguous")
+    bubble_source = bubble_source.replace(background_anchor, border_replacement, 1)
+
+bubble.write_text(bubble_source, encoding="utf-8")
 main_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt"
