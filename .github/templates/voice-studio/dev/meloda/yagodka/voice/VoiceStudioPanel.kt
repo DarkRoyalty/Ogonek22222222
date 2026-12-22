@@ -746,7 +746,7 @@ fun VoiceStudioPanel(
                                         "Фрагмент сохранён как M4A/AAC (без перекодирования)."
                                     }
                                 }
-                                    .onFailure { out.delete(); status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
+                                    .onFailure { status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
                             }
                         }
                     }
