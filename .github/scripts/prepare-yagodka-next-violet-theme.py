@@ -38,7 +38,7 @@ if "ForceBrandDarkTheme" not in tokens:
     tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFE843C5)", tokens, count=1)
     tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFB8B3C4)\n    val AccentPink = Color(0xFFE843C5)\n    val GlowPink = Color(0xFFC1359B)\n    val GlowViolet = Color(0xFF9B2FAE)\n    val GlowMagenta = Color(0xFFE02FC9)\n    val NeonStroke = Color(0x666E6A78)\n    val PanelDark = Color(0xF21A1520)\n    val CardDark = Color(0xD91E1B24)", tokens, count=1)
     tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xD91E1B24)", tokens, count=1)
-    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x337FFFFFF)", tokens, count=1)
+    tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x336E6A78)", tokens, count=1)
     tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
     tokens_path.write_text(tokens, encoding="utf-8")
 
