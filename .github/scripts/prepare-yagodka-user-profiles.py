@@ -354,11 +354,11 @@ patch(discovery,
       "discovery people and notification profile click")
 
 main_source = (root / main).read_text(encoding="utf-8")
-discovery_calls = list(re.finditer(r"(composable<YagodkaDiscoveryHub>\s*\{\s*)YagodkaDiscoveryScreen\((?:initialTab\s*=\s*0)?\)", main_source))
-if len(discovery_calls) != 1:
-    raise RuntimeError(f"MainScreen: expected one YagodkaDiscoveryHub screen call, found {len(discovery_calls)}")
-match = discovery_calls[0]
-replacement = match.group(1) + 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })'
+discovery_calls = list(re.finditer(r"YagodkaDiscoveryScreen\s*\([^)]*\)", main_source))
+if not discovery_calls:
+    raise RuntimeError("MainScreen: YagodkaDiscoveryScreen call was not found")
+match = discovery_calls[-1]
+replacement = 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })'
 main_source = main_source[:match.start()] + replacement + main_source[match.end():]
 (root / main).write_text(main_source, encoding="utf-8")
 
