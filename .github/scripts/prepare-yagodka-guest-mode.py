@@ -90,7 +90,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
                                 ) {
                                     Text("🍓", fontSize = 34.sp)
                                     Text("Добро пожаловать", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                                    Text("в Ягодка NEXAT ♡", color = berry, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text("Твой VK-клиент ♡", color = berry, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                     Text("Твоё новое пространство VK.", color = muted, style = MaterialTheme.typography.bodyMedium)
                                 }
                             }
@@ -128,7 +128,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
                                 GuestStoryItem("София", "С", false, berry, muted)
                                 GuestStoryItem("Команда", "Я", false, berry, muted)
                             }
-                            GuestPreviewCard("YAGODKA NEXT ♡", "Новая версия уже близко…\\nСледите за обновлениями! 💗", panel, text, muted)
+                            GuestPreviewCard("Ягодка NEXAT ♡", "Новая версия уже близко…\nСледите за обновлениями! 💗", panel, text, muted)
                             GuestPreviewCard("Новости сообщества", "Здесь будут публикации и обновления сообществ VK.", panel, text, muted)
                         }
                     }
