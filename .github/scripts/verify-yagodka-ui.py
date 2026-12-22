@@ -13,7 +13,7 @@ def read(relative: str) -> str:
     return candidate.read_text(encoding="utf-8")
 checks = {
     "Android Parcelable compatibility": ("app/src/main/kotlin/dev/meloda/fast/presentation/CrashActivity.kt", ["parcelableUriExtra", "Build.VERSION_CODES.TIRAMISU"]),
-    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["Ягодка NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(", "private fun HomeQuickTileIcon", "Canvas(", "Color(0xFFB03AE0)"]),
+    "YAGODKA home dashboard": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["Ягодка NEXT", "С возвращением", "ДОБРО ПОЖАЛОВАТЬ", "accountPhotoUrl", "HomePostCard(post)", "Истории", "Авторы для вас", "Brush.sweepGradient", "Color(0xFFB03AE0)"]),
     "YAGODKA NEXT branded splash": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt", ["private fun YagodkaSplash()", "Ягодка NEXT", "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ.", "drawPath(leafLeft", "showYagodkaSplash", "delay(1400)"]),
     "branded VK sign-in screen": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["Ягодка NEXT", "Войти", "Другой аккаунт", "Email или телефон", "Пароль", "Забыли?", "Зарегистрироваться", "YagodkaBerryMark(", "Color(0xFF0E0810)"]),
     "YAGODKA guest preview with icon navigation and feed stories": ("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt", ["YagodkaGuestPreview(", "Ягодка NEXT", "ГОСТЕВОЙ ПРОСМОТР", "val icons = listOf(\"⌂\", \"▤\", \"♡\", \"♙\")", "Modifier.weight(1f).clickable", "ИСТОРИИ", "GuestStoryItem(", "navigationBarsPadding()", "Демонстрационный режим · данные примерные · действия VK отключены"]),
@@ -21,14 +21,14 @@ checks = {
     "global Neon UI palette pass": (".github/scripts/prepare-yagodka-neon-ui.py", ["0xFFFF4DB8", "0xFFB03AE0", "0xFF0E0810", "YAGODKA near-black neon glass UI applied across generated screens"]),
     "full-screen top and bottom glow layers": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["zIndex(-1f)", "Color(0x59BE288C)", "Color(0x26FF3CB4)", ".blur(80.dp)", "Color(0x73FF4DB8)", "Color(0xD9140A16)", "Color(0x1FFF8CDC)"]),
     "shared glass panels and gradient actions": (".github/scripts/prepare-yagodka-compose-components.py", ["Color.White.copy(alpha = 0.035f)", "Color(0x29FF8CDC)", "Brush.verticalGradient", "ambientColor = Color(0x73FF4DB8)", "Brush.linearGradient"]),
-    "Home welcome banner and glass shortcuts": (".github/scripts/prepare-yagodka-reference-home.py", ["Color(0xFF5B1FA8)", "Color(0xFF8A2BE2)", "Color(0xFFC03AB8)", "RoundedCornerShape(24.dp)", "RoundedCornerShape(18.dp)", "Color.White.copy(alpha = 0.035f)"]),
+    "Home welcome banner and live VK avatar": (".github/scripts/prepare-yagodka-reference-home.py", ["Color(0xFFFF4DB8)", "Color(0xFFB03AE0)", "Color(0xFF7A2BD9)", "accountPhotoUrl", "RoundedCornerShape(24.dp)", "RoundedCornerShape(18.dp)", "Color.White.copy(alpha = 0.035f)"]),
     "feed story and community avatar geometry": (".github/scripts/prepare-yagodka-discovery.py", ["Modifier.size(60.dp)", "Brush.sweepGradient", "Modifier.size(48.dp).clip(CircleShape)"]),
     "directional glass and gradient chat bubbles": (".github/scripts/prepare-messages-2-ui.py", ["Color.White.copy(alpha = 0.07f)", "Brush.linearGradient", "else 4.dp", "else 24.dp"]),
     "200dp pulsing Voice Studio recorder": (".github/templates/voice-studio/dev/meloda/yagodka/voice/VoiceStudioPanel.kt", ["size(200.dp)", "rememberInfiniteTransition", "voice-recording-pulse-scale", "Color(0x73FF4DB8)"]),
     "Neon UI theme generator": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["YAGODKA NEXT NEON UI palette", "0xFFFF4DB8", "0xFFB03AE0", "ForceBrandDarkTheme"]),
     "main navigation routes": ("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt", ["YagodkaHome", "Friends", "ConvoGraph", "Profile", "YagodkaSystems", "YagodkaMediaHub", "YagodkaDiscoveryHub"]),
     "adaptive application shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["ModalNavigationDrawer", "NavigationDrawerItem", "LocalUser.current", "YagodkaHomeScreen", "YagodkaSystemsScreen", "YagodkaMediaHubScreen", "YagodkaDiscoveryScreen", "discoveryStartTab", "bottomNavigationIndexes", "Друзья", "Сервисы", "yagodkaEnterTransition", "yagodka_voice_studio", "currentBackStackEntryAsState", "if (!isVoiceStudio) Column(", "NavigationBar(", "drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)", "drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)"]),
-    "Voice Studio is a real destination, not an overlay": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["composable(\"yagodka_voice_studio\")", "YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })", "selected = isVoiceStudio", "if (isVoiceStudio) {", "navController.popBackStack()", "gesturesEnabled = !isVoiceStudio"]),
+    "Voice Studio is a real destination, not an overlay": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["composable(\"yagodka_voice_studio\")", "YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })", "if (isVoiceStudio) {", "navController.popBackStack()", "gesturesEnabled = !isVoiceStudio"]),
     "Voice Studio processing settings": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["VOICE STUDIO", "Original", "Clean", "Studio", "Качество Opus", "bitrate_kbps", 'putInt("bitrate_kbps"', "Шумоподавление", "Эхоподавление", "Автоматическое усиление", "Фильтрация речи", "Компрессия", "Ограничение пиков", "getSharedPreferences(\"yagodka_voice_settings\""]),
     "shared YAGODKA Neon UI accent tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["val Accent = Color(0xFFFF4DB8)", "val AccentSoft = Color(0xFFB8A8C2)", "val RailIndicator = Color(0xFFB03AE0)"]),
     "live VK discovery feed with top stories": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["Ягодка NEXT", "NewsfeedService", "feedFilter", "nextFeedCursor", "PrimaryScrollableTabRow", "YagodkaStoryStrip(", "storyRows.isNotEmpty()", "Истории"]),
@@ -89,7 +89,7 @@ checks = {
     "local conversation aliases and labels": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["localMeta?.alias", "Локальный архив"]),
     "YAGODKA NEXT live VK account profile": ("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt", ["fun ProfileRoute(", "fun ProfileScreen(", "state.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked"]),
     "reference-matched settings screen and live controls": ("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt", ["SettingsReferencePalette", "settingsSearch", "Поиск настроек", "SettingsNavigationRow", "SettingsSectionCard", "onSettingsItemClicked", "onSettingsItemValueChanged", "Ничего не найдено", "ic_arrow_forward_round_24"]),
-    "systems hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Сервисы", "Резервное копирование", "Подтвердить восстановление", "Приватность и память", "Медиатека VK"]),
+    "clean Services screen": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Сервисы", "Сообщества", "Музыка", "onOpenSearch", "onOpenTools"]),
     "Systems Hub shared design panels": (".github/scripts/prepare-yagodka-hub.py", ["import dev.meloda.fast.ui.components.YagodkaPanel", "YagodkaPanel(", "Локальные данные хранятся на этом устройстве", "HubAccent = androidx.compose.ui.graphics.Color(0xFFA463FF)"]),
     "compact Yagodka navigation drawer": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["top = 18.dp, bottom = 13.dp", "Modifier.size(42.dp)", "verticalArrangement = Arrangement.spacedBy(3.dp)", "drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)", "selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer", "tint = if (selectedItemIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant"]),
     "five-tab bottom navigation and secondary drawer sections": (".github/scripts/prepare-yagodka-navigation-drawer.py", ["NavigationBar(", "NavigationBarItem(", "navigationItems.indexOfFirst { it.route == ConvoGraph }", "YagodkaHome -> \"Главная\"", "YagodkaSystems -> \"Сервисы\"", "ConvoGraph -> \"Сообщения\"", "Profile -> \"Профиль\"", "YagodkaMediaHub -> \"МЕДИА\"", "YagodkaSystems -> \"ИНСТРУМЕНТЫ\"", "bottomNavigationIndexes", "onSettingsButtonClicked()", "\"АККАУНТ\"", "painterResource(", "item.selectedIconResId", "MaterialTheme.colorScheme.secondaryContainer", "MaterialTheme.colorScheme.onSurfaceVariant", "findStartDestination()", "saveState = true", "restoreState = true", "val homeIndex =", "val friendsIndex =", "val messagesIndex =", "val profileIndex =", "val systemsIndex =", "bottomNavigationIndexes.size == 5"]),
@@ -98,7 +98,7 @@ checks = {
     "local Video Studio": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVideoStudioScreen.kt", ["YagodkaVideoStudioScreen", "YAGODKA NEXT  /  VIDEO", "OpenDocument", "VideoView", "MediaController", "Открыть во внешнем плеере", "verticalScroll(rememberScrollState())"]),
     "VK discovery hub": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt", ["Лента", "Сообщества", "Уведомления", "Поиск", "feedFilter", "feedMode", "Для вас", "Подписки", "fetchSubscriptionsFeed", "communityFilter", "Ваши", "Рекомендации", "getCommunityCatalogInfo", "isAdmin", "Фото", "Загрузить ещё", "Подписаться", "Отписаться", "service.joinCommunity", "service.leaveCommunity", "getCommunityById", "AlertDialog", "discoveryAttachmentPhotos", "discoveryAttachmentSummary", "horizontalScroll", "ScrollableTabRow"]),
     "VK voice message playback": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/AudioMessage.kt", ["audioUrl: String", "durationSeconds: Int", "positionMs", "formatAudioTime", "detectTapGestures", "pointerInput", "Canvas"]),
-    "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "YagodkaQrCode::decode", "Считать QR с изображения", "favoritesStore.replaceAll"]),
+    "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "YagodkaQrCode::decode", "Считать QR с изображения", "favoritesStore.replaceAll"]),
     "music center": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt", ["YagodkaMusicCenterScreen", "YagodkaMusicQueueStore", "MediaPlayer", "Добавить в очередь", "СЕЙЧАС В ПЛЕЕРЕ", "Перемешать", "Повтор", "playbackSpeed"]),
     "Music player releases failed sources and clears stale player state": (".github/scripts/prepare-yagodka-music.py", ["next.setOnErrorListener { media, what, extra ->", "if (player.value === media) player.value = null", "if (player.value === next) player.value = null"]),
     "original photo editor": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaEditorScreen.kt", ["YagodkaEditorScreen", "GetContent", "Повернуть", "Квадрат", "Сохранить копию", "Сохранить черновик истории"]),
@@ -108,7 +108,7 @@ checks = {
     "media hub route is reachable from the app shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["composable<YagodkaMediaHub>", "YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked, initialTab = mediaStartTab)"]),
     "discovery hub route is reachable from the app shell": ("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt", ["composable<YagodkaDiscoveryHub>", "YagodkaDiscoveryScreen(initialTab = discoveryStartTab, onOpenProfile ="]),
     "notification privacy modes": ("app/src/main/kotlin/dev/meloda/fast/util/NotificationsUtils.kt", ["YagodkaPrivacyCenter", "safeTitle", "safeContent", "safeBigText"]),
-    "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
+    "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
     "approved Neon UI dark palette (YAGODKA NEXT)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT NEON UI palette", "0xFFFF4DB8", "0xFF0E0810", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
@@ -164,6 +164,23 @@ neon_step = workflow_source.find("prepare-yagodka-neon-ui.py")
 verify_step = workflow_source.find("verify-yagodka-ui.py")
 if neon_step < 0 or verify_step < 0 or neon_step > verify_step:
     missing.append("approved Neon UI theme must be installed before strict UI verification")
+
+tools_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt")
+for token in ("Резервное копирование", "Подтвердить восстановление", "Приватность и память", "Органайзер бесед", "Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create"):
+    if token not in tools_screen:
+        missing.append("Moved tools screen is missing: " + token)
+for token in ("VK Pay", "Мини-приложения", "Медиатека VK", "Разделы VK", "Поиск и сканер"):
+    if token in tools_screen:
+        missing.append("Moved tools screen retained a removed Services item: " + token)
+main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt")
+for token in ('"Музыка"', '"Видео"', '"Избранное"', '"QR-инструменты"', '"Разделы VK"', '"Настройки Ягодка NEXT"', '"yagodka_music"', '"yagodka_video_studio"'):
+    if token not in main_screen:
+        missing.append("Secondary drawer is missing: " + token)
+if "Akane VK" in main_screen:
+    missing.append("Legacy Akane VK branding remains in MainScreen")
+for token in ("Хранилище и загрузки", "Резервная копия", "Органайзер бесед"):
+    if token not in settings_screen:
+        missing.append("Settings is missing the moved section: " + token)
 
 systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt")
 if "VoiceStudioPanel" in systems_screen:
@@ -235,13 +252,12 @@ conversation_generator_script = read(".github/scripts/prepare-yagodka-conversati
 feed_card_generator_script = read(".github/scripts/prepare-yagodka-feed-post-card.py")
 media_generator_script = read(".github/scripts/prepare-yagodka-media-hub.py")
 for token, label in [
-    ("private fun HomeQuickTile(", "Home shortcuts must use the dedicated compact tile component"),
-    ("height(108.dp)", "Home shortcut tiles must keep the reference's compact card height"),
-    ("surfaceContainerLow", "Home shortcut tiles must use the dark plum surface"),
-    ("primary.copy(alpha = 0.18f)", "Home shortcut tiles must keep a subtle berry outline"),
-    ("pressedElevation = 2.dp", "Home shortcut tiles must avoid floating-card shadows"),
+    ('new_quick_access = ""', "Home must remove the old quick-access tile grid"),
+    ("accountPhotoUrl: String?", "Home banner must receive the current VK avatar"),
+    ("accountPhotoUrl?.takeIf", "Home banner must render the live VK avatar"),
+    ("displayName.split", "Home avatar fallback must use profile initials"),
 ]:
-    if token not in home_generator_script:
+    if token not in home_reference_script:
         missing.append(label)
 for token, label in [
     ("shape = RoundedCornerShape(24.dp)", "Home hero panel must use the screenshot's compact corner radius"),
