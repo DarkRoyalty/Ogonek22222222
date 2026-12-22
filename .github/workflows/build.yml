@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers]
+    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers, feature/yagodka-unified-audio-core]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -263,6 +263,9 @@ jobs:
         run: python3 .github/scripts/prepare-yagodka-voice-hardening.py vendor/fast-messenger
 
       - name: Verify voice recorder, playback and transcription components
+        run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
+
+      - name: Verify shared ExoPlayer voice and music core
         run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
 
       - name: Verify YAGODKA NEXT design tokens and shared Compose components
