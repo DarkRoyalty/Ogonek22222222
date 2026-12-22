@@ -17,8 +17,11 @@ def once(old: str, new: str) -> None:
 if "fun YagodkaGuestPreview(" in source:
     raise SystemExit("Guest preview already exists; refusing to apply twice")
 
-once("import androidx.compose.foundation.layout.weight\nimport androidx.compose.runtime.Composable\n",
-     "import androidx.compose.foundation.layout.weight\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
+once("import androidx.compose.runtime.Composable\n",
+     "import androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
+
+once("import androidx.compose.foundation.layout.width\n",
+     "import androidx.compose.foundation.layout.weight\nimport androidx.compose.foundation.layout.width\n")
 
 once("    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n",
      "    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n    var guestPreview by rememberSaveable { mutableStateOf(false) }\n    if (guestPreview) {\n        YagodkaGuestPreview(onExit = { guestPreview = false })\n        return\n    }\n")
