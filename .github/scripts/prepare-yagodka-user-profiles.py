@@ -206,7 +206,7 @@ patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
 patch(friendsList, "                onMessageClicked = onMessageClicked\n",
       "                onMessageClicked = onMessageClicked,\n                onProfileClicked = { onProfileClicked(it.userId) }\n", "friend row callback")
-ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.background\n")
+ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
 patch(friendsList, """                            AsyncImage(
                                 model = request["photo_100"] as? String,
                                 contentDescription = null,
