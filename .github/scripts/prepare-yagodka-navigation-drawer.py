@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.offset
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -426,7 +427,7 @@ fun MainScreen(
                                                 elevation = 14.dp,
                                                 shape = RoundedCornerShape(999.dp),
                                                 ambientColor = Color(0x73FF4DB8),
-                                                spotColor = Color(0x40B03AE0)
+                                                spotColor = Color(0x73FF4DB8)
                                             )
                                             .background(
                                                 Brush.linearGradient(
@@ -479,8 +480,8 @@ fun MainScreen(
                             .shadow(
                                 18.dp,
                                 CircleShape,
-                                ambientColor = Color(0x80FF4DB8),
-                                spotColor = Color(0x66B03AE0)
+                                ambientColor = Color(0x73FF4DB8),
+                                spotColor = Color(0x73FF4DB8)
                             )
                             .offset(y = (-16).dp),
                         shape = CircleShape,
@@ -516,32 +517,25 @@ fun MainScreen(
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))) {
-                // Independent, non-interactive lighting layer behind every destination.
-                // Gradients are anchored to the actual screen edges, not centered in small child boxes.
+                // Edge-anchored, independent lighting layers. They have no pointer handlers and
+                // occupy the full root bounds so blur/glow is not clipped by a short child container.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .zIndex(-1f)
                         .drawWithCache {
                             val topGlow = Brush.radialGradient(
-                                colors = listOf(
-                                    Color(0x59BE288C),
-                                    Color(0x33460F3C),
-                                    Color.Transparent
-                                ),
+                                colors = listOf(Color(0x59BE288C), Color(0x33460F3C), Color.Transparent),
                                 center = Offset(size.width * 0.5f, 0f),
                                 radius = size.width * 0.92f
                             )
-                            onDrawBehind {
-                                drawRect(topGlow)
-                            }
+                            onDrawBehind { drawRect(topGlow) }
                         }
                 )
-                // Soft 80dp bloom behind the translucent bottom navigation.
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .align(Alignment.BottomCenter)
+                        .fillMaxSize()
+                        .zIndex(-1f)
                         .drawWithCache {
                             val bottomGlow = Brush.radialGradient(
                                 colors = listOf(Color(0x26FF3CB4), Color.Transparent),
