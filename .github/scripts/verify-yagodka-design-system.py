@@ -86,7 +86,7 @@ checks = {
         "YagodkaPanel(", "convo.isUnread", "MaterialTheme.colorScheme.onSurface"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt": (
-        "R.string.title_convos", "MaterialTheme.typography.titleLarge",
+        "R.string.title_convos", "MaterialTheme.typography.headlineSmall",
         "Scaffold("
     ),
     root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt": (
