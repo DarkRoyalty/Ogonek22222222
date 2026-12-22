@@ -247,7 +247,7 @@ for path, markers in required.items():
 if missing:
     raise RuntimeError("YAGODKA Neon UI palette pass failed:\n- " + "\n- ".join(missing))
 
-legacy_hexes = ("121016", "1A1520", "1E1B24", "23202A", "E843C5", "9B2FAE")
+legacy_hexes = ("121016", "1A1520", "1E1B24", "23202A", "1E1E1E", "E843C5", "9B2FAE", "0xFFFF8CDC")
 legacy_hits = []
 for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
     folder = root / folder_name
