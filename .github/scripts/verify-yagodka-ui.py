@@ -287,9 +287,9 @@ for token, label in [
     ("HorizontalDivider(", "feed card must separate content and actions"),
     ("Modifier.border(1.dp", "feed author avatar must have a subtle berry ring"),
     ("imageUrls.size == 1", "single-image feed posts must use a full-width preview"),
-    (".height(220.dp)", "single-image feed previews must have a stable editorial height"),
-    ("Modifier.size(156.dp)", "multi-image feed posts must use compact horizontal thumbnails"),
-    ("Modifier.size(42.dp).clip(CircleShape)", "feed author avatars must use compact VK-style sizing"),
+    (".height(236.dp)", "single-image feed previews must have a stable editorial height"),
+    ("Modifier.size(164.dp)", "multi-image feed posts must use compact horizontal thumbnails"),
+    ("Modifier.size(44.dp).clip(CircleShape)", "feed author avatars must use compact VK-style sizing"),
 ]:
     if token not in feed_card_generator_script:
         missing.append(label)
