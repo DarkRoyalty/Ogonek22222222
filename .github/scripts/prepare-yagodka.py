@@ -1498,7 +1498,7 @@ fun YagodkaHomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "YAGODKA NEXT",
+                    text = "Ягодка NEXT",
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -1833,7 +1833,7 @@ fun YagodkaHomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "YAGODKA NEXT",
+                    text = "Ягодка NEXT",
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -1975,7 +1975,7 @@ fun YagodkaHomeScreen(
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
-                        text = "YAGODKA NEXT",
+                        text = "Ягодка NEXT",
                         color = YagodkaAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
