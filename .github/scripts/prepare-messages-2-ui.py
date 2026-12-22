@@ -180,33 +180,21 @@ rep(reply,
 """)
 
 # Give document and link attachments their own compact YAGODKA cards.
-for attachment_file in (
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/File.kt",
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/Link.kt",
+file_attachment = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/File.kt"
+link_attachment = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/Link.kt"
+for attachment_file, old_height, new_height in (
+    (file_attachment, "48.dp", "56.dp"),
+    (link_attachment, "56.dp", "60.dp"),
 ):
     rep(attachment_file,
-        "import androidx.compose.foundation.background\n",
-        "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
+        "import androidx.compose.foundation.background\\n",
+        "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n")
     rep(attachment_file,
-        """            .heightIn(min = 48.dp)
+        f"""            .heightIn(min = {old_height})
             .padding(horizontal = 8.dp)
             .clip(RoundedCornerShape(4.dp))
             .combinedClickable(""",
-        """            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .combinedClickable(""") if attachment_file.endswith("File.kt") else rep(attachment_file,
-        """            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .combinedClickable(""",
-        """            .heightIn(min = 60.dp)
+        f"""            .heightIn(min = {new_height})
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
