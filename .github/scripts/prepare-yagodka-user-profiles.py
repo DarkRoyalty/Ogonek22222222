@@ -232,22 +232,7 @@ patch(friendItem,
 friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
-p_friends = root / friendsList
-s_friends = p_friends.read_text(encoding="utf-8")
-import re
-s_friends = re.sub(
-    r"(?m)^\s*onProfileClicked\s*=\s*\{\s*onProfileClicked\(it\.userId\)\s*\},?\s*\n",
-    "",
-    s_friends
-)
-friend_calls = s_friends.count("onToggleImportant = toggleImportant")
-if friend_calls != 2:
-    raise RuntimeError(f"FriendsList: expected two FriendItem call sites, found {friend_calls}")
-s_friends = s_friends.replace(
-    "onToggleImportant = toggleImportant",
-    "onToggleImportant = toggleImportant,\n                    onProfileClicked = { friend -> onProfileClicked(friend.userId) }"
-)
-p_friends.write_text(s_friends, encoding="utf-8")
+# FriendItem profile callbacks are installed by prepare-yagodka-friends-details-qr.py.
 ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
 patch(friendsList, """                            AsyncImage(
                                 model = request["photo_100"] as? String,
