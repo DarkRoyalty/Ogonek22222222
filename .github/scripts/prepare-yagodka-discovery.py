@@ -132,6 +132,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -290,9 +293,10 @@ private fun YagodkaStoryStrip(
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     androidx.compose.foundation.layout.Box(
-                        modifier = Modifier.size(70.dp).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f))
-                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f), CircleShape)
+                        modifier = Modifier.size(60.dp).clip(CircleShape)
+                            .shadow(12.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0))
+                            .background(Color.White.copy(alpha = 0.035f))
+                            .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
                             .padding(3.dp),
                         contentAlignment = Alignment.Center
                     ) {
