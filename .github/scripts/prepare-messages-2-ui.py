@@ -30,8 +30,8 @@ new_clip = """                        .clip(
                             RoundedCornerShape(
                                 topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
                                 topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
-                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp,
-                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
+                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else if (isOut) 24.dp else 4.dp,
+                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else if (isOut) 4.dp else 24.dp
                             )
                         )
 """
