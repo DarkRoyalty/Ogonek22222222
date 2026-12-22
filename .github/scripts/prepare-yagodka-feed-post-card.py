@@ -70,13 +70,13 @@ fun YagodkaFeedPostCard(
             val initials = authorName.trim().split(Regex("\\s+"))
                 .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
             androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(42.dp).clip(CircleShape)
+                modifier = Modifier.size(44.dp).clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!authorAvatarUrl.isNullOrBlank()) {
                     AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
-                        modifier = Modifier.size(42.dp).clip(CircleShape)
+                        modifier = Modifier.size(44.dp).clip(CircleShape)
                             .then(Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f), CircleShape)),
                         contentScale = ContentScale.Crop)
                 } else {
@@ -112,7 +112,7 @@ fun YagodkaFeedPostCard(
             AsyncImage(
                 model = imageUrls.first(),
                 contentDescription = "Фото публикации",
-                modifier = Modifier.fillMaxWidth().height(220.dp)
+                modifier = Modifier.fillMaxWidth().height(236.dp)
                     .clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium))
                     .clickable { selectedImage = imageUrls.first() },
                 contentScale = ContentScale.Crop
@@ -126,7 +126,7 @@ fun YagodkaFeedPostCard(
                     AsyncImage(
                         model = url,
                         contentDescription = "Вложение к публикации",
-                        modifier = Modifier.size(156.dp)
+                        modifier = Modifier.size(164.dp)
                             .clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium))
                             .clickable { selectedImage = url },
                         contentScale = ContentScale.Crop
