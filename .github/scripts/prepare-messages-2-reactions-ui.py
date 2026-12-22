@@ -236,7 +236,9 @@ private data class MessageBubbleColors""",
                 var reactionMenuExpanded by remember { mutableStateOf(false) }
                 var reactionDetailsId by remember { mutableStateOf<Int?>(null) }
                 Row(
-                    modifier = Modifier.padding(start = 4.dp, top = 3.dp),
+                    modifier = Modifier
+                        .padding(start = 4.dp, top = 3.dp)
+                        .align(if (isOut) Alignment.End else Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     reactions.forEach { reaction ->
@@ -250,7 +252,15 @@ private data class MessageBubbleColors""",
                                 else MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = if (reaction.selectedByMe) MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(end = 4.dp)
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.primary.copy(
+                                        alpha = if (reaction.selectedByMe) 0.48f else 0.12f
+                                    ),
+                                    shape = CircleShape
+                                )
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
