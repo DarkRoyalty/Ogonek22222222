@@ -334,4 +334,113 @@ patch(main,
                         }""",
       "discovery profile route")
 
+# Chat header: keep the existing chat-materials click on the rest of the toolbar,
+# while the avatar/name row opens a one-to-one user's in-app profile.
+topbar = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
+patch(topbar,
+      "    onTopBarClicked: () -> Unit = {},\n",
+      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n",
+      "chat topbar profile callback")
+patch(topbar,
+      """            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {""",
+      """            Row(
+                modifier = if (!isPeerAccount && !isMessagesSelecting && !isEditing) Modifier.clickable(onClick = onProfileClicked) else Modifier,
+                verticalAlignment = Alignment.CenterVertically
+            ) {""",
+      "chat identity row click")
+container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
+patch(container,
+      "    onTopBarClicked: () -> Unit = {},\n",
+      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n",
+      "chat topbar container callback")
+patch(container,
+      "            onTopBarClicked = onTopBarClicked,\n",
+      "            onTopBarClicked = onTopBarClicked,\n            onProfileClicked = onProfileClicked,\n",
+      "chat topbar callback forwarding")
+history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
+patch(history,
+      "    onTopBarClicked: () -> Unit = {},\n",
+      "    onTopBarClicked: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {},\n",
+      "messages history profile callback")
+patch(history,
+      "                onTopBarClicked = onTopBarClicked,\n",
+      """                onTopBarClicked = onTopBarClicked,
+                onProfileClicked = {
+                    val peerId = screenState.convoId
+                    if (peerId in 1L until 2_000_000_000L && peerId != UserConfig.userId) {
+                        onOpenProfile(peerId)
+                    }
+                },
+""",
+      "chat header profile destination")
+route_history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
+patch(route_history,
+      "    onNavigateToPhotoViewer: (images: List<String>, index: Int) -> Unit,\n",
+      "    onNavigateToPhotoViewer: (images: List<String>, index: Int) -> Unit,\n    onOpenProfile: (Long) -> Unit = {},\n",
+      "messages history route callback")
+patch(route_history,
+      "        onTopBarClicked = viewModel::onTopBarClicked,\n",
+      "        onTopBarClicked = viewModel::onTopBarClicked,\n        onOpenProfile = onOpenProfile,\n",
+      "messages history profile forwarding")
+nav_history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/navigation/MessagesHistoryNavigation.kt"
+patch(nav_history,
+      "    onNavigateToPhotoViewer: (images: List<String>, index: Int) -> Unit,\n",
+      "    onNavigateToPhotoViewer: (images: List<String>, index: Int) -> Unit,\n    onOpenProfile: (Long) -> Unit = {},\n",
+      "messages history navigation callback")
+patch(nav_history,
+      "            onNavigateToPhotoViewer = onNavigateToPhotoViewer\n",
+      "            onNavigateToPhotoViewer = onNavigateToPhotoViewer,\n            onOpenProfile = onOpenProfile\n",
+      "messages history navigation forwarding")
+# Register the same ProfileScreen route in the root NavHost so chat headers can use it.
+root_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+ensure_import(root_screen, "import androidx.appcompat.app.AppCompatActivity\n", "import androidx.activity.compose.LocalActivity\n")
+ensure_import(root_screen, "import dev.meloda.fast.profile.navigation.profileScreen\n", "import dev.meloda.fast.navigation.mainScreen\n")
+patch(root_screen,
+      """                            messagesHistoryScreen(
+                                onError = viewModel::onError,""",
+      """                            (activity as? AppCompatActivity)?.let { profileActivity ->
+                                profileScreen(
+                                    activity = profileActivity,
+                                    onSettingsButtonClicked = navController::navigateToSettings,
+                                    onPhotoClicked = { url ->
+                                        photoViewerInfo = PhotoViewArguments(
+                                            imageUrls = listOf(url),
+                                            selectedIndex = null,
+                                            cacheDirPath = context.applicationContext.cacheDir.path
+                                        )
+                                    },
+                                    onMessageClicked = navController::navigateToMessagesHistory,
+                                    onBack = navController::navigateUp,
+                                    onOpenFriends = { navController.navigate(Main) },
+                                    onOpenPhotos = {},
+                                    onOpenMusic = {},
+                                    onOpenSubscriptions = {}
+                                )
+                            }
+
+                            messagesHistoryScreen(
+                                onError = viewModel::onError,""",
+      "root profile destination")
+patch(root_screen,
+      """                                onNavigateToPhotoViewer = { photos, index ->
+                                    photoViewerInfo = PhotoViewArguments(
+                                        imageUrls = photos,
+                                        selectedIndex = index,
+                                        cacheDirPath = context.applicationContext.cacheDir.path
+                                    )
+                                }
+""",
+      """                                onNavigateToPhotoViewer = { photos, index ->
+                                    photoViewerInfo = PhotoViewArguments(
+                                        imageUrls = photos,
+                                        selectedIndex = index,
+                                        cacheDirPath = context.applicationContext.cacheDir.path
+                                    )
+                                },
+                                onOpenProfile = { userId -> navController.navigate("profile/$userId") }
+""",
+      "root chat-to-profile navigation")
+
 print("Friends, requests, people search/suggestions and feed authors now open the shared profile/{userId} destination.")
