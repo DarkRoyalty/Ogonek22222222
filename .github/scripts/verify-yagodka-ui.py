@@ -204,6 +204,26 @@ packs_workflow = workflow_source.find("prepare-yagodka-sticker-packs.py")
 if picker_workflow < 0 or packs_workflow < 0 or picker_workflow > packs_workflow:
     missing.append("emoji picker must be installed before the purchased sticker-pack UI")
 
+# Shared surfaces and bottom navigation follow VK's compact hierarchy while
+# retaining the YAGODKA berry/magenta accent.
+components_script = read(".github/scripts/prepare-yagodka-compose-components.py")
+navigation_script = read(".github/scripts/prepare-yagodka-navigation-drawer.py")
+for token, label in [
+    ("shadowElevation = 4.dp", "shared panels must use restrained elevation"),
+    ("primary.copy(alpha = 0.24f)", "shared panels must use a subtle accent outline"),
+    ("primary.copy(alpha = 0.12f)", "action chips must use a restrained accent fill"),
+    ("defaultElevation = 2.dp, pressedElevation = 5.dp", "primary actions must avoid oversized shadows"),
+]:
+    if token not in components_script:
+        missing.append(label)
+for token, label in [
+    ("selectedIconColor = MaterialTheme.colorScheme.primary", "active navigation icon must use the YAGODKA accent"),
+    ("selectedTextColor = MaterialTheme.colorScheme.primary", "active navigation label must use the YAGODKA accent"),
+    ("indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)", "active navigation indicator must be subtle"),
+]:
+    if token not in navigation_script:
+        missing.append(label)
+
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
