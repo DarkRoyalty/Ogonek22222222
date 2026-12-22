@@ -3,8 +3,10 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
+  # One authoritative build for pull requests; branch pushes are verified by that PR run.
+  # The main branch still gets its own post-merge build.
   push:
-    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers, feature/yagodka-compact-conversation-list-mainline]
+    branches: [main]
   pull_request:
     branches: [main]
   # Builds are intentionally manual during active UI implementation.
@@ -21,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
