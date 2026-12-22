@@ -35,8 +35,8 @@ if "ForceBrandDarkTheme" not in tokens:
         "object YagodkaGlassTokens {\n"
         "    /** The approved YAGODKA NEXT 2.0 design is dark-only; keep the brand palette on every device. */\n"
         "    val ForceBrandDarkTheme: Boolean = true\n", "tokens object")
-    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFE843C5)", tokens, count=1)
-    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFB8B3C4)\n    val AccentPink = Color(0xFFE843C5)\n    val GlowPink = Color(0xFFC1359B)\n    val GlowViolet = Color(0xFF9B2FAE)\n    val GlowMagenta = Color(0xFFE02FC9)\n    val NeonStroke = Color(0x666E6A78)\n    val PanelDark = Color(0xF21A1520)\n    val CardDark = Color(0xD91E1B24)", tokens, count=1)
+    tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFFF4DB8)", tokens, count=1)
+    tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFB8A8C2)\n    val AccentPink = Color(0xFFFF4DB8)\n    val GlowPink = Color(0xFF7A2BD9)\n    val GlowViolet = Color(0xFFB03AE0)\n    val GlowMagenta = Color(0xFFE02FC9)\n    val NeonStroke = Color(0x29FF8CDC)\n    val PanelDark = Color(0xF21A1520)\n    val CardDark = Color(0xD91E1B24)", tokens, count=1)
     tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0xD91E1B24)", tokens, count=1)
     tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x336E6A78)", tokens, count=1)
     tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
@@ -44,17 +44,17 @@ if "ForceBrandDarkTheme" not in tokens:
 
 
 # Re-apply the approved palette on every run, including when the marker already exists.
-tokens = re.sub(r"val Accent = Color\\(0x[0-9A-Fa-f]{8}\\)", "val Accent = Color(0xFFFF4DB8)", tokens, count=1)
-tokens = re.sub(r"val AccentSoft = Color\\(0x[0-9A-Fa-f]{8}\\)", "val AccentSoft = Color(0xFFB8A8C2)", tokens, count=1)
-tokens = re.sub(r"val AccentPink = Color\\(0x[0-9A-Fa-f]{8}\\)", "val AccentPink = Color(0xFFFF4DB8)", tokens, count=1)
-tokens = re.sub(r"val GlowPink = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowPink = Color(0xFFFF4DB8)", tokens, count=1)
-tokens = re.sub(r"val GlowViolet = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowViolet = Color(0xFFB03AE0)", tokens, count=1)
-tokens = re.sub(r"val GlowMagenta = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlowMagenta = Color(0xFF7A2BD9)", tokens, count=1)
-tokens = re.sub(r"val NeonStroke = Color\\(0x[0-9A-Fa-f]{8}\\)", "val NeonStroke = Color(0x29FF8CDC)", tokens, count=1)
-tokens = re.sub(r"val PanelDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val PanelDark = Color(0x080E0810)", tokens, count=1)
-tokens = re.sub(r"val CardDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val CardDark = Color(0x08FFFFFF)", tokens, count=1)
-tokens = re.sub(r"val GlassDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlassDark = Color(0x08FFFFFF)", tokens, count=1)
-tokens = re.sub(r"val GlassStrokeDark = Color\\(0x[0-9A-Fa-f]{8}\\)", "val GlassStrokeDark = Color(0x29FF8CDC)", tokens, count=1)
+tokens = re.sub(r"val Accent = Color\(0x[0-9A-Fa-f]{8}\)", "val Accent = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val AccentSoft = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentSoft = Color(0xFFB8A8C2)", tokens, count=1)
+tokens = re.sub(r"val AccentPink = Color\(0x[0-9A-Fa-f]{8}\)", "val AccentPink = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val GlowPink = Color\(0x[0-9A-Fa-f]{8}\)", "val GlowPink = Color(0xFFFF4DB8)", tokens, count=1)
+tokens = re.sub(r"val GlowViolet = Color\(0x[0-9A-Fa-f]{8}\)", "val GlowViolet = Color(0xFFB03AE0)", tokens, count=1)
+tokens = re.sub(r"val GlowMagenta = Color\(0x[0-9A-Fa-f]{8}\)", "val GlowMagenta = Color(0xFF7A2BD9)", tokens, count=1)
+tokens = re.sub(r"val NeonStroke = Color\(0x[0-9A-Fa-f]{8}\)", "val NeonStroke = Color(0x29FF8CDC)", tokens, count=1)
+tokens = re.sub(r"val PanelDark = Color\(0x[0-9A-Fa-f]{8}\)", "val PanelDark = Color(0x08FFFFFF)", tokens, count=1)
+tokens = re.sub(r"val CardDark = Color\(0x[0-9A-Fa-f]{8}\)", "val CardDark = Color(0x08FFFFFF)", tokens, count=1)
+tokens = re.sub(r"val GlassDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassDark = Color(0x08FFFFFF)", tokens, count=1)
+tokens = re.sub(r"val GlassStrokeDark = Color\(0x[0-9A-Fa-f]{8}\)", "val GlassStrokeDark = Color(0x29FF8CDC)", tokens, count=1)
 tokens = tokens.replace("val CardRadius = 22.dp", "val CardRadius = 24.dp")
 tokens_path.write_text(tokens, encoding="utf-8")
 
@@ -91,21 +91,21 @@ if MARKER not in app_theme:
         raise RuntimeError("AppTheme dark scheme block not found exactly once")
     violet = '''            // ''' + MARKER + ''': near-black plum surfaces, electric pink/violet glow, cyan edge highlights.
             scheme.copy(
-                primary = Color(0xFFE843C5), onPrimary = Color(0xFFFFFFFF),
+                primary = Color(0xFFFF4DB8), onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFF6D245D), onPrimaryContainer = Color(0xFFFFE5F7),
                 inversePrimary = Color(0xFFFF70D5),
-                secondary = Color(0xFF9B2FAE), onSecondary = Color(0xFFFFFFFF),
+                secondary = Color(0xFFB03AE0), onSecondary = Color(0xFFFFFFFF),
                 secondaryContainer = Color(0xFF48234F), onSecondaryContainer = Color(0xFFF8DDFB),
-                tertiary = Color(0xFFC1359B), onTertiary = Color(0xFFFFFFFF),
+                tertiary = Color(0xFF7A2BD9), onTertiary = Color(0xFFFFFFFF),
                 tertiaryContainer = Color(0xFF51213F), onTertiaryContainer = Color(0xFFFFE2F5),
-                background = Color(0xFF121016), onBackground = Color(0xFFFFFFFF),
-                surface = Color(0xFF1A1520), onSurface = Color(0xFFFFFFFF),
-                surfaceVariant = Color(0xFF23202A), onSurfaceVariant = Color(0xFFB8B3C4),
-                surfaceDim = Color(0xFF121016), surfaceBright = Color(0xFF3B2A40),
-                surfaceContainerLowest = Color(0xFF121016), surfaceContainerLow = Color(0xFF1A1520),
-                surfaceContainer = Color(0xFF1E1B24), surfaceContainerHigh = Color(0xFF23202A),
-                surfaceContainerHighest = Color(0xFF2A2632),
-                outline = Color(0xFFE843C5), outlineVariant = Color(0x666E6A78),
+                background = Color(0xFF0E0810), onBackground = Color(0xFFFFFFFF),
+                surface = Color(0xFF0E0810), onSurface = Color(0xFFFFFFFF),
+                surfaceVariant = Color(0x08FFFFFF), onSurfaceVariant = Color(0xFFB8A8C2),
+                surfaceDim = Color(0xFF0E0810), surfaceBright = Color(0xFF3B2A40),
+                surfaceContainerLowest = Color(0xFF0E0810), surfaceContainerLow = Color(0xFF0E0810),
+                surfaceContainer = Color(0x08FFFFFF), surfaceContainerHigh = Color(0x08FFFFFF),
+                surfaceContainerHighest = Color(0x12FFFFFF),
+                outline = Color(0xFFFF4DB8), outlineVariant = Color(0x29FF8CDC),
                 scrim = Color(0xFF09070D),
                 inverseSurface = Color(0xFFF7ECFF), inverseOnSurface = Color(0xFF21152D)
             )
