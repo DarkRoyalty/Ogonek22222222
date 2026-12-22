@@ -194,7 +194,7 @@ fun LoginScreen(
                 Spacer(Modifier.height(12.dp))
                 YagodkaBerryMark()
                 Spacer(Modifier.height(18.dp))
-                Text("YAGODKA NEXT", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text("Ягодка NEXT", color = brightText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Твой мир. Твои возможности. ♡",
@@ -217,7 +217,7 @@ fun LoginScreen(
                     Text("Другой аккаунт", color = Color(0xFFFF5BBE))
                 }
                 Spacer(Modifier.height(22.dp))
-                Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                Text("Ягодка NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
             }
         } else {
             Column(
@@ -225,7 +225,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("YAGODKA NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("Ягодка NEXT", color = Color(0xFFFF62C8), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(18.dp))
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = panel, tonalElevation = 1.dp, shadowElevation = 20.dp, border = BorderStroke(1.dp, Color(0xCCB84BFF))) {
                     Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -525,7 +525,7 @@ fun ValidationScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("Ягодка NEXT", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 Text("Подтверждение\nвхода", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
                 Text(validationText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
