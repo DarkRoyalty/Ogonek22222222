@@ -15,6 +15,28 @@ def rep(relative: str, old: str, new: str) -> None:
 
 bubble = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt"
 rep(bubble,
+    "    onBubbleWidthChange: (Int) -> Unit = {},\n) {",
+    "    onBubbleWidthChange: (Int) -> Unit = {},\n    isGroupStart: Boolean = true,\n    isGroupEnd: Boolean = true,\n) {")
+rep(bubble,
+    """                        .clip(
+                            RoundedCornerShape(
+                                topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
+                            )
+                        )
+""",
+    """                        .clip(
+                            RoundedCornerShape(
+                                topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
+                            )
+                        )
+""")
+rep(bubble,
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\nimport androidx.compose.foundation.layout.padding\n")
 rep(bubble,
@@ -27,10 +49,10 @@ rep(bubble,
                                 alpha = if (isOut) 0.28f else if (theme.darkMode) 0.16f else 0.10f
                             ),
                             shape = RoundedCornerShape(
-                                topStart = if (replyTitle == null) 24.dp else 0.dp,
-                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
-                                bottomStart = if (attachments != null) 0.dp else 24.dp,
-                                bottomEnd = if (attachments != null) 0.dp else 24.dp
+                                topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
+                                bottomStart = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp,
+                                bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
                             )
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp)
