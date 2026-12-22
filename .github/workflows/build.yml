@@ -165,9 +165,6 @@ jobs:
       - name: Apply Yagodka Messages 2.0 search and drafts
         run: python3 .github/scripts/prepare-messages-2.py vendor/fast-messenger
 
-      - name: Apply Yagodka Messages 2.0 visual interface
-        run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
-
       - name: Polish YAGODKA NEXT conversations and chat toolbar
         run: python3 .github/scripts/prepare-yagodka-messages-visual-polish.py vendor/fast-messenger
 
@@ -282,7 +279,7 @@ jobs:
       - name: Apply the approved YAGODKA NEXT Neon UI theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
-      - name: Reapply final Messages 2.0 bubble rendering after the global theme pass
+      - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
