@@ -379,32 +379,31 @@ main = main.replace('''                    Text(
 main = ensure_import(main, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.background\n")
 write(main_path, main)
 
-# Add the moved local tools to Settings without inventing new backend actions.
+# Add moved tools to the matching Settings groups, only when an equivalent row is absent.
 settings_path = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 settings = read(settings_path)
-settings_anchor = '''            if (visibleSections.isEmpty()) {'''
-settings_insert = r'''            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "органайзер") }) {
+settings_insert = r'''            if ('Text("Органайзер бесед")' not in settings and '"Органайзер бесед"' not in settings) {
                 item {
                     YagodkaSettingsToolsGroup("Сообщения", listOf("Органайзер бесед")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
             }
-            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "приватность") }) {
+            if ('Text("Приватность")' not in settings and 'listOf("Приватность")' not in settings) {
                 item {
                     YagodkaSettingsToolsGroup("Приватность и уведомления", listOf("Приватность")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
             }
-            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "хранилище") }) {
+            if ('"Хранилище и загрузки"' not in settings) {
                 item {
                     YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки")) {
                         navController?.navigate("yagodka_tools")
                     }
                 }
             }
-            if (screenState.settings.none { it !is UiItem.Title && settingsItemMatches(it, "резервная копия") }) {
+            if ('"Резервная копия"' not in settings) {
                 item {
                     YagodkaSettingsToolsGroup("Система", listOf("Резервная копия")) {
                         navController?.navigate("yagodka_tools")
@@ -413,8 +412,13 @@ settings_insert = r'''            if (screenState.settings.none { it !is UiItem.
             }
 
 '''
-if settings.count(settings_anchor) == 1 and "YagodkaSettingsToolsGroup(" not in settings:
-    settings = settings.replace(settings_anchor, settings_insert + settings_anchor, 1)
+if "YagodkaSettingsToolsGroup(" not in settings_insert:
+    raise RuntimeError("Settings insertion block was not authored")
+if "YagodkaSettingsToolsGroup(" not in settings or any(token not in settings for token in ('"Органайзер бесед"', '"Приватность"', '"Хранилище и загрузки"', '"Резервная копия"')):
+    anchor = settings.find("if (visibleSections.isEmpty())")
+    if anchor < 0:
+        raise RuntimeError("Settings LazyColumn insertion anchor was not found")
+    settings = settings[:anchor] + settings_insert + settings[anchor:]
 if "private fun YagodkaSettingsToolsGroup(" not in settings:
     settings += r'''
 
