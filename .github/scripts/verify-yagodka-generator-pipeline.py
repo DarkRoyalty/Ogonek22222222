@@ -66,6 +66,8 @@ def main() -> int:
         ("prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py"),
         ("prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py"),
         ("prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py"),
+        ("prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py"),
+        ("prepare-yagodka-block-one.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-home-services-menu.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-user-profiles.py", "verify-yagodka-ui.py"),
     )
@@ -96,7 +98,7 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py"}
+    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
         if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
