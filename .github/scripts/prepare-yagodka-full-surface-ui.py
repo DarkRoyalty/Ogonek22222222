@@ -133,20 +133,28 @@ if "Ягодка NEXT  /  СООБЩЕНИЯ" not in convos_source:
     navigation_line_start = convos_source.rfind("\n", 0, navigation_start) + 1
     title_indent = convos_source[title_line_start:title_start]
     title_replacement = f"""{title_indent}title = {{
-{title_indent}    Text(
-{title_indent}        text = stringResource(
-{title_indent}            id = when {{
-{title_indent}                networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
-{title_indent}                screenState.isLoading -> R.string.title_loading
-{title_indent}                isArchive -> R.string.title_archive
-{title_indent}                else -> R.string.title_convos
-{title_indent}            }}
-{title_indent}        ),
-{title_indent}        maxLines = 1,
-{title_indent}        overflow = TextOverflow.Ellipsis,
-{title_indent}        style = MaterialTheme.typography.titleLarge,
-{title_indent}        fontWeight = FontWeight.Bold
-{title_indent}    )
+{title_indent}    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {{
+{title_indent}        Text(
+{title_indent}            text = "Ягодка NEXT",
+{title_indent}            style = MaterialTheme.typography.labelSmall,
+{title_indent}            color = MaterialTheme.colorScheme.primary,
+{title_indent}            fontWeight = FontWeight.Bold
+{title_indent}        )
+{title_indent}        Text(
+{title_indent}            text = stringResource(
+{title_indent}                id = when {{
+{title_indent}                    networkState == NetworkState.DISCONNECTED -> R.string.title_no_network
+{title_indent}                    screenState.isLoading -> R.string.title_loading
+{title_indent}                    isArchive -> R.string.title_archive
+{title_indent}                    else -> R.string.title_convos
+{title_indent}                }}
+{title_indent}            ),
+{title_indent}            maxLines = 1,
+{title_indent}            overflow = TextOverflow.Ellipsis,
+{title_indent}            style = MaterialTheme.typography.titleMedium,
+{title_indent}            fontWeight = FontWeight.Bold
+{title_indent}        )
+{title_indent}    }}
 {title_indent}}},
 """
     convos_source = convos_source[:title_line_start] + title_replacement + convos_source[navigation_line_start:]
