@@ -12,6 +12,15 @@ def patch(rel, old, new, label):
         raise RuntimeError(f"{rel}: expected one {label} anchor, found {n}")
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
 
+def patch_all(rel, old, new, label):
+    p = root / rel
+    s = p.read_text(encoding="utf-8")
+    n = s.count(old)
+    if n < 1:
+        raise RuntimeError(f"{rel}: expected at least one {label} anchor, found {n}")
+    p.write_text(s.replace(old, new), encoding="utf-8")
+
+
 def ensure_import(rel, line, anchor):
     p = root / rel
     s = p.read_text(encoding="utf-8")
@@ -48,7 +57,7 @@ patch(vm, """                error = { error ->
       """                error = { error ->
                     screenState.setValue { old -> old.copy(isLoading = false, loadError = error.toString()) }
                 },""", "profile error")
-patch(vm, "                            userId = user.id,\n                            birthday = user.birthday,",
+patch_all(vm, "                            userId = user.id,\n                            birthday = user.birthday,",
       "                            userId = user.id,\n                            isOwnProfile = user.id == UserConfig.userId,\n                            loadError = null,\n                            birthday = user.birthday,", "profile ownership")
 patch(vm, "                    loadProfileExtras(user.id)\n",
       """                    if (user.id == UserConfig.userId) {
