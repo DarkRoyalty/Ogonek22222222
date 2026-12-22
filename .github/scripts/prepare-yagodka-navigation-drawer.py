@@ -575,7 +575,7 @@ fun MainScreen(
                                     onOpenFeed = { navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true } },
                                     onOpenCommunities = { navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true } },
                                     onOpenMusic = { navController.navigate("yagodka_music") { launchSingleTop = true } },
-                                    onOpenMedia = { navController.navigate("yagodka_music") { launchSingleTop = true } },
+                                    onOpenMedia = { navController.navigate(YagodkaMediaHub) { launchSingleTop = true } },
                                     onOpenServices = { navController.navigate(YagodkaSystems) { launchSingleTop = true } },
                                     onOpenFriends = {
                                         selectedItemIndex = friendsIndex
