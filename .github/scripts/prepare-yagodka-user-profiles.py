@@ -209,7 +209,7 @@ nav = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/Friend
 patch(nav, "    onMessageClicked: (userId: Long) -> Unit,\n",
       "    onMessageClicked: (userId: Long) -> Unit,\n    onProfileClicked: (userId: Long) -> Unit = {},\n", "friends nav callback")
 patch(nav, "            onMessageClicked = onMessageClicked,\n            onScrolledToTop = onScrolledToTop",
-      "            onMessageClicked = onMessageClicked,\n            onProfileClicked = onProfileClicked,\n            canOpenProfile = canOpenProfile,\n            onScrolledToTop = onScrolledToTop", "friends route callback")
+      "            onMessageClicked = onMessageClicked,\n            onProfileClicked = onProfileClicked,\n            onScrolledToTop = onScrolledToTop", "friends route callback")
 rootFriends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/RootFriendsScreen.kt"
 patch(rootFriends, "    onMessageClicked: (userid: Long) -> Unit,\n    onScrolledToTop: () -> Unit,",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n    onScrolledToTop: () -> Unit,", "friends route profile callback")
@@ -353,11 +353,11 @@ patch(topbar,
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
 patch(container,
       "    onTopBarClicked: () -> Unit = {},\n",
-      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n",
+      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n    canOpenProfile: Boolean = false,\n",
       "chat topbar container callback")
 patch(container,
       "            onTopBarClicked = onTopBarClicked,\n",
-      "            onTopBarClicked = onTopBarClicked,\n            onProfileClicked = onProfileClicked,\n",
+      "            onTopBarClicked = onTopBarClicked,\n            onProfileClicked = onProfileClicked,\n            canOpenProfile = canOpenProfile,\n",
       "chat topbar callback forwarding")
 history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
 patch(history,
