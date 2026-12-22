@@ -458,6 +458,42 @@ if tint_count:
 
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
+    """        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .imeNestedScroll(),""",
+    """        AnimatedVisibility(visible = isRecordingVoice) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "●  ЗАПИСЬ  ·  ${formatVoiceDuration(recordingElapsedMillis)}",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "Отпустите — отправить  ·  Смахните — отменить",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .imeNestedScroll(),""",
+    "recording status and send/cancel hint"
+)
+
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
     """@Preview
 @Composable
 private fun InputBarPreview() {""",
