@@ -179,4 +179,55 @@ rep(reply,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
 """)
 
-print("Messages 2.0 visual pass applied: custom outgoing/incoming plum palette, refined bubble geometry, balanced neon outline on incoming and outgoing bubbles and updated reply preview.")
+# Give document and link attachments their own compact YAGODKA cards.
+for attachment_file in (
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/File.kt",
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/Link.kt",
+):
+    rep(attachment_file,
+        "import androidx.compose.foundation.background\n",
+        "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
+    rep(attachment_file,
+        """            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .combinedClickable(""",
+        """            .heightIn(min = 56.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
+                shape = RoundedCornerShape(14.dp)
+            )
+            .combinedClickable(""") if attachment_file.endswith("File.kt") else rep(attachment_file,
+        """            .heightIn(min = 56.dp)
+            .padding(horizontal = 8.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .combinedClickable(""",
+        """            .heightIn(min = 60.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
+                shape = RoundedCornerShape(14.dp)
+            )
+            .combinedClickable(""")
+# Make timestamps quieter and more legible without changing their meaning.
+date_status = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/DateStatus.kt"
+rep(date_status,
+    "import androidx.compose.material3.Text\n",
+    "import androidx.compose.material3.Text\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.unit.sp\n")
+rep(date_status,
+    """            style = MaterialTheme.typography.labelSmall
+""",
+    """            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.1.sp
+""")
+
+print("Messages 2.0 visual pass applied: plum bubbles, grouped geometry, compact timestamps, attachment cards and refined reply preview.")
