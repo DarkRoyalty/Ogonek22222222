@@ -9,10 +9,10 @@ checks = {
         "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",
         "city: String?", "workplace: String?", "statusText: String?",
         "photos: List<String>", "online: Boolean?", "isFriend: Boolean?",
-        "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>", "friendAvatars: List<String>"
+        "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
-        "PROFILE_USER_FIELDS", "friendsCount = user.friendsCount", "statusText = user.statusText", "loadProfileExtras(user.id)", "PROFILE_USER_FIELDS", "friendsCount = user.friendsCount", "statusText = user.statusText", "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
+        "PROFILE_USER_FIELDS", "friendsCount = user.friendsCount", "statusText = user.statusText", "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
