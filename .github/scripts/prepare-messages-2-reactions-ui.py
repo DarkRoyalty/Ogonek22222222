@@ -356,7 +356,7 @@ patch(incoming, "    onReplyClick: () -> Unit = {}\n) {",
 "    onReplyClick: () -> Unit = {},\n    onReactionSelected: (Int) -> Unit = {},\n    onReactionDetailsRequested: (Int) -> Unit = {}\n) {")
 patch(incoming, "                        onReplyClick = currentOnReplyClick,\n",
 """                        onReplyClick = currentOnReplyClick,
-                        isGroupStart = message.showName,
+                        isGroupStart = !message.isInChat || message.showName,
                         isGroupEnd = message.showAvatar,
                         reactions = message.reactions,
                         availableReactions = message.availableReactions,
