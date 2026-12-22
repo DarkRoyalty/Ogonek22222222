@@ -29,7 +29,10 @@ checks = {
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"] = [
     "uploadVoiceMessage(peerId, file)", "sendingVoiceFiles", "sentVoiceFiles",
     "preserveVoiceFileForRetry(file)", "onSuccess =", "onFailure =", "onComplete =",
-    "voice_file_consumed"
+    "attachments = listOf(voiceMessage)", "messagesUseCase.sendMessage(",
+    "attachments = attachments", "voiceRandomIds", "stableRandomId",
+    "randomId = stableRandomId", "randomId = randomId ?: Random.nextInt().toLong()",
+    "voiceRandomIds.remove(randomKey)", "voice_file_consumed"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessagesHistoryArguments.kt"] = [
     "voiceFilePath: String? = null"
@@ -48,15 +51,35 @@ checks["app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"] = [
 checks["app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"] = [
     "onSendToMessage", "ConvoUseCase", "Отправить в сообщение", "ConvosFilter.ALL",
     "trimmedAudioExtension", "MUXER_OUTPUT_OGG", "audio/mp4a-latm",
-    "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
+    "file.extension.equals(\"ogg\", ignoreCase = true)", "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
 ]
 
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"] = [
     "detectTapGestures(", "onLongPress =", "tryAwaitRelease()", "voiceRecorder.start()",
-    "voiceRecorder.stop()", "voiceRecorder.cancel()", "onVoiceMessageRecorded",
-    "Отпустите — отправить", "Смахните — отменить",
-    "ЗАПИСЬ", "Отпустите — отправить", "Смахните — отменить", "formatVoiceDuration(recordingElapsedMillis)"
+    "voiceRecorder.stop()", "voiceRecorder.cancel()", "voiceRecorder.pause()", "voiceRecorder.resume()",
+    "onVoiceMessageRecorded", "isVoicePaused", "amplitudeSamples.forEach",
+    "Продолжить", "Пауза", "Отмена", "Отправить", "formatVoiceDuration(recordingElapsedMillis)"
 ]
+checks["core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt"] = [
+    "uploadVoiceMessage", "requireOggOpus(file)", "OpusHead", 'asRequestBody("audio/ogg".toMediaType())',
+    "filesService.getUploadServer(", "filesService.upload(", "filesService.save(",
+    "saved.voiceMessage?.toDomain()", "M4A/AAC"
+]
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt"] = [
+    "fun pause()", "fun resume()", "pausedAtMillis", "totalPausedMillis", "elapsedMillis()"
+]
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt"] = [
+    "ExoPlayer", "Player.STATE_ENDED", "created.release()", "fun toggle"
+]
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"] = [
+    "YagodkaVoicePlayer.release()"
+]
+
+service_source = (root / "core/network/src/main/kotlin/dev/meloda/fast/network/service/messages/MessagesService.kt")
+if service_source.is_file():
+    service_text = service_source.read_text(encoding="utf-8")
+    if 'store.getProducts' in service_text or "getPurchasedStickerPacks" in service_text:
+        raise SystemExit("Voice/sticker task must not add store.getProducts or another sticker-pack VK method.")
 
 errors = []
 for relative, markers in checks.items():

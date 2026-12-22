@@ -233,12 +233,12 @@ if "TextRange(start + emoji.length)" not in picker_script or "emojiCategories" n
     missing.append("emoji picker must insert categorized Unicode emoji at the current cursor")
 if "ApiResponse<List<VkStickerData>>" not in feedback_script or "response.requireResponse().map { it.toDomain() }" not in feedback_script:
     missing.append("VK favorite stickers must be parsed from the API's response array")
-if "stickerPacks.values.forEach" not in sticker_script or "items(selectedStickerList" not in sticker_script:
-    missing.append("purchased VK sticker packs must be selectable and rendered")
+if "groupBy { it.productId }" not in sticker_script or "stickerPacksByProduct.entries.sortedBy" not in sticker_script or "items(selectedStickerList" not in sticker_script:
+    missing.append("existing favorite VK sticker packs must be grouped by product_id and rendered")
 picker_workflow = workflow_source.find("prepare-yagodka-chat-picker.py")
 packs_workflow = workflow_source.find("prepare-yagodka-sticker-packs.py")
 if picker_workflow < 0 or packs_workflow < 0 or picker_workflow > packs_workflow:
-    missing.append("emoji picker must be installed before the purchased sticker-pack UI")
+    missing.append("emoji picker must be installed before the existing favorite sticker-pack UI")
 
 # Shared surfaces and bottom navigation follow VK's compact hierarchy while
 # retaining the YAGODKA berry/magenta accent.

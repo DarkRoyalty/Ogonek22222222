@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main, feature/yagodka-block-1-mainline]
+    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -244,9 +244,8 @@ jobs:
       - name: Replace recorder with AudioRecord and MediaCodec Opus encoder
         run: python3 .github/scripts/prepare-yagodka-voice-codec.py vendor/fast-messenger
 
-      # Voice-send is temporarily gated: its generator duplicates the existing
-      # attachment pipeline in MessagesHistoryViewModelImpl. Recording/playback
-      # components remain enabled while the upload path is unified.
+      # Voice send reuses FilesService upload/save and the existing messages.send route.
+      # No new VK API method is introduced by this integration.
 
       - name: Install shared Media3 voice playback and optional Vosk transcription
         run: python3 .github/scripts/prepare-yagodka-voice-runtime.py vendor/fast-messenger
@@ -259,6 +258,9 @@ jobs:
 
       - name: Repair generated YAGODKA Kotlin integration seams
         run: python3 .github/scripts/repair-yagodka-generated-kotlin.py vendor/fast-messenger
+
+      - name: Harden VK voice controls, OGG/Opus upload validation and player lifecycle
+        run: python3 .github/scripts/prepare-yagodka-voice-hardening.py vendor/fast-messenger
 
       - name: Verify voice recorder, playback and transcription components
         run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
@@ -275,8 +277,11 @@ jobs:
       - name: Install categorized in-chat VK emoji and sticker picker
         run: python3 .github/scripts/prepare-yagodka-chat-picker.py vendor/fast-messenger
 
-      - name: Load purchased VK sticker packs and browse pack contents
+      - name: Group existing favorite VK stickers by product_id (no new VK API method)
         run: python3 .github/scripts/prepare-yagodka-sticker-packs.py vendor/fast-messenger
+
+      - name: Verify VK sticker picker and native messages.send integration
+        run: python3 .github/scripts/verify-yagodka-stickers.py vendor/fast-messenger
 
       - name: Apply subtle YAGODKA berry and crown chat wallpaper
         run: python3 .github/scripts/prepare-yagodka-chat-wallpaper.py vendor/fast-messenger
