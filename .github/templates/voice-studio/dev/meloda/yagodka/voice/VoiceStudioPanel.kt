@@ -733,8 +733,13 @@ fun VoiceStudioPanel(
                                     runCatching {
                                         val extension = trimmedAudioExtension(current)
                                         val out = File(folder, "trim-${System.currentTimeMillis()}.$extension")
-                                        trimAudio(current, out, trimStart * 1000L, trimEnd * 1000L)
-                                        out to extension
+                                        try {
+                                            trimAudio(current, out, trimStart * 1000L, trimEnd * 1000L)
+                                            out to extension
+                                        } catch (error: Throwable) {
+                                            out.delete()
+                                            throw error
+                                        }
                                     }
                                 }
                                 busy = false
