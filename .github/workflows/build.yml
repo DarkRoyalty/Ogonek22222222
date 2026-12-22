@@ -273,11 +273,11 @@ jobs:
       - name: Apply subtle YAGODKA berry and crown chat wallpaper
         run: python3 .github/scripts/prepare-yagodka-chat-wallpaper.py vendor/fast-messenger
 
-      - name: Normalize every generated screen to the YAGODKA Neon UI palette
-        run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
-
       - name: Apply the approved YAGODKA NEXT Neon UI theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
+
+      - name: Normalize every generated screen to the YAGODKA Neon UI palette
+        run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
 
       - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
