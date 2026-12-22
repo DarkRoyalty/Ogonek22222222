@@ -215,7 +215,7 @@ patch(bubble, "import dev.meloda.fast.ui.model.vk.SendingStatus\n",
 import dev.meloda.fast.ui.model.vk.MessageReactionUi
 import dev.meloda.fast.ui.model.vk.MessageReactionAssetUi
 """)
-patch(bubble, "    onBubbleWidthChange: (Int) -> Unit = {},\n) {",
+patch(bubble, "    onBubbleWidthChange: (Int) -> Unit = {},\n    isGroupStart: Boolean = true,\n    isGroupEnd: Boolean = true,\n) {",
 """    onBubbleWidthChange: (Int) -> Unit = {},
     reactions: List<MessageReactionUi> = emptyList(),
     availableReactions: List<MessageReactionAssetUi> = emptyList(),
