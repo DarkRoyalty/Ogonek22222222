@@ -74,7 +74,7 @@ screens = {
     ),
     "14 Services": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
-        ("Сервисы", "Сообщества", "Музыка", "onOpenSearch", "onOpenTools"),
+        ("GridCells.Fixed(4)", "Меню", "statusBarsPadding()", "LocalUser.current", "Друзья", "Сообщества", "Музыка", "Видео", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "yagodka_video_studio", "onOpenSettings"),
     ),
     "14a Tools Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt",
