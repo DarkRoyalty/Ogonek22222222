@@ -216,12 +216,6 @@ replace_once(
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
     main,
-    "val profileImageUrl = LocalUser.current?.photo100",
-    "val profileImageUrl = LocalUser.current?.photo100\n    val currentUserId = LocalUser.current?.id",
-    "capture existing current VK user id for profile message callback"
-)
-replace_once(
-    main,
     """                        composable("yagodka_voice_studio") {
                             YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })
                         }
