@@ -56,7 +56,6 @@ def main() -> int:
         ("prepare-voice-studio-center.py", "prepare-yagodka-neon-ui.py"),
         ("prepare-yagodka-chat-wallpaper.py", "prepare-yagodka-next-violet-theme.py"),
         ("prepare-yagodka-next-violet-theme.py", "prepare-yagodka-neon-ui.py"),
-        ("prepare-yagodka-neon-ui.py", "prepare-messages-2-ui.py"),
         ("prepare-messages-2-ui.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-neon-ui.py", "verify-yagodka-eight-screens.py"),
         ("prepare-yagodka-media-visual-polish.py", "prepare-yagodka-remove-vk-video.py"),
