@@ -259,7 +259,7 @@ private data class MessageBubbleColors""",
                                 .border(
                                     width = 1.dp,
                                     color = MaterialTheme.colorScheme.primary.copy(
-                                        alpha = if (reaction.selectedByMe) 0.48f else 0.12f
+                                        alpha = if (reaction.selectedByMe) 0.58f else 0.22f
                                     ),
                                     shape = CircleShape
                                 )
