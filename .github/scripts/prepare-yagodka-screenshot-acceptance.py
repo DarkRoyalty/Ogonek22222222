@@ -148,19 +148,10 @@ for match in reversed(text_calls):
         continue
     block = source[opening:end + 1]
     if ("С возвращением" in block or "Привет, $" in block or "text = displayName" in block) and "color =" not in block:
-        line = re.search(r"(?m)^(\s*text\s*=\s*[^\n]+,\s*)$", block)
-        if line:
-            insert_at = opening + line.end()
-            source = source[:insert_at] + "\n" + line.group(1).split("text")[0] + "color = Color.White," + source[insert_at:]
-
-if "С возвращением" in source and not re.search(r"Text\s*\([\s\S]{0,260}С возвращением[\s\S]{0,180}color\s*=\s*Color\.White", source):
-    # A generic root content color is also forced to white below; keep this
-    # explicit marker so the exact greeting cannot regress to a black default.
-    source = source.replace(
-        "text = \"С возвращением",
-        "text = \"С возвращением",
-        1
-    )
+        inner = block[:-1].rstrip()
+        separator = "" if inner.endswith(",") else ","
+        patched = inner + separator + "\n" + " " * 20 + "color = Color.White\n" + ")"
+        source = source[:opening] + patched + source[end + 1:]
 
 if "import androidx.compose.foundation.border" not in source:
     source = once(
