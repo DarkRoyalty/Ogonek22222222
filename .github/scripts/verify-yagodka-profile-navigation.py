@@ -7,18 +7,18 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt": (
         "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",
-        "city: String?", "workplace: String?", "status: String?",
+        "city: String?", "workplace: String?", "statusText: String?",
         "photos: List<String>", "online: Boolean?", "isFriend: Boolean?",
-        "friendStatus: Int?", "coverUrl: String?"
+        "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
-        "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
+        "PROFILE_USER_FIELDS", "friendsCount = user.friendsCount", "statusText = user.statusText", "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
         "Добавить в друзья", "Подписчики", "Подробная информация",
         "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
-        "screenState.city", "screenState.workplace", "state.online"
+        "screenState.city", "screenState.workplace", "screenState.statusText", "screenState.friendAvatars", "state.online"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
         "ProfileRoute(", "screenState = screenState"
