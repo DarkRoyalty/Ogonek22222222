@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""Verify the YAGODKA profile menu opens real in-app destinations."""
+"""Verify VK profile layout, nullable live state, preserved routes and VK Video exclusion."""
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 checks = {
-    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
-        "onOpenFriends", "onOpenPhotos", "onOpenMusic", "onOpenSubscriptions"
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt": (
+        "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",
+        "city: String?", "workplace: String?", "status: String?",
+        "photos: List<String>", "online: Boolean?", "isFriend: Boolean?",
+        "friendStatus: Int?", "coverUrl: String?"
+    ),
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
+        "online = user?.onlineInfo", "online = user.onlineInfo"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "ProfileActionRow(\"Друзья\"", "onOpenFriends",
-        "ProfileActionRow(\"Фотографии\"", "onOpenPhotos",
-        "ProfileActionRow(\"Музыка\"", "onOpenMusic",
-        "ProfileActionRow(\"Подписки\"", "onOpenSubscriptions"
+        "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
+        "Добавить в друзья", "Подписчики", "Подробная информация",
+        "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
+        "screenState.city", "screenState.workplace", "screenState.online"
+    ),
+    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
+        "ProfileRoute(", "screenState = screenState"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt": (
         "yagodka_profile_photos", "yagodka_profile_music",
@@ -20,7 +29,9 @@ checks = {
         "onOpenPhotos =", "onOpenMusic =", "onOpenSubscriptions ="
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
-        "initialTab: Int = 0", "listOf(\"Фото\", \"Музыка\", \"Документы\", \"Редактор\", \"Истории\", \"Видеостудия\", \"Голос\")", "indexOf(selectedTab).coerceAtLeast(0)"
+        "initialTab: Int = 0",
+        'listOf("Фото", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос")',
+        "indexOf(selectedTab).coerceAtLeast(0)"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))"
@@ -36,28 +47,29 @@ for relative, required in checks.items():
     for token in required:
         if token not in source:
             failures.append(f"{relative}: missing {token!r}")
-profile = (root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt")
+profile = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 if profile.is_file():
     source = profile.read_text(encoding="utf-8")
-    if "будет открыт во внутреннем интерфейсе" in source:
-        failures.append("ProfileScreen still contains placeholder menu notifications")
-media = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt")
+    for token in ('ProfileActionRow("Друзья"', 'ProfileActionRow("Фотографии"', 'ProfileActionRow("Музыка"', 'ProfileActionRow("Подписки"'):
+        if token in source:
+            failures.append(f"legacy profile menu still present: {token}")
+media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 if media.is_file():
     source = media.read_text(encoding="utf-8")
     if 'listOf("Фото", "Видео", "Музыка", "Документы")' in source:
         failures.append("Media Hub still exposes a VK Video tab")
     if "service.getMyVideos(" in source or "loadMoreVideos(" in source or 'Видео · ${videos.size}' in source:
         failures.append("Media Hub still fetches or displays the VK Video catalog")
-discovery = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt")
+discovery = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 if discovery.is_file():
     source = discovery.read_text(encoding="utf-8")
     if "service.searchVideos(" in source or '"Видео" to "video"' in source:
         failures.append("Discovery still exposes VK Video search/feed")
-home = (root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
+home = root / "feature/home/src/main/kotlin/dev/meloda/fast/yagodka/home/YagodkaHomeScreen.kt"
 if home.is_file():
     source = home.read_text(encoding="utf-8")
     if "getMyVideos(" in source or "https://vk.com/video" in source:
         failures.append("Home still fetches or opens VK Video")
 if failures:
-    raise SystemExit("YAGODKA profile navigation verification failed:\n- " + "\n- ".join(failures))
-print("YAGODKA profile menu routes and VK Video exclusion verified.")
+    raise SystemExit("YAGODKA profile verification failed:\n- " + "\n- ".join(failures))
+print("YAGODKA VK profile state, conditional sections, layout and preserved routes verified.")
