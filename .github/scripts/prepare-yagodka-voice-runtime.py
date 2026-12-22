@@ -204,6 +204,25 @@ object YagodkaVoicePlayer {
         syncState(player)
     }
 
+    fun removeQueueItem(id: String) {
+        val old = mutableState.value
+        if (old.source != "music") return
+        val index = old.queue.indexOfFirst { it.id == id }
+        if (index < 0) return
+        val updated = old.queue.filterNot { it.id == id }
+        val player = exoPlayer
+        if (player != null && index < player.mediaItemCount) {
+            player.removeMediaItem(index)
+        }
+        if (updated.isEmpty()) {
+            player?.clearMediaItems()
+            mutableState.value = YagodkaVoicePlaybackState()
+        } else {
+            mutableState.value = mutableState.value.copy(queue = updated)
+            player?.let(::syncState)
+        }
+    }
+
     fun setSpeed(url: String, speed: Float) {
         if (mutableState.value.mediaUrl != url) return
         setSpeedForCurrent(speed)
@@ -650,6 +669,18 @@ fun AudioMessage(
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
+                        TextButton(
+                            onClick = { YagodkaVoicePlayer.seekBy(audioUrl, -10_000L) },
+                            contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)
+                        ) { Text("−10", style = MaterialTheme.typography.labelSmall) }
+                        TextButton(
+                            onClick = { YagodkaVoicePlayer.stop(audioUrl) },
+                            contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)
+                        ) { Text("Стоп", style = MaterialTheme.typography.labelSmall) }
+                        TextButton(
+                            onClick = { YagodkaVoicePlayer.seekBy(audioUrl, 10_000L) },
+                            contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)
+                        ) { Text("+10", style = MaterialTheme.typography.labelSmall) }
                     }
                 }
             }
