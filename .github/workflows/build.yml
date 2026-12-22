@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/yagodka-block-1-mainline]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -305,6 +305,9 @@ jobs:
 
       - name: Install YAGODKA NEXT VK-style Home, clean Services, drawer and Settings
         run: python3 .github/scripts/prepare-yagodka-home-services-menu.py vendor/fast-messenger
+
+      - name: Complete YAGODKA NEXT block 1 profile actions and service routes
+        run: python3 .github/scripts/prepare-yagodka-block-one.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger

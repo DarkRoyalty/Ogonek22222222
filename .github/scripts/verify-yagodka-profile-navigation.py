@@ -29,7 +29,9 @@ checks = {
         "onBack: () -> Unit", "onRetry: () -> Unit", "state.isOwnProfile",
         "screenState.loadError", "onMessageClicked(screenState.userId)",
         "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
-        "screenState.city", "screenState.workplace", "screenState.statusText", "screenState.friendAvatars", "state.online"
+        "screenState.city", "screenState.workplace", "screenState.statusText", "screenState.friendAvatars", "state.online",
+        'ProfileQuickAction("История"', 'ProfileQuickAction("Запись"', 'ProfileQuickAction("Фото"',
+        "onOpenStory", "onOpenVoice"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
         "ProfileRoute(", "screenState = screenState",
