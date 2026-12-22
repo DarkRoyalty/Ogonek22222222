@@ -140,7 +140,6 @@ jobs:
         run: python3 .github/scripts/prepare-yagodka-profile-screen.py vendor/fast-messenger
 
       - name: Match live VK profile composition to the reference screen
-        run: python3 .github/scripts/prepare-yagodka-reference-profile.py vendor/fast-messenger
 
       - name: Connect profile menu to internal VK sections
         run: python3 .github/scripts/prepare-yagodka-profile-navigation.py vendor/fast-messenger
@@ -288,7 +287,6 @@ jobs:
         run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
 
       - name: Apply strict YAGODKA NEXT profile, feed and chat reference
-        run: python3 .github/scripts/prepare-yagodka-strict-reference.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
