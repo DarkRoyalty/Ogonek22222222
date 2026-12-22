@@ -62,10 +62,10 @@ fun YagodkaPanel(
         shape = shape,
         color = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 2.dp,
+        shadowElevation = 7.dp,
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
         )
     ) {
         Column(
@@ -94,9 +94,9 @@ fun YagodkaActionChip(
                 onClick = onClick
             ),
         shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Pill),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
         contentColor = MaterialTheme.colorScheme.primary,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
     ) {
         BoxlessChipContent(text)
     }
