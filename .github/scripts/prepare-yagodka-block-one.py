@@ -134,6 +134,26 @@ actions = '''            if (screenState.isOwnProfile) {
             }
 
 '''
+own_settings_button = """                    if (screenState.isOwnProfile) {
+                        Surface(
+                            modifier = Modifier.weight(1f).height(48.dp).clickable(onClick = onSettingsButtonClicked),
+                            shape = RoundedCornerShape(15.dp),
+                            color = Color(0xFF211727),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FF8CDC))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("Настройки", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            }
+                        }
+                    }
+"""
+patch(
+    screen,
+    "                    }\\n                }\\n            }\\n\\n            requestError?.let { message ->",
+    "                    }\\n" + own_settings_button + "                }\\n            }\\n\\n            requestError?.let { message ->",
+    "Second own-profile button"
+)
+
 patch(
     screen,
     "            requestError?.let { message ->",
