@@ -56,7 +56,7 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
-      - name: Install four-tab YAGODKA NEXT navigation and secondary drawer
+      - name: Install five-tab VK navigation and secondary drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
       - name: Install Yagodka NEXT local-data and backup foundations
