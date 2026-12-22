@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,16 +61,23 @@ fun YagodkaPanel(
     Surface(
         modifier = modifier,
         shape = shape,
-        color = containerColor,
+        color = Color.White.copy(alpha = 0.035f),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 7.dp,
+        shadowElevation = 10.dp,
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+            Color(0x29FF8CDC)
         )
     ) {
         Column(
-            modifier = Modifier.padding(contentPadding),
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.06f), Color.Transparent)
+                    ),
+                    shape
+                )
+                .padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(YagodkaDesignTokens.Spacing.Sm),
             content = content
         )
@@ -94,9 +102,9 @@ fun YagodkaActionChip(
                 onClick = onClick
             ),
         shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Pill),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        color = Color.White.copy(alpha = 0.06f),
         contentColor = MaterialTheme.colorScheme.primary,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
+        border = BorderStroke(1.dp, Color(0x29FF8CDC))
     ) {
         BoxlessChipContent(text)
     }
