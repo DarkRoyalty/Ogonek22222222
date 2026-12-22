@@ -376,6 +376,18 @@ patch(outgoing, "                    onReplyClick = currentOnReplyClick\n",
 """)
 
 listing = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
+patch(listing,
+"""                            IncomingMessageBubble(
+                                modifier =
+                                    Modifier
+                                        .padding(vertical = 4.dp)""",
+"""                            IncomingMessageBubble(
+                                modifier =
+                                    Modifier
+                                        .padding(
+                                            top = if (item.showName || !item.isInChat) 4.dp else 1.dp,
+                                            bottom = if (item.showAvatar) 4.dp else 1.dp
+                                        )""")
 patch(listing, "    onRequestMessageReply: (cmId: Long) -> Unit = {}\n) {",
 "    onRequestMessageReply: (cmId: Long) -> Unit = {},\n    onReactionSelected: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> },\n    onReactionDetailsRequested: (cmId: Long, reactionId: Int) -> Unit = { _, _ -> }\n) {")
 patch(listing, "                                message = item,\n                                onClick = { attachment ->",
