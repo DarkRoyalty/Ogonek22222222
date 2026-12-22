@@ -82,17 +82,27 @@ patch(
 
 # 5. Systems Hub: visually group the utility destination without changing its actions.
 hub = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
-patch(
-    hub,
-'''                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+# The Services Hub generator runs earlier and now owns this screen's
+# header. Apply the legacy card rewrite only when its old header is present;
+# otherwise verify the newer VK Services header and leave it untouched.
+hub_path = root / hub
+hub_source = hub_path.read_text(encoding="utf-8")
+legacy_hub_header = '''                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-''',
-'''                Text("Ягодка NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+'''
+if hub_source.count(legacy_hub_header) == 1:
+    hub_source = hub_source.replace(
+        legacy_hub_header,
+        '''                Text("Ягодка NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Text("Центр управления", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Резервные копии, приватность, избранное, QR и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-'''
-)
+''',
+        1
+    )
+elif 'Text("Сервисы"' not in hub_source:
+    raise RuntimeError(f"{hub}: neither legacy header nor VK Services header found")
+hub_path.write_text(hub_source, encoding="utf-8")
 
 print("YAGODKA NEXT strict UI composition applied: profile, friends, settings, media and systems hub.")
 
