@@ -23,6 +23,16 @@ def append_file(relative: str, content: str, marker: str) -> None:
     path.write_text(source.rstrip() + "\n\n" + content + "\n", encoding="utf-8")
 
 
+# VK may omit product_id inside individual sticker objects returned by store.getProducts.
+# The enclosing product already carries the authoritative product ID.
+sticker_data = "core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkStickerData.kt"
+patch(
+    sticker_data,
+    '@Json(name = "product_id") val productId: Long,',
+    '@Json(name = "product_id") val productId: Long = 0L,',
+    "optional sticker product id for store responses"
+)
+
 # Response models: store.getProducts returns purchased products with sticker arrays.
 responses = "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt"
 # The earlier favorite-sticker stage already adds VkStickerData.
@@ -137,7 +147,7 @@ patch(
                         VkStickerPackDomain(
                             id = product.id,
                             title = product.title?.takeIf { it.isNotBlank() } ?: "Набор \${product.id}",
-                            stickers = product.stickers.orEmpty().map { it.toDomain() },
+                            stickers = product.stickers.orEmpty().map { sticker ->\n                                sticker.copy(\n                                    productId = sticker.productId.takeIf { it > 0L } ?: product.id\n                                ).toDomain()\n                            },
                             previewUrl = product.stickers.orEmpty().firstNotNullOfOrNull {
                                 it.images?.firstOrNull()?.url
                             }
