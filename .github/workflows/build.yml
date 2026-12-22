@@ -3,6 +3,8 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
+  push:
+    branches: [main]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -273,14 +275,16 @@ jobs:
       - name: Apply subtle YAGODKA berry and crown chat wallpaper
         run: python3 .github/scripts/prepare-yagodka-chat-wallpaper.py vendor/fast-messenger
 
+      - name: Apply Yagodka Messages 2.0 visual interface
+        run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
       - name: Apply the approved YAGODKA NEXT Neon UI theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
+      - name: Intercept browser launches in core YAGODKA screens
+        run: python3 .github/scripts/prepare-yagodka-internal-navigation.py vendor/fast-messenger
       - name: Normalize every generated screen to the YAGODKA Neon UI palette
         run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
 
-      - name: Apply Yagodka Messages 2.0 visual interface
-        run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
@@ -288,8 +292,6 @@ jobs:
       - name: Verify all eight approved YAGODKA NEXT reference screens
         run: python3 .github/scripts/verify-yagodka-eight-screens.py vendor/fast-messenger
 
-      - name: Intercept browser launches in core YAGODKA screens
-        run: python3 .github/scripts/prepare-yagodka-internal-navigation.py vendor/fast-messenger
 
       - name: Verify core screens never open external websites
         run: python3 .github/scripts/verify-yagodka-no-external-navigation.py vendor/fast-messenger
@@ -319,6 +321,11 @@ jobs:
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
+      - name: Compile YAGODKA app Kotlin sources
+        working-directory: vendor/fast-messenger
+        timeout-minutes: 60
+        run: ./gradlew --no-daemon :app:compileDebugKotlin
+
       - name: Run full unit tests across modules
         working-directory: vendor/fast-messenger
         timeout-minutes: 60
