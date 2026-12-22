@@ -61,8 +61,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -82,7 +84,7 @@ fun AudioMessage(
     durationSeconds: Int,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(22.dp),
-    backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    backgroundColor: Color = Color.White.copy(alpha = 0.07f),
     strokeWidth: Dp = 2.dp,
     spacer: Dp = 1.dp,
     strokeColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -147,8 +149,12 @@ fun AudioMessage(
 
     Box(
         modifier = modifier
+            .shadow(12.dp, shape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
             .clip(shape)
-            .background(backgroundColor)
+            .background(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), backgroundColor))
+            )
+            .border(1.dp, Color(0x29FF8CDC), shape)
             .height(66.dp)
             .widthIn(min = 220.dp)
             .padding(horizontal = 10.dp, vertical = 7.dp)
@@ -176,9 +182,10 @@ fun AudioMessage(
                     }
                 },
                 modifier = Modifier
+                    .size(38.dp)
+                    .shadow(12.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.inversePrimary)
-                    .size(34.dp)
+                    .background(Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))))
                     .align(Alignment.CenterVertically)
             ) {
                 Icon(
