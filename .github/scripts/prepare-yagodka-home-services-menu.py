@@ -475,6 +475,9 @@ for base in (root / "app", root / "feature", root / "core", root / ".github/scri
 
 
 
+# Build VK-style post cards from fields already returned by newsfeed.get.
+home_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
+home = read("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
 # Keep the floating menu clear of status bars and the Home greeting.
 home_top_anchor = "contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)"
 home_top_replacement = "contentPadding = PaddingValues(start = 18.dp, top = 42.dp, end = 18.dp, bottom = 18.dp)"
@@ -496,9 +499,6 @@ story_modifier_new = """                                modifier = Modifier
 if story_modifier_old in home:
     home = replace_once(home, story_modifier_old, story_modifier_new, "Home story gradient ring")
 
-# Build VK-style post cards from fields already returned by newsfeed.get.
-home_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
-home = read("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt")
 home = ensure_import(home, "import android.text.format.DateUtils\n", "package dev.meloda.yagodka.home\n")
 home = ensure_import(home, "import androidx.compose.foundation.border\n", "import androidx.compose.foundation.clickable\n")
 home = ensure_import(home, "import androidx.compose.foundation.layout.aspectRatio\n", "import androidx.compose.foundation.layout.Arrangement\n")
