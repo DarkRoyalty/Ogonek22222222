@@ -85,7 +85,7 @@ patch(
 hub = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
 patch(
     hub,
-'''                Text("Ягодка NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+'''                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
 ''',
