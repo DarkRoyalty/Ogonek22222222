@@ -30,10 +30,10 @@ checks = {
         "MaterialTheme.colorScheme.onPrimaryContainer"
     ),
     Path(".github/scripts/prepare-yagodka-next-violet-theme.py"): (
-        "YAGODKA NEXT NEON UI palette", "0xFFB238F5", "0xFFFF5BBE", "Внешний вид · Neon UI"
+        "YAGODKA NEXT NEON UI palette", "0xFF9B2FAE", "0xFFE843C5", "Внешний вид · Neon UI"
     ),
     Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
-        "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E", "YAGODKA purple-pink Neon UI applied across generated screens"
+        "0xFF9B2FAE", "0xFFE843C5", "0xFF121016", "YAGODKA purple-pink Neon UI applied across generated screens"
     ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
@@ -44,7 +44,7 @@ checks = {
     ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFF044B8)", "Color(0xFFB238F5)", "Color(0xFFFF69C9)"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFF044B8)", "Color(0xFF9B2FAE)", "Color(0xFFFF69C9)"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
