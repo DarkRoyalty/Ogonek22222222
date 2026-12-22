@@ -85,7 +85,7 @@ private object SettingsReferencePalette {
     val Accent = Color(0xFFFF4DB8)
     val PrimaryText = Color(0xFFFFFFFF)
     val SecondaryText = Color(0xFFB8A8C2)
-    val Divider = Color(0x29FF8CDC)
+    val Divider = Color(0x0FFFFFFF)
 }
 
 private data class SettingsSection(
