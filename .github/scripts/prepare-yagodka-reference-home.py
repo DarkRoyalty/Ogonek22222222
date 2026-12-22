@@ -155,7 +155,7 @@ patch(
                         contentAlignment = androidx.compose.ui.Alignment.Center
                     ) {
                         Text(
-                            displayName.split(Regex("\\s+")).take(2)
+                            displayName.split(Regex("\\\\s+")).take(2)
                                 .mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "Я" },
                             color = Color.White,
                             fontSize = 30.sp,
