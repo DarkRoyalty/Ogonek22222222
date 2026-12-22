@@ -358,7 +358,8 @@ discovery_calls = list(re.finditer(r"YagodkaDiscoveryScreen\s*\([^)]*\)", main_s
 if not discovery_calls:
     raise RuntimeError("MainScreen: YagodkaDiscoveryScreen call was not found")
 match = discovery_calls[-1]
-replacement = 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })'
+call_args = match.group(0)[match.group(0).find("(") + 1:-1].strip()
+replacement = "YagodkaDiscoveryScreen(" + call_args + (", " if call_args else "") + 'onOpenProfile = { userId -> navController.navigate("profile/$userId") })'
 main_source = main_source[:match.start()] + replacement + main_source[match.end():]
 (root / main).write_text(main_source, encoding="utf-8")
 
