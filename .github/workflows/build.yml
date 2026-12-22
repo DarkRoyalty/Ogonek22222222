@@ -4,7 +4,7 @@ name: Build Yagodka VK Client
 
 on:
   push:
-    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers]
+    branches: [main, feature/yagodka-block-1-mainline, feature/yagodka-voice-stickers, feature/yagodka-call-history-cards]
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -288,6 +288,9 @@ jobs:
 
       - name: Apply Yagodka Messages 2.0 visual interface
         run: python3 .github/scripts/prepare-messages-2-ui.py vendor/fast-messenger
+
+      - name: Render existing VK call history attachments
+        run: python3 .github/scripts/prepare-yagodka-call-history.py vendor/fast-messenger
       - name: Apply the approved YAGODKA NEXT Neon UI theme
         run: python3 .github/scripts/prepare-yagodka-next-violet-theme.py vendor/fast-messenger
 
@@ -313,6 +316,9 @@ jobs:
 
       - name: Complete YAGODKA NEXT block 1 profile actions and service routes
         run: python3 .github/scripts/prepare-yagodka-block-one.py vendor/fast-messenger
+
+      - name: Verify read-only VK call history cards
+        run: python3 .github/scripts/verify-yagodka-call-history.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
