@@ -326,11 +326,12 @@ patch(discovery,
                             },""",
       "feed author in-app profile")
 main_source = (root / main).read_text(encoding="utf-8")
-discovery_calls = list(re.finditer(r"YagodkaDiscoveryScreen\((?:initialTab\s*=\s*0)?\)", main_source))
+discovery_calls = list(re.finditer(r"(composable<YagodkaDiscoveryHub>\s*\{\s*)YagodkaDiscoveryScreen\((?:initialTab\s*=\s*0)?\)", main_source))
 if len(discovery_calls) != 1:
-    raise RuntimeError(f"MainScreen: expected one discovery screen call, found {len(discovery_calls)}")
+    raise RuntimeError(f"MainScreen: expected one YagodkaDiscoveryHub screen call, found {len(discovery_calls)}")
 match = discovery_calls[0]
-main_source = main_source[:match.start()] + 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })' + main_source[match.end():]
+replacement = match.group(1) + 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })'
+main_source = main_source[:match.start()] + replacement + main_source[match.end():]
 (root / main).write_text(main_source, encoding="utf-8")
 
 # Chat header: keep the existing chat-materials click on the rest of the toolbar,
