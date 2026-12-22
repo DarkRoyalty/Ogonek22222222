@@ -209,17 +209,22 @@ if picker_workflow < 0 or packs_workflow < 0 or picker_workflow > packs_workflow
 components_script = read(".github/scripts/prepare-yagodka-compose-components.py")
 navigation_script = read(".github/scripts/prepare-yagodka-navigation-drawer.py")
 for token, label in [
-    ("shadowElevation = 4.dp", "shared panels must use restrained elevation"),
-    ("primary.copy(alpha = 0.24f)", "shared panels must use a subtle accent outline"),
-    ("primary.copy(alpha = 0.12f)", "action chips must use a restrained accent fill"),
-    ("defaultElevation = 2.dp, pressedElevation = 5.dp", "primary actions must avoid oversized shadows"),
+    ("RoundedCornerShape(20.dp)", "shared panels must use the compact VK-like radius"),
+    ("containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow", "shared panels must use the dark plum surface"),
+    ("shadowElevation = 2.dp", "shared panels must use restrained elevation"),
+    ("primary.copy(alpha = 0.16f)", "shared panels must use a subtle berry outline"),
+    ("surfaceVariant.copy(alpha = 0.62f)", "action chips must use muted plum fills"),
+    ("defaultElevation = 1.dp, pressedElevation = 3.dp", "primary actions must avoid oversized shadows"),
 ]:
     if token not in components_script:
         missing.append(label)
 for token, label in [
+    ("if (!isVoiceStudio) Column(", "bottom navigation must be full width, not a floating pill"),
+    ("HorizontalDivider(", "bottom navigation must have the fine berry top divider"),
+    ("NavigationBar(\n                        modifier = Modifier.fillMaxWidth()", "bottom navigation must span the screen width"),
     ("selectedIconColor = MaterialTheme.colorScheme.primary", "active navigation icon must use the YAGODKA accent"),
     ("selectedTextColor = MaterialTheme.colorScheme.primary", "active navigation label must use the YAGODKA accent"),
-    ("indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)", "active navigation indicator must be subtle"),
+    ("indicatorColor = MaterialTheme.colorScheme.surface", "active navigation must not show a large selected pill"),
 ]:
     if token not in navigation_script:
         missing.append(label)
