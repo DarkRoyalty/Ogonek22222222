@@ -93,8 +93,13 @@ patch(
     screen,
     "    onOpenSubscriptions: () -> Unit = {},\n",
     "    onOpenSubscriptions: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
-    "Profile composable action parameters",
-    expected=2
+    "ProfileRoute action parameters"
+)
+patch(
+    screen,
+    "    onOpenSubscriptions: () -> Unit = {}\\n",
+    "    onOpenSubscriptions: () -> Unit = {},\\n    onOpenStory: () -> Unit = {},\\n    onOpenVoice: () -> Unit = {}\\n",
+    "ProfileScreen action parameters"
 )
 
 # Preserve the VK avatar while adding the same berry-violet ring used by Home stories.
