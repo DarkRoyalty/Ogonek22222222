@@ -186,6 +186,24 @@ reaction_assets_patch = read(".github/scripts/prepare-messages-2-reactions-asset
 reaction_ui_patch = read(".github/scripts/prepare-messages-2-reactions-ui.py")
 # Photo/document upload is statically checked above; compilation and device-level upload verification remain pending.
 
+# The in-chat picker must be reachable from the composer and support both
+# local Unicode emoji insertion and VK-backed sticker data.
+picker_script = read(".github/scripts/prepare-yagodka-chat-picker.py")
+feedback_script = read(".github/scripts/prepare-yagodka-final-feedback.py")
+sticker_script = read(".github/scripts/prepare-yagodka-sticker-packs.py")
+if "onEmojiButtonClicked()" not in feedback_script or "onEmojiButtonClicked = { showStickerPicker = true }" not in feedback_script:
+    missing.append("composer emoji button must open the in-chat picker")
+if "TextRange(start + emoji.length)" not in picker_script or "emojiCategories" not in picker_script:
+    missing.append("emoji picker must insert categorized Unicode emoji at the current cursor")
+if "ApiResponse<List<VkStickerData>>" not in feedback_script or "response.requireResponse().map { it.toDomain() }" not in feedback_script:
+    missing.append("VK favorite stickers must be parsed from the API's response array")
+if "stickerPacks.values.forEach" not in sticker_script or "items(selectedStickerList" not in sticker_script:
+    missing.append("purchased VK sticker packs must be selectable and rendered")
+picker_workflow = workflow_source.find("prepare-yagodka-chat-picker.py")
+packs_workflow = workflow_source.find("prepare-yagodka-sticker-packs.py")
+if picker_workflow < 0 or packs_workflow < 0 or picker_workflow > packs_workflow:
+    missing.append("emoji picker must be installed before the purchased sticker-pack UI")
+
 if missing:
     raise RuntimeError("YAGODKA NEXT strict UI verification failed:\n- " + "\n- ".join(missing))
 
