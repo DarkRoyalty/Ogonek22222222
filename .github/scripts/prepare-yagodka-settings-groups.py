@@ -80,12 +80,12 @@ import dev.meloda.fast.ui.theme.LocalUser
 import dev.meloda.fast.ui.theme.LocalNavController
 
 private object SettingsReferencePalette {
-    val Background = Color(0xFF0B0610)
-    val Card = Color(0xFF1D1020)
-    val Accent = Color(0xFFFF58C7)
-    val PrimaryText = Color(0xFFFFF0F8)
-    val SecondaryText = Color(0xFFC5AFC8)
-    val Divider = Color(0xFF49233F)
+    val Background = Color(0xFF0E0810)
+    val Card = Color(0x08FFFFFF)
+    val Accent = Color(0xFFFF4DB8)
+    val PrimaryText = Color(0xFFFFFFFF)
+    val SecondaryText = Color(0xFFB8A8C2)
+    val Divider = Color(0x29FF8CDC)
 }
 
 private data class SettingsSection(
@@ -263,8 +263,8 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
-        border = BorderStroke(1.dp, Color(0xCCB84BFF)),
-        shadowElevation = 2.dp
+        border = BorderStroke(1.dp, Color(0x29FF8CDC)),
+        shadowElevation = 10.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -404,7 +404,7 @@ private fun SettingsAccountCard(name: String, photoUrl: String?) {
         shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
         border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
-        shadowElevation = 1.dp
+        shadowElevation = 6.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -464,7 +464,7 @@ private fun SettingsSearchField(
         shape = RoundedCornerShape(28.dp),
         color = SettingsReferencePalette.Card,
         border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
-        shadowElevation = 1.dp
+        shadowElevation = 6.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -518,7 +518,7 @@ private fun SettingsSectionCard(
         shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
         border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
-        shadowElevation = 1.dp
+        shadowElevation = 6.dp
     ) {
         Column {
             items.forEachIndexed { index, item ->
