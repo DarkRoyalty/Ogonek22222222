@@ -88,7 +88,17 @@ object YagodkaVoicePlayer {
             created.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) = syncState(created)
 
-                override fun onPlaybackStateChanged(playbackState: Int) = syncState(created)
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    val duration = created.duration
+                        .takeIf { it != C.TIME_UNSET }
+                        ?.coerceAtLeast(0L) ?: 0L
+                    mutableState.value = mutableState.value.copy(
+                        isReady = playbackState == Player.STATE_READY,
+                        durationMs = duration,
+                        isPlaying = created.isPlaying,
+                        positionMs = if (playbackState == Player.STATE_ENDED) 0L else mutableState.value.positionMs
+                    )
+                }
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncState(created)
 
