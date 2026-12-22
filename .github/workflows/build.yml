@@ -285,6 +285,8 @@ jobs:
       - name: Normalize every generated screen to the YAGODKA Neon UI palette
         run: python3 .github/scripts/prepare-yagodka-neon-ui.py vendor/fast-messenger
 
+      - name: Fix screenshot-verified YAGODKA NEXT contrast, glass and spacing defects
+        run: python3 .github/scripts/prepare-yagodka-screenshot-acceptance.py vendor/fast-messenger
 
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
