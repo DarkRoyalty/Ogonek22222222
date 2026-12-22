@@ -328,11 +328,11 @@ friends_path.write_text(friends_source, encoding="utf-8")
 friend_item = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt"
 friend_item_path = root / friend_item
 friend_item_source = friend_item_path.read_text(encoding="utf-8")
-if "import androidx.compose.foundation.border\\n" not in friend_item_source:
-    anchor = "import androidx.compose.foundation.background\\n"
+if "import androidx.compose.foundation.border\n" not in friend_item_source:
+    anchor = "import androidx.compose.foundation.background\n"
     if friend_item_source.count(anchor) != 1:
         raise RuntimeError(f"{friend_item}: cannot place avatar border import")
-    friend_item_source = friend_item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\\n", 1)
+    friend_item_source = friend_item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\n", 1)
 friend_avatar_anchor = """                    .clip(CircleShape)
                     .clickable {"""
 friend_avatar_replacement = """                    .clip(CircleShape)
