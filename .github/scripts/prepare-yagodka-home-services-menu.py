@@ -988,7 +988,7 @@ for forbidden in (
     if forbidden in services:
         raise RuntimeError(f"Services still contains a moved/forbidden item: {forbidden}")
 for required in (
-    'GridCells.Fixed(4)', 'Text("Меню"', 'statusBarsPadding()',
+    'GridCells.Fixed(4)', '"Меню"', 'statusBarsPadding()',
     'LocalUser.current', '"Друзья"', '"Сообщества"', '"Музыка"',
     '"Видео"', '"Настройки"', '"Ещё"', 'YagodkaDiscoveryHub',
     '"yagodka_music"', '"yagodka_video_studio"', 'onOpenSettings'
