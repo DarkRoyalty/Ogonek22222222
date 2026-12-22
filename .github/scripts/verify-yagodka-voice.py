@@ -12,7 +12,7 @@ checks = {
         "BIT_RATE = 16_000", "MAX_DURATION_MILLIS = 60_000L", "fun elapsedMillis()", "fun readAmplitude()", "workerError"
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt": [
-        "ExoPlayer", "MutableStateFlow", "PlaybackParameters", "fun toggle"
+        "ExoPlayer", "MutableStateFlow", "PlaybackParameters", "YagodkaAudioQueueItem", "fun playQueue", "fun seekBy", "fun stop", "fun removeQueueItem", "Player.REPEAT_MODE_ONE", "fun toggle"
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoskTranscriber.kt": [
         "ZipInputStream", "canonicalFile", "Recognizer", "MediaExtractor",
@@ -20,7 +20,7 @@ checks = {
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/AudioMessage.kt": [
         "YagodkaVoicePlayer", "setSpeed", "YagodkaVoskTranscriber",
-        "Офлайн-распознавание", "waveform"
+        "Офлайн-распознавание", "waveform", "seekBy(audioUrl, -10_000L)", "seekBy(audioUrl, 10_000L)", "stop(audioUrl)"
     ],
     "feature/messageshistory/build.gradle.kts": ["libs.media3.exoplayer", "libs.vosk.android"],
     "gradle/libs.versions.toml": ['media3 = "1.11.1"', 'vosk = "0.3.47"']
@@ -50,7 +50,7 @@ checks["app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"] = [
 ]
 checks["app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"] = [
     "onSendToMessage", "ConvoUseCase", "Отправить в сообщение", "ConvosFilter.ALL",
-    "trimmedAudioExtension", "MUXER_OUTPUT_OGG", "audio/mp4a-latm",
+    "trimmedAudioExtension", "MUXER_OUTPUT_OGG", "audio/mp4a-latm", "MediaPlayer",
     "file.extension.equals(\"ogg\", ignoreCase = true)", "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
 ]
 
@@ -67,6 +67,15 @@ checks["core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt"] = [
     "fun pause()", "fun resume()", "pausedAtMillis", "totalPausedMillis", "elapsedMillis()"
+]
+
+checks["app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"] = [
+    "YagodkaVoicePlayer", "YagodkaAudioQueueItem", "playQueue", "OpenDocument",
+    "takePersistableUriPermission", "addLocal", "content://", "seekBy",
+    "10_000L", "stop(currentTrack.url)", "updateCurrentProgress"
+]
+checks["app/src/main/kotlin/dev/meloda/fast/yagodka/media/YagodkaMusicCenter.kt"] = [
+    "YagodkaMusicQueueStore", "fun addLocal", "content", "http", "https"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt"] = [
     "ExoPlayer", "Player.STATE_ENDED", "created.release()", "fun toggle"
@@ -118,7 +127,17 @@ voice_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaV
 if not voice_screen.is_file() or "dev.meloda.yagodka.voice.VoiceStudioPanel" not in voice_screen.read_text(encoding="utf-8"):
     errors.append("Media Hub Voice Studio screen is not connected to the integrated app source.")
 
-if errors:
-    raise SystemExit("\n".join(errors))
+music_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"
+if music_screen.is_file() and "MediaPlayer" in music_screen.read_text(encoding="utf-8"):
+    errors.append("Music Center must use the shared ExoPlayer facade, not MediaPlayer.")
 
-print(f"VK voice pipeline static verification passed ({len(checks)} files).")
+voice_player = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt"
+if voice_player.is_file():
+    player_text = voice_player.read_text(encoding="utf-8")
+    if "ExoPlayer.Builder" not in player_text or "fun playQueue" not in player_text:
+        errors.append("Voice and Music must share the same ExoPlayer implementation.")
+
+if errors:
+    raise SystemExit("\\n".join(errors))
+
+print(f"Shared YAGODKA audio core and unchanged VK voice pipeline verified ({len(checks)} files).")
