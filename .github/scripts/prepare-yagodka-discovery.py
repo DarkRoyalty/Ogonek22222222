@@ -955,7 +955,7 @@ fun YagodkaDiscoveryScreen() {
                                         AsyncImage(
                                             model = row.imageUrl,
                                             contentDescription = null,
-                                            modifier = Modifier.size(64.dp).clip(CircleShape),
+                                            modifier = Modifier.size(48.dp).clip(CircleShape),
                                             contentScale = ContentScale.Crop
                                         )
                                     }
