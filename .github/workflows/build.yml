@@ -262,10 +262,7 @@ jobs:
       - name: Harden VK voice controls, OGG/Opus upload validation and player lifecycle
         run: python3 .github/scripts/prepare-yagodka-voice-hardening.py vendor/fast-messenger
 
-      - name: Verify voice recorder, playback and transcription components
-        run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
-
-      - name: Verify shared ExoPlayer voice and music core
+      - name: Verify shared ExoPlayer voice and music core plus VK voice pipeline
         run: python3 .github/scripts/verify-yagodka-voice.py vendor/fast-messenger
 
       - name: Verify YAGODKA NEXT design tokens and shared Compose components
