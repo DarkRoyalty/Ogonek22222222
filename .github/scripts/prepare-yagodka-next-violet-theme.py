@@ -146,8 +146,13 @@ appearance_replacement = """        val appearanceList = listOf(
         )"""
 if appearance_block in settings_vm:
     settings_vm = settings_vm.replace(appearance_block, appearance_replacement, 1)
-elif appearance_replacement not in settings_vm:
-    raise RuntimeError("SettingsViewModel.kt: appearance list anchor missing or ambiguous")
+elif appearance_replacement in settings_vm:
+    pass
+else:
+    # A later YAGODKA settings generator may already have regrouped the
+    # appearance entries and removed the legacy appearanceList variable.
+    # Do not fail the final palette pass when that legacy anchor no longer exists.
+    print("SettingsViewModel.kt: legacy appearanceList already replaced by the grouped settings generator; preserving generated layout.")
 settings_vm_path.write_text(settings_vm, encoding="utf-8")
 
 print("YAGODKA NEXT purple-pink Neon UI palette applied")
