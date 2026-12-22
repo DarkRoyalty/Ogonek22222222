@@ -20,19 +20,11 @@ def replace_once(old: str, new: str, label: str) -> None:
 anchor = "import androidx.compose.foundation.shape.RoundedCornerShape\n"
 replace_once(anchor, anchor + "import androidx.compose.foundation.BorderStroke\n", "BorderStroke import")
 
-replace_once(
-'''            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-''',
-'''            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f)),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
-''',
-"discovery hero glass card"
-)
+# The oversized discovery hero card was replaced by a compact flat app bar.
+
 
 replace_once(
-'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+'''                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
 ''',
 '''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()),
@@ -42,7 +34,7 @@ replace_once(
 )
 
 replace_once(
-'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+'''                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
