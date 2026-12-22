@@ -97,13 +97,13 @@ new_quick_access = """        item {
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)
                     HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)
                     HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeQuickTile(Modifier.weight(1f), "♧", "Сообщества", onOpenCommunities)
                     HomeQuickTile(Modifier.weight(1f), "♫", "Музыка", onOpenMusic)
                     HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)
@@ -147,7 +147,12 @@ patch(
     """            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(26.dp)
+                shape = RoundedCornerShape(24.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                ),
+                shadowElevation = 0.dp
             ) {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
                     mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->
