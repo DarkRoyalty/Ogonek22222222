@@ -64,8 +64,8 @@ source = source[:glow_start] + """                // Glows are ordinary first-la
 
 source = once(
     source,
-    "                CompositionLocalProvider(\\n                    LocalHazeState provides hazeState,",
-    "                CompositionLocalProvider(\\n                    androidx.compose.material3.LocalContentColor provides Color.White,\\n                    LocalHazeState provides hazeState,",
+    "                CompositionLocalProvider(\n                    LocalHazeState provides hazeState,",
+    "                CompositionLocalProvider(\n                    androidx.compose.material3.LocalContentColor provides Color.White,\n                    LocalHazeState provides hazeState,",
     "MainScreen default foreground contrast",
     allow_already=True
 )
@@ -93,8 +93,8 @@ source = once(
 )
 source = once(
     source,
-    "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),\\n                    shadowElevation = 9.dp,",
-    "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.74f),\\n                    shadowElevation = 7.dp,",
+    "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),\n                    shadowElevation = 9.dp,",
+    "color = MaterialTheme.colorScheme.surface.copy(alpha = 0.74f),\n                    shadowElevation = 7.dp,",
     "Floating drawer button translucency"
 )
 source = once(source, "modifier = Modifier.size(44.dp)", "modifier = Modifier.size(38.dp)", "Floating drawer button size")
@@ -121,7 +121,7 @@ source = once(
 )
 
 # Explicitly brighten the greeting/name Text regardless of inherited Surface colors.
-text_calls = list(re.finditer(r"Text\\s*\\(", source))
+text_calls = list(re.finditer(r"Text\s*\(", source))
 for match in reversed(text_calls):
     opening = source.find("(", match.start(), match.end())
     depth, quote, escaped = 0, None, False
@@ -131,7 +131,7 @@ for match in reversed(text_calls):
         if quote:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == quote:
                 quote = None
@@ -148,25 +148,25 @@ for match in reversed(text_calls):
         continue
     block = source[opening:end + 1]
     if ("С возвращением" in block or "Привет, $" in block or "text = displayName" in block) and "color =" not in block:
-        line = re.search(r"(?m)^(\\s*text\\s*=\\s*[^\\n]+,\\s*)$", block)
+        line = re.search(r"(?m)^(\s*text\s*=\s*[^\n]+,\s*)$", block)
         if line:
             insert_at = opening + line.end()
-            source = source[:insert_at] + "\\n" + line.group(1).split("text")[0] + "color = Color.White," + source[insert_at:]
+            source = source[:insert_at] + "\n" + line.group(1).split("text")[0] + "color = Color.White," + source[insert_at:]
 
-if "С возвращением" in source and not re.search(r"Text\\s*\\([\\s\\S]{0,260}С возвращением[\\s\\S]{0,180}color\\s*=\\s*Color\\.White", source):
+if "С возвращением" in source and not re.search(r"Text\s*\([\s\S]{0,260}С возвращением[\s\S]{0,180}color\s*=\s*Color\.White", source):
     # A generic root content color is also forced to white below; keep this
     # explicit marker so the exact greeting cannot regress to a black default.
     source = source.replace(
-        "text = \\"С возвращением",
-        "text = \\"С возвращением",
+        "text = \"С возвращением",
+        "text = \"С возвращением",
         1
     )
 
 if "import androidx.compose.foundation.border" not in source:
     source = once(
         source,
-        "import androidx.compose.foundation.background\\n",
-        "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n",
+        "import androidx.compose.foundation.background\n",
+        "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n",
         "Home media slot border import"
     )
 
@@ -189,12 +189,12 @@ if media_anchor in source and "Color.White.copy(alpha = 0.12f)" not in source:
     )
 
 source = source.replace(
-    ".clip(RoundedCornerShape(18.dp)),\\n                            contentScale = ContentScale.Crop",
-    ".clip(RoundedCornerShape(18.dp))\\n                                .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp)),\\n                            contentScale = ContentScale.Crop"
+    ".clip(RoundedCornerShape(18.dp)),\n                            contentScale = ContentScale.Crop",
+    ".clip(RoundedCornerShape(18.dp))\n                                .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp)),\n                            contentScale = ContentScale.Crop"
 )
 source = source.replace(
-    ".clip(RoundedCornerShape(18.dp))\\n                            .background(Color.White.copy(alpha = 0.06f))",
-    ".clip(RoundedCornerShape(18.dp))\\n                            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp))\\n                            .background(Color.White.copy(alpha = 0.06f))"
+    ".clip(RoundedCornerShape(18.dp))\n                            .background(Color.White.copy(alpha = 0.06f))",
+    ".clip(RoundedCornerShape(18.dp))\n                            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp))\n                            .background(Color.White.copy(alpha = 0.06f))"
 )
 
 tile_column = """.fillMaxSize().padding(horizontal = 5.dp, vertical = 10.dp),"""
@@ -221,8 +221,8 @@ path, source = read(rel)
 
 source = once(
     source,
-    "import androidx.compose.foundation.layout.padding\\n",
-    "import androidx.compose.foundation.layout.padding\\nimport androidx.compose.foundation.layout.statusBarsPadding\\nimport androidx.compose.foundation.layout.RowScope\\nimport androidx.compose.foundation.BorderStroke\\nimport androidx.compose.foundation.background\\nimport androidx.compose.ui.draw.shadow\\nimport androidx.compose.ui.graphics.Brush\\nimport androidx.compose.ui.graphics.Color\\nimport androidx.compose.material3.ButtonDefaults\\n",
+    "import androidx.compose.foundation.layout.padding\n",
+    "import androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.statusBarsPadding\nimport androidx.compose.foundation.layout.RowScope\nimport androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.background\nimport androidx.compose.ui.draw.shadow\nimport androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.material3.ButtonDefaults\n",
     "Systems Hub glass/button imports",
     allow_already=True
 )
@@ -296,7 +296,7 @@ private fun HubSecondaryButton(
 }
 '''
 if "private fun HubPrimaryButton(" not in source:
-    source = source.replace("@Composable\\nprivate fun HubCard(", helpers + "\\n@Composable\\nprivate fun HubCard(", 1)
+    source = source.replace("@Composable\nprivate fun HubCard(", helpers + "\n@Composable\nprivate fun HubCard(", 1)
 
 path.write_text(source, encoding="utf-8")
 
@@ -342,7 +342,7 @@ for folder_name in ("app", "feature", "features", "core/ui"):
         continue
     for kotlin_file in folder.rglob("*.kt"):
         content = kotlin_file.read_text(encoding="utf-8")
-        matches = list(re.finditer(r"\\bText\\s*\\(", content))
+        matches = list(re.finditer(r"\bText\s*\(", content))
         updated = content
         for match in reversed(matches):
             opening = updated.find("(", match.start(), match.end())
@@ -353,7 +353,7 @@ for folder_name in ("app", "feature", "features", "core/ui"):
                 if quote:
                     if escaped:
                         escaped = False
-                    elif ch == "\\\\":
+                    elif ch == "\\":
                         escaped = True
                     elif ch == quote:
                         quote = None
@@ -369,9 +369,9 @@ for folder_name in ("app", "feature", "features", "core/ui"):
             if closing < 0:
                 continue
             block = updated[opening:closing + 1]
-            if re.search(r"\\bcolor\\s*=\\s*Color\\.Black\\b", block):
-                block = re.sub(r"\\bcolor\\s*=\\s*Color\\.Black\\b", "color = Color.White", block)
-            block = re.sub(r"\\bcolor\\s*=\\s*Color\\(0xFF000000\\)", "color = Color.White", block, flags=re.I)
+            if re.search(r"\bcolor\s*=\s*Color\.Black\b", block):
+                block = re.sub(r"\bcolor\s*=\s*Color\.Black\b", "color = Color.White", block)
+            block = re.sub(r"\bcolor\s*=\s*Color\(0xFF000000\)", "color = Color.White", block, flags=re.I)
             updated = updated[:opening] + block + updated[closing + 1:]
         if updated != content:
             kotlin_file.write_text(updated, encoding="utf-8")
