@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.meloda.fast.settings.model.SettingsIntent
+import dev.meloda.fast.datastore.SettingsKeys
 import dev.meloda.fast.settings.model.SettingsScreenState
 import dev.meloda.fast.settings.model.UiItem
 import dev.meloda.fast.settings.presentation.item.ListItem
@@ -703,12 +704,22 @@ private fun groupSettings(items: List<UiItem>): List<SettingsSection> {
     return result
 }
 
-private fun settingsItemVisible(item: UiItem): Boolean = when (item) {
-    is UiItem.Title -> item.isVisible
-    is UiItem.TitleText -> item.isVisible
-    is UiItem.Switch -> item.isVisible
-    is UiItem.TextField -> item.isVisible
-    is UiItem.List<*> -> item.isVisible
+private fun settingsItemVisible(item: UiItem): Boolean {
+    // The YAGODKA NEXT palette is fixed; hide legacy controls that would
+    // switch away from the approved dark theme or replace brand colors.
+    if (item.key in setOf(
+        SettingsKeys.KEY_APPEARANCE_DARK_MODE,
+        SettingsKeys.KEY_APPEARANCE_AMOLED_THEME,
+        SettingsKeys.KEY_USE_DYNAMIC_COLORS
+    )) return false
+
+    return when (item) {
+        is UiItem.Title -> item.isVisible
+        is UiItem.TitleText -> item.isVisible
+        is UiItem.Switch -> item.isVisible
+        is UiItem.TextField -> item.isVisible
+        is UiItem.List<*> -> item.isVisible
+    }
 }
 
 private fun settingsItemMatches(item: UiItem, query: String): Boolean {
