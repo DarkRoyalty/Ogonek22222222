@@ -6,6 +6,12 @@ on:
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
+    inputs:
+      build_release:
+        description: 'Дополнительно собрать Release APK (требуются секреты подписи)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -321,7 +327,7 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Prepare persistent release keystore
-        if: github.event_name != 'pull_request'
+        if: inputs.build_release == true
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -333,12 +339,13 @@ jobs:
       - name: Build Yagodka APKs
         working-directory: vendor/fast-messenger
         env:
+          BUILD_RELEASE: ${{ inputs.build_release }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon :app:assembleDebug
-          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+          if [ "$BUILD_RELEASE" = "true" ]; then
             test -n "$ANDROID_KEYSTORE_PASSWORD"
             test -n "$ANDROID_KEY_ALIAS"
             test -n "$ANDROID_KEY_PASSWORD"
@@ -353,7 +360,7 @@ jobs:
           $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs "$APK"
 
       - name: Verify Release APK signature
-        if: github.event_name != 'pull_request'
+        if: inputs.build_release == true
         working-directory: vendor/fast-messenger
         run: |
           APK="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
@@ -377,7 +384,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Yagodka Release APK
-        if: github.event_name != 'pull_request'
+        if: inputs.build_release == true
         uses: actions/upload-artifact@v4
         with:
           name: Yagodka-release
