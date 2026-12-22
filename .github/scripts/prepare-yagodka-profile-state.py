@@ -19,13 +19,13 @@ data class ProfileScreenState(
     val followersCount: Int? = null,
     val city: String? = null,
     val workplace: String? = null,
-    val status: String? = null,
+    val statusText: String? = null,
     val photos: List<String> = emptyList(),
     val online: Boolean? = null,
     val isFriend: Boolean? = null,
     val friendStatus: Int? = null,
     val coverUrl: String? = null,
-    val friendAvatarUrls: List<String> = emptyList()
+    val friendAvatars: List<String> = emptyList()
 ) {
     companion object {
         val EMPTY = ProfileScreenState(
