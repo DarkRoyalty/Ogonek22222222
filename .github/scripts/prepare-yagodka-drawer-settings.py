@@ -440,6 +440,211 @@ settings = settings.replace(
 )
 
 settings = settings.replace('text = title.title,','text = settingsSectionLabel(section),')
+settings = settings.replace(
+'import androidx.compose.material3.Switch\\n',
+'import androidx.compose.material3.Switch\\nimport androidx.compose.material3.SwitchDefaults\\n'
+)
+settings = settings.replace(
+'import dev.meloda.fast.settings.presentation.item.ListItem',
+'import dev.meloda.fast.settings.presentation.item.ListAlertDialog\\nimport dev.meloda.fast.settings.presentation.item.ListItem'
+)
+settings = settings.replace(
+'''private fun settingsIconResource(item: UiItem.TitleText): Int {
+    val value = "${item.key} ${item.title.orEmpty()} ${item.text.orEmpty()}".lowercase()''',
+'''private fun settingsIconResource(item: UiItem.TitleText): Int =
+    settingsIconResource(item.key, item.title, item.text)
+
+private fun settingsIconResource(key: String, title: String?, text: String?): Int {
+    val value = "$key ${title.orEmpty()} ${text.orEmpty()}".lowercase()'''
+)
+settings = settings.replace(
+'''    when (item) {
+        is UiItem.Title -> Unit
+        is UiItem.TitleText -> SettingsNavigationRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) }
+        )
+        is UiItem.Switch -> SwitchItem(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+        is UiItem.TextField -> TextFieldItem(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+        is UiItem.List<*> -> ListItem(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+    }''',
+'''    when (item) {
+        is UiItem.Title -> Unit
+        is UiItem.TitleText -> SettingsNavigationRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) }
+        )
+        is UiItem.Switch -> SettingsSwitchRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+        is UiItem.TextField -> SettingsTextFieldRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+        is UiItem.List<*> -> SettingsListRow(
+            item = item,
+            onClick = { onClick(item.key) },
+            onLongClick = { onLongClick(item.key) },
+            onChanged = { onChanged(item.key, it) }
+        )
+    }'''
+)
+settings = settings.replace(
+'''@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsNavigationRow(''',
+'''@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsSwitchRow(
+    item: UiItem.Switch,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onChanged: (Boolean) -> Unit
+) {
+    if (!item.isVisible) return
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .combinedClickable(
+                enabled = item.isEnabled,
+                onClick = { onClick(); onChanged(!item.isChecked) },
+                onLongClick = onLongClick
+            )
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = settingsIconResource(item.key, item.title, item.text)),
+            contentDescription = null,
+            modifier = Modifier.size(23.dp),
+            tint = SettingsReferencePalette.Accent
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            item.title?.let { Text(it, color = SettingsReferencePalette.PrimaryText, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            item.text?.takeIf { it.isNotBlank() }?.let { Text(it, color = SettingsReferencePalette.SecondaryText, fontSize = 12.sp, lineHeight = 16.sp) }
+        }
+        Switch(
+            checked = item.isChecked,
+            onCheckedChange = null,
+            enabled = item.isEnabled,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = SettingsReferencePalette.PrimaryText,
+                checkedTrackColor = SettingsReferencePalette.Accent.copy(alpha = 0.62f),
+                uncheckedThumbColor = SettingsReferencePalette.SecondaryText,
+                uncheckedTrackColor = Color(0x33FFFFFF)
+            )
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsTextFieldRow(
+    item: UiItem.TextField,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onChanged: (String) -> Unit
+) {
+    if (!item.isVisible) return
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painter = painterResource(id = settingsIconResource(item.key, item.title, item.text)),
+            contentDescription = null,
+            modifier = Modifier.padding(start = 18.dp).size(23.dp),
+            tint = SettingsReferencePalette.Accent
+        )
+        Spacer(Modifier.width(16.dp))
+        Box(Modifier.weight(1f)) {
+            TextFieldItem(
+                item = item,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onChanged = onChanged
+            )
+        }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
+            contentDescription = null,
+            modifier = Modifier.padding(end = 14.dp).size(22.dp),
+            tint = SettingsReferencePalette.SecondaryText
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsListRow(
+    item: UiItem.List<*>,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onChanged: (Any?) -> Unit
+) {
+    if (!item.isVisible) return
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .combinedClickable(
+                enabled = item.isEnabled,
+                onClick = { onClick(); showDialog = true },
+                onLongClick = onLongClick
+            )
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = settingsIconResource(item.key, item.title, item.text)),
+            contentDescription = null,
+            modifier = Modifier.size(23.dp),
+            tint = SettingsReferencePalette.Accent
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            item.title?.let { Text(it, color = SettingsReferencePalette.PrimaryText, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            item.text?.takeIf { it.isNotBlank() }?.let { Text(it, color = SettingsReferencePalette.SecondaryText, fontSize = 12.sp, lineHeight = 16.sp) }
+        }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_arrow_forward_round_24),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = SettingsReferencePalette.SecondaryText
+        )
+    }
+    if (showDialog) {
+        ListAlertDialog(
+            item = item,
+            onDismissAction = { showDialog = false },
+            onConfirmButtonClicked = onChanged
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsNavigationRow('''
+)
 settings = settings.replace('fontSize = 16.sp,\n                        fontWeight = FontWeight.SemiBold','fontSize = 13.sp,\n                        fontWeight = FontWeight.Bold')
 settings = settings.replace('fontSize = 16.sp,\n                    fontWeight = FontWeight.SemiBold','fontSize = 15.sp,\n                    fontWeight = FontWeight.Bold')
 settings = settings.replace('fontSize = 13.sp,\n                    lineHeight = 18.sp','fontSize = 12.sp,\n                    lineHeight = 16.sp')
