@@ -4327,6 +4327,7 @@ elif "private fun HomeQuickTile(" not in home_text:
 else:
     # HomeQuickTile may already have been normalized by an earlier generator.
     # Do not fail the whole build over harmless formatting/style-token differences.
+    pass
 
 home_source_path.write_text(home_text, encoding="utf-8")
 print("YAGODKA NEXT Home now uses shared components without replacing live VK data wiring.")
