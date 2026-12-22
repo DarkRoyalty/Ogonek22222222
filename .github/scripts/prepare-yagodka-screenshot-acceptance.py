@@ -424,13 +424,16 @@ for marker in ("0x66BE288C", "0x40FF3CB4", ".blur(80.dp)", "Alignment.TopStart",
         raise RuntimeError("MainScreen acceptance marker missing: " + marker)
 
 home_source = (root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt").read_text(encoding="utf-8")
-for marker in ("statusBarsPadding()", "Color.White.copy(alpha = 0.12f)", "Color.White.copy(alpha = 0.15f)", "HomeQuickTile", "Brush.linearGradient", ".shadow(18.dp, RoundedCornerShape(24.dp)", "Color.White.copy(alpha = 0.06f)"):
+for marker in ("statusBarsPadding()", "accountPhotoUrl", "displayName.split", "Brush.linearGradient", ".shadow(18.dp, RoundedCornerShape(24.dp)", "Color(0x29FF8CDC)"):
     if marker not in home_source:
         raise RuntimeError("Home acceptance marker missing: " + marker)
+for forbidden in ("БЫСТРЫЙ ДОСТУП", "HomeQuickTile(Modifier", "НЕДАВНЯЯ АКТИВНОСТЬ"):
+    if forbidden in home_source:
+        raise RuntimeError("Removed Home section returned: " + forbidden)
 
 hub_source = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt").read_text(encoding="utf-8")
 for marker in ("Сервисы", "HubPrimaryButton", "HubSecondaryButton", "Color(0xFFFF4DB8)", "Color(0x29FF8CDC)"):
     if marker not in hub_source:
         raise RuntimeError("Systems Hub acceptance marker missing: " + marker)
 
-print("YAGODKA screenshot-acceptance fixes applied: contrast, insets, drawer placement, visible glows, banner, tiles, profile ring, hub actions, navigation glass and 4-layer panels.")
+print("YAGODKA screenshot-acceptance fixes applied: contrast, insets, drawer placement, live account avatar, VK feed and story ring, clean Services, navigation glass and 4-layer panels.")
