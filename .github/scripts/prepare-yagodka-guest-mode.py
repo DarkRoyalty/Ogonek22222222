@@ -18,7 +18,7 @@ if "fun YagodkaGuestPreview(" in source:
     raise SystemExit("Guest preview already exists; refusing to apply twice")
 
 once("import androidx.compose.runtime.Composable\n",
-     "import androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
+     "import androidx.compose.runtime.Composable\nimport androidx.compose.foundation.horizontalScroll\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
 
 once("    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n",
      "    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n    var guestPreview by rememberSaveable { mutableStateOf(false) }\n    if (guestPreview) {\n        YagodkaGuestPreview(onExit = { guestPreview = false })\n        return\n    }\n")
@@ -39,7 +39,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
     val panel = Color(0xFF1A1027)
     val text = Color(0xFFFFF4FF)
     val muted = Color(0xFFCAB8D8)
-    val tabs = listOf("Главная", "Сообщения", "Лента", "Профиль")
+    val tabs = listOf("Главная", "Сообщения", "Друзья", "Лента", "Медиа", "Сообщества", "Профиль", "Настройки")
 
     androidx.compose.foundation.layout.Column(
         modifier = Modifier.fillMaxSize().background(bg).statusBarsPadding()
@@ -69,7 +69,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
             )
         }
         androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             tabs.forEach { tab ->
@@ -109,11 +109,49 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
                             GuestPreviewCard("Сообщества", "Здесь будут публикации и обновления сообществ VK.", panel, text, muted)
                         }
                     }
-                    else -> {
+                    "Друзья" -> {
+                        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Друзья", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            GuestPreviewCard("Алина Смирнова", "В сети · Недавно была в сети", panel, text, muted)
+                            GuestPreviewCard("Максим", "Был недавно · Общие друзья", panel, text, muted)
+                            GuestPreviewCard("Команда YAGODKA", "Демонстрационный профиль сообщества", panel, text, muted)
+                        }
+                    }
+                    "Медиа" -> {
+                        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Медиатека", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            GuestPreviewCard("Фотографии и видео", "Галерея, альбомы и просмотр медиа VK.", panel, text, muted)
+                            GuestPreviewCard("Музыка", "Плеер, очередь воспроизведения и ваша медиатека.", panel, text, muted)
+                            GuestPreviewCard("Редактор", "Инструменты обработки фотографий и историй.", panel, text, muted)
+                        }
+                    }
+                    "Сообщества" -> {
+                        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Сообщества", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            GuestPreviewCard("YAGODKA NEXT", "Новости и обновления проекта · Подписаться", panel, text, muted)
+                            GuestPreviewCard("Дизайн и интерфейсы", "Идеи, макеты и обсуждения · Открыть", panel, text, muted)
+                            GuestPreviewCard("Музыка сегодня", "Подборки и новые релизы · Открыть", panel, text, muted)
+                        }
+                    }
+                    "Настройки" -> {
+                        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Настройки", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            GuestPreviewCard("Внешний вид", "Тема, акцентный цвет и оформление интерфейса.", panel, text, muted)
+                            GuestPreviewCard("Приватность", "Настройки безопасности и управления данными.", panel, text, muted)
+                            GuestPreviewCard("Уведомления", "Настройка оповещений и звуков.", panel, text, muted)
+                        }
+                    }
+                    "Профиль" -> {
                         androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("Моя страница", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             GuestPreviewCard("Гость YAGODKA", "Войдите через VK, чтобы загрузить свой профиль и данные.", panel, text, muted)
                             GuestPreviewCard("Мои разделы", "Фотографии · Друзья · Музыка · Настройки", panel, text, muted)
+                        }
+                    }
+                    else -> {
+                        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Моя страница", color = text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            GuestPreviewCard("Гость YAGODKA", "Войдите через VK, чтобы загрузить свой профиль и данные.", panel, text, muted)
                         }
                     }
                 }
@@ -121,7 +159,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
         }
         Surface(color = Color(0xFF140D20), shadowElevation = 12.dp) {
             androidx.compose.foundation.layout.Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 tabs.forEach { tab ->
