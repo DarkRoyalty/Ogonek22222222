@@ -105,7 +105,7 @@ checks = {
     "privacy settings controls": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Предпросмотр уведомлений", "Локальная блокировка"]),
     "local favorites and QR tools": ("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt", ["Избранное и QR-инструменты", "YagodkaFavoritesStore", "YagodkaQrCode.create", "favoritesStore.replaceAll"]),
     "theme engine": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaThemePresets.kt", ["YagodkaThemePresets", "strawberryLight", "YagodkaWindowClass"]),
-    "approved Neon UI dark palette (YAGODKA NEXT)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT NEON UI palette", "0xFF9B2FAE", "0xFF121016", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
+    "approved Neon UI dark palette (YAGODKA NEXT)": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["YAGODKA NEXT NEON UI palette", "0xFFFF4DB8", "0xFF0E0810", "surfaceContainerHighest", "ForceBrandDarkTheme"]),
     "Settings hides inactive theme controls": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["appearanceList = listOf(", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage", "Внешний вид · Neon UI"]),
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
     "Canonical YAGODKA Compose components": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt", ["YagodkaPanel", "YagodkaSectionHeader", "YagodkaButton", "YagodkaActionChip"]),
