@@ -27,7 +27,9 @@ services = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScree
 # mislabel it as a VK service.
 patch(
     services,
-    '        YagodkaServiceTile("Видео", "▶", Color(0xFFFF4B58), Color(0xFF416BEE), {',
+    '''        YagodkaServiceTile("Видео", "▶", Color(0xFFFF4B58), Color(0xFF416BEE), {
+            navController?.navigate("yagodka_video_studio")
+        }),''',
     '        // VK Video has no active in-app destination in this build.',
     "Hide unsupported VK Video service"
 )
