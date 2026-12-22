@@ -130,6 +130,7 @@ fun MainScreen(
     val friendsIndex = navigationItems.indexOfFirst { it.route == Friends }
     val messagesIndex = navigationItems.indexOfFirst { it.route == ConvoGraph }
     val profileIndex = navigationItems.indexOfFirst { it.route == Profile }
+    val currentUserId = LocalUser.current?.id
     val systemsIndex = navigationItems.indexOfFirst { it.route == YagodkaSystems }
     val bottomNavigationIndexes = remember(navigationItems) {
         listOf(homeIndex, systemsIndex, messagesIndex, friendsIndex, profileIndex)
