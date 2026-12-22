@@ -39,7 +39,7 @@ checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/
     "MessagesHistoryArguments(convoId, voiceFilePath)"
 ]
 checks["app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVoiceStudioScreen.kt"] = [
-    "onSendToMessage", "onNavigateToMessagesHistory(peerId, file.absolutePath)"
+    "onSendToMessage", "navigate(peerId, file.absolutePath)"
 ]
 checks["app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"] = [
     "onNavigateToMessagesHistory(intent.convoId, null)",
