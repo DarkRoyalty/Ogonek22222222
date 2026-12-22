@@ -716,7 +716,20 @@ fun YagodkaDiscoveryScreen() {
                     nextFeedCursor = null
                     communitiesOffset = 0
                     if (index != 3) load(index)
-                }, text = { Text(label, maxLines = 1) })
+                }, modifier = Modifier
+                    .shadow(
+                        if (tab == index) 12.dp else 0.dp,
+                        RoundedCornerShape(999.dp),
+                        ambientColor = Color(0x73FF4DB8),
+                        spotColor = Color(0x73FF4DB8)
+                    )
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        if (tab == index) Brush.linearGradient(
+                            listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))
+                        ) else Color.Transparent
+                    ),
+                    text = { Text(label, maxLines = 1, color = if (tab == index) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) })
             }
         }
         if (tab == 0) {
