@@ -303,6 +303,9 @@ jobs:
       - name: Connect VK user rows to reusable YAGODKA profiles
         run: python3 .github/scripts/prepare-yagodka-user-profiles.py vendor/fast-messenger
 
+      - name: Install YAGODKA NEXT VK-style Home, clean Services, drawer and Settings
+        run: python3 .github/scripts/prepare-yagodka-home-services-menu.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
