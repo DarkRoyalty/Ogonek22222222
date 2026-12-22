@@ -57,6 +57,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collect
+import dev.meloda.fast.data.processState
+import dev.meloda.fast.domain.ConvoUseCase
+import dev.meloda.fast.model.ConvosFilter
+import dev.meloda.fast.model.api.domain.VkConvo
+import org.koin.compose.koinInject
 import java.io.File
 import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
@@ -88,11 +94,15 @@ private val VoicePresets = listOf(
 )
 
 @Composable
-fun VoiceStudioPanel(onClose: () -> Unit = {}) {
+fun VoiceStudioPanel(
+    onClose: () -> Unit = {},
+    onSendToMessage: ((Long, File) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val recorder = remember { VoiceRecorder() }
     val prefs = remember { VoiceStudioPreferences(context) }
+    val convoUseCase = koinInject<ConvoUseCase>()
     val folder = remember { File(context.filesDir, "voice-studio").apply { mkdirs() } }
     var profile by remember { mutableStateOf(prefs.profile) }
     var bitrate by remember { mutableIntStateOf(prefs.bitrateKbps) }
@@ -125,6 +135,9 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
     var tab by remember { mutableIntStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
     var deleteCandidate by remember { mutableStateOf<File?>(null) }
+    var sendCandidate by remember { mutableStateOf<File?>(null) }
+    var conversations by remember { mutableStateOf<List<VkConvo>>(emptyList()) }
+    var loadingConversations by remember { mutableStateOf(false) }
 
     fun refresh() {
         files = folder.listFiles()?.filter { it.isFile && it.extension.lowercase() in setOf("ogg", "m4a") }
@@ -587,6 +600,37 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 TextAction("Имя", !busy) { renameFile = file; renameText = prefs.title(file.name) }
                                 TextAction("Обрезать", !busy) { if (!isCurrent) startPlayback(file); tab = 2 }
+                                if (onSendToMessage != null && file.extension.equals("ogg", ignoreCase = true)) {
+                                    TextAction("В сообщение", !busy) {
+                                        sendCandidate = file
+                                        conversations = emptyList()
+                                        loadingConversations = true
+                                        scope.launch {
+                                            runCatching {
+                                                convoUseCase.getConvos(
+                                                    count = 60,
+                                                    offset = 0,
+                                                    filter = ConvosFilter.ALL
+                                                ).collect { state ->
+                                                    state.processState(
+                                                        error = {
+                                                            loadingConversations = false
+                                                            status = "Не удалось загрузить список диалогов. Проверьте подключение."
+                                                        },
+                                                        success = {
+                                                            conversations = it
+                                                            loadingConversations = false
+                                                        },
+                                                        loading = { loadingConversations = true }
+                                                    )
+                                                }
+                                            }.onFailure {
+                                                loadingConversations = false
+                                                status = "Не удалось загрузить диалоги: ${it.message ?: "ошибка"}"
+                                            }
+                                        }
+                                    }
+                                }
                                 TextAction("Экспорт", !busy) {
                                     exportFile = file
                                     exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension)
@@ -700,6 +744,48 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
         }
 
         Text(status, color = TextMuted, fontSize = 12.sp)
+        sendCandidate?.let { file ->
+            AlertDialog(
+                onDismissRequest = { sendCandidate = null },
+                title = { Text("Отправить в сообщение", color = TextMain) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Выберите диалог. Исходная запись останется в библиотеке.", color = TextMuted)
+                        when {
+                            loadingConversations -> CircularProgressIndicator()
+                            conversations.isEmpty() -> Text("Диалоги не найдены или не удалось их загрузить.", color = TextMuted)
+                            else -> LazyColumn(Modifier.heightIn(max = 340.dp)) {
+                                items(conversations, key = { it.id }) { convo ->
+                                    TextButton(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onClick = {
+                                            sendCandidate = null
+                                            onSendToMessage?.invoke(convo.id, file)
+                                            status = "Открываю выбранный диалог…"
+                                        }
+                                    ) {
+                                        Text(
+                                            convo.title?.takeIf { it.isNotBlank() } ?: "Диалог ${convo.id}",
+                                            color = TextMain,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        sendCandidate = null
+                        conversations = emptyList()
+                    }) { Text("Закрыть", color = Accent) }
+                },
+                containerColor = Color(0xFF17101C),
+                titleContentColor = TextMain, textContentColor = TextMuted,
+            )
+        }
         deleteCandidate?.let { file ->
             AlertDialog(
                 onDismissRequest = { deleteCandidate = null },
