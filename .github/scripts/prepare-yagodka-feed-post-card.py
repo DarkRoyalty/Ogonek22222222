@@ -73,13 +73,13 @@ fun YagodkaFeedPostCard(
             val initials = authorName.trim().split(Regex("\\s+"))
                 .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
             androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape)
+                modifier = Modifier.size(40.dp).clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.035f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!authorAvatarUrl.isNullOrBlank()) {
                     AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
-                        modifier = Modifier.size(44.dp).clip(CircleShape)
+                        modifier = Modifier.size(40.dp).clip(CircleShape)
                             .then(Modifier.shadow(10.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0)).border(2.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)),
                         contentScale = ContentScale.Crop)
                 } else {
@@ -116,7 +116,7 @@ fun YagodkaFeedPostCard(
                 model = imageUrls.first(),
                 contentDescription = "Фото публикации",
                 modifier = Modifier.fillMaxWidth().height(236.dp)
-                    .clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { selectedImage = imageUrls.first() },
                 contentScale = ContentScale.Crop
             )
@@ -130,7 +130,7 @@ fun YagodkaFeedPostCard(
                         model = url,
                         contentDescription = "Вложение к публикации",
                         modifier = Modifier.size(164.dp)
-                            .clip(RoundedCornerShape(YagodkaDesignTokens.Radius.Medium))
+                            .clip(RoundedCornerShape(20.dp))
                             .clickable { selectedImage = url },
                         contentScale = ContentScale.Crop
                     )
@@ -152,18 +152,24 @@ fun YagodkaFeedPostCard(
             Surface(
                 onClick = onLike,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f))
+                shape = RoundedCornerShape(999.dp),
+                color = Color.White.copy(alpha = 0.06f),
+                border = BorderStroke(1.dp, Color(0x1FFFFFFF))
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text((if (isLiked) "♥ " else "♡ ") + likesCount,
-                        color = if (isLiked) YagodkaDesignTokens.Colors.LikeActive else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text(if (isLiked) "♥" else "♡",
+                        color = Color(0xFFFF4DB8),
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        likesCount.toString(),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
             Surface(
