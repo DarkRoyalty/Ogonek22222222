@@ -268,7 +268,7 @@ else:
         raise RuntimeError("Home banner parent scopes are incomplete")
     home_source = (
         home_source[:column_close + 1]
-        + "\\n                }"
+        + "\n                }"
         + home_source[column_close + 1:]
     )
 home_path.write_text(home_source, encoding="utf-8")
