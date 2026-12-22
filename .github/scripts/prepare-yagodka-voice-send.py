@@ -146,25 +146,58 @@ patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     """    override fun onMessageInputChanged(newText: TextFieldValue) {""",
     """    override fun onVoiceMessageRecorded(file: File) {
+        val key = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
+        if (key in sentVoiceFiles || !sendingVoiceFiles.add(key)) return
         val peerId = screenState.value.convoId
+        if (peerId <= 0L || !file.isFile || file.length() <= 0L) {
+            sendingVoiceFiles.remove(key)
+            Toast.makeText(applicationContext, "Голосовая запись недоступна для отправки.", Toast.LENGTH_LONG).show()
+            return
+        }
         viewModelScope.launch {
             try {
                 val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
-                sendMessage(attachments = listOf(voiceMessage), messageText = null)
+                sendMessage(
+                    attachments = listOf(voiceMessage),
+                    messageText = null,
+                    onSuccess = {
+                        sentVoiceFiles.add(key)
+                        val studioFolder = File(applicationContext.filesDir, "voice-studio").absolutePath
+                        if (!key.startsWith(studioFolder + File.separator)) file.delete()
+                        Toast.makeText(applicationContext, "Голосовое сообщение отправлено.", Toast.LENGTH_SHORT).show()
+                    },
+                    onFailure = { failure ->
+                        preserveVoiceFileForRetry(file)
+                        Toast.makeText(
+                            applicationContext,
+                            "Не удалось отправить голосовое. Запись сохранена: ${failure}. Повторите отправку из Voice Studio.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    },
+                    onComplete = { sendingVoiceFiles.remove(key) }
+                )
             } catch (error: Exception) {
-                val reason = error.message
-                    ?.replace(Regex("[\\\\r\\\\n\\\\t]+"), " ")
-                    ?.take(180)
-                    ?.takeIf { it.isNotBlank() }
-                val message = if (reason == null) {
-                    "Не удалось отправить голосовое сообщение. Проверьте подключение."
+                preserveVoiceFileForRetry(file)
+                sendingVoiceFiles.remove(key)
+                val reason = error.message?.replace(Regex("[\\r\\n\\t]+"), " ")?.take(180)
+                val message = if (reason.isNullOrBlank()) {
+                    "Не удалось загрузить голосовое. Проверьте подключение; запись сохранена для повтора."
                 } else {
-                    "Не удалось отправить голосовое: $reason"
+                    "Не удалось загрузить голосовое: $reason. Запись сохранена для повтора."
                 }
                 Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
-            } finally {
-                file.delete()
             }
+        }
+    }
+
+    private fun preserveVoiceFileForRetry(file: File) {
+        runCatching {
+            val directory = File(applicationContext.filesDir, "voice-studio")
+            if (!directory.exists()) directory.mkdirs()
+            val directoryPath = directory.canonicalPath
+            if (file.canonicalPath.startsWith(directoryPath + File.separator)) return
+            val target = File(directory, "failed-${System.currentTimeMillis()}.ogg")
+            file.copyTo(target, overwrite = false)
         }
     }
 
@@ -562,3 +595,154 @@ patch(
 )
 
 print("Installed VK voice-message upload, attachment serialization, hold-to-record composer, swipe cancellation, and message sending.")
+
+
+# Voice Studio -> existing conversation composer bridge.
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """    private var lastMessageText: String? = null""",
+    """    private var lastMessageText: String? = null
+    private val sendingVoiceFiles = mutableSetOf<String>()
+    private val sentVoiceFiles = mutableSetOf<String>()""",
+    "voice send duplicate guards"
+)
+
+# Extend the existing sendMessage completion callbacks so temporary voice files
+# are removed only after VK confirms messages.send success.
+vm_path = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+vm_source = vm_path.read_text(encoding="utf-8")
+import re
+send_match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", vm_source)
+if not send_match:
+    raise RuntimeError("sendMessage declaration missing while adding voice completion callbacks")
+indent, params = send_match.group(1), send_match.group(2)
+if "onComplete:" not in params:
+    new_decl = (
+        indent + "private fun sendMessage(\\n"
+        + indent + "    attachments: List<VkAttachment>? = null,\\n"
+        + indent + "    messageText: String? = screenState.value.message.text,\\n"
+        + indent + "    onSuccess: () -> Unit = {},\\n"
+        + indent + "    onFailure: (State.Error) -> Unit = {},\\n"
+        + indent + "    onComplete: () -> Unit = {}\\n"
+        + indent + ") {"
+    )
+    vm_source = vm_source[:send_match.start()] + new_decl + vm_source[send_match.end():]
+    send_match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", vm_source)
+    body_start = send_match.end()
+    next_function = re.search(r"(?m)^    private fun ", vm_source[body_start:])
+    body_end = body_start + next_function.start() if next_function else len(vm_source)
+    body = vm_source[body_start:body_end]
+    old_any = "any = { sendingMessages.remove(newMessage) },"
+    if body.count(old_any) != 1:
+        raise RuntimeError("sendMessage completion anchor missing")
+    body = body.replace(old_any, "any = { sendingMessages.remove(newMessage); onComplete() },", 1)
+    old_error = """                    syncUiMessages()
+                },
+                success = { response ->"""
+    if body.count(old_error) != 1:
+        raise RuntimeError("sendMessage error callback anchor missing")
+    body = body.replace(old_error, """                    syncUiMessages()
+                    onFailure(error)
+                },
+                success = { response ->""", 1)
+    old_success = """                    syncUiMessages()
+                }
+            )
+        }
+    }"""
+    if body.count(old_success) != 1:
+        raise RuntimeError("sendMessage success callback anchor missing")
+    body = body.replace(old_success, """                    syncUiMessages()
+                    onSuccess()
+                }
+            )
+        }
+    }""", 1)
+    vm_source = vm_source[:body_start] + body + vm_source[body_end:]
+    vm_path.write_text(vm_source, encoding="utf-8")
+
+# Carry the selected file path through the existing typed MessagesHistory route.
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessagesHistoryArguments.kt",
+    """data class MessagesHistoryArguments(val convoId: Long) : Parcelable""",
+    """data class MessagesHistoryArguments(
+    val convoId: Long,
+    val voiceFilePath: String? = null
+) : Parcelable""",
+    "messages history voice route argument"
+)
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/navigation/MessagesHistoryNavigation.kt",
+    """fun NavController.navigateToMessagesHistory(convoId: Long) {
+    this.navigate(MessagesHistory(MessagesHistoryArguments(convoId)))
+}""",
+    """fun NavController.navigateToMessagesHistory(convoId: Long) {
+    navigateToMessagesHistory(convoId, null)
+}
+
+fun NavController.navigateToMessagesHistory(convoId: Long, voiceFilePath: String?) {
+    this.navigate(MessagesHistory(MessagesHistoryArguments(convoId, voiceFilePath)))
+}""",
+    "messages history voice navigation"
+)
+
+# Automatically hand the one-shot file argument to the existing ViewModel handler.
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """        loadConvo()
+        loadMessagesHistory()
+
+        eventsHandler.onMessageNew""",
+    """        loadConvo()
+        loadMessagesHistory()
+
+        val voiceFilePath = arguments.voiceFilePath
+        if (!voiceFilePath.isNullOrBlank() &&
+            savedStateHandle.get<String>("voice_file_consumed") != voiceFilePath
+        ) {
+            savedStateHandle["voice_file_consumed"] = voiceFilePath
+            onVoiceMessageRecorded(File(voiceFilePath))
+        }
+
+        eventsHandler.onMessageNew""",
+    "messages history consume pending studio recording"
+)
+
+# Thread the existing navigation callback from the Media Hub to the typed route.
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """    onNavigateToMessagesHistory: (convoId: Long) -> Unit = {},""",
+    """    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit = { _, _ -> },""",
+    "main screen voice navigation callback"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked)""",
+    """                            YagodkaMediaHubScreen(
+                                onPhotoClicked = onPhotoClicked,
+                                onNavigateToMessagesHistory = onNavigateToMessagesHistory
+                            )""",
+    "media hub composer callback"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    """                                        onNavigateToMessagesHistory(intent.convoId)""",
+    """                                        onNavigateToMessagesHistory(intent.convoId, null)""",
+    "normal conversation navigation compatibility"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    """    onNavigateToMessagesHistory: (convoId: Long) -> Unit,""",
+    """    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit,""",
+    "main graph voice navigation callback"
+)
+patch(
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    """                                onNavigateToMessagesHistory = navController::navigateToMessagesHistory,""",
+    """                                onNavigateToMessagesHistory = { peerId, voiceFilePath ->
+                                    navController.navigateToMessagesHistory(peerId, voiceFilePath)
+                                },""",
+    "root route file forwarding"
+)
+
+print("Voice Studio now selects an existing conversation and opens its composer with the selected local file; VK upload/send remains on the existing repository and messages.send path.")
