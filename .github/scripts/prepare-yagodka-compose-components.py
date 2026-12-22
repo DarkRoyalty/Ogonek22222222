@@ -53,8 +53,8 @@ fun YagodkaPanel(
         horizontal = YagodkaDesignTokens.Spacing.Lg,
         vertical = YagodkaDesignTokens.Spacing.Md
     ),
-    shape: RoundedCornerShape = RoundedCornerShape(YagodkaDesignTokens.Radius.Xl),
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
+    shape: RoundedCornerShape = RoundedCornerShape(20.dp),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
@@ -62,10 +62,10 @@ fun YagodkaPanel(
         shape = shape,
         color = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 4.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
         )
     ) {
         Column(
@@ -94,9 +94,9 @@ fun YagodkaActionChip(
                 onClick = onClick
             ),
         shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Pill),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
         contentColor = MaterialTheme.colorScheme.primary,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f))
     ) {
         BoxlessChipContent(text)
     }
@@ -211,7 +211,7 @@ fun YagodkaButton(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 5.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp, pressedElevation = 3.dp),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Text(text, fontWeight = FontWeight.SemiBold)
@@ -247,7 +247,7 @@ fun YagodkaSecondaryButton(
         modifier = modifier.defaultMinSize(minHeight = YagodkaDesignTokens.Sizes.TouchTarget),
         enabled = enabled,
         shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Large),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Text(text, fontWeight = FontWeight.SemiBold)
