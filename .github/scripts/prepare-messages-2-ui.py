@@ -42,7 +42,11 @@ rep(bubble,
 rep(bubble,
     """                        .background(colors.container)
 """,
-    """                        .background(colors.container)
+    """                        .then(
+                            if (isOut) Modifier.background(
+                                Brush.linearGradient(listOf(Color(0xFF8A2BE2), Color(0xFFC03AB8)))
+                            ) else Modifier.background(Color.White.copy(alpha = 0.07f))
+                        )
                         .border(
                             width = 0.9.dp,
                             color = MaterialTheme.colorScheme.primary.copy(
@@ -71,25 +75,25 @@ new_function = """@Composable
 private fun messageBubbleColors(isOut: Boolean): MessageBubbleColors {
     val dark = LocalThemeConfig.current.darkMode
     return if (isOut) {
-        val outgoing = if (dark) Color(0xFF572080) else Color(0xFFF4D8E3)
-        val outgoingReply = if (dark) Color(0xFF3B2058) else Color(0xFFEBC5D4)
+        val outgoing = if (dark) Color(0xFF8A2BE2) else Color(0xFFF4D8E3)
+        val outgoingReply = if (dark) Color(0xFF7A2BD9) else Color(0xFFEBC5D4)
         MessageBubbleColors(
             container = outgoing,
             content = if (dark) Color(0xFFFFF2F7) else Color(0xFF452333),
             replyContainer = outgoing,
             replyInnerContainer = outgoingReply,
-            replyTitle = if (dark) Color(0xFFD8C2FF) else Color(0xFF8D3159),
+            replyTitle = if (dark) Color(0xFFFFD8F1) else Color(0xFF8D3159),
             replyText = if (dark) Color(0xFFF0E8FF) else Color(0xFF563447)
         )
     } else {
-        val incoming = if (dark) Color(0xFF21142F) else Color(0xFFF5F0F4)
-        val incomingReply = if (dark) Color(0xFF321D49) else Color(0xFFECE4EB)
+        val incoming = if (dark) Color(0x12FFFFFF) else Color(0xFFF5F0F4)
+        val incomingReply = if (dark) Color(0x08FFFFFF) else Color(0xFFECE4EB)
         MessageBubbleColors(
             container = incoming,
             content = if (dark) Color(0xFFF5EEF6) else Color(0xFF302833),
             replyContainer = incoming,
             replyInnerContainer = incomingReply,
-            replyTitle = if (dark) Color(0xFFC9B6F0) else Color(0xFF963B62),
+            replyTitle = if (dark) Color(0xFFB8A8C2) else Color(0xFF963B62),
             replyText = if (dark) Color(0xFFE7DCE9) else Color(0xFF514752)
         )
     }
