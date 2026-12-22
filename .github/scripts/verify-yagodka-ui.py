@@ -208,6 +208,27 @@ if picker_workflow < 0 or packs_workflow < 0 or picker_workflow > packs_workflow
 # retaining the YAGODKA berry/magenta accent.
 components_script = read(".github/scripts/prepare-yagodka-compose-components.py")
 navigation_script = read(".github/scripts/prepare-yagodka-navigation-drawer.py")
+home_generator_script = read(".github/scripts/prepare-yagodka.py")
+home_reference_script = read(".github/scripts/prepare-yagodka-reference-home.py")
+for token, label in [
+    ("private fun HomeQuickTile(", "Home shortcuts must use the dedicated compact tile component"),
+    ("height(108.dp)", "Home shortcut tiles must keep the reference's compact card height"),
+    ("surfaceContainerLow", "Home shortcut tiles must use the dark plum surface"),
+    ("primary.copy(alpha = 0.18f)", "Home shortcut tiles must keep a subtle berry outline"),
+    ("pressedElevation = 2.dp", "Home shortcut tiles must avoid floating-card shadows"),
+]:
+    if token not in home_generator_script:
+        missing.append(label)
+for token, label in [
+    ('HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)', "Home reference must retain the messages shortcut"),
+    ('HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)', "Home reference must retain the feed shortcut"),
+    ('HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)', "Home reference must retain the friends shortcut"),
+    ('HomeQuickTile(Modifier.weight(1f), "♧", "Сообщества", onOpenCommunities)', "Home reference must retain the communities shortcut"),
+    ('HomeQuickTile(Modifier.weight(1f), "♫", "Музыка", onOpenMusic)', "Home reference must retain the music shortcut"),
+    ('HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)', "Home reference must retain the media shortcut"),
+]:
+    if token not in home_reference_script:
+        missing.append(label)
 for token, label in [
     ("RoundedCornerShape(20.dp)", "shared panels must use the compact VK-like radius"),
     ("containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow", "shared panels must use the dark plum surface"),
