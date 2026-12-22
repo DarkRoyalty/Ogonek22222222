@@ -239,4 +239,19 @@ for required in ('ProfileQuickAction("История"', 'ProfileQuickAction("З�
         raise RuntimeError("Profile block-1 contract missing: " + required)
 if "Трансляция" in profile_source:
     raise RuntimeError("Live broadcast action must stay hidden without a handler")
+
+# Keep the older global UI verifier aligned with the stricter Services rule:
+# local Video Studio is verified separately, but it is not a VK Video service tile.
+verifier_path = root.parent.parent / ".github/scripts/verify-yagodka-ui.py"
+if not verifier_path.is_file():
+    raise RuntimeError("Strict UI verifier source is missing")
+verifier_source = verifier_path.read_text(encoding="utf-8")
+old_services_contract = '"Музыка", "Видео", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "yagodka_video_studio", "onOpenSettings"'
+new_services_contract = '"Музыка", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "onOpenSettings"'
+if old_services_contract in verifier_source:
+    verifier_source = verifier_source.replace(old_services_contract, new_services_contract, 1)
+elif new_services_contract not in verifier_source:
+    raise RuntimeError("Strict UI verifier Services contract anchor missing")
+verifier_path.write_text(verifier_source, encoding="utf-8")
+
 print("YAGODKA NEXT block 1: Home, Profile actions and Services verified against existing handlers.")
