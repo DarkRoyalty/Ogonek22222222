@@ -224,7 +224,10 @@ main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
     main,
     """                        composable("yagodka_voice_studio") {
-                            YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })
+                            YagodkaVoiceStudioScreen(
+                                onClose = { navController.popBackStack() },
+                                onNavigateToMessagesHistory = onNavigateToMessagesHistory
+                            )
                         }
                         composable<YagodkaDiscoveryHub> {""",
     """                        composable("yagodka_voice_studio") {
