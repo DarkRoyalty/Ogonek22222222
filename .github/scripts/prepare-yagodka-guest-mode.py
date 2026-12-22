@@ -18,7 +18,7 @@ if "fun YagodkaGuestPreview(" in source:
     raise SystemExit("Guest preview already exists; refusing to apply twice")
 
 once("import androidx.compose.runtime.Composable\n",
-     "import androidx.compose.runtime.Composable\nimport androidx.compose.foundation.horizontalScroll\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
+     "import androidx.compose.runtime.Composable\nimport androidx.compose.foundation.horizontalScroll\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.layout.navigationBarsPadding\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\n")
 
 once("    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n",
      "    val context = LocalContext.current\n    val focusManager = LocalFocusManager.current\n    var guestPreview by rememberSaveable { mutableStateOf(false) }\n    if (guestPreview) {\n        YagodkaGuestPreview(onExit = { guestPreview = false })\n        return\n    }\n")
@@ -144,7 +144,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
             }
         }
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
             color = Color(0xFF140D20),
             shadowElevation = 14.dp,
             border = BorderStroke(1.dp, Color(0x332D1639))
