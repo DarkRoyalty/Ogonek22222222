@@ -118,12 +118,12 @@ import java.io.File
 @Composable
 fun YagodkaVoiceStudioScreen(
     onClose: () -> Unit,
-    onNavigateToMessagesHistory: (Long, String?) -> Unit,
+    onNavigateToMessagesHistory: ((Long, String?) -> Unit)?,
 ) {
     VoiceStudioPanel(
         onClose = onClose,
-        onSendToMessage = { peerId, file ->
-            onNavigateToMessagesHistory(peerId, file.absolutePath)
+        onSendToMessage = onNavigateToMessagesHistory?.let { navigate ->
+            { peerId, file -> navigate(peerId, file.absolutePath) }
         }
     )
 }
