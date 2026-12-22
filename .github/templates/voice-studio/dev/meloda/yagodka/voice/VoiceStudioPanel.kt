@@ -66,15 +66,15 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 // YAGODKA NEXT 2.0 — Voice Studio palette (deep plum-black surfaces, violet accent with glow).
-private val PanelBg = Color(0xFF110C1C)
-private val CardBg = Color(0xFF1B1529)
-private val ChipBg = Color(0xFF261D3A)
+private val PanelBg = Color(0xFF0E0810)
+private val CardBg = Color.White.copy(alpha = 0.035f)
+private val ChipBg = Color(0xFF241728)
 private val Accent = Color(0xFFFF4DB8)
-private val AccentSoft = Color(0xFFB77CFF)
-private val TextMain = Color(0xFFF4EEFF)
-private val TextMuted = Color(0xFFB4A9C9)
+private val AccentSoft = Color(0xFFCA8BFF)
+private val TextMain = Color(0xFFFFFFFF)
+private val TextMuted = Color(0xFFB8AABF)
 private val AccentBrush = Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9)))
-private val FlatBrush = Brush.linearGradient(listOf(ChipBg, ChipBg))
+private val FlatBrush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.055f), Color.White.copy(alpha = 0.025f)))
 
 /** Recommended maximum length of one recording; capture stops and saves automatically. */
 private const val MAX_RECORD_SECONDS = 180
@@ -123,6 +123,8 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
     var exportFile by remember { mutableStateOf<File?>(null) }
     var recPaused by remember { mutableStateOf(false) }
     var tab by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var deleteCandidate by remember { mutableStateOf<File?>(null) }
 
     fun refresh() {
         files = folder.listFiles()?.filter { it.isFile && it.extension.lowercase() in setOf("ogg", "m4a") }
@@ -226,7 +228,13 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
             busy = true
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val file = File(folder, "import-${System.currentTimeMillis()}.ogg")
+                    val mime = context.contentResolver.getType(uri).orEmpty().lowercase(Locale.ROOT)
+                    val extension = when {
+                        mime.contains("ogg") || mime.contains("opus") -> "ogg"
+                        mime.contains("mp4") || mime.contains("m4a") || mime.contains("aac") -> "m4a"
+                        else -> error("Поддерживаются только OGG/Opus и M4A.")
+                    }
+                    val file = File(folder, "import-${System.currentTimeMillis()}.$extension")
                     try {
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             file.outputStream().use { output -> input.copyTo(output) }
@@ -240,7 +248,7 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                 }
             }
             busy = false
-            result.onSuccess { refresh(); status = "Файл импортирован. Для импорта используйте OGG/Opus." }
+            result.onSuccess { refresh(); status = "Аудиофайл импортирован." }
                 .onFailure { status = "Импорт не выполнен: ${it.message ?: "ошибка файла"}" }
         }
     }
@@ -374,33 +382,6 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                     ),
                     label = "voice-recording-pulse-scale"
                 )
-                Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-                    LevelBars(waveform.toList(), recording && !recPaused, Modifier.fillMaxSize())
-                    Canvas(Modifier.fillMaxSize()) {
-                        val baseRadius = 100.dp.toPx()
-                        drawCircle(
-                            color = Accent.copy(alpha = if (recording && !recPaused) 0.30f else 0.16f),
-                            radius = baseRadius * pulseScale,
-                            center = center,
-                            style = Stroke(width = 2.dp.toPx())
-                        )
-                        drawCircle(
-                            color = Color(0xFFB03AE0).copy(alpha = 0.20f),
-                            radius = baseRadius * 0.88f,
-                            center = center,
-                            style = Stroke(width = 1.5.dp.toPx())
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .size(200.dp)
-                            .shadow(28.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
-                            .background(PanelBg, CircleShape)
-                            .border(3.dp, AccentBrush, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) { VIcon(VIconKind.Mic, Color.White, 56.dp) }
-                }
-
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(color = TextMain, fontWeight = FontWeight.Bold)) {
@@ -413,6 +394,13 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                     Modifier.fillMaxWidth(),
                     fontSize = 22.sp,
                     textAlign = TextAlign.Center,
+                )
+
+                WaveformTimeline(
+                    levels = waveform.toList(), progress = 0f,
+                    selectionStart = 0f, selectionEnd = 1f,
+                    modifier = Modifier.fillMaxWidth().height(72.dp)
+                        .clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 10.dp, vertical = 7.dp),
                 )
 
                 val level = sqrt((peak / 32767f).coerceIn(0f, 1f))
@@ -518,18 +506,31 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                     Text("Библиотека записей", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Text("Все записи (${files.size})", color = TextMuted, fontSize = 13.sp)
                 }
-                ChipButton("Импорт OGG", enabled = !recording && !busy) {
-                    importAudio.launch(arrayOf("audio/ogg", "application/ogg"))
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text("Поиск записей", color = TextMuted) },
+                    leadingIcon = { Text("⌕", color = AccentSoft, fontSize = 22.sp) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = TextMain, unfocusedTextColor = TextMain,
+                        focusedContainerColor = CardBg, unfocusedContainerColor = CardBg,
+                        focusedBorderColor = Accent, unfocusedBorderColor = Color.White.copy(alpha = 0.08f),
+                        cursorColor = Accent, focusedPlaceholderColor = TextMuted, unfocusedPlaceholderColor = TextMuted,
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                )
+                ChipButton("Импорт OGG / M4A", enabled = !recording && !busy) {
+                    importAudio.launch(arrayOf("audio/ogg", "application/ogg", "audio/mp4", "audio/x-m4a", "audio/aac"))
                 }
+                val visibleFiles = files.filter { prefs.title(it.name).contains(searchQuery, ignoreCase = true) }
                 if (files.isEmpty()) {
-                    Text(
-                        "Здесь появятся ваши записи. Начните запись или импортируйте OGG/Opus.",
-                        color = TextMuted,
-                        fontSize = 13.sp,
-                    )
+                    Text("Здесь появятся ваши записи. Начните запись или импортируйте OGG/Opus или M4A.", color = TextMuted, fontSize = 13.sp)
+                } else if (visibleFiles.isEmpty()) {
+                    Text("По запросу ничего не найдено.", color = TextMuted, fontSize = 13.sp)
                 }
                 LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(files, key = { it.name }) { file ->
+                    items(visibleFiles, key = { it.name }) { file ->
                         val durationMs by produceState<Long?>(null, file.name, file.lastModified()) {
                             value = withContext(Dispatchers.IO) {
                                 runCatching {
@@ -590,11 +591,7 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                                     exportFile = file
                                     exportAudio.launch(prefs.title(file.name).take(45) + "." + file.extension)
                                 }
-                                TextAction("Удалить", !busy) {
-                                    if (isCurrent) stopPlayer()
-                                    if (file.delete()) { prefs.removeTitle(file.name); refresh(); status = "Запись удалена." }
-                                    else status = "Не удалось удалить файл."
-                                }
+                                TextAction("Удалить", !busy) { deleteCandidate = file }
                             }
                             if (isCurrent && prepared) PlayerControls()
                         }
@@ -643,6 +640,21 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     PlayerControls()
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = TextMain, fontWeight = FontWeight.Bold)) { append(timeLabel(position)) }
+                            withStyle(SpanStyle(color = TextMuted)) { append(" / ${timeLabel(duration)}") }
+                        },
+                        modifier = Modifier.fillMaxWidth(), fontSize = 24.sp, textAlign = TextAlign.Center,
+                    )
+                    WaveformTimeline(
+                        levels = playbackWaveform,
+                        progress = position.toFloat() / duration.coerceAtLeast(1),
+                        selectionStart = trimStart.toFloat() / duration.coerceAtLeast(1),
+                        selectionEnd = trimEnd.toFloat() / duration.coerceAtLeast(1),
+                        modifier = Modifier.fillMaxWidth().height(92.dp)
+                            .clip(RoundedCornerShape(18.dp)).background(CardBg).padding(10.dp),
+                    )
                     Text("Обрезка фрагмента", color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     RangeSlider(
                         value = trimStart.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat())..
@@ -688,6 +700,24 @@ fun VoiceStudioPanel(onClose: () -> Unit = {}) {
         }
 
         Text(status, color = TextMuted, fontSize = 12.sp)
+        deleteCandidate?.let { file ->
+            AlertDialog(
+                onDismissRequest = { deleteCandidate = null },
+                title = { Text("Удалить запись?", color = TextMain) },
+                text = { Text("Файл «${prefs.title(file.name)}» будет удалён с устройства.", color = TextMuted) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        deleteCandidate = null
+                        if (playing == file.name) stopPlayer()
+                        if (file.delete()) { prefs.removeTitle(file.name); refresh(); status = "Запись удалена." }
+                        else status = "Не удалось удалить файл."
+                    }) { Text("Удалить", color = Accent) }
+                },
+                dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Отмена", color = TextMuted) } },
+                containerColor = Color(0xFF17101C),
+                titleContentColor = TextMain, textContentColor = TextMuted,
+            )
+        }
     }
 }
 
