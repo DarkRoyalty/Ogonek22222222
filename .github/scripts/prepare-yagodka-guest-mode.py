@@ -51,7 +51,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Ягодка NEXAT", color = berry, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp, style = MaterialTheme.typography.titleLarge)
+                Text("Ягодка NEXT", color = berry, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp, style = MaterialTheme.typography.titleLarge)
                 Text("ГОСТЕВОЙ ПРОСМОТР", color = muted, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp)
             }
             TextButton(onClick = onExit) { Text("Войти", color = text) }
@@ -128,7 +128,7 @@ private fun YagodkaGuestPreview(onExit: () -> Unit) {
                                 GuestStoryItem("София", "С", false, berry, muted)
                                 GuestStoryItem("Команда", "Я", false, berry, muted)
                             }
-                            GuestPreviewCard("Ягодка NEXAT ♡", "Новая версия уже близко…\nСледите за обновлениями! 💗", panel, text, muted)
+                            GuestPreviewCard("Ягодка NEXT ♡", "Новая версия уже близко…\nСледите за обновлениями! 💗", panel, text, muted)
                             GuestPreviewCard("Новости сообщества", "Здесь будут публикации и обновления сообществ VK.", panel, text, muted)
                         }
                     }
