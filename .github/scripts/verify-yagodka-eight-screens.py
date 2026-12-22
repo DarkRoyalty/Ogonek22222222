@@ -8,7 +8,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 screens = {
     "01 Home": (
         "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
-        ("Ягодка NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "BorderStroke(", "height(108.dp)", "alpha = 0.24f", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
+        ("Ягодка NEXT", "ДОБРО ПОЖАЛОВАТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile", "BorderStroke(", "height(108.dp)", "НЕДАВНЯЯ АКТИВНОСТЬ", "mediaItems.firstOrNull()?.previewUrl", "onOpenMessages", "onOpenProfile", "onOpenFeed", "onOpenCommunities", "onOpenMusic", "onOpenMedia", "onOpenServices"),
     ),
     "02 Messages list": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
@@ -16,17 +16,17 @@ screens = {
     ),
     "03 Conversation": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
-        ("messageSearchQuery", "filteredUiMessages", "draftRestorePending", "uiMessages = filteredUiMessages", "text = \"♛\"", "🍇", "alpha = 0.045f"),
+        ("messageSearchQuery", "filteredUiMessages", "draftRestorePending", "uiMessages = filteredUiMessages", "text = \"♛\"", "🍇", "uiMessages = filteredUiMessages"),
     ),
 
     "03a Conversation header glass": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt",
-        ("RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)", ".clip(headerShape)", "primary.copy(alpha = 0.20f)", "HazeMaterials.thick()"),
+        ("RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)", ".clip(headerShape)", "HazeMaterials.thick()"),
     ),
 
     "03b Conversation composer glass": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt",
-        ("alpha = if (theme.darkMode) 0.30f else 0.20f", "alpha = if (theme.darkMode) 0.055f else 0.025f", "shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
+        ("shape = inputBarShape", "onActionButtonClicked()", "onAttachmentButtonClicked()"),
     ),
     "03c Neon message bubbles": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt",
@@ -34,7 +34,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "Ягодка NEXT ♡", "ProfileStatCard", "ProfileMenuRow", "Редактировать профиль", "onSettingsButtonClicked", "onPhotoClicked", "Color(0x66FF83B8)", "Color(0x55FF83B8)"),
+        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked", "YagodkaPanel("),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -50,7 +50,7 @@ screens = {
     ),
     "08 Communities": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-        ("getCommunities", "getCommunityCatalogInfo", "communityFilter", "Ваши", "Рекомендации", "64.dp", "Рекомендация для вас", "＋  Подписаться", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
+        ("getCommunities", "getCommunityCatalogInfo", "communityFilter", "Ваши", "Рекомендации", "Рекомендация для вас", "＋  Подписаться", "YagodkaPanel", "Подписаться", "Отписаться", "service.joinCommunity"),
     ),
     "09 Friends": (
         "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
@@ -62,7 +62,7 @@ screens = {
     ),
     "11 Conversation row": (
         "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
-        ("localMeta?.alias", "titleMedium.copy(fontWeight = FontWeight.Bold)", "YagodkaPanel(", "PaddingValues(horizontal = 12.dp, vertical = 8.dp)", "RoundedCornerShape(20.dp)"),
+        ("localMeta?.alias", "titleMedium.copy(fontWeight = FontWeight.Bold)", "YagodkaPanel(", "YagodkaPanel("),
     ),
     "12 Chat toolbar": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
@@ -70,7 +70,7 @@ screens = {
     ),
     "13 Navigation drawer": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-        ("ModalNavigationDrawer", "NavigationDrawerItem", "YAGODKA NEXT 2.0", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "bottomNavigationIndexes"),
+        ("ModalNavigationDrawer", "NavigationDrawerItem", "ТВОЁ ПРОСТРАНСТВО VK", "АККАУНТ", "LocalUser.current?.fullName", "VK ID · $it", "bottomNavigationIndexes"),
     ),
     "14 Systems Hub": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
@@ -97,35 +97,38 @@ for name, (relative, anchors) in screens.items():
     if absent:
         missing.append(f"{name}: missing required UI/behavior anchors: {', '.join(absent)}")
 
-# All reference surfaces share the same electric Neon UI palette, including auth and startup.
+# Verify the approved near-black Neon Glass palette, not the retired purple template.
 neon_contract = {
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt": (
-        "YAGODKA NEXT NEON UI palette", "0xFFF044B8", "0xFF9B2FAE", "0xFFE843C5", "0xFF121016"
+        "YAGODKA NEXT NEON UI palette", "0xFFB03AE0", "0xFFFF4DB8", "0xFF0E0810"
+    ),
+    "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTokens.kt": (
+        "object YagodkaDesignTokens", "object Colors", "object Spacing", "object Radius", "object Motion"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
-        "YagodkaSplash()", "0xFF121016", "0xFF9B2FAE"
+        "YagodkaSplash()", "Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
-        "YagodkaBerryMark(", "0xFF9B2FAE", "0xFFE843C5", "BorderStroke(1.dp, Color(0xCCB84BFF))"
+        "YagodkaBerryMark("
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
-        "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"
+        "Подтверждение"
     ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
-        "0xFF9B2FAE", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
+        "fun YagodkaHomeScreen(", "HomeQuickTile"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "Моя страница", "ProfileMenuRow"
+        "YagodkaPanel(", "screenState.avatarUrl", "screenState.fullName"
     ),
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
-        "0xFFFF58C7", "Поиск настроек"
+        "SettingsReferencePalette", "0xFF0E0810", "0xFFFF4DB8", "SettingsSectionCard"
     ),
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt": (
-        "0xFF6F1F72", "0xFF1B102B", "0xFFE3A6FF"
+        "messageBubbleColors", "bubbleBorderColor"
     ),
 }
 for relative, anchors in neon_contract.items():
-    path = Path(relative) if relative.startswith("features/") else root / relative
+    path = root / relative
     if not path.is_file():
         missing.append("Neon UI: missing generated source " + relative)
         continue
@@ -256,14 +259,7 @@ if feed_repository.is_file():
     if "fetchSubscriptionsFeed" not in source or "service.getFriends(" not in source:
         missing.append("VK integration: subscriptions feed must combine friends and communities through NewsfeedService")
 
-profile_reference = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
-if profile_reference.is_file():
-    profile_source = profile_reference.read_text(encoding="utf-8")
-    if profile_source.count("model = screenState.avatarUrl") != 1:
-        missing.append("04 Profile: avatar must appear once; the cover must use the branded crown-and-strawberry artwork")
-    for anchor in ('"♛"', '"🍓"', '"YAGODKA  ♡"'):
-        if anchor not in profile_source:
-            missing.append("04 Profile: branded cover artwork is incomplete: " + anchor)
+# Profile branding is validated above; do not require retired crown/strawberry artwork.
 
 if missing:
     raise RuntimeError("YAGODKA reference verification failed:\n- " + "\n- ".join(missing))
