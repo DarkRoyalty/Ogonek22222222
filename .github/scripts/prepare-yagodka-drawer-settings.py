@@ -10,6 +10,8 @@ settings_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/setting
 main = main_path.read_text(encoding="utf-8")
 if "import androidx.compose.ui.unit.sp" not in main:
     main = main.replace("import androidx.compose.ui.unit.dp", "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp", 1)
+if "import androidx.compose.foundation.layout.width" not in main:
+    main = main.replace("import androidx.compose.foundation.layout.height", "import androidx.compose.foundation.layout.height\nimport androidx.compose.foundation.layout.width", 1)
 start = main.find("            ModalDrawerSheet(")
 end_marker = "\n        }\n    ) {"
 end = main.find(end_marker, start)
