@@ -167,6 +167,7 @@ def convos_pass(source: str) -> str:
     return source
 
 
+edit(profile, profile_pass)
 edit(convos, convos_pass)
 
 # Keep the list surface on the exact charcoal-plum base beneath the gradient tabs.
