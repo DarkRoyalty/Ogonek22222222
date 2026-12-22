@@ -125,42 +125,4 @@ if "ForceBrandDarkTheme" not in ext:
     ext = ext[:first_import.start()] + "import dev.meloda.fast.ui.theme.YagodkaGlassTokens\n" + ext[first_import.start():]
     extensions.write_text(ext, encoding="utf-8")
 
-# Keep Settings honest: the approved dark Neon UI brand palette is fixed for this UI pass.
-# Hide controls that would promise a theme change but are intentionally overridden by this palette.
-settings_vm_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt"
-settings_vm = read(settings_vm_path)
-appearance_pattern = re.compile(r"        val appearanceList = listOf\(\n.*?\n        \)", re.S)
-appearance_replacement = """        val appearanceList = listOf(
-            appearanceTitle,
-            appearanceMultiline,
-            appearanceUseSystemFont,
-            appearanceLanguage
-        )"""
-appearance_match = appearance_pattern.search(settings_vm)
-if not appearance_match:
-    raise RuntimeError("Settings appearance list was not found.")
-if any(control in appearance_match.group(0) for control in (
-    "appearanceDarkTheme",
-    "appearanceUseAmoledDarkTheme",
-    "appearanceUseDynamicColors",
-    "appearanceColorScheme"
-)):
-    settings_vm, replaced = appearance_pattern.subn(appearance_replacement, settings_vm, count=1)
-    if replaced != 1:
-        raise RuntimeError("Could not lock non-functional theme controls in Settings.")
-settings_vm_path.write_text(settings_vm, encoding="utf-8")
-
-appearance_title_pattern = re.compile(
-    r'title = UiText\.Resource\(R\.string\.settings_appearance_title\)'
-)
-settings_vm, title_replaced = appearance_title_pattern.subn(
-    'title = UiText.Simple("Внешний вид · Neon UI")',
-    settings_vm,
-    count=1
-)
-if title_replaced == 1:
-    settings_vm_path.write_text(settings_vm, encoding="utf-8")
-else:
-    print("Settings appearance title uses a different upstream representation; keeping the existing label.")
-
 print("YAGODKA NEXT purple-pink Neon UI palette applied")
