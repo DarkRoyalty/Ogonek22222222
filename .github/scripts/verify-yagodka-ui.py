@@ -214,8 +214,6 @@ profile_generator_script = read(".github/scripts/prepare-yagodka-profile-screen.
 settings_generator_script = read(".github/scripts/prepare-yagodka-settings-groups.py")
 conversation_generator_script = read(".github/scripts/prepare-yagodka-conversation-components.py")
 feed_card_generator_script = read(".github/scripts/prepare-yagodka-feed-post-card.py")
-profile_generator_script = read(".github/scripts/prepare-yagodka-profile-screen.py")
-settings_generator_script = read(".github/scripts/prepare-yagodka-settings-groups.py")
 media_generator_script = read(".github/scripts/prepare-yagodka-media-hub.py")
 for token, label in [
     ("private fun HomeQuickTile(", "Home shortcuts must use the dedicated compact tile component"),
