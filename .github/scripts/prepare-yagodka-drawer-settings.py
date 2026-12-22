@@ -441,12 +441,16 @@ settings = settings.replace(
 
 settings = settings.replace('text = title.title,','text = settingsSectionLabel(section),')
 settings = settings.replace(
-'import androidx.compose.material3.Switch\\n',
-'import androidx.compose.material3.Switch\\nimport androidx.compose.material3.SwitchDefaults\\n'
+'''import androidx.compose.material3.Switch
+''',
+'''import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+'''
 )
 settings = settings.replace(
-'import dev.meloda.fast.settings.presentation.item.ListItem',
-'import dev.meloda.fast.settings.presentation.item.ListAlertDialog\\nimport dev.meloda.fast.settings.presentation.item.ListItem'
+'''import dev.meloda.fast.settings.presentation.item.ListItem''',
+'''import dev.meloda.fast.settings.presentation.item.ListAlertDialog
+import dev.meloda.fast.settings.presentation.item.ListItem'''
 )
 settings = settings.replace(
 '''private fun settingsIconResource(item: UiItem.TitleText): Int {
