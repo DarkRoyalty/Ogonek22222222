@@ -286,7 +286,7 @@ if "import androidx.compose.ui.graphics.Brush" not in settings:
     settings = settings.replace("import androidx.compose.ui.graphics.Color", "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color", 1)
 settings = settings.replace(
     '    var searchExpanded by rememberSaveable { mutableStateOf(false) }',
-    '    var overflowExpanded by rememberSaveable { mutableStateOf(false) }'
+    '    var searchExpanded by rememberSaveable { mutableStateOf(true) }\\n    var overflowExpanded by rememberSaveable { mutableStateOf(false) }'
 )
 settings = settings.replace(
 '''                actions = {
@@ -353,6 +353,28 @@ settings = settings.replace(
     'section.title?.title?.contains(query, ignoreCase = true) == true',
     'settingsSectionLabel(section).contains(query, ignoreCase = true)'
 )
+settings = settings.replace(
+'''            if (openedSectionKey == null) {
+                item {
+                    SettingsAccountCard(
+                        name = accountName,
+                        photoUrl = accountPhoto
+                    )
+                }
+            }''',
+'''            // Account summary is intentionally omitted from the Settings page.'''
+)
+settings = settings.replace(
+'''                VoiceStudioSettingsCard(
+                    onOpen = { navController?.navigate("yagodka_voice_studio") }
+                )''',
+'''                // Voice Studio remains available through its existing destination.'''
+)
+settings = settings.replace(
+'title = section.title?.title ?: "Дополнительно",',
+'title = settingsSectionLabel(section),'
+)
+
 settings = settings.replace('text = title.title,','text = settingsSectionLabel(section),')
 settings = settings.replace('fontSize = 16.sp,\n                        fontWeight = FontWeight.SemiBold','fontSize = 13.sp,\n                        fontWeight = FontWeight.Bold')
 settings = settings.replace('fontSize = 16.sp,\n                    fontWeight = FontWeight.SemiBold','fontSize = 15.sp,\n                    fontWeight = FontWeight.Bold')
@@ -406,8 +428,8 @@ private fun settingsItemVisible''',
 
 private fun settingsItemVisible'''
 )
-if "searchExpanded" in settings:
-    raise SystemExit("Search toggle state still referenced; inspect settings generator output")
+if "var searchExpanded" not in settings or "overflowExpanded" not in settings:
+    raise SystemExit("Settings root search or overflow menu state is missing")
 required = ["Поиск настроек", "settingsSectionLabel(section)", "Оформление", "Приватность и уведомления"]
 missing = [x for x in required if x not in settings + main]
 if missing:
