@@ -228,6 +228,23 @@ drawer = r'''            ModalDrawerSheet(
                         )
                     )
                     NavigationDrawerItem(
+                        label = { Text("Voice Studio", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
+                        selected = isVoiceStudio,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                navController.navigate("yagodka_voice_studio") { launchSingleTop = true }
+                            }
+                        },
+                        icon = { Text("♫", color = Color(0xFFFF8CDC), fontSize = 20.sp) },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Color(0x2EFF4DB8),
+                            selectedTextColor = Color.White,
+                            unselectedTextColor = Color.White
+                        )
+                    )
+                    NavigationDrawerItem(
                         label = { Text("Настройки VK", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
                         selected = false,
                         onClick = {
