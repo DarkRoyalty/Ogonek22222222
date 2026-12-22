@@ -361,21 +361,18 @@ fun MainScreen(
     ) {
         Scaffold(
             bottomBar = {
-                if (!isVoiceStudio) Surface(
+                if (!isVoiceStudio) Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
-                    ),
-                    shadowElevation = 4.dp
+                        .background(MaterialTheme.colorScheme.surface)
                 ) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        thickness = 1.dp
+                    )
                     NavigationBar(
-                        modifier = Modifier.clip(RoundedCornerShape(24.dp)),
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp
                     ) {
                     bottomNavigationIndexes.sortedBy { index ->
@@ -438,6 +435,7 @@ fun MainScreen(
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
+                    }
                     }
                     }
                 }
