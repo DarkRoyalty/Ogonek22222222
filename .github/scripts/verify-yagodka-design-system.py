@@ -49,7 +49,7 @@ checks = {
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
         "fun YagodkaSectionHeader(", "fun YagodkaCell(",
-        "fun YagodkaButton(", "YagodkaDesignTokens", "shadowElevation = 12.dp", "primary.copy(alpha = 0.58f)", "primary.copy(alpha = 0.62f)", "defaultElevation = 10.dp"
+        "fun YagodkaButton(", "YagodkaDesignTokens", "shadowElevation = 2.dp", "primary.copy(alpha = 0.16f)", "outlineVariant.copy(alpha = 0.32f)", "defaultElevation = 1.dp", "pressedElevation = 3.dp"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
