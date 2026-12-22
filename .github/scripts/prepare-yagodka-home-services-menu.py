@@ -980,8 +980,24 @@ for forbidden in ('Text("Медиа"', "Akane VK", "Медиа ·"):
     if forbidden in main:
         raise RuntimeError(f"Drawer still contains a removed/legacy item: {forbidden}")
 services = read(systems_path)
-for forbidden in ("VK Pay", "Мини-приложения", "Медиатека VK", "Органайзер бесед", "Резервное копирование"):
+for forbidden in (
+    "VK Pay", "Мини-приложения", "Медиатека VK", "Органайзер бесед",
+    "Резервное копирование", "Игры", "Шаги", "Маркет", "Тренировки",
+    "Избранное", "QR", "Приватность", "Память", "Разделы VK"
+):
     if forbidden in services:
-        raise RuntimeError(f"Services still contains a moved item: {forbidden}")
+        raise RuntimeError(f"Services still contains a moved/forbidden item: {forbidden}")
+for required in (
+    'GridCells.Fixed(4)', 'Text("Меню"', 'statusBarsPadding()',
+    'LocalUser.current', '"Друзья"', '"Сообщества"', '"Музыка"',
+    '"Видео"', '"Настройки"', '"Ещё"', 'YagodkaDiscoveryHub',
+    '"yagodka_music"', '"yagodka_video_studio"', 'onOpenSettings'
+):
+    if required not in services:
+        raise RuntimeError(f"Services tile grid is missing required element: {required}")
+# Stickers and Bookmarks are deliberately not rendered: this build has no
+# dedicated in-app destination handler for either service.
+if '"Стикеры"' in services or '"Закладки"' in services:
+    raise RuntimeError("A service without an existing destination handler was exposed")
 
-print("YAGODKA NEXT Home feed, live avatar, services, drawer, settings links and Media Hub lifecycle installed.")
+print("YAGODKA NEXT Home feed, live avatar, four-column Services grid, drawer, settings links and Media Hub lifecycle installed.")
