@@ -68,8 +68,15 @@ replace_once(
 media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 replace_once(
     media,
-    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {",
-    "fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit, initialTab: Int = 0) {",
+    """fun YagodkaMediaHubScreen(
+    onPhotoClicked: (String) -> Unit,
+    onNavigateToMessagesHistory: ((Long, String?) -> Unit)? = null,
+) {""",
+    """fun YagodkaMediaHubScreen(
+    onPhotoClicked: (String) -> Unit,
+    onNavigateToMessagesHistory: ((Long, String?) -> Unit)? = null,
+    initialTab: Int = 0,
+) {""",
     "Media Hub initial tab"
 )
 replace_once(
