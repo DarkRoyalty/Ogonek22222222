@@ -49,6 +49,7 @@ patch(vm, "    private fun getLocalAccountInfo() {\n", """    fun loadProfile(us
     private fun getLocalAccountInfo() {
 """, "public profile loader")
 patch(vm, "    private fun loadAccountInfo() {\n", "    private fun loadAccountInfo(userId: Long? = null) {\n", "profile loader parameter")
+patch(vm, "            any = ::loadAccountInfo\n", "            any = { loadAccountInfo(null) }\n", "zero-argument local profile reload callback")
 patch(vm, "            userId = null,\n            fields = VkConstants.PROFILE_USER_FIELDS,",
       "            userId = userId,\n            fields = VkConstants.PROFILE_USER_FIELDS,", "users.get user_id")
 patch(vm, """                error = { error ->
