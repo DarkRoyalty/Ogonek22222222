@@ -60,7 +60,7 @@ old_cover = """            item {
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "YAGODKA NEXT",
+                            "Ягодка NEXT",
                             color = Color(0xFFFFC2D5),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.ExtraBold
