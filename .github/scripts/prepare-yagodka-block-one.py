@@ -73,6 +73,23 @@ patch(
     "Profile composable action parameters",
     expected=2
 )
+
+# Preserve the VK avatar while adding the same berry-violet ring used by Home stories.
+profile_path = root / screen
+profile_text = profile_path.read_text(encoding="utf-8")
+border_import = "import androidx.compose.foundation.border\\n"
+if border_import not in profile_text:
+    import_anchor = "import androidx.compose.foundation.background\\n"
+    if profile_text.count(import_anchor) != 1:
+        raise RuntimeError("Profile avatar ring import anchor missing")
+    profile_text = profile_text.replace(import_anchor, import_anchor + border_import, 1)
+avatar_old = "Modifier.size(66.dp).clip(CircleShape).clickable { onPhotoClicked(avatar) }"
+avatar_new = "Modifier.size(72.dp).border(2.5.dp, Brush.sweepGradient(listOf(Pink, Purple, Violet, Pink)), CircleShape).padding(2.5.dp).clip(CircleShape).clickable { onPhotoClicked(avatar) }"
+if avatar_old in profile_text:
+    profile_text = profile_text.replace(avatar_old, avatar_new, 1)
+elif avatar_new not in profile_text:
+    raise RuntimeError("Profile avatar ring modifier anchor missing")
+profile_path.write_text(profile_text, encoding="utf-8")
 patch(
     screen,
     "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)",
