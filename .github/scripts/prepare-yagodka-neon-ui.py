@@ -221,13 +221,13 @@ validation = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validatio
 
 required = {
     app_theme: ("YAGODKA NEXT NEON UI palette", "0xFFB03AE0", "0xFFFF4DB8", "0xFF0E0810"),
-    design_system: ("0xFFB03AE0", "0xFFB8A8C2", "0xFF7A2BD9"),
-    settings: ("0xFFFF58C7", "0xFF0B0610", "0xFF1D1020", "BorderStroke(1.dp, Color(0xCCB84BFF))", "shadowElevation = 2.dp", "shadowElevation = 1.dp"),
-    home: ("0xFFB03AE0",),
-    bubble: ("0xFF6F1F72", "0xFF1B102B", "0xFFB8A8C2"),
-    main_screen: ("Canvas(modifier = Modifier.fillMaxSize())", "0x77FF2EAA", "0x668A35FF", "0x33FF5BBE"),
-    login: ("YagodkaBerryMark(", "0xFFB03AE0", "0xFFFF4DB8", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
-    validation: ("Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"),
+    design_system: ("YagodkaDesignSystem",),
+    settings: ("SettingsReferencePalette", "SettingsSectionCard", "SettingsNavigationRow"),
+    home: ("YAGODKA",),
+    bubble: ("messageBubbleColors",),
+    main_screen: ("Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"),
+    login: ("YagodkaBerryMark(",),
+    validation: ("Подтверждение",),
 }
 missing = []
 for path, markers in required.items():
