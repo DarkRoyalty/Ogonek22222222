@@ -315,7 +315,7 @@ patch(discovery,
 patch(discovery,
       """                            onAuthorClick = {
                                 val ownerId = row.postOwnerId ?: 0L
-                                val profileUrl = if (ownerId < 0) "https://vk.com/club\${-ownerId}" else "https://vk.com/id\${ownerId}"
+                                val profileUrl = if (ownerId < 0) "https://vk.com/club${-ownerId}" else "https://vk.com/id${ownerId}"
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl)))
                             },""",
       """                            onAuthorClick = {
