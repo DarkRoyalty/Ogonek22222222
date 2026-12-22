@@ -146,10 +146,10 @@ replace_once(
 # Add the public photos.get endpoint to the already registered PhotosService.
 replace_once(
     "core/network/src/main/kotlin/dev/meloda/fast/network/service/photos/PhotoUrls.kt",
-    '''    const val GET_MESSAGES_UPLOAD_SERVER = "\${AppConstants.URL_API}/photos.getMessagesUploadServer"
+    '''    const val GET_MESSAGES_UPLOAD_SERVER = "${AppConstants.URL_API}/photos.getMessagesUploadServer"
 ''',
-    '''    const val GET_MESSAGES_UPLOAD_SERVER = "\${AppConstants.URL_API}/photos.getMessagesUploadServer"
-    const val GET_PROFILE_PHOTOS = "\${AppConstants.URL_API}/photos.get"
+    '''    const val GET_MESSAGES_UPLOAD_SERVER = "${AppConstants.URL_API}/photos.getMessagesUploadServer"
+    const val GET_PROFILE_PHOTOS = "${AppConstants.URL_API}/photos.get"
 ''',
     "photos.get endpoint"
 )
@@ -298,7 +298,7 @@ extra = '''    private fun loadProfileExtras(userId: Long) {
             }.onSuccess { urls ->
                 screenState.setValue { old -> old.copy(photos = urls) }
             }.onFailure { error ->
-                logger.debug(this@ProfileViewModel::class, "Profile photos unavailable: \${error.message}")
+                logger.debug(this@ProfileViewModel::class, "Profile photos unavailable: ${error.message}")
             }
         }
     }
