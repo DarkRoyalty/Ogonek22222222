@@ -273,7 +273,7 @@ patch(
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
 icon_imports = (
-    "import androidx.compose.foundation.BorderStroke\\n",
+    "import androidx.compose.foundation.BorderStroke\n",
     "import androidx.compose.foundation.Canvas\n",
     "import androidx.compose.foundation.layout.size\n",
     "import androidx.compose.ui.geometry.CornerRadius\n",
