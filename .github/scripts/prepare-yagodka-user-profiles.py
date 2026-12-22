@@ -325,14 +325,8 @@ patch(discovery,
                             },""",
       "feed author in-app profile")
 patch(main,
-      """                        composable<YagodkaDiscoveryHub> {
-                            YagodkaDiscoveryScreen()
-                        }""",
-      """                        composable<YagodkaDiscoveryHub> {
-                            YagodkaDiscoveryScreen(onOpenProfile = { userId ->
-                                navController.navigate("profile/$userId")
-                            })
-                        }""",
+      "YagodkaDiscoveryScreen()",
+      "YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate(\"profile/$userId\") })",
       "discovery profile route")
 
 # Chat header: keep the existing chat-materials click on the rest of the toolbar,
