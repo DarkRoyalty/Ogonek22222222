@@ -9,10 +9,10 @@ checks = {
         "onOpenFriends", "onOpenPhotos", "onOpenMusic", "onOpenSubscriptions"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "ProfileMenuRow(\"Друзья\"", "onOpenFriends",
-        "ProfileMenuRow(\"Фотографии\"", "onOpenPhotos",
-        "ProfileMenuRow(\"Музыка\"", "onOpenMusic",
-        "ProfileMenuRow(\"Подписки\"", "onOpenSubscriptions"
+        "ProfileActionRow(\"Друзья\"", "onOpenFriends",
+        "ProfileActionRow(\"Фотографии\"", "onOpenPhotos",
+        "ProfileActionRow(\"Музыка\"", "onOpenMusic",
+        "ProfileActionRow(\"Подписки\"", "onOpenSubscriptions"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt": (
         "yagodka_profile_photos", "yagodka_profile_music",
