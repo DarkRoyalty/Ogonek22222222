@@ -148,6 +148,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -173,6 +175,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.network.service.newsfeed.NewsfeedService
@@ -798,18 +801,42 @@ fun YagodkaDiscoveryScreen() {
             }
         }
         if (tab == 3) {
-            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(query, {
-                    query = it
-                    requestId++
-                    loading = false
-                    loadingMore = false
-                    loaded = false
-                    rows = emptyList()
-                    error = null
-                }, Modifier.weight(1f), singleLine = true,
-                    shape = RoundedCornerShape(16.dp), placeholder = { Text("Люди, группы, публикации") })
-                Button(onClick = { load(3, query) }, enabled = !loading && query.trim().length >= 2) { Text("Найти") }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = {
+                        query = it
+                        requestId++
+                        loading = false
+                        loadingMore = false
+                        loaded = false
+                        rows = emptyList()
+                        error = null
+                    },
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(18.dp),
+                    leadingIcon = {
+                        Text("⌕", style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary)
+                    },
+                    placeholder = { Text("Люди, сообщества, публикации", maxLines = 1) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = {
+                        if (!loading && query.trim().length >= 2) load(3, query)
+                    })
+                )
+                Button(
+                    onClick = { load(3, query) },
+                    enabled = !loading && query.trim().length >= 2,
+                    modifier = Modifier.height(56.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) { Text("Найти") }
             }
         }
         val displayRows = rows
