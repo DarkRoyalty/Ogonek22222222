@@ -301,7 +301,8 @@ for token, label in [
     if token not in feed_card_generator_script:
         missing.append(label)
 for token, label in [
-    ("Brush.sweepGradient", "Color(0x66FF4DB8)", "profile avatar must have a glowing neon ring"),
+    ("Brush.sweepGradient", "profile avatar must use a sweep-gradient neon ring"),
+    ("Color(0x66FF4DB8)", "profile avatar neon ring must include the approved pink glow"),
 ]:
     if token not in profile_generator_script:
         missing.append(label)
