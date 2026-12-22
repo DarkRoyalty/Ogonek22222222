@@ -73,7 +73,7 @@ object YagodkaDesignTokens {
     object Radius {
         val Small = 10.dp
         val Medium = 14.dp
-        val Large = 18.dp
+        val Large = 20.dp
         val Xl = 22.dp
         val Xxl = 28.dp
         val Pill = 999.dp
