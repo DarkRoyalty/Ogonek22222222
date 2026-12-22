@@ -26,6 +26,31 @@ checks = {
     "gradle/libs.versions.toml": ['media3 = "1.11.1"', 'vosk = "0.3.47"']
 }
 
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"] = [
+    "uploadVoiceMessage(peerId, file)", "sendingVoiceFiles", "sentVoiceFiles",
+    "preserveVoiceFileForRetry(file)", "onSuccess =", "onFailure =", "onComplete =",
+    "voice_file_consumed"
+]
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessagesHistoryArguments.kt"] = [
+    "voiceFilePath: String? = null"
+]
+checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/navigation/MessagesHistoryNavigation.kt"] = [
+    "navigateToMessagesHistory(convoId: Long, voiceFilePath: String?)",
+    "MessagesHistoryArguments(convoId, voiceFilePath)"
+]
+checks["app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaVoiceStudioScreen.kt"] = [
+    "onSendToMessage", "onNavigateToMessagesHistory(peerId, file.absolutePath)"
+]
+checks["app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"] = [
+    "onNavigateToMessagesHistory(intent.convoId, null)",
+    "onNavigateToMessagesHistory = onNavigateToMessagesHistory"
+]
+checks["app/src/main/kotlin/dev/meloda/yagodka/voice/VoiceStudioPanel.kt"] = [
+    "onSendToMessage", "ConvoUseCase", "Отправить в сообщение", "ConvosFilter.ALL",
+    "trimmedAudioExtension", "MUXER_OUTPUT_OGG", "audio/mp4a-latm",
+    "Фрагмент сохранён как OGG/Opus", "Фрагмент сохранён как M4A/AAC"
+]
+
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"] = [
     "detectTapGestures(", "onLongPress =", "tryAwaitRelease()", "voiceRecorder.start()",
     "voiceRecorder.stop()", "voiceRecorder.cancel()", "onVoiceMessageRecorded",
