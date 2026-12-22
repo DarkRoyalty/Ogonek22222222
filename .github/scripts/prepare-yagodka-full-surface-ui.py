@@ -240,7 +240,7 @@ column_replacement = """    val theme = LocalThemeConfig.current
             .background(topBarContainerColor.copy(alpha = topBarContainerColorAlpha))
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                 shape = headerShape
             )
 """
@@ -269,12 +269,12 @@ composer_anchor = """                    .onGloballyPositioned {
                         with(density) {
 """
 composer_replacement = """                    .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.055f else 0.025f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.11f else 0.045f),
                         shape = inputBarShape
                     )
                     .border(
                         width = 1.1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.30f else 0.20f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (theme.darkMode) 0.52f else 0.30f),
                         shape = inputBarShape
                     )
                     .onGloballyPositioned {
