@@ -77,8 +77,8 @@ patch(
 patch(
     route,
     "            onOpenSubscriptions = onOpenSubscriptions\n",
-    "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice\n",
-    "Own Profile navigation action forwarding"
+    "            onOpenSubscriptions = onOpenSubscriptions,\n",
+    "Normalize own Profile navigation argument separator"
 )
 patch(
     route,
