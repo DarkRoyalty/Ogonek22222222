@@ -69,11 +69,11 @@ import kotlin.math.sqrt
 private val PanelBg = Color(0xFF110C1C)
 private val CardBg = Color(0xFF1B1529)
 private val ChipBg = Color(0xFF261D3A)
-private val Accent = Color(0xFF8E3BFF)
+private val Accent = Color(0xFFFF4DB8)
 private val AccentSoft = Color(0xFFB77CFF)
 private val TextMain = Color(0xFFF4EEFF)
 private val TextMuted = Color(0xFFB4A9C9)
-private val AccentBrush = Brush.linearGradient(listOf(Color(0xFF6A2BD9), Color(0xFFA24DFF)))
+private val AccentBrush = Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9)))
 private val FlatBrush = Brush.linearGradient(listOf(ChipBg, ChipBg))
 
 /** Recommended maximum length of one recording; capture stops and saves automatically. */
