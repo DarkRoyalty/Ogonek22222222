@@ -25,7 +25,10 @@ path = root / convo
 source = path.read_text(encoding="utf-8")
 if source.count(title_anchor) == 1:
     source = source.replace(title_anchor, title_replacement, 1)
-elif "color = MaterialTheme.colorScheme.onSurface" not in source:
+elif not (
+    "color = Color.White" in source
+    or "color = MaterialTheme.colorScheme.onSurface" in source
+):
     raise RuntimeError(f"{convo}: expected one live conversation title anchor, found {source.count(title_anchor)}")
 
 preview_anchor = '''                                    style = MaterialTheme.typography.bodyLarge,
@@ -37,7 +40,10 @@ preview_replacement = '''                                    style = MaterialThe
 '''
 if source.count(preview_anchor) == 1:
     source = source.replace(preview_anchor, preview_replacement, 1)
-elif "color = MaterialTheme.colorScheme.onSurfaceVariant" not in source:
+elif not (
+    "color = Color(0xFFB8A8C2)" in source
+    or "color = MaterialTheme.colorScheme.onSurfaceVariant" in source
+):
     raise RuntimeError(f"{convo}: expected one live conversation preview anchor, found {source.count(preview_anchor)}")
 path.write_text(source, encoding="utf-8")
 # Timestamp styling is installed earlier by prepare-yagodka-full-surface-ui.py.
