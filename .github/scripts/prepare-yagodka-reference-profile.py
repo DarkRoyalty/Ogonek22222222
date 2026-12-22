@@ -18,6 +18,7 @@ def patch(old: str, new: str, label: str) -> None:
 
 
 for import_line in (
+    "import androidx.compose.foundation.layout.offset\n",
     "import androidx.compose.foundation.border\n",
     "import androidx.compose.ui.draw.alpha\n",
     "import androidx.compose.ui.text.style.TextAlign\n",
