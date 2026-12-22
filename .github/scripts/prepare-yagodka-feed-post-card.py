@@ -73,16 +73,16 @@ fun YagodkaFeedPostCard(
             val initials = authorName.trim().split(Regex("\\s+"))
                 .take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifBlank { "VK" }
             androidx.compose.foundation.layout.Box(
-                modifier = Modifier.size(40.dp).clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.035f)),
+                modifier = Modifier.size(40.dp)
+                    .shadow(10.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0))
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.035f))
+                    .border(2.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (!authorAvatarUrl.isNullOrBlank()) {
                     AsyncImage(model = authorAvatarUrl, contentDescription = "Аватар автора",
-                        modifier = Modifier.size(40.dp)
-                            .shadow(10.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0))
-                            .clip(CircleShape)
-                            .border(2.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape),
+                        modifier = Modifier.size(40.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop)
                 } else {
                     if (initials.isNotBlank()) Text(initials, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
