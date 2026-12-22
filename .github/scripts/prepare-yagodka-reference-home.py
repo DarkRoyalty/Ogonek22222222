@@ -290,6 +290,10 @@ patch(
 home_source = home_path.read_text(encoding="utf-8")
 icon_imports = (
     "import androidx.compose.foundation.BorderStroke\n",
+    "import androidx.compose.foundation.background\n",
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.ui.draw.clip\n",
+    "import androidx.compose.ui.graphics.Brush\n",
     "import androidx.compose.foundation.Canvas\n",
     "import androidx.compose.foundation.layout.size\n",
     "import androidx.compose.ui.geometry.CornerRadius\n",
