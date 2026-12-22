@@ -45,7 +45,7 @@ header = """        item {
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp)
             ) {
                 Text(
-                    text = "YAGODKA NEXT",
+                    text = "Ягодка NEXT",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
