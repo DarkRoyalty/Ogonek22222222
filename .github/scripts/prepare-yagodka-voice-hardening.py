@@ -61,6 +61,57 @@ patch(
     "preserve original failed voice file format"
 )
 
+patch(
+    vm,
+    """    private val sendingVoiceFiles = mutableSetOf<String>()
+    private val sentVoiceFiles = mutableSetOf<String>()""",
+    """    private val sendingVoiceFiles = mutableSetOf<String>()
+    private val sentVoiceFiles = mutableSetOf<String>()
+    private val voiceRandomIds = mutableMapOf<String, Long>()""",
+    "stable random ids for retry-safe voice sends"
+)
+patch(
+    vm,
+    """        viewModelScope.launch {
+            try {
+                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
+                sendMessage(
+                    attachments = listOf(voiceMessage),
+                    messageText = null,
+                    onSuccess = {
+                        sentVoiceFiles.add(key)
+""",
+    """        val randomKey = "$peerId:$key"
+        val stableRandomId = voiceRandomIds.getOrPut(randomKey) { Random.nextInt().toLong() }
+        viewModelScope.launch {
+            try {
+                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)
+                sendMessage(
+                    attachments = listOf(voiceMessage),
+                    messageText = null,
+                    randomId = stableRandomId,
+                    onSuccess = {
+                        sentVoiceFiles.add(key)
+                        voiceRandomIds.remove(randomKey)
+""",
+    "reuse one messages.send random_id across voice retries"
+)
+patch(
+    vm,
+    """    messageText: String? = screenState.value.message.text,
+    onSuccess: VoiceSendCompletion = {},""",
+    """    messageText: String? = screenState.value.message.text,
+    randomId: Long? = null,
+    onSuccess: VoiceSendCompletion = {},""",
+    "optional stable random id in existing sendMessage helper"
+)
+patch(
+    vm,
+    "randomId = Random.nextInt().toLong(),",
+    "randomId = randomId ?: Random.nextInt().toLong(),",
+    "apply stable random id to optimistic and VK send"
+)
+
 recorder = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt"
 patch(
     recorder,
