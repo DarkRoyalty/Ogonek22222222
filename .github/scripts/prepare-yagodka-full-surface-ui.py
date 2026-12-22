@@ -165,7 +165,7 @@ scaffold_anchor = """    Scaffold(
 """
 scaffold_replacement = """    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.statusBars,
 """
 if convos_source.count(scaffold_anchor) != 1:
