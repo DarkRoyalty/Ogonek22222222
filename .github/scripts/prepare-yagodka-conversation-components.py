@@ -30,10 +30,10 @@ new = """        YagodkaPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp, vertical = 1.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(20.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface.copy(
-                alpha = if (convo.isUnread) 0.96f else 0.88f
+                alpha = if (convo.isUnread) 0.98f else 0.91f
             )
         ) {
             Spacer(modifier = Modifier.height(2.dp))"""
