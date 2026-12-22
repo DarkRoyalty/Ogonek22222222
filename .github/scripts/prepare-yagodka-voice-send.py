@@ -123,13 +123,6 @@ patch(
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
-    """import java.io.FileOutputStream""",
-    """import java.io.File
-import java.io.FileOutputStream""",
-    "viewmodel file import"
-)
-patch(
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     """import dev.meloda.fast.data.UserConfig""",
     """import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.api.files.FilesRepository""",
