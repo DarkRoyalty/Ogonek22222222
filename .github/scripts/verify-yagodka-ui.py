@@ -294,6 +294,7 @@ for token, label in [
     ("fontSize = 13.sp", "conversation previews must use compact 13sp typography"),
     ("Color(0xFF3DDC84)", "online indicator must use the real online state and green accent"),
     ("Brush.linearGradient", "unread badges must use the YAGODKA gradient"),
+    ("shadow(", "unread badges must have a restrained accent glow"),
     ("HorizontalDivider(", "conversation rows must use inset separators"),
     ("99+", "large unread counts must cap at 99+"),
 ]:
