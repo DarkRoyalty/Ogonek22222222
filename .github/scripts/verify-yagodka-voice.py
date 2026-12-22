@@ -78,7 +78,9 @@ checks["app/src/main/kotlin/dev/meloda/fast/yagodka/media/YagodkaMusicCenter.kt"
     "YagodkaMusicQueueStore", "fun addLocal", "content", "http", "https"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt"] = [
-    "ExoPlayer", "Player.STATE_ENDED", "created.release()", "fun toggle"
+    "ExoPlayer", "Player.STATE_ENDED", "created.release()", "fun toggle",
+    "YagodkaAudioQueueItem", "fun playQueue", "fun seekBy", "fun stop",
+    "fun removeQueueItem", "Player.REPEAT_MODE_ONE"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"] = [
     "YagodkaVoicePlayer.release()"
@@ -138,6 +140,6 @@ if voice_player.is_file():
         errors.append("Voice and Music must share the same ExoPlayer implementation.")
 
 if errors:
-    raise SystemExit("\\n".join(errors))
+    raise SystemExit("\n".join(errors))
 
 print(f"Shared YAGODKA audio core and unchanged VK voice pipeline verified ({len(checks)} files).")
