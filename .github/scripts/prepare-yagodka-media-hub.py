@@ -112,7 +112,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -306,7 +306,7 @@ fun YagodkaMediaHubScreen(onPhotoClicked: (String) -> Unit) {
                 }
             }
         }
-        PrimaryScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
+        ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
             listOf("Фото", "Видео", "Музыка", "Документы").forEachIndexed { index, title ->
                 Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
             }
