@@ -105,7 +105,7 @@ neon_contract = {
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaDesignTokens.kt": (
         "object YagodkaDesignTokens", "object Colors", "object Spacing", "object Radius", "object Motion"
     ),
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt": (
         "YagodkaSplash()", "Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
