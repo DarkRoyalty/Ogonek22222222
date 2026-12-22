@@ -140,6 +140,9 @@ jobs:
       - name: Expand nullable VK profile UI state from existing response fields
         run: python3 .github/scripts/prepare-yagodka-profile-state.py vendor/fast-messenger
 
+      - name: Load complete profile data through public VK API methods
+        run: python3 .github/scripts/prepare-yagodka-profile-data.py vendor/fast-messenger
+
       - name: Generate canonical YAGODKA NEXT live VK profile
         run: python3 .github/scripts/prepare-yagodka-profile-screen.py vendor/fast-messenger
 
