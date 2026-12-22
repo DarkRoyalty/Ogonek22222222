@@ -132,12 +132,12 @@ fun MainScreen(
     val profileIndex = navigationItems.indexOfFirst { it.route == Profile }
     val systemsIndex = navigationItems.indexOfFirst { it.route == YagodkaSystems }
     val bottomNavigationIndexes = remember(navigationItems) {
-        listOf(homeIndex, systemsIndex, messagesIndex, profileIndex)
+        listOf(homeIndex, systemsIndex, messagesIndex, friendsIndex, profileIndex)
             .filter { it in navigationItems.indices }
             .toSet()
     }
-    check(homeIndex >= 0 && bottomNavigationIndexes.size == 4) {
-        "YAGODKA NEXT navigation requires Home and all four primary tabs."
+    check(homeIndex >= 0 && bottomNavigationIndexes.size == 5) {
+        "VK navigation requires Home, Services, Messages, Friends and Profile tabs."
     }
 
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(homeIndex) }
@@ -389,7 +389,8 @@ fun MainScreen(
                             YagodkaHome -> 0
                             YagodkaSystems -> 1
                             ConvoGraph -> 2
-                            Profile -> 3
+                            Friends -> 3
+                            Profile -> 4
                             else -> 4
                         }
                     }.forEach { index ->
@@ -398,6 +399,7 @@ fun MainScreen(
                             YagodkaHome -> "Главная"
                             YagodkaSystems -> "Сервисы"
                             ConvoGraph -> "Сообщения"
+                            Friends -> "Друзья"
                             Profile -> "Профиль"
                             else -> stringResource(item.titleResId)
                         }
