@@ -528,4 +528,26 @@ patch(convos_nav,
 """,
       "conversation list in-app profile navigation")
 
+# Some upstream profile variants already carry a subset of the fields added by
+# prepare-yagodka-profile-data.py. Normalize duplicate named arguments in copy()
+# calls so the generated Kotlin remains valid across the pinned source variants.
+vm_path = root / vm
+vm_source = vm_path.read_text(encoding="utf-8")
+copy_pattern = re.compile(r"old\.copy\((.*?)\n\s*\)", re.DOTALL)
+def dedupe_copy(match):
+    body = match.group(1)
+    seen = set()
+    kept = []
+    for line in body.splitlines():
+        arg = re.match(r"(\s*)([A-Za-z_]\w*)\s*=", line)
+        if arg:
+            name = arg.group(2)
+            if name in seen:
+                continue
+            seen.add(name)
+        kept.append(line)
+    return "old.copy(" + "\n".join(kept) + "\n)"
+vm_source = copy_pattern.sub(dedupe_copy, vm_source)
+vm_path.write_text(vm_source, encoding="utf-8")
+
 print("Friends, requests, people search/suggestions, feed authors, conversation rows and chat headers use profile/{userId}.")
