@@ -729,12 +729,23 @@ fun VoiceStudioPanel(
                         ChipButton(if (busy) "Обработка…" else "Сохранить фрагмент", enabled = !busy && trimEnd - trimStart >= 500) {
                             scope.launch {
                                 busy = true
-                                val out = File(folder, "trim-${System.currentTimeMillis()}.m4a")
                                 val result = withContext(Dispatchers.IO) {
-                                    runCatching { trimToM4a(current, out, trimStart * 1000L, trimEnd * 1000L) }
+                                    runCatching {
+                                        val extension = trimmedAudioExtension(current)
+                                        val out = File(folder, "trim-${System.currentTimeMillis()}.$extension")
+                                        trimAudio(current, out, trimStart * 1000L, trimEnd * 1000L)
+                                        out to extension
+                                    }
                                 }
                                 busy = false
-                                result.onSuccess { refresh(); status = "Фрагмент сохранён отдельно в формате M4A." }
+                                result.onSuccess { (out, extension) ->
+                                    refresh()
+                                    status = if (extension == "ogg") {
+                                        "Фрагмент сохранён как OGG/Opus (без перекодирования)."
+                                    } else {
+                                        "Фрагмент сохранён как M4A/AAC (без перекодирования)."
+                                    }
+                                }
                                     .onFailure { out.delete(); status = "Обрезка не выполнена: ${it.message ?: "формат не поддерживается этим Android"}" }
                             }
                         }
@@ -1027,8 +1038,26 @@ private fun clock(ms: Int): String {
     return "%02d:%02d".format(total / 60, total % 60)
 }
 
-/** Remuxes the selected audio interval into a standalone M4A file without re-encoding. */
-private fun trimToM4a(source: File, destination: File, startUs: Long, endUs: Long) {
+/** Returns the real output container for a no-reencode trim of Opus or AAC. */
+private fun trimmedAudioExtension(source: File): String {
+    val extractor = MediaExtractor()
+    try {
+        extractor.setDataSource(source.absolutePath)
+        val track = (0 until extractor.trackCount).firstOrNull {
+            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+        } ?: error("В файле не найдена аудиодорожка.")
+        return when (extractor.getTrackFormat(track).getString(MediaFormat.KEY_MIME)) {
+            "audio/opus" -> "ogg"
+            "audio/mp4a-latm" -> "m4a"
+            else -> error("Обрезка поддерживает только Opus/OGG и AAC/M4A без перекодирования.")
+        }
+    } finally {
+        extractor.release()
+    }
+}
+
+/** Remuxes Opus into OGG/Opus or AAC into M4A/AAC; it never mislabels Opus as M4A. */
+private fun trimAudio(source: File, destination: File, startUs: Long, endUs: Long) {
     require(startUs >= 0 && endUs > startUs) { "Некорректный диапазон обрезки." }
     val extractor = MediaExtractor()
     var muxer: MediaMuxer? = null
@@ -1040,8 +1069,15 @@ private fun trimToM4a(source: File, destination: File, startUs: Long, endUs: Lon
         extractor.selectTrack(track)
         val inputFormat = extractor.getTrackFormat(track)
         val mime = inputFormat.getString(MediaFormat.KEY_MIME) ?: error("Неизвестный аудиокодек.")
-        require(mime == "audio/opus" || mime.startsWith("audio/")) { "Формат аудио не поддерживается." }
-        muxer = MediaMuxer(destination.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        val outputFormat = when (mime) {
+            "audio/opus" -> {
+                check(android.os.Build.VERSION.SDK_INT >= 29) { "Контейнер OGG требует Android 10 или новее." }
+                MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG
+            }
+            "audio/mp4a-latm" -> MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+            else -> error("Поддерживаются только Opus/OGG и AAC/M4A без перекодирования.")
+        }
+        muxer = MediaMuxer(destination.absolutePath, outputFormat)
         val outputTrack = muxer.addTrack(inputFormat)
         muxer.start()
         extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
