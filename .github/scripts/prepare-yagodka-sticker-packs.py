@@ -33,6 +33,16 @@ patch(
     "optional sticker product id for store responses"
 )
 
+# VK message history may include sticker_pack_preview objects without can_purchase.
+# This flag is only informational in the preview model, so default it safely.
+sticker_preview = "core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkStickerPackPreviewData.kt"
+patch(
+    sticker_preview,
+    "    val can_purchase: Boolean,",
+    "    val can_purchase: Boolean = false,",
+    "optional can_purchase flag in message sticker pack previews"
+)
+
 # Response models: store.getProducts returns purchased products with sticker arrays.
 responses = "core/model/src/main/kotlin/dev/meloda/fast/model/api/responses/MessagesResponse.kt"
 # The earlier favorite-sticker stage already adds VkStickerData.
