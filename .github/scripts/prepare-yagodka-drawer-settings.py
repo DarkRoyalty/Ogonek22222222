@@ -8,8 +8,10 @@ main_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 settings_path = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 
 main = main_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.unit.sp" not in main:
+    main = main.replace("import androidx.compose.ui.unit.dp", "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp", 1)
 start = main.find("            ModalDrawerSheet(")
-end_marker = "\n            }\n        }\n    ) {"
+end_marker = "\n        }\n    ) {"
 end = main.find(end_marker, start)
 if start < 0 or end < 0:
     raise SystemExit("Drawer replacement anchors not found in MainScreen.kt")
