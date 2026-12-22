@@ -442,6 +442,28 @@ fun MainScreen(
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(380.dp)
+                        .align(Alignment.TopCenter)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(Color(0x59BE288C), Color(0x33460F3C), Color.Transparent)
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(Color(0x26FF3CB4), Color.Transparent)
+                            )
+                        )
+                )
                 CompositionLocalProvider(
                     LocalHazeState provides hazeState,
                     LocalBottomPadding provides padding.calculateBottomPadding(),
