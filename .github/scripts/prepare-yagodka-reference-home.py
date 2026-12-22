@@ -125,7 +125,7 @@ patch(
                         .clip(RoundedCornerShape(24.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF5B1FA8), Color(0xFF8A2BE2), Color(0xFFC03AB8))
+                                listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))
                             )
                         )
                 ) {
@@ -136,8 +136,10 @@ patch(
                             modifier = Modifier
                                 .align(androidx.compose.ui.Alignment.CenterEnd)
                                 .padding(10.dp)
-                                .size(width = 136.dp, height = 176.dp)
-                                .clip(RoundedCornerShape(18.dp)),
+                                .size(92.dp)
+                                .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
+                                .padding(2.5.dp)
+                                .clip(CircleShape),
                             contentScale = ContentScale.Crop
                         )
                     } ?: Box(
@@ -248,6 +250,7 @@ home_path.write_text(home_source, encoding="utf-8")
 home_source = home_path.read_text(encoding="utf-8")
 icon_imports = (
     "import androidx.compose.foundation.BorderStroke\n",
+    "import androidx.compose.foundation.border\n",
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.layout.Box\n",
     "import androidx.compose.ui.draw.clip\n",
