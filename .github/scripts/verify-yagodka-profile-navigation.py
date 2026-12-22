@@ -18,7 +18,7 @@ checks = {
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
         "Добавить в друзья", "Подписчики", "Подробная информация",
         "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
-        "screenState.city", "screenState.workplace", "screenState.online"
+        "screenState.city", "screenState.workplace", "state.online"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
         "ProfileRoute(", "screenState = screenState"
