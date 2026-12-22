@@ -11,12 +11,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +36,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.slack.eithernet.successOrElse
+import dev.meloda.fast.network.service.newsfeed.NewsfeedService
 import dev.meloda.fast.profile.model.ProfileScreenState
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import dev.meloda.fast.ui.components.YagodkaPanel
 
 private val Pink = Color(0xFFFF4DB8)
@@ -63,13 +74,43 @@ fun ProfileScreen(
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {}
 ) {
+    val newsfeedService = koinInject<NewsfeedService>()
+    val coroutineScope = rememberCoroutineScope()
+    var showAppInfo by remember { mutableStateOf(false) }
+    var showDetails by remember { mutableStateOf(false) }
+    var requestSent by remember(screenState.userId, screenState.friendStatus) {
+        mutableStateOf(screenState.friendStatus == 1)
+    }
+    var requestLoading by remember { mutableStateOf(false) }
+    var requestError by remember { mutableStateOf<String?>(null) }
+
     Scaffold(containerColor = Color(0xFF0E0810)) { padding ->
+        if (showAppInfo) {
+            AlertDialog(
+                onDismissRequest = { showAppInfo = false },
+                title = { Text("Информация о приложении", color = MainText) },
+                text = {
+                    Text(
+                        "YAGODKA NEXT\nСодержимое этого раздела добавим позже.",
+                        color = MutedText
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showAppInfo = false }) {
+                        Text("Закрыть", color = Pink)
+                    }
+                },
+                containerColor = Color(0xFF1A101E),
+                titleContentColor = MainText,
+                textContentColor = MutedText
+            )
+        }
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item { ProfileCover(screenState, onSettingsButtonClicked, onPhotoClicked) }
+            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }
 
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -82,18 +123,60 @@ fun ProfileScreen(
                             Text("Сообщение", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
                     }
-                    if (screenState.isFriend != null) {
+                    if (!screenState.isOwnProfile && screenState.userId != null && screenState.isFriend != null) {
+                        val alreadyFriend = screenState.isFriend == true
                         Surface(
-                            modifier = Modifier.weight(1f).height(48.dp).clickable(onClick = onOpenFriends),
+                            modifier = Modifier.weight(1f).height(48.dp).clickable(
+                                enabled = !alreadyFriend && !requestSent && !requestLoading
+                            ) {
+                                if (!alreadyFriend && !requestSent && !requestLoading) {
+                                    requestLoading = true
+                                    requestError = null
+                                    coroutineScope.launch {
+                                        runCatching {
+                                            newsfeedService.addFriend(
+                                                mapOf("user_id" to screenState.userId.toString())
+                                            ).successOrElse { throw IllegalStateException(it.toString()) }
+                                                .requireResponse()
+                                        }.onSuccess {
+                                            requestSent = true
+                                        }.onFailure {
+                                            requestError = it.message ?: "Не удалось отправить заявку."
+                                        }
+                                        requestLoading = false
+                                    }
+                                }
+                            },
                             shape = RoundedCornerShape(15.dp),
                             color = Color(0xFF211727),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FF8CDC))
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(if (screenState.isFriend) "У Вас в друзьях ▾" else "Добавить в друзья", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(
+                                    when {
+                                        alreadyFriend -> "У Вас в друзьях"
+                                        requestLoading -> "Отправляем…"
+                                        requestSent -> "Заявка отправлена"
+                                        screenState.friendStatus == 2 -> "Принять заявку"
+                                        else -> "Добавить в друзья"
+                                    },
+                                    color = MainText,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.sp
+                                )
                             }
                         }
                     }
+                }
+            }
+
+            requestError?.let { message ->
+                item {
+                    Text(
+                        message,
+                        color = Color(0xFFFF8B9B),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
+                    )
                 }
             }
 
@@ -145,13 +228,41 @@ fun ProfileScreen(
 
             item {
                 YagodkaPanel(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable(onClick = onSettingsButtonClicked),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { showDetails = !showDetails },
                     contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(18.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Подробная информация", color = MainText, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.weight(1f))
-                        Text("›", color = MutedText, fontSize = 22.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Подробная информация", color = MainText, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.weight(1f))
+                            Text(if (showDetails) "⌃" else "⌄", color = MutedText, fontSize = 20.sp)
+                        }
+                        if (showDetails) {
+                            var hasDetails = false
+                            screenState.birthday?.takeIf { it.isNotBlank() }?.let {
+                                ProfileInfoLine("День рождения", it)
+                                hasDetails = true
+                            }
+                            screenState.city?.takeIf { it.isNotBlank() }?.let {
+                                ProfileInfoLine("Город", it)
+                                hasDetails = true
+                            }
+                            screenState.workplace?.takeIf { it.isNotBlank() }?.let {
+                                ProfileInfoLine("Место работы", it)
+                                hasDetails = true
+                            }
+                            screenState.followersCount?.let {
+                                ProfileInfoLine("Подписчики", it.toString())
+                                hasDetails = true
+                            }
+                            screenState.userId?.let {
+                                ProfileInfoLine("VK ID", it.toString())
+                                hasDetails = true
+                            }
+                            if (!hasDetails) {
+                                Text("Дополнительные сведения пока недоступны.", color = MutedText, fontSize = 13.sp)
+                            }
+                        }
                     }
                 }
             }
@@ -193,7 +304,7 @@ private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoC
             AsyncImage(cover, "Обложка профиля", Modifier.fillMaxSize().clickable { onPhotoClicked(cover) }, contentScale = ContentScale.Crop)
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x220E0810), Color(0x330E0810), Color(0xF20E0810)))))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 22.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Моя страница", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             Spacer(Modifier.weight(1f))
             Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
