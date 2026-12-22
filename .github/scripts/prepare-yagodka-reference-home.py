@@ -403,6 +403,17 @@ if "private fun HomeQuickTile(" not in home_source:
     home_source = home_source.replace(anchor, tile + anchor, 1)
     home_path.write_text(home_source, encoding="utf-8")
 
+# Some pinned snapshots already contain HomeQuickTile, but with the older
+# text-glyph implementation. Install the dedicated vector icon helper too.
+home_source = home_path.read_text(encoding="utf-8")
+if "private fun HomeQuickTileIcon(" not in home_source:
+    icon_helper = tile.split("@Composable\nprivate fun HomeQuickTile(")[0]
+    tile_anchor = "@Composable\nprivate fun HomeQuickTile("
+    if home_source.count(tile_anchor) != 1:
+        raise RuntimeError("Existing HomeQuickTile declaration missing for icon helper")
+    home_source = home_source.replace(tile_anchor, icon_helper + tile_anchor, 1)
+    home_path.write_text(home_source, encoding="utf-8")
+
 
 # Discovery and Media Hub initialTab parameters are installed earlier by
 # prepare-yagodka-profile-navigation.py. Keep this stage focused on Home routing.
