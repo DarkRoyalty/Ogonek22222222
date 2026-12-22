@@ -43,12 +43,13 @@ fun ProfileRoute(
     screenState: ProfileScreenState,
     onSettingsButtonClicked: () -> Unit,
     onPhotoClicked: (url: String) -> Unit,
+    onMessageClicked: () -> Unit = {},
     onOpenFriends: () -> Unit = {},
     onOpenPhotos: () -> Unit = {},
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {},
 ) {
-    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)
+    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)
 }
 
 @Composable
@@ -56,6 +57,7 @@ fun ProfileScreen(
     screenState: ProfileScreenState = ProfileScreenState.EMPTY,
     onSettingsButtonClicked: () -> Unit = {},
     onPhotoClicked: (url: String) -> Unit = {},
+    onMessageClicked: () -> Unit = {},
     onOpenFriends: () -> Unit = {},
     onOpenPhotos: () -> Unit = {},
     onOpenMusic: () -> Unit = {},
@@ -72,7 +74,7 @@ fun ProfileScreen(
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).height(48.dp).clickable(onClick = onMessageClicked),
                         shape = RoundedCornerShape(15.dp),
                         color = Color.Transparent
                     ) {
@@ -82,7 +84,7 @@ fun ProfileScreen(
                     }
                     if (screenState.isFriend != null) {
                         Surface(
-                            modifier = Modifier.weight(1f).height(48.dp),
+                            modifier = Modifier.weight(1f).height(48.dp).clickable(onClick = onOpenFriends),
                             shape = RoundedCornerShape(15.dp),
                             color = Color(0xFF211727),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FF8CDC))
@@ -191,19 +193,26 @@ private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoC
             AsyncImage(cover, "Обложка профиля", Modifier.fillMaxSize().clickable { onPhotoClicked(cover) }, contentScale = ContentScale.Crop)
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x220E0810), Color(0x330E0810), Color(0xF20E0810)))))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.End) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Моя страница", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Spacer(Modifier.weight(1f))
             Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
                 Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
             }
         }
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            state.fullName?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+            state.avatarUrl?.takeIf { it.isNotBlank() }?.let { avatar ->
+                AsyncImage(avatar, "Аватар профиля", Modifier.size(66.dp).clip(CircleShape).clickable { onPhotoClicked(avatar) }, contentScale = ContentScale.Crop)
             }
-            state.online?.let { online ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF48D597) else MutedText))
-                    Text(if (online) "в сети" else "не в сети", color = Color(0xFFE5DCE9), fontSize = 12.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
+                state.fullName?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                state.online?.let { online ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF48D597) else MutedText))
+                        Text(if (online) "в сети" else "не в сети", color = Color(0xFFE5DCE9), fontSize = 12.sp)
+                    }
                 }
             }
         }
