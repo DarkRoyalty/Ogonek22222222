@@ -412,7 +412,7 @@ for marker in ("statusBarsPadding()", "Color.White.copy(alpha = 0.12f)", "Color.
         raise RuntimeError("Home acceptance marker missing: " + marker)
 
 hub_source = (root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt").read_text(encoding="utf-8")
-for marker in ("Центр управления", "HubPrimaryButton", "HubSecondaryButton", "Color(0xFFFF4DB8)", "Color(0x29FF8CDC)"):
+for marker in ("Сервисы", "HubPrimaryButton", "HubSecondaryButton", "Color(0xFFFF4DB8)", "Color(0x29FF8CDC)"):
     if marker not in hub_source:
         raise RuntimeError("Systems Hub acceptance marker missing: " + marker)
 
