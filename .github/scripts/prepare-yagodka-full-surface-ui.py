@@ -333,17 +333,17 @@ if "import androidx.compose.foundation.border\\n" not in friend_item_source:
     if friend_item_source.count(anchor) != 1:
         raise RuntimeError(f"{friend_item}: cannot place avatar border import")
     friend_item_source = friend_item_source.replace(anchor, anchor + "import androidx.compose.foundation.border\\n", 1)
-friend_avatar_anchor = """.clip(CircleShape),
-                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
-friend_avatar_replacement = """.clip(CircleShape)
+friend_avatar_anchor = """                    .clip(CircleShape)
+                    .clickable {"""
+friend_avatar_replacement = """                    .clip(CircleShape)
                     .border(
                         width = 1.dp,
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
                         shape = CircleShape
-                    ),
-                placeholder = painterResource(id = R.drawable.ic_account_circle_fill_round_24)"""
+                    )
+                    .clickable {"""
 if friend_item_source.count(friend_avatar_anchor) != 1:
-    raise RuntimeError(f"{friend_item}: friend avatar image anchor missing or ambiguous")
+    raise RuntimeError(f"{friend_item}: friend avatar click anchor missing or ambiguous")
 friend_item_source = friend_item_source.replace(friend_avatar_anchor, friend_avatar_replacement, 1)
 friend_item_source = friend_item_source.replace(
     "style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),",
