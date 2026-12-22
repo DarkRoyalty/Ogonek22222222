@@ -113,92 +113,61 @@ new_cover = """            item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(264.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF2A0B2B),
-                                    Color(0xFF6F1F72),
-                                    Color(0xFF1B102B)
+                        .height(248.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(88.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        Color(0xFF7B2FF7),
+                                        Color(0xFFE02FC9)
+                                    )
                                 )
                             )
-                        )
-                ) {
-                    Text(
-                        "♛",
+                    )
+                    AsyncImage(
+                        model = screenState.avatarUrl,
+                        contentDescription = "Аватар профиля",
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .offset(y = (-12).dp)
-                            .alpha(0.20f),
-                        color = Color(0xFFFF83B8),
-                        fontSize = 112.sp,
-                        fontWeight = FontWeight.Black
+                            .offset(y = 36.dp)
+                            .size(110.dp)
+                            .clip(CircleShape)
+                            .border(4.dp, Color.White, CircleShape)
+                            .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
+                                onPhotoClicked(screenState.avatarUrl.orEmpty())
+                            },
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(R.drawable.ic_account_circle_fill_round_24)
                     )
                     Text(
-                        "🍓",
+                        screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK",
                         modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(start = 12.dp)
-                            .alpha(0.78f),
-                        fontSize = 48.sp
-                    )
-                    Text(
-                        "🍓",
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 12.dp)
-                            .alpha(0.78f),
-                        fontSize = 48.sp
-                    )
-                    Box(
-                        modifier = Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(
-                                listOf(Color(0x22080510), Color(0xF0170B19))
-                            )
-                        )
+                            .fillMaxWidth()
+                            .align(Alignment.TopCenter)
+                            .offset(y = 158.dp)
+                            .padding(horizontal = 12.dp),
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         "Ягодка NEXT",
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp),
-                        color = Color(0xFFFFB4D1),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.TopCenter)
+                            .offset(y = 196.dp),
+                        color = Color(0xFFB8B3C4),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center
                     )
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        AsyncImage(
-                            model = screenState.avatarUrl,
-                            contentDescription = "Аватар профиля",
-                            modifier = Modifier
-                                .size(108.dp)
-                                .clip(CircleShape)
-                                .border(3.dp, Color(0xFFFF83B8), CircleShape)
-                                .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
-                                    onPhotoClicked(screenState.avatarUrl.orEmpty())
-                                },
-                            contentScale = ContentScale.Crop,
-                            placeholder = painterResource(R.drawable.ic_account_circle_fill_round_24)
-                        )
-                        Text(
-                            screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK",
-                            color = Color.White,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            "Ягодка NEXT ♡",
-                            color = Color(0xFFFFB4D1),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
                 }
             }
 """
@@ -219,7 +188,7 @@ private fun ProfileStatCard(
         Column(
             modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0x66FF83B8), RoundedCornerShape(18.dp))
+            .border(1.dp, Color(0x336E6A78), RoundedCornerShape(18.dp))
             .padding(horizontal = 12.dp, vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -244,7 +213,7 @@ private fun ProfileMenuRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, Color(0x55FF83B8), RoundedCornerShape(18.dp))
+            .border(1.dp, Color(0x336E6A78), RoundedCornerShape(18.dp))
             .clickable(enabled = enabled, onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant
