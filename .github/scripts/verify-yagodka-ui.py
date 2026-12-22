@@ -33,6 +33,7 @@ checks = {
     "VK media catalog pagination": (".github/scripts/prepare-yagodka-media-hub.py", ["rememberCoroutineScope()", "fun loadMorePhotos()", "fun loadMoreVideos()", "fun loadMoreDocuments()", "photoOffset.toString()", "videoOffset.toString()", "documentOffset.toString()", "(photos + next).distinctBy { it.key }", "(videos + next).distinctBy { it.key }", "(documents + next).distinctBy { it.key }", "Загрузить ещё"]),
     "VK discovery API contract": (".github/scripts/prepare-yagodka-discovery.py", ["groups.get", "groups.getCatalogInfo", "friends.get", "groups.getById", "users.search", "newsfeed.search", "messages.search", "photos.search", "likes.add", "likes.delete"]),
     "Discovery glass hero": (".github/scripts/prepare-yagodka-discovery.py", ["Сообщества", "CardDefaults.cardElevation(defaultElevation = 5.dp)", "YAGODKA NEXT  /  VK"]),
+    "Community cards use circular avatars and compact metadata": (".github/scripts/prepare-yagodka-discovery.py", ["Modifier.size(64.dp).clip(CircleShape)", "MaterialTheme.typography.labelMedium", "maxLines = 2, overflow = TextOverflow.Ellipsis"]),
     "Media glass hero with photo count": (".github/scripts/prepare-yagodka-media-hub.py", ["Твоя медиатека", "Фото · ${photos.size}", "YAGODKA NEXT  /  MEDIA"]),
     "Media Moments banner": (".github/scripts/prepare-yagodka-media-hub.py", ["ТВОИ МОМЕНТЫ", "ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp)", "YagodkaActionChip("]),
     "Music script respects scrollable media tabs": (".github/scripts/prepare-yagodka-music.py", ["import androidx.compose.material3.ScrollableTabRow", "import androidx.compose.material3.Slider"]),
@@ -259,7 +260,8 @@ for token, label in [
     ("padding(horizontal = 18.dp, vertical = 13.dp)", "settings rows must use compact VK-style vertical spacing"),
     ("modifier = Modifier.size(23.dp)", "settings icons must stay compact and aligned"),
     ("Spacer(modifier = Modifier.width(20.dp))", "settings labels must align closer to their icons"),
-    ("fontSize = 13.sp,\n                    lineHeight = 18.sp", "settings descriptions must use compact readable typography"),
+    ("fontSize = 13.sp", "settings descriptions must use compact readable typography"),
+    ("lineHeight = 18.sp", "settings descriptions must keep readable line height"),
     ("padding(start = 56.dp, end = 8.dp)", "settings dividers must align with the compact icon column"),
 ]:
     if token not in settings_generator_script:
@@ -280,6 +282,10 @@ for token, label in [
     ('Text("Поделиться"', "feed action row must retain share"),
     ("HorizontalDivider(", "feed card must separate content and actions"),
     ("Modifier.border(1.dp", "feed author avatar must have a subtle berry ring"),
+    ("imageUrls.size == 1", "single-image feed posts must use a full-width preview"),
+    (".height(220.dp)", "single-image feed previews must have a stable editorial height"),
+    ("Modifier.size(156.dp)", "multi-image feed posts must use compact horizontal thumbnails"),
+    ("Modifier.size(42.dp).clip(CircleShape)", "feed author avatars must use compact VK-style sizing"),
 ]:
     if token not in feed_card_generator_script:
         missing.append(label)
