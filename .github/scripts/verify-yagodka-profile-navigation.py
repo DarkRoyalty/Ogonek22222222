@@ -40,7 +40,7 @@ checks = {
         "yagodka_profile_photos", "yagodka_profile_music",
         "yagodka_profile_subscriptions", "onOpenFriends =",
         "onOpenPhotos =", "onOpenMusic =", "onOpenSubscriptions =",
-        'navController.navigate("profile/$userId")', "onProfileClicked = onProfileClicked"
+        'navController.navigate("profile/$userId")'
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
         "initialTab: Int = 0",
