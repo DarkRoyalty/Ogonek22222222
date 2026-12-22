@@ -18,6 +18,7 @@ def patch(old: str, new: str, label: str) -> None:
 
 
 for import_line in (
+    "import androidx.compose.foundation.layout.offset\n",
     "import androidx.compose.foundation.border\n",
     "import androidx.compose.ui.draw.alpha\n",
     "import androidx.compose.ui.text.style.TextAlign\n",
@@ -106,25 +107,54 @@ new_cover = """            item {
                         .fillMaxWidth()
                         .height(252.dp)
                         .clip(RoundedCornerShape(26.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    Color(0xFF2A0B2B),
+                                    Color(0xFF6F1F72),
+                                    Color(0xFF1B102B)
+                                )
+                            )
+                        )
                 ) {
-                    AsyncImage(
-                        model = screenState.avatarUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize().alpha(0.36f),
-                        contentScale = ContentScale.Crop
+                    Text(
+                        "♛",
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .offset(y = (-12).dp)
+                            .alpha(0.20f),
+                        color = Color(0xFFFF83B8),
+                        fontSize = 112.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        "🍓",
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 12.dp)
+                            .alpha(0.78f),
+                        fontSize = 48.sp
+                    )
+                    Text(
+                        "🍓",
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 12.dp)
+                            .alpha(0.78f),
+                        fontSize = 48.sp
                     )
                     Box(
                         modifier = Modifier.fillMaxSize().background(
                             Brush.verticalGradient(
-                                listOf(Color(0x661A0718), Color(0xF0170B19))
+                                listOf(Color(0x22080510), Color(0xF0170B19))
                             )
                         )
                     )
                     Text(
-                        "♛  🍇  ♡",
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp),
-                        color = Color(0xFFFF8FC1),
-                        fontSize = 25.sp,
+                        "YAGODKA  ♡",
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp),
+                        color = Color(0xFFFFB4D1),
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Column(
