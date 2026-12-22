@@ -416,9 +416,9 @@ if "private fun HomeQuickTileIcon(" not in home_source:
 
 
 
-// Always replace the legacy HomeQuickTile implementation as well. Some pinned
-// source snapshots already define HomeQuickTile, so adding only the icon helper
-// leaves the old glyph/card UI in place and fails the approved reference.
+# Always replace the legacy HomeQuickTile implementation as well. Some pinned
+# source snapshots already define HomeQuickTile, so adding only the icon helper
+# leaves the old glyph/card UI in place and fails the approved reference.
 home_source = home_path.read_text(encoding="utf-8")
 tile_function = tile[tile.index("@Composable\nprivate fun HomeQuickTile("):]
 tile_anchor = "@Composable\nprivate fun HomeQuickTile("
