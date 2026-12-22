@@ -98,11 +98,11 @@ patch(
 )
 patch(
     vm,
-    """    messageText: String? = screenState.value.message.text,
-    onSuccess: VoiceSendCompletion = {},""",
-    """    messageText: String? = screenState.value.message.text,
-    randomId: Long? = null,
-    onSuccess: VoiceSendCompletion = {},""",
+    """        messageText: String? = screenState.value.message.text,
+        onSuccess: VoiceSendCompletion = {},""",
+    """        messageText: String? = screenState.value.message.text,
+        randomId: Long? = null,
+        onSuccess: VoiceSendCompletion = {},""",
     "optional stable random id in existing sendMessage helper"
 )
 patch(
