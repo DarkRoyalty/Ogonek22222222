@@ -37,7 +37,8 @@ old_cover = """            item {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(156.dp)
-                        .clip(RoundedCornerShape(26.dp))
+                        .clip(RoundedCornerShape(24.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(24.dp))
                         .background(
                             Brush.linearGradient(
                                 listOf(
