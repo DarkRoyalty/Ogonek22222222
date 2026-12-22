@@ -17,17 +17,16 @@ bubble = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistor
 rep(bubble,
     "    onBubbleWidthChange: (Int) -> Unit = {},\n) {",
     "    onBubbleWidthChange: (Int) -> Unit = {},\n    isGroupStart: Boolean = true,\n    isGroupEnd: Boolean = true,\n) {")
-rep(bubble,
-    """                        .clip(
-                            RoundedCornerShape(
-                                topStart = if (replyTitle == null) 24.dp else 0.dp,
-                                topEnd = if (replyTitle == null) 24.dp else 0.dp,
-                                bottomStart = if (attachments != null) 0.dp else 24.dp,
-                                bottomEnd = if (attachments != null) 0.dp else 24.dp
-                            )
-                        )
-""",
-    """                        .clip(
+# The upstream bubble geometry is stable in structure but may be reformatted;
+# replace only the first clip block between widthIn and the bubble background.
+bubble_path = root / bubble
+bubble_source = bubble_path.read_text(encoding="utf-8")
+clip_start = bubble_source.find("                        .clip(", bubble_source.find(".widthIn("))
+background_start = bubble_source.find("                        .background(colors.container)", clip_start)
+if clip_start < 0 or background_start < 0:
+    raise RuntimeError(f"{bubble}: bubble clip/background boundaries not found")
+old_clip = bubble_source[clip_start:background_start]
+new_clip = """                        .clip(
                             RoundedCornerShape(
                                 topStart = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
                                 topEnd = if (!isGroupStart) 9.dp else if (replyTitle == null) 24.dp else 0.dp,
@@ -35,7 +34,8 @@ rep(bubble,
                                 bottomEnd = if (!isGroupEnd) 9.dp else if (attachments != null) 0.dp else 24.dp
                             )
                         )
-""")
+"""
+bubble_path.write_text(bubble_source[:clip_start] + new_clip + bubble_source[background_start:], encoding="utf-8")
 rep(bubble,
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
