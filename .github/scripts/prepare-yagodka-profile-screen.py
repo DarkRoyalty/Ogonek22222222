@@ -202,3 +202,4 @@ private fun ProfileActionRow(title: String, glyph: String, onClick: () -> Unit) 
         Text("›", color = Color(0xFFB8A8C2), style = MaterialTheme.typography.titleLarge)
     }
 }
+''')
