@@ -100,19 +100,19 @@ for name, (relative, anchors) in screens.items():
 # All reference surfaces share the same electric Neon UI palette, including auth and startup.
 neon_contract = {
     "core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt": (
-        "YAGODKA NEXT NEON UI palette", "0xFFF044B8", "0xFFB238F5", "0xFFFF5BBE", "0xFF08050E"
+        "YAGODKA NEXT NEON UI palette", "0xFFF044B8", "0xFF9B2FAE", "0xFFE843C5", "0xFF121016"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt": (
-        "YagodkaSplash()", "0xFF08050E", "0xFFB238F5"
+        "YagodkaSplash()", "0xFF121016", "0xFF9B2FAE"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt": (
-        "YagodkaBerryMark(", "0xFFB238F5", "0xFFFF5BBE", "BorderStroke(1.dp, Color(0xCCB84BFF))"
+        "YagodkaBerryMark(", "0xFF9B2FAE", "0xFFE843C5", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/validation/presentation/ValidationScreen.kt": (
         "Подтверждение", "0xFF170B29", "BorderStroke(1.dp, Color(0xCCB84BFF))"
     ),
     "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt": (
-        "0xFFB238F5", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
+        "0xFF9B2FAE", "YAGODKA NEXT", "HomeQuickTileIcon(marker)", "Canvas(modifier = Modifier.size(28.dp))"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "Моя страница", "ProfileMenuRow"
