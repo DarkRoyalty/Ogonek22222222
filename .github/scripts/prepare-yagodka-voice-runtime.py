@@ -42,6 +42,7 @@ voice_dir.mkdir(parents=True, exist_ok=True)
 import android.content.Context
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -50,19 +51,33 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+data class YagodkaAudioQueueItem(
+    val id: String,
+    val title: String,
+    val uri: String
+)
+
 data class YagodkaVoicePlaybackState(
     val mediaUrl: String? = null,
+    val currentTitle: String = "",
+    val currentIndex: Int = 0,
+    val queue: List<YagodkaAudioQueueItem> = emptyList(),
+    val source: String? = null,
     val isPlaying: Boolean = false,
     val isReady: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val speed: Float = 1f,
+    val shuffleEnabled: Boolean = false,
+    val repeatOneEnabled: Boolean = false,
     val hasError: Boolean = false
 )
 
-/** One shared player for all voice-message bubbles. */
+/**
+ * Shared Media3 playback engine.
+ * Voice bubbles and the local music center use this facade; recording and VK upload stay separate.
+ */
 object YagodkaVoicePlayer {
-
     private var exoPlayer: ExoPlayer? = null
     private val mutableState = MutableStateFlow(YagodkaVoicePlaybackState())
     val state: StateFlow<YagodkaVoicePlaybackState> = mutableState.asStateFlow()
@@ -71,21 +86,11 @@ object YagodkaVoicePlayer {
         exoPlayer?.let { return it }
         return ExoPlayer.Builder(context.applicationContext).build().also { created ->
             created.addListener(object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    mutableState.value = mutableState.value.copy(isPlaying = isPlaying)
-                }
+                override fun onIsPlayingChanged(isPlaying: Boolean) = syncState(created)
 
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    val duration = created.duration
-                        .takeIf { it != C.TIME_UNSET }
-                        ?.coerceAtLeast(0L) ?: 0L
-                    mutableState.value = mutableState.value.copy(
-                        isReady = playbackState == Player.STATE_READY,
-                        durationMs = duration,
-                        isPlaying = created.isPlaying,
-                        positionMs = if (playbackState == Player.STATE_ENDED) 0L else mutableState.value.positionMs
-                    )
-                }
+                override fun onPlaybackStateChanged(playbackState: Int) = syncState(created)
+
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncState(created)
 
                 override fun onPlayerError(error: PlaybackException) {
                     mutableState.value = mutableState.value.copy(
@@ -99,22 +104,81 @@ object YagodkaVoicePlayer {
         }
     }
 
+    private fun syncState(player: ExoPlayer) {
+        val current = player.currentMediaItem
+        val uri = current?.localConfiguration?.uri?.toString()
+        val duration = player.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
+        mutableState.value = mutableState.value.copy(
+            mediaUrl = uri ?: mutableState.value.mediaUrl,
+            currentTitle = current?.mediaMetadata?.title?.toString().orEmpty(),
+            currentIndex = player.currentMediaItemIndex.coerceAtLeast(0),
+            isPlaying = player.isPlaying,
+            isReady = player.playbackState == Player.STATE_READY,
+            positionMs = if (player.playbackState == Player.STATE_ENDED) 0L else player.currentPosition.coerceAtLeast(0L),
+            durationMs = duration,
+            speed = player.playbackParameters.speed,
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatOneEnabled = player.repeatMode == Player.REPEAT_MODE_ONE
+        )
+    }
+
     fun toggle(context: Context, url: String) {
         if (url.isBlank()) return
         val player = getPlayer(context)
-        if (mutableState.value.mediaUrl == url) {
-            if (player.isPlaying) {
-                player.pause()
-            } else {
+        if (mutableState.value.mediaUrl == url && mutableState.value.source == "voice") {
+            if (player.isPlaying) player.pause() else {
                 if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
                 player.play()
             }
+            syncState(player)
             return
         }
-        mutableState.value = YagodkaVoicePlaybackState(mediaUrl = url)
-        player.setMediaItem(MediaItem.fromUri(url))
+        val item = YagodkaAudioQueueItem(id = url, title = "Голосовое сообщение", uri = url)
+        mutableState.value = YagodkaVoicePlaybackState(
+            mediaUrl = url,
+            currentTitle = item.title,
+            queue = listOf(item),
+            source = "voice"
+        )
+        player.setMediaItem(toMediaItem(item))
         player.prepare()
         player.play()
+    }
+
+    fun playQueue(context: Context, items: List<YagodkaAudioQueueItem>, startIndex: Int = 0) {
+        if (items.isEmpty()) return
+        val safeIndex = startIndex.coerceIn(items.indices)
+        val player = getPlayer(context)
+        mutableState.value = YagodkaVoicePlaybackState(
+            mediaUrl = items[safeIndex].uri,
+            currentTitle = items[safeIndex].title,
+            currentIndex = safeIndex,
+            queue = items,
+            source = "music",
+            shuffleEnabled = mutableState.value.shuffleEnabled,
+            repeatOneEnabled = mutableState.value.repeatOneEnabled
+        )
+        player.setMediaItems(items.map(::toMediaItem), safeIndex, 0L)
+        player.shuffleModeEnabled = mutableState.value.shuffleEnabled
+        player.repeatMode = if (mutableState.value.repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        player.prepare()
+        player.play()
+    }
+
+    private fun toMediaItem(item: YagodkaAudioQueueItem): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(item.id)
+            .setUri(item.uri)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).build())
+            .build()
+
+    fun playPause(context: Context) {
+        val player = getPlayer(context)
+        if (player.isPlaying) player.pause() else {
+            if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
+            player.play()
+        }
+        syncState(player)
     }
 
     fun seekTo(url: String, positionMs: Long) {
@@ -123,27 +187,57 @@ object YagodkaVoicePlayer {
         updateProgress(url)
     }
 
+    fun seekBy(url: String, deltaMs: Long) {
+        if (mutableState.value.mediaUrl != url) return
+        val player = exoPlayer ?: return
+        val target = (player.currentPosition + deltaMs).coerceAtLeast(0L)
+        val bounded = if (player.duration != C.TIME_UNSET && player.duration > 0L) target.coerceAtMost(player.duration) else target
+        player.seekTo(bounded)
+        syncState(player)
+    }
+
+    fun stop(url: String? = null) {
+        val player = exoPlayer ?: return
+        if (url != null && mutableState.value.mediaUrl != url) return
+        player.pause()
+        player.seekTo(0L)
+        syncState(player)
+    }
+
     fun setSpeed(url: String, speed: Float) {
         if (mutableState.value.mediaUrl != url) return
+        setSpeedForCurrent(speed)
+    }
+
+    fun setSpeedForCurrent(speed: Float) {
         val safeSpeed = speed.coerceIn(0.5f, 2f)
         exoPlayer?.setPlaybackParameters(PlaybackParameters(safeSpeed))
         mutableState.value = mutableState.value.copy(speed = safeSpeed)
     }
 
+    fun setShuffleEnabled(enabled: Boolean) {
+        exoPlayer?.shuffleModeEnabled = enabled
+        mutableState.value = mutableState.value.copy(shuffleEnabled = enabled)
+    }
+
+    fun setRepeatOneEnabled(enabled: Boolean) {
+        exoPlayer?.repeatMode = if (enabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        mutableState.value = mutableState.value.copy(repeatOneEnabled = enabled)
+    }
+
     fun updateProgress(url: String) {
-        val player = exoPlayer ?: return
         if (mutableState.value.mediaUrl != url) return
-        val duration = player.duration
-            .takeIf { it != C.TIME_UNSET }
-            ?.coerceAtLeast(0L) ?: mutableState.value.durationMs
-        mutableState.value = mutableState.value.copy(
-            positionMs = player.currentPosition.coerceAtLeast(0L),
-            durationMs = duration,
-            isPlaying = player.isPlaying
-        )
+        updateCurrentProgress()
+    }
+
+    fun updateCurrentProgress() {
+        exoPlayer?.let(::syncState)
     }
 
     fun release() {
+        // MessagesHistoryRoute owns only the voice-bubble lifecycle.
+        // Do not tear down music playback when a conversation screen is disposed.
+        if (mutableState.value.source != "voice") return
         exoPlayer?.release()
         exoPlayer = null
         mutableState.value = YagodkaVoicePlaybackState()
