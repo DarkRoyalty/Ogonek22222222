@@ -53,7 +53,7 @@ checks = {
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
-        "YagodkaDesignTokens.Colors.LikeActive", "authorAvatarUrl", "publishedAt",
+        "Color(0xFFFF4DB8)", "likesCount.toString()", "authorAvatarUrl", "publishedAt",
         "DropdownMenu(", "onAuthorClick", "onOpen()", "onShare()",
         "selectedImage", "Оригинал изображения публикации", "AlertDialog("
     ),
