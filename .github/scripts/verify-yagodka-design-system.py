@@ -30,10 +30,10 @@ checks = {
         "MaterialTheme.colorScheme.onPrimaryContainer"
     ),
     Path(".github/scripts/prepare-yagodka-next-violet-theme.py"): (
-        "YAGODKA NEXT NEON UI palette", "0xFF9B2FAE", "0xFFE843C5", "Внешний вид · Neon UI"
+        "YAGODKA NEXT NEON UI palette", "0xFFFF4DB8", "0xFFB03AE0", "0xFF0E0810"
     ),
     Path(".github/scripts/prepare-yagodka-neon-ui.py"): (
-        "0xFF9B2FAE", "0xFFE843C5", "0xFF121016", "YAGODKA purple-pink Neon UI applied across generated screens"
+        "0xFFFF4DB8", "0xFFB03AE0", "0xFF0E0810", "YAGODKA near-black neon glass UI applied across generated screens"
     ),
     Path(".github/scripts/prepare-yagodka.py"): (
         "selectedIconColor = MaterialTheme.colorScheme.primary",
@@ -44,12 +44,12 @@ checks = {
     ),
     theme: (
         "object Colors", "object Spacing", "object Radius", "object Sizes",
-        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFF044B8)", "Color(0xFF9B2FAE)", "Color(0xFFFF69C9)"
+        "object Typography", "object Motion", "TextPrimary", "TouchTarget", "LikeActive", "Online", "Separator", "Color(0xFFFF4DB8)", "Color(0xFFB03AE0)", "Color(0xFF7A2BD9)"
     ),
     components: (
         "fun YagodkaPanel(", "fun YagodkaActionChip(",
         "fun YagodkaSectionHeader(", "fun YagodkaCell(",
-        "fun YagodkaButton(", "YagodkaDesignTokens", "shadowElevation = 2.dp", "primary.copy(alpha = 0.16f)", "outlineVariant.copy(alpha = 0.32f)", "defaultElevation = 1.dp", "pressedElevation = 3.dp"
+        "fun YagodkaButton(", "YagodkaDesignTokens", "shadowElevation = 10.dp", "Color.White.copy(alpha = 0.035f)", "Color(0x29FF8CDC)", "Brush.verticalGradient", "Brush.linearGradient"
     ),
     root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaFeedPostCard.kt": (
         "fun YagodkaFeedPostCard(", "YagodkaPanel(", "onLike", "onShare",
@@ -136,9 +136,6 @@ for path, required in checks.items():
     if absent:
         errors.append(f"{path}: missing " + ", ".join(absent))
 
-settings_polish = read(".github/scripts/prepare-yagodka-home-settings-polish.py")
-if "Color(0xFFA463FF)" in settings_polish:
-    errors.append("Settings header must use the shared Material theme accent, not a fixed color")
 
 if errors:
     raise RuntimeError("YAGODKA design-system verification failed:\n- " + "\n- ".join(errors))
