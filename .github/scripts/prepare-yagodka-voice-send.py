@@ -123,6 +123,13 @@ patch(
 )
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """import java.io.FileOutputStream""",
+    """import java.io.File
+import java.io.FileOutputStream""",
+    "viewmodel file import"
+)
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     """import dev.meloda.fast.data.UserConfig""",
     """import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.api.files.FilesRepository""",
@@ -612,7 +619,7 @@ patch(
 vm_path = root / "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
 vm_source = vm_path.read_text(encoding="utf-8")
 import re
-send_match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", vm_source)
+send_match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", vm_source)
 if not send_match:
     raise RuntimeError("sendMessage declaration missing while adding voice completion callbacks")
 indent, params = send_match.group(1), send_match.group(2)
@@ -627,7 +634,7 @@ if "onComplete:" not in params:
         + indent + ") {"
     )
     vm_source = vm_source[:send_match.start()] + new_decl + vm_source[send_match.end():]
-    send_match = re.search(r"(?m)^([ \\t]*)private fun sendMessage\\s*\\(([^)]*)\\)\\s*\\{", vm_source)
+    send_match = re.search(r"(?m)^([ \t]*)private fun sendMessage\s*\(([^)]*)\)\s*\{", vm_source)
     body_start = send_match.end()
     next_function = re.search(r"(?m)^    private fun ", vm_source[body_start:])
     body_end = body_start + next_function.start() if next_function else len(vm_source)
