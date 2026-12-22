@@ -260,10 +260,10 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
 
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
         border = BorderStroke(1.dp, Color(0xCCB84BFF)),
-        shadowElevation = 14.dp
+        shadowElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -282,7 +282,7 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
                     onClick = { profileMenu = true },
                     shape = RoundedCornerShape(14.dp),
                     color = SettingsReferencePalette.Background,
-                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.65f))
+                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.28f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
@@ -312,7 +312,7 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
                     onClick = { bitrateMenu = true },
                     shape = RoundedCornerShape(14.dp),
                     color = SettingsReferencePalette.Background,
-                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.65f))
+                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.28f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
@@ -365,7 +365,7 @@ private fun VoiceStudioSettingsCard(onOpen: () -> Unit) {
                 onClick = onOpen,
                 shape = RoundedCornerShape(16.dp),
                 color = SettingsReferencePalette.Accent.copy(alpha = 0.18f),
-                border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.85f))
+                border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.42f))
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
@@ -400,10 +400,10 @@ private fun VoiceSettingSwitchRow(
 private fun SettingsAccountCard(name: String, photoUrl: String?) {
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
-        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
-        shadowElevation = 12.dp
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
+        shadowElevation = 1.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -461,8 +461,8 @@ private fun SettingsSearchField(
             .padding(horizontal = 16.dp, vertical = 10.dp),
         shape = RoundedCornerShape(28.dp),
         color = SettingsReferencePalette.Card,
-        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
-        shadowElevation = 12.dp
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
+        shadowElevation = 1.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -513,10 +513,10 @@ private fun SettingsSectionCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 5.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = SettingsReferencePalette.Card,
-        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.62f)),
-        shadowElevation = 12.dp
+        border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.22f)),
+        shadowElevation = 1.dp
     ) {
         Column {
             items.forEachIndexed { index, item ->
