@@ -168,6 +168,13 @@ fun ProfileScreen(
                 }
             }
 
+            // Optional VK profile fields are intentionally not fabricated.
+            // Current ProfileScreenState exposes only isLoading, avatarUrl and fullName.
+            // Missing from this screen model: verified badge, friends/followers counters,
+            // profile status text, and online presence (online_info exists in VkUserData
+            // but ProfileViewModel does not forward it into ProfileScreenState).
+            // Crown/decor is omitted because no real entitlement/source is available.
+
             item {
                 YagodkaPanel(
                     modifier = Modifier.fillMaxWidth(),
