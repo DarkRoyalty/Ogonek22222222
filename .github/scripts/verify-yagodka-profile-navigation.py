@@ -7,7 +7,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt": (
         "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",
-        "isOwnProfile: Boolean = true",
+        "isOwnProfile: Boolean = true", "loadError: String?",
         "city: String?", "workplace: String?", "statusText: String?",
         "photos: List<String>", "online: Boolean?", "isFriend: Boolean?",
         "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>"
@@ -15,6 +15,8 @@ checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
         "PROFILE_USER_FIELDS", "userId = user.id", "birthday = user.birthday",
         "friendsCount = user.friendsCount", "statusText = user.statusText",
+        "fun loadProfile(userId: Long?)", "userId = userId",
+        "isOwnProfile = user.id == UserConfig.userId", "loadTargetProfilePhotos(user.id)",
         "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()",
         "online = user.onlineStatus.isOnline()"
     ),
@@ -24,21 +26,34 @@ checks = {
         ".statusBarsPadding()", "showAppInfo", "showDetails",
         "newsfeedService.addFriend", "!screenState.isOwnProfile",
         "Информация о приложении", "screenState.birthday", "screenState.userId",
+        "onBack: () -> Unit", "onRetry: () -> Unit", "state.isOwnProfile",
+        "screenState.loadError", "onMessageClicked(screenState.userId)",
         "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
         "screenState.city", "screenState.workplace", "screenState.statusText", "screenState.friendAvatars", "state.online"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
-        "ProfileRoute(", "screenState = screenState"
+        "ProfileRoute(", "screenState = screenState",
+        'composable("profile/{userId}")', "viewModel.loadProfile(userId)",
+        "onMessageClicked = onMessageClicked", "onBack = onBack"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt": (
         "yagodka_profile_photos", "yagodka_profile_music",
         "yagodka_profile_subscriptions", "onOpenFriends =",
-        "onOpenPhotos =", "onOpenMusic =", "onOpenSubscriptions ="
+        "onOpenPhotos =", "onOpenMusic =", "onOpenSubscriptions =",
+        'navController.navigate("profile/$userId")', "onProfileClicked = onProfileClicked"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
         "initialTab: Int = 0",
         'listOf("Фото", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос")',
         "indexOf(selectedTab).coerceAtLeast(0)"
+    ),
+
+    "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt": (
+        "onProfileClicked: (userid: Long) -> Unit = {}", "onProfileClicked(id)",
+        "onProfileClicked(it.userId)", "friendRequestRows.forEach"
+    ),
+    "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/FriendsNavigation.kt": (
+        "onProfileClicked: (userId: Long) -> Unit = {}", "onProfileClicked = onProfileClicked"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))"
