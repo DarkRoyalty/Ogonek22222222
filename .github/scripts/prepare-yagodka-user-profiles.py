@@ -209,7 +209,7 @@ nav = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/Friend
 patch(nav, "    onMessageClicked: (userId: Long) -> Unit,\n",
       "    onMessageClicked: (userId: Long) -> Unit,\n    onProfileClicked: (userId: Long) -> Unit = {},\n", "friends nav callback")
 patch(nav, "            onMessageClicked = onMessageClicked,\n            onScrolledToTop = onScrolledToTop",
-      "            onMessageClicked = onMessageClicked,\n            onProfileClicked = onProfileClicked,\n            onScrolledToTop = onScrolledToTop", "friends route callback")
+      "            onMessageClicked = onMessageClicked,\n            onProfileClicked = onProfileClicked,\n            canOpenProfile = canOpenProfile,\n            onScrolledToTop = onScrolledToTop", "friends route callback")
 rootFriends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/RootFriendsScreen.kt"
 patch(rootFriends, "    onMessageClicked: (userid: Long) -> Unit,\n    onScrolledToTop: () -> Unit,",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n    onScrolledToTop: () -> Unit,", "friends route profile callback")
@@ -339,14 +339,14 @@ patch(main,
 topbar = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
 patch(topbar,
       "    onTopBarClicked: () -> Unit = {},\n",
-      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n",
+      "    onTopBarClicked: () -> Unit = {},\n    onProfileClicked: () -> Unit = {},\n    canOpenProfile: Boolean = false,\n",
       "chat topbar profile callback")
 patch(topbar,
       """            Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {""",
       """            Row(
-                modifier = if (!isPeerAccount && !isMessagesSelecting && !isEditing) Modifier.clickable(onClick = onProfileClicked) else Modifier,
+                modifier = if (canOpenProfile && !isPeerAccount && !isMessagesSelecting && !isEditing) Modifier.clickable(onClick = onProfileClicked) else Modifier,
                 verticalAlignment = Alignment.CenterVertically
             ) {""",
       "chat identity row click")
@@ -367,12 +367,8 @@ patch(history,
 patch(history,
       "                onTopBarClicked = onTopBarClicked,\n",
       """                onTopBarClicked = onTopBarClicked,
-                onProfileClicked = {
-                    val peerId = screenState.convoId
-                    if (peerId in 1L until 2_000_000_000L && peerId != UserConfig.userId) {
-                        onOpenProfile(peerId)
-                    }
-                },
+                canOpenProfile = screenState.convoId in 1L until 2_000_000_000L && screenState.convoId != UserConfig.userId,
+                onProfileClicked = { onOpenProfile(screenState.convoId) },
 """,
       "chat header profile destination")
 route_history = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
