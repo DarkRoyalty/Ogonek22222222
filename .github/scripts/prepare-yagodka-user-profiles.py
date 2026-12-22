@@ -37,6 +37,9 @@ vm = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.k
 ensure_import(vm, "import dev.meloda.fast.data.UserConfig\n", "import dev.meloda.fast.data.processState\n")
 patch(vm, "    private fun getLocalAccountInfo() {\n", """    fun loadProfile(userId: Long?) {
         if (userId == null || userId == UserConfig.userId) {
+            screenState.setValue {
+                ProfileScreenState.EMPTY.copy(isLoading = true, isOwnProfile = true)
+            }
             getLocalAccountInfo()
             return
         }
