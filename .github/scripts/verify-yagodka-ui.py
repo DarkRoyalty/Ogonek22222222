@@ -220,6 +220,8 @@ for token, label in [
     if token not in home_generator_script:
         missing.append(label)
 for token, label in [
+    ("shape = RoundedCornerShape(24.dp)", "Home hero panel must use the screenshot's compact corner radius"),
+    ("shadowElevation = 0.dp", "Home hero panel must stay flat like the VK reference"),
     ('HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)', "Home reference must retain the messages shortcut"),
     ('HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)', "Home reference must retain the feed shortcut"),
     ('HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)', "Home reference must retain the friends shortcut"),
