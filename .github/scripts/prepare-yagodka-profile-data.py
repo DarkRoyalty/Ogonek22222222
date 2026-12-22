@@ -252,6 +252,8 @@ replace_once(
     view_model,
     '''                            onlineLabel = profileOnlineLabel(user)''',
     '''                            onlineLabel = profileOnlineLabel(user),
+                            userId = user.id,
+                            birthday = user.birthday,
                             friendsCount = user.friendsCount,
                             mutualFriendsCount = user.mutualFriendsCount,
                             followersCount = user.followersCount,
