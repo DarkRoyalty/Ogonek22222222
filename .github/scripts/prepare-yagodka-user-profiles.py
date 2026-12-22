@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Wire real VK user IDs to the existing YAGODKA profile screen."""
 from pathlib import Path
+import re
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
@@ -324,10 +325,13 @@ patch(discovery,
                                 row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)
                             },""",
       "feed author in-app profile")
-patch(main,
-      "YagodkaDiscoveryScreen()",
-      "YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate(\"profile/$userId\") })",
-      "discovery profile route")
+main_source = (root / main).read_text(encoding="utf-8")
+discovery_calls = list(re.finditer(r"YagodkaDiscoveryScreen\((?:initialTab\s*=\s*0)?\)", main_source))
+if len(discovery_calls) != 1:
+    raise RuntimeError(f"MainScreen: expected one discovery screen call, found {len(discovery_calls)}")
+match = discovery_calls[0]
+main_source = main_source[:match.start()] + 'YagodkaDiscoveryScreen(onOpenProfile = { userId -> navController.navigate("profile/$userId") })' + main_source[match.end():]
+(root / main).write_text(main_source, encoding="utf-8")
 
 # Chat header: keep the existing chat-materials click on the rest of the toolbar,
 # while the avatar/name row opens a one-to-one user's in-app profile.
