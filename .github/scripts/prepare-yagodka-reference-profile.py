@@ -113,7 +113,7 @@ new_cover = """            item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(252.dp)
+                        .height(264.dp)
                         .clip(RoundedCornerShape(26.dp))
                         .background(
                             Brush.linearGradient(
@@ -174,7 +174,7 @@ new_cover = """            item {
                             model = screenState.avatarUrl,
                             contentDescription = "Аватар профиля",
                             modifier = Modifier
-                                .size(102.dp)
+                                .size(108.dp)
                                 .clip(CircleShape)
                                 .border(3.dp, Color(0xFFFF83B8), CircleShape)
                                 .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
