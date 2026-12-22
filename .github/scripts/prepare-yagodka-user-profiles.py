@@ -131,14 +131,12 @@ patch(route, """        val viewModel: ProfileViewModel = activity.getViewModel(
 
 # Mode-aware profile controls, no self-message action, and a retry state for missing/closed profiles.
 screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
-patch(screen, "    onMessageClicked: () -> Unit = {},\n",
+patch_all(screen, "    onMessageClicked: () -> Unit = {},\n",
       "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n", "profile route args")
 patch(screen,
       "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)\n",
       "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)\n",
       "profile screen call")
-patch(screen, "    onMessageClicked: () -> Unit = {},\n    onOpenFriends: () -> Unit = {},",
-      "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n    onOpenFriends: () -> Unit = {},", "profile screen callbacks")
 patch(screen, "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
       "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }", "profile cover")
 patch(screen, """                    Surface(
