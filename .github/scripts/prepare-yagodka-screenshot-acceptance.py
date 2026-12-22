@@ -183,6 +183,7 @@ hero_shadow_replacement = """                        .fillMaxWidth()
 source = once(source, hero_shadow_anchor, hero_shadow_replacement, "Welcome banner glow shadow", allow_already=True)
 
 media_anchor = "                    mediaItems.firstOrNull()?.previewUrl?.let { imageUrl ->"
+account_media_anchor = "                    accountPhotoUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->"
 if media_anchor in source and "Color.White.copy(alpha = 0.12f)" not in source:
     source = source.replace(
         media_anchor,
@@ -197,6 +198,22 @@ if media_anchor in source and "Color.White.copy(alpha = 0.12f)" not in source:
                             )
                     )
 """ + media_anchor,
+        1
+    )
+elif account_media_anchor in source and "Color.White.copy(alpha = 0.12f)" not in source:
+    source = source.replace(
+        account_media_anchor,
+        """                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.12f), Color.Transparent)
+                                ),
+                                RoundedCornerShape(24.dp)
+                            )
+                    )
+""" + account_media_anchor,
         1
     )
 
