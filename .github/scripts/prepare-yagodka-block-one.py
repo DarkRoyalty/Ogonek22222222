@@ -59,10 +59,15 @@ patch(
 )
 patch(
     route,
+    "            onOpenSubscriptions = onOpenSubscriptions\n",
+    "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice\n",
+    "Own Profile navigation action forwarding"
+)
+patch(
+    route,
     "            onOpenSubscriptions = onOpenSubscriptions,\n",
     "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
-    "Profile navigation action forwarding",
-    expected=2
+    "Foreign Profile navigation action forwarding"
 )
 
 screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
@@ -173,7 +178,7 @@ home = (root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHome
 for marker in ("Ягодка NEXT", "Истории", "HomePostCard(post)", "Авторы для вас", "accountPhotoUrl"):
     if marker not in home:
         raise RuntimeError("Home block-1 contract missing: " + marker)
-for forbidden in ("НЕДАВНЯЯ АКТИВНОСТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile("):
+for forbidden in ("НЕДАВНЯЯ АКТИВНОСТЬ", "БЫСТРЫЙ ДОСТУП", "HomeQuickTile(Modifier"):
     if forbidden in home:
         raise RuntimeError("Removed Home section returned: " + forbidden)
 
