@@ -530,7 +530,7 @@ private fun SettingsSectionCard(
                 )
                 if (index != items.lastIndex) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(start = 62.dp, end = 8.dp),
+                        modifier = Modifier.padding(start = 56.dp, end = 8.dp),
                         color = SettingsReferencePalette.Divider,
                         thickness = 1.dp
                     )
@@ -592,16 +592,16 @@ private fun SettingsNavigationRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .padding(horizontal = 18.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(id = settingsIconResource(item)),
             contentDescription = null,
-            modifier = Modifier.size(25.dp),
+            modifier = Modifier.size(23.dp),
             tint = SettingsReferencePalette.Accent
         )
-        Spacer(modifier = Modifier.width(28.dp))
+        Spacer(modifier = Modifier.width(20.dp))
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -618,8 +618,8 @@ private fun SettingsNavigationRow(
                 Text(
                     text = description,
                     color = SettingsReferencePalette.SecondaryText,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
             }
         }
