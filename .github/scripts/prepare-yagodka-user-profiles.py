@@ -487,12 +487,18 @@ patch(convo_item,
       "conversation avatar profile click")
 patch(convo_item,
       """                    Text(
-                        text = convo.title,
-                        minLines = 1,""",
+                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+""",
       """                    Text(
-                        text = convo.title,
+                        text = localMeta?.alias?.takeIf { it.isNotBlank() } ?: convo.title,
                         modifier = if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) } else Modifier,
-                        minLines = 1,""",
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+""",
       "conversation title profile click")
 convos_list = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
 patch(convos_list,
