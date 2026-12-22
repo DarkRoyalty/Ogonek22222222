@@ -47,6 +47,7 @@ def convos_pass(source: str) -> str:
         ("import androidx.compose.foundation.layout.Row\n", "import androidx.compose.foundation.layout.Column\n"),
         ("import androidx.compose.foundation.layout.Box\n", "import androidx.compose.foundation.layout.Column\n"),
         ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Row\n"),
+        ("import androidx.compose.foundation.shape.GenericShape\n", "import androidx.compose.foundation.shape.RoundedCornerShape\n"),
         ("import androidx.compose.ui.draw.clip\n", "import androidx.compose.ui.Modifier\n"),
         ("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.Modifier\n"),
         ("import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n"),
@@ -69,6 +70,21 @@ def convos_pass(source: str) -> str:
     }
     val visibleConvos = remember(filteredConvos) {
         buildImmutableList { filteredConvos.forEach { add(it) } }
+    }
+
+    val selectedTabShape = remember {
+        GenericShape { size, _ ->
+            val w = size.width
+            val h = size.height
+            moveTo(0f, h)
+            lineTo(0f, h * 0.38f)
+            cubicTo(0f, 0f, w * 0.12f, 0f, w * 0.22f, h * 0.24f)
+            cubicTo(w * 0.32f, h * 0.48f, w * 0.37f, h * 0.66f, w * 0.50f, h * 0.66f)
+            cubicTo(w * 0.63f, h * 0.66f, w * 0.68f, h * 0.48f, w * 0.78f, h * 0.24f)
+            cubicTo(w * 0.88f, 0f, w, 0f, w, h * 0.38f)
+            lineTo(w, h)
+            close()
+        }
     }
 """
     if "var selectedChatTab by remember" not in source:
@@ -133,7 +149,7 @@ def convos_pass(source: str) -> str:
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                                    .clip(if (selectedChatTab == index) selectedTabShape else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                                     .background(
                                         if (selectedChatTab == index) Color(0xFF121016)
                                         else Color.White.copy(alpha = 0.10f)
