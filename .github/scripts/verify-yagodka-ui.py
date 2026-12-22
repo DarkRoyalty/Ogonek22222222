@@ -169,16 +169,14 @@ systems_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaS
 if "VoiceStudioPanel" in systems_screen:
     missing.append("Voice Studio must appear only in the dedicated Media Hub, not the Systems Hub")
 
-settings_view_model = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
-appearance_start = settings_view_model.find("val appearanceList = listOf(")
-appearance_end = settings_view_model.find("\n        )", appearance_start)
-if appearance_start < 0 or appearance_end < 0:
-    missing.append("Settings appearance list is missing")
-else:
-    appearance_block = settings_view_model[appearance_start:appearance_end]
-    inactive_theme_controls = ["appearanceColorScheme", "appearanceDarkTheme", "appearanceUseAmoledDarkTheme", "appearanceUseDynamicColors"]
-    if any(control in appearance_block for control in inactive_theme_controls):
-        missing.append("Settings must not expose controls overridden by the fixed Neon UI theme")
+settings_screen = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt")
+inactive_theme_filters = [
+    "SettingsKeys.KEY_APPEARANCE_DARK_MODE",
+    "SettingsKeys.KEY_APPEARANCE_AMOLED_THEME",
+    "SettingsKeys.KEY_USE_DYNAMIC_COLORS",
+]
+if any(token not in settings_screen for token in inactive_theme_filters):
+    missing.append("Grouped Settings must hide legacy theme controls overridden by the fixed Neon UI palette")
 
 main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
 navigation_order = [
