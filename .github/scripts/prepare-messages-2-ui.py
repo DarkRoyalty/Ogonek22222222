@@ -196,10 +196,10 @@ for attachment_file, old_height, new_height in (
         f"""            .heightIn(min = {new_height})
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
                 shape = RoundedCornerShape(14.dp)
             )
             .combinedClickable(""")
