@@ -248,24 +248,21 @@ else:
     # The canonical Home generator has several valid text/style variants.
     # Locate the final banner caption, then add the extra Box scope introduced
     # by the live-media hero without depending on its exact formatting.
-    caption_marker = 'text = "Твоя новая VK. Тут красиво. ♡"'
+    caption_marker = 'text = "Твоё пространство для общения, историй и музыки."'
     if home_source.count(caption_marker) != 1:
         raise RuntimeError(
-            "Home banner closing scope anchor missing and caption is ambiguous: "
+            "Home banner subtitle anchor is missing or ambiguous: "
             f"{home_source.count(caption_marker)}"
         )
     caption_start = home_source.index(caption_marker)
     caption_end = home_source.find(")", caption_start)
     if caption_end < 0:
-        raise RuntimeError("Home banner caption Text call is not closed")
+        raise RuntimeError("Home banner subtitle Text call is not closed")
     column_close = home_source.find("}", caption_end)
     if column_close < 0:
         raise RuntimeError("Home banner text Column closing brace is missing")
-    # Idempotence guard: the Box scope may already have been added by a
-    # partially prepared source snapshot.
-    following = home_source[column_close + 1:column_close + 40]
-    if "}" not in following:
-        raise RuntimeError("Home banner parent scopes are incomplete")
+    # Surface -> Box -> Column adds one nesting level. Close the new Box
+    # immediately after the existing text Column.
     home_source = (
         home_source[:column_close + 1]
         + "\n                }"
