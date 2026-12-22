@@ -233,6 +233,10 @@ friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentat
 patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
 # FriendItem profile callbacks are installed by prepare-yagodka-friends-details-qr.py.
+patch_all(friendsList,
+      "onProfileClicked = { selectedFriend = it }",
+      "onProfileClicked = { onProfileClicked(it.userId) }",
+      "friend row profile navigation")
 ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
 patch(friendsList, """                            AsyncImage(
                                 model = request["photo_100"] as? String,
@@ -266,28 +270,6 @@ patch(friendsList, """                                modifier = Modifier.size(5
                             )
                             Column(modifier = Modifier.weight(1f).clickable { onProfileClicked(id) }) {
                                 Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""", "friend suggestions")
-patch(friendsList,
-      """            confirmButton = {
-                TextButton(onClick = {
-                    onMessageClicked(friend.userId)
-                    selectedFriend = null
-                }) { Text("Написать") }
-            },""",
-      """            confirmButton = {
-                TextButton(onClick = {
-                    onProfileClicked(friend.userId)
-                    selectedFriend = null
-                }) { Text("Профиль") }
-            },""", "quick profile action")
-patch(friendsList,
-      """            dismissButton = { TextButton(onClick = { selectedFriend = null }) { Text("Закрыть") } },""",
-      """            dismissButton = {
-                TextButton(onClick = {
-                    onMessageClicked(friend.userId)
-                    selectedFriend = null
-                }) { Text("Написать") }
-            },""", "quick profile message action")
-
 # MainScreen uses the existing profile destination and preserves the previous list in the back stack.
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 patch(main, "                                onMessageClicked = onMessageClicked,\n                                onScrolledToTop = {",
