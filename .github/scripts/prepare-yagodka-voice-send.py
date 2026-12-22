@@ -730,12 +730,12 @@ patch(
 main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 main_screen_source = main_screen_path.read_text(encoding="utf-8")
 import re
-media_route_pattern = r'(composable<YagodkaMediaHub>\\s*\\{\\s*YagodkaMediaHubScreen\\()([^)]*)(\\))'
+media_route_pattern = r'(composable<YagodkaMediaHub>\s*\{\s*YagodkaMediaHubScreen\()([^)]*)(\))'
 def add_voice_route_callback(match):
     args = match.group(2).strip().rstrip(",")
     if "onNavigateToMessagesHistory" in args:
         return match.group(0)
-    separator = ",\\n" if args else ""
+    separator = ",\n" if args else ""
     return match.group(1) + args + separator + "                                onNavigateToMessagesHistory = onNavigateToMessagesHistory" + match.group(3)
 main_screen_source, media_route_count = re.subn(
     media_route_pattern,
