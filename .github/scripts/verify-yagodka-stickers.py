@@ -17,7 +17,7 @@ checks = {
         "onStickerSelected(sticker: VkStickerDomain)", "stickerId = sticker.id"
     ],
     "core/model/src/main/kotlin/dev/meloda/fast/model/api/requests/MessagesRequest.kt": [
-        '"sticker_id" to stickerId.toString()'
+        'stickerId?.let { this["sticker_id"] = it.toString() }'
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessageBubble.kt": [
         "firstAttachment is VkStickerDomain", "Color.Transparent"
