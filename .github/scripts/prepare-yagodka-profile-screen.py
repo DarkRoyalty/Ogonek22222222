@@ -112,7 +112,7 @@ fun ProfileScreen(
                                         Text("Друзья", color = MutedText, fontSize = 12.sp)
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-                                        screenState.friendAvatarUrls.take(5).forEach { url ->
+                                        screenState.friendAvatars.take(5).forEach { url ->
                                             AsyncImage(url, "Аватар друга", Modifier.size(30.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                                         }
                                     }
@@ -135,7 +135,7 @@ fun ProfileScreen(
                 }
             }
 
-            screenState.status?.takeIf { it.isNotBlank() }?.let { status ->
+            screenState.statusText?.takeIf { it.isNotBlank() }?.let { status ->
                 item {
                     YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(20.dp)) {
                         Text(status, color = MainText, fontSize = 14.sp)
