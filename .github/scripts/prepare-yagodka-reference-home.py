@@ -146,8 +146,10 @@ patch(
                         modifier = Modifier
                             .align(androidx.compose.ui.Alignment.CenterEnd)
                             .padding(10.dp)
-                            .size(width = 136.dp, height = 176.dp)
-                            .clip(RoundedCornerShape(18.dp))
+                            .size(92.dp)
+                            .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
+                            .padding(2.5.dp)
+                            .clip(CircleShape)
                             .background(Color(0x33FF4DB8)),
                         contentAlignment = androidx.compose.ui.Alignment.Center
                     ) {
