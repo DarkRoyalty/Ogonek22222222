@@ -145,12 +145,14 @@ patch(
                 ) {
 """,
     """            Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(18.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x66FF4DB8), spotColor = Color(0x55B03AE0)),
                 color = Color.Transparent,
                 shape = RoundedCornerShape(24.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                    Color(0x29FF8CDC)
                 ),
                 shadowElevation = 0.dp
             ) {
@@ -293,6 +295,7 @@ icon_imports = (
     "import androidx.compose.foundation.background\n",
     "import androidx.compose.foundation.layout.Box\n",
     "import androidx.compose.ui.draw.clip\n",
+    "import androidx.compose.ui.draw.shadow\n",
     "import androidx.compose.ui.graphics.Brush\n",
     "import androidx.compose.foundation.Canvas\n",
     "import androidx.compose.foundation.layout.size\n",
@@ -379,7 +382,9 @@ private fun HomeQuickTile(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.height(108.dp),
+        modifier = modifier
+            .height(108.dp)
+            .shadow(14.dp, RoundedCornerShape(18.dp), ambientColor = Color(0x55FF4DB8), spotColor = Color(0x40B03AE0)),
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(
