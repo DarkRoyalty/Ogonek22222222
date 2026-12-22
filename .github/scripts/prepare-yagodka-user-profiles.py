@@ -266,25 +266,27 @@ patch(friendsList, """                                modifier = Modifier.size(5
                             )
                             Column(modifier = Modifier.weight(1f).clickable { onProfileClicked(id) }) {
                                 Text(listOfNotNull(person["first_name"] as? String, person["last_name"] as? String).joinToString(" "))""", "friend suggestions")
-patch(friendsList, """            confirmButton = {
+patch(friendsList,
+      """            confirmButton = {
                 TextButton(onClick = {
                     onMessageClicked(friend.userId)
                     selectedFriend = null
                 }) { Text("Написать") }
-            },
-            dismissButton = { TextButton(onClick = { selectedFriend = null }) { Text("Закрыть") } },""",
+            },""",
       """            confirmButton = {
                 TextButton(onClick = {
                     onProfileClicked(friend.userId)
                     selectedFriend = null
                 }) { Text("Профиль") }
-            },
-            dismissButton = {
+            },""", "quick profile action")
+patch(friendsList,
+      """            dismissButton = { TextButton(onClick = { selectedFriend = null }) { Text("Закрыть") } },""",
+      """            dismissButton = {
                 TextButton(onClick = {
                     onMessageClicked(friend.userId)
                     selectedFriend = null
                 }) { Text("Написать") }
-            },""", "quick profile action")
+            },""", "quick profile message action")
 
 # MainScreen uses the existing profile destination and preserves the previous list in the back stack.
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
