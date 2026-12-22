@@ -34,7 +34,7 @@ screens = {
     ),
     "04 Profile": (
         "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-        ("fun ProfileRoute(", "fun ProfileScreen(", "screenState.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked", "YagodkaPanel("),
+        ("fun ProfileRoute(", "fun ProfileScreen(", "state.avatarUrl", "screenState.fullName", "Моя страница", "onSettingsButtonClicked", "onPhotoClicked", "YagodkaPanel("),
     ),
     "05 Feed": (
         "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
@@ -118,7 +118,7 @@ neon_contract = {
         "fun YagodkaHomeScreen(", "HomeQuickTile"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "YagodkaPanel(", "screenState.avatarUrl", "screenState.fullName"
+        "YagodkaPanel(", "state.avatarUrl", "screenState.fullName"
     ),
     "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt": (
         "SettingsReferencePalette", "0xFF0E0810", "0xFFFF4DB8", "SettingsSectionCard"
