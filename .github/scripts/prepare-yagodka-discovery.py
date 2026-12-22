@@ -912,18 +912,19 @@ fun YagodkaDiscoveryScreen() {
                                         AsyncImage(
                                             model = row.imageUrl,
                                             contentDescription = null,
-                                            modifier = Modifier.size(68.dp).clip(RoundedCornerShape(20.dp)),
+                                            modifier = Modifier.size(64.dp).clip(CircleShape),
                                             contentScale = ContentScale.Crop
                                         )
                                     }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(row.title, style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold, maxLines = 2)
-                                        Text(row.subtitle, style = MaterialTheme.typography.bodySmall,
+                                        Text(row.subtitle, style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary, maxLines = 1)
                                         if (row.detail.isNotBlank()) Text(row.detail,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                                 Text(
