@@ -231,5 +231,43 @@ if "private fun ProfileStatCard(" not in source:
         raise RuntimeError("Profile stat helper insertion anchor missing")
     source = source.replace(anchor, helpers + anchor, 1)
 
+profile_menu = """
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ProfileStatCard(Modifier.weight(1f), "ДРУЗЬЯ", "—")
+                    ProfileStatCard(Modifier.weight(1f), "МУЗЫКА", "—")
+                    ProfileStatCard(Modifier.weight(1f), "ПОДПИСКИ", "—")
+                }
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    ProfileMenuRow("Редактировать профиль", "✎", enabled = false, onClick = {})
+                    ProfileMenuRow("Фотографии", "▧", enabled = true, onClick = onOpenPhotos)
+                    ProfileMenuRow("Друзья", "♧", enabled = true, onClick = onOpenFriends)
+                    ProfileMenuRow("Музыка", "♫", enabled = true, onClick = onOpenMusic)
+                    ProfileMenuRow("Подписки", "♡", enabled = true, onClick = onOpenSubscriptions)
+                    ProfileMenuRow("Настройки", "⚙", enabled = true, onClick = onSettingsButtonClicked)
+                }
+            }
+
+"""
+if 'ProfileMenuRow("Редактировать профиль"' not in source:
+    note = '''            item {
+                Text(
+                    "Данные профиля загружаются из подключённого аккаунта. Недоступные VK сведения не подменяются демонстрационными значениями.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }'''
+    if source.count(note) != 1:
+        raise RuntimeError("Profile menu insertion anchor missing or ambiguous")
+    source = source.replace(note, profile_menu + note, 1)
+elif 'ProfileMenuRow("Фотографии"' not in source:
+    raise RuntimeError("Profile menu is partially installed; refusing unsafe rewrite")
+
 path.write_text(source, encoding="utf-8")
 print("YAGODKA NEXT profile now follows the reference cover, centered avatar, status card and menu.")
