@@ -12,7 +12,7 @@ checks = {
         "friendStatus: Int?", "coverUrl: String?"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
-        "online = user?.onlineInfo", "online = user.onlineInfo"
+        "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
