@@ -99,9 +99,9 @@ patch(
 # Preserve the VK avatar while adding the same berry-violet ring used by Home stories.
 profile_path = root / screen
 profile_text = profile_path.read_text(encoding="utf-8")
-border_import = "import androidx.compose.foundation.border\\n"
+border_import = "import androidx.compose.foundation.border\n"
 if border_import not in profile_text:
-    import_anchor = "import androidx.compose.foundation.background\\n"
+    import_anchor = "import androidx.compose.foundation.background\n"
     if profile_text.count(import_anchor) != 1:
         raise RuntimeError("Profile avatar ring import anchor missing")
     profile_text = profile_text.replace(import_anchor, import_anchor + border_import, 1)
@@ -149,8 +149,8 @@ own_settings_button = """                    if (screenState.isOwnProfile) {
 """
 patch(
     screen,
-    "                    }\\n                }\\n            }\\n\\n            requestError?.let { message ->",
-    "                    }\\n" + own_settings_button + "                }\\n            }\\n\\n            requestError?.let { message ->",
+    "                    }\n                }\n            }\n\n            requestError?.let { message ->",
+    "                    }\n" + own_settings_button + "                }\n            }\n\n            requestError?.let { message ->",
     "Second own-profile button"
 )
 
