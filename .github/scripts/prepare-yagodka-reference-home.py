@@ -799,23 +799,27 @@ icon_expression = re.compile(
 # The ordinary tab icon is consistently the last matching icon expression
 # inside this NavigationBarItem, so select it without depending on avatar UI.
 icon_matches = list(icon_expression.finditer(nav_item_source))
-if not icon_matches:
-    raise RuntimeError("Could not locate the bottom-navigation tab icon expression")
-icon_match = icon_matches[-1]
-icon_replacement = (
-    "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
-    "                                            item.selectedIconResId\n"
-    "                                        } else if (selectedItemIndex == index) {\n"
-    "                                            item.selectedIconResId\n"
-    "                                        } else {\n"
-    "                                            item.unselectedIconResId\n"
-    "                                        }"
-)
-nav_item_source = (
-    nav_item_source[:icon_match.start()]
-    + icon_replacement
-    + nav_item_source[icon_match.end():]
-)
+if icon_matches:
+    # The pinned app and newer visual generators may express the tab icon
+    # through different Compose APIs. When the legacy painterResource form is
+    # present, keep its selected/unselected assets in sync with Discovery.
+    # Otherwise NavigationBarItem's selected state remains authoritative and
+    # the existing icon expression is left untouched.
+    icon_match = icon_matches[-1]
+    icon_replacement = (
+        "id = if (isDiscoveryContext && visibleIndex == 2) {\n"
+        "                                            item.selectedIconResId\n"
+        "                                        } else if (selectedItemIndex == index) {\n"
+        "                                            item.selectedIconResId\n"
+        "                                        } else {\n"
+        "                                            item.unselectedIconResId\n"
+        "                                        }"
+    )
+    nav_item_source = (
+        nav_item_source[:icon_match.start()]
+        + icon_replacement
+        + nav_item_source[icon_match.end():]
+    )
 main_source = (
     main_source[:nav_item_start]
     + nav_item_source
