@@ -55,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.border
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -410,7 +411,8 @@ private fun SettingsAccountCard(name: String, photoUrl: String?) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(58.dp).clip(CircleShape)
+                modifier = Modifier.size(60.dp).clip(CircleShape)
+                    .border(1.5.dp, SettingsReferencePalette.Accent.copy(alpha = 0.30f), CircleShape)
                     .background(SettingsReferencePalette.Accent.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center
             ) {
