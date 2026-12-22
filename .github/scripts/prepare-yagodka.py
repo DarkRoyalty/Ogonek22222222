@@ -4161,7 +4161,8 @@ main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/Main
 main_screen = main_screen_path.read_text(encoding="utf-8")
 account_name_anchor = """                                accountName = LocalUser.current?.fullName,"""
 account_name_replacement = """                                accountName = LocalUser.current?.fullName,
-                                accountId = LocalUser.current?.id,"""
+                                accountId = LocalUser.current?.id,
+                                accountPhotoUrl = LocalUser.current?.photo200 ?: LocalUser.current?.photo100,"""
 if main_screen.count(account_name_anchor) != 1:
     raise RuntimeError("Could not locate Home account binding in MainScreen")
 main_screen_path.write_text(
