@@ -571,6 +571,12 @@ fun MainScreen(
                                     newsfeedService = koinInject<NewsfeedService>(),
                                     accountName = LocalUser.current?.fullName,
                                     accountId = LocalUser.current?.id,
+                                    accountPhotoUrl = LocalUser.current?.photo200 ?: LocalUser.current?.photo100,
+                                    onOpenFeed = { navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true } },
+                                    onOpenCommunities = { navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true } },
+                                    onOpenMusic = { navController.navigate("yagodka_music") { launchSingleTop = true } },
+                                    onOpenMedia = { navController.navigate("yagodka_music") { launchSingleTop = true } },
+                                    onOpenServices = { navController.navigate(YagodkaSystems) { launchSingleTop = true } },
                                     onOpenFriends = {
                                         selectedItemIndex = friendsIndex
                                         navController.navigate(navigationItems[friendsIndex].route) {
