@@ -91,10 +91,10 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_pass = "prepare-yagodka-screenshot-acceptance.py"
+    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
-        if index > normalizer_index and not name.startswith("verify-") and name != approved_final_visual_pass:
+        if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
             raise RuntimeError(
                 "An unapproved source-mutating generator appears after final Neon normalizer: "
                 + generator
