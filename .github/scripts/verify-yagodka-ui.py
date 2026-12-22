@@ -260,14 +260,12 @@ for token, label in [
     if token not in home_reference_script:
         missing.append(label)
 for token, label in [
-    ("shape = RoundedCornerShape(24.dp)", "Home hero panel must use the screenshot's compact corner radius"),
+    ("Color(0xFFFF4DB8)", "Home banner must use the approved berry gradient"),
+    ("Color(0xFFB03AE0)", "Home banner must use the approved plum gradient"),
+    ("Color(0xFF7A2BD9)", "Home banner must use the approved violet gradient"),
+    ("Brush.sweepGradient", "Home avatar and stories must use gradient rings"),
     ("shadowElevation = 0.dp", "Home hero panel must stay flat like the VK reference"),
-    ('HomeQuickTile(Modifier.weight(1f), "✉", "Сообщения", onOpenMessages)', "Home reference must retain the messages shortcut"),
-    ('HomeQuickTile(Modifier.weight(1f), "★", "Лента", onOpenFeed)', "Home reference must retain the feed shortcut"),
-    ('HomeQuickTile(Modifier.weight(1f), "♙", "Друзья", onOpenFriends)', "Home reference must retain the friends shortcut"),
-    ('HomeQuickTile(Modifier.weight(1f), "♧", "Сообщества", onOpenCommunities)', "Home reference must retain the communities shortcut"),
-    ('HomeQuickTile(Modifier.weight(1f), "♫", "Музыка", onOpenMusic)', "Home reference must retain the music shortcut"),
-    ('HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)', "Home reference must retain the media shortcut"),
+    ("Color(0x29FF8CDC)", "Home hero panel must use the approved glass border"),
 ]:
     if token not in home_reference_script:
         missing.append(label)
