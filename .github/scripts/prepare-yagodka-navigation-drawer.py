@@ -603,7 +603,10 @@ fun MainScreen(
                             YagodkaSystemsScreen()
                         }
                         composable("yagodka_voice_studio") {
-                            YagodkaVoiceStudioScreen(onClose = { navController.popBackStack() })
+                            YagodkaVoiceStudioScreen(
+                                onClose = { navController.popBackStack() },
+                                onNavigateToMessagesHistory = onNavigateToMessagesHistory
+                            )
                         }
                         composable<YagodkaDiscoveryHub> {
                             YagodkaDiscoveryScreen()
