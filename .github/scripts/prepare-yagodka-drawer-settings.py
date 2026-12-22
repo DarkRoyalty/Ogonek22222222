@@ -247,6 +247,8 @@ private fun DrawerStatistic(modifier: Modifier, icon: String, value: String, lab
 main_path.write_text(main, encoding="utf-8")
 
 settings = settings_path.read_text(encoding="utf-8")
+if "import androidx.compose.ui.graphics.Brush" not in settings:
+    settings = settings.replace("import androidx.compose.ui.graphics.Color", "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color", 1)
 settings = settings.replace(
     '    var searchExpanded by rememberSaveable { mutableStateOf(false) }',
     '    var overflowExpanded by rememberSaveable { mutableStateOf(false) }'
