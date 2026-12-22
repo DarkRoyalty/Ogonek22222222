@@ -11,16 +11,34 @@ def patch(relative, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 convo = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
-patch(convo, '''                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-''', '''                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-''', "conversation title color")
-patch(convo, '''                                    style = MaterialTheme.typography.bodyMedium,
+# The pinned upstream ConvoItem uses headlineSmall/bodyLarge, not the
+# older titleMedium/bodyMedium template. Anchor to the actual Text calls and
+# preserve whichever typography is present in the pinned source.
+title_anchor = '''                        text = convo.title,
+                        minLines = 1,
+                        maxLines = maxLines,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
+'''
+title_replacement = title_anchor + '''                        color = MaterialTheme.colorScheme.onSurface,
+'''
+if source := (root / convo).read_text(encoding="utf-8"):
+    if source.count(title_anchor) == 1:
+        path = root / convo
+        path.write_text(source.replace(title_anchor, title_replacement, 1), encoding="utf-8")
+    elif "color = MaterialTheme.colorScheme.onSurface" not in source:
+        raise RuntimeError(f"{convo}: expected one live conversation title anchor, found {source.count(title_anchor)}")
+    preview_anchor = '''                                    style = MaterialTheme.typography.bodyLarge,
                                     overflow = TextOverflow.Ellipsis
-''', '''                                    style = MaterialTheme.typography.bodyMedium,
+'''
+    preview_replacement = '''                                    style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     overflow = TextOverflow.Ellipsis
-''', "conversation preview color")
+'''
+    source = path.read_text(encoding="utf-8")
+    if source.count(preview_anchor) == 1:
+        path.write_text(source.replace(preview_anchor, preview_replacement, 1), encoding="utf-8")
+    elif "color = MaterialTheme.colorScheme.onSurfaceVariant" not in source:
+        raise RuntimeError(f"{convo}: expected one live conversation preview anchor, found {source.count(preview_anchor)}")
 # Timestamp styling is installed earlier by prepare-yagodka-full-surface-ui.py.
 
 # Discovery already receives extended VK metadata and resolves profile/group authors
