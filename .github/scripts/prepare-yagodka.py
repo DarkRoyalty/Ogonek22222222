@@ -2672,7 +2672,15 @@ replace_once(
 home_source_path = root / ".yagodka-generated/YagodkaHomeScreen.kt"
 home_text = home_source_path.read_text(encoding="utf-8")
 home_imports = [
+    "import androidx.compose.foundation.Canvas\n",
+    "import androidx.compose.foundation.BorderStroke\n",
     "import androidx.compose.foundation.lazy.items\n",
+    "import androidx.compose.ui.geometry.CornerRadius\n",
+    "import androidx.compose.ui.geometry.Offset\n",
+    "import androidx.compose.ui.geometry.Size\n",
+    "import androidx.compose.ui.graphics.Path\n",
+    "import androidx.compose.ui.graphics.StrokeCap\n",
+    "import androidx.compose.ui.graphics.drawscope.Stroke\n",
     "import androidx.compose.material3.CircularProgressIndicator\n",
     "import androidx.compose.runtime.LaunchedEffect\n",
     "import androidx.compose.runtime.getValue\n",
