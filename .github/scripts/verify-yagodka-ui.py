@@ -290,7 +290,7 @@ for token, label in [
     ("imageUrls.size == 1", "single-image feed posts must use a full-width preview"),
     (".height(236.dp)", "single-image feed previews must have a stable editorial height"),
     ("Modifier.size(164.dp)", "multi-image feed posts must use compact horizontal thumbnails"),
-    ("Modifier.size(44.dp).clip(CircleShape)", "feed author avatars must use compact VK-style sizing"),
+    ("Modifier.size(40.dp).clip(CircleShape)", "feed author avatars must use the reference 40dp sizing"),
 ]:
     if token not in feed_card_generator_script:
         missing.append(label)
@@ -323,9 +323,11 @@ for token, label in [
     ("if (!isVoiceStudio) Column(", "bottom navigation must be full width, not a floating pill"),
     ("HorizontalDivider(", "bottom navigation must have the fine berry top divider"),
     ("NavigationBar(\n                        modifier = Modifier.fillMaxWidth()", "bottom navigation must span the screen width"),
-    ("selectedIconColor = MaterialTheme.colorScheme.primary", "active navigation icon must use the YAGODKA accent"),
-    ("selectedTextColor = MaterialTheme.colorScheme.primary", "active navigation label must use the YAGODKA accent"),
-    ("indicatorColor = MaterialTheme.colorScheme.surface", "active navigation must not show a large selected pill"),
+    ("selectedIconColor = Color.White", "active navigation icon must remain white over the neon capsule"),
+    ("selectedTextColor = Color.White", "active navigation label must remain white"),
+    ("indicatorColor = Color(0x33FF4DB8)", "navigation must retain a subtle berry indicator behind the custom capsule"),
+    ("Brush.linearGradient(", "active navigation capsule must use the neon gradient"),
+    ("ambientColor = Color(0x73FF4DB8)", "active navigation capsule must have a visible pink glow"),
 ]:
     if token not in navigation_script:
         missing.append(label)
