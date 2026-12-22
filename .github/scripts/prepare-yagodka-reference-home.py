@@ -273,6 +273,7 @@ patch(
 # A compact square tile matching the reference's six rounded shortcuts.
 home_source = home_path.read_text(encoding="utf-8")
 icon_imports = (
+    "import androidx.compose.foundation.BorderStroke\\n",
     "import androidx.compose.foundation.Canvas\n",
     "import androidx.compose.foundation.layout.size\n",
     "import androidx.compose.ui.geometry.CornerRadius\n",
@@ -358,13 +359,17 @@ private fun HomeQuickTile(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.height(104.dp),
+        modifier = modifier.height(108.dp),
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 10.dp),
@@ -376,8 +381,9 @@ private fun HomeQuickTile(
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.1.sp,
                 maxLines = 1
             )
         }
