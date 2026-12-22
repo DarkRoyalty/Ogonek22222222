@@ -7,6 +7,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt": (
         "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",
+        "isOwnProfile: Boolean = true",
         "city: String?", "workplace: String?", "statusText: String?",
         "photos: List<String>", "online: Boolean?", "isFriend: Boolean?",
         "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>"
@@ -17,6 +18,9 @@ checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
         "Добавить в друзья", "Подписчики", "Подробная информация",
+        ".statusBarsPadding()", "showAppInfo", "showDetails",
+        "newsfeedService.addFriend", "!screenState.isOwnProfile",
+        "Информация о приложении", "screenState.birthday", "screenState.userId",
         "ФОТОГРАФИИ ", "screenState.photos.take(6).chunked(3)",
         "screenState.city", "screenState.workplace", "screenState.statusText", "screenState.friendAvatars", "state.online"
     ),
