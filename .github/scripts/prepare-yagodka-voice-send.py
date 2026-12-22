@@ -719,12 +719,6 @@ patch(
 )
 
 # Thread the existing navigation callback from the Media Hub to the typed route.
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    """    onNavigateToMessagesHistory: (convoId: Long) -> Unit = {},""",
-    """    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit = { _, _ -> },""",
-    "main screen voice navigation callback"
-)
 # The profile navigation generator may format the same destination with extra
 # initialTab arguments; target only the typed Media Hub route, not profile shortcuts.
 main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
@@ -747,12 +741,6 @@ main_screen_source, media_route_count = re.subn(
 if media_route_count != 1:
     raise RuntimeError("Media Hub typed destination callback anchor missing or ambiguous")
 main_screen_path.write_text(main_screen_source, encoding="utf-8")
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    """                                        onNavigateToMessagesHistory(intent.convoId)""",
-    """                                        onNavigateToMessagesHistory(intent.convoId, null)""",
-    "normal conversation navigation compatibility"
-)
 patch(
     "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
     """    onNavigateToMessagesHistory: (convoId: Long) -> Unit,""",
