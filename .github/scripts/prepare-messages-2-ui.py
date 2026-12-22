@@ -186,8 +186,8 @@ for attachment_file, old_height, new_height in (
     (link_attachment, "56.dp", "60.dp"),
 ):
     rep(attachment_file,
-        "import androidx.compose.foundation.background\\n",
-        "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n")
+        "import androidx.compose.foundation.background\n",
+        "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
     rep(attachment_file,
         f"""            .heightIn(min = {old_height})
             .padding(horizontal = 8.dp)
