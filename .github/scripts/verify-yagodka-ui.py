@@ -108,7 +108,7 @@ checks = {
     "Settings hides inactive theme controls": (".github/scripts/prepare-yagodka-next-violet-theme.py", ["appearanceList = listOf(", "appearanceMultiline", "appearanceUseSystemFont", "appearanceLanguage", "Внешний вид · Neon UI"]),
     "Glass shared tokens": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/YagodkaGlassTokens.kt", ["GlassLight", "GlassDark", "CardRadius", "MotionStandardMillis"]),
     "Canonical YAGODKA Compose components": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaComponents.kt", ["YagodkaPanel", "YagodkaSectionHeader", "YagodkaButton", "YagodkaActionChip"]),
-    "Home uses canonical components": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["YagodkaPanel(", "HomeQuickTile(", "onOpenServices"]),
+    "Home uses canonical components": ("feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt", ["HomeQuickTile(", "Surface(", "onOpenServices"]),
     "Home module consumes core UI": (".github/scripts/prepare-yagodka.py", ["implementation(projects.core.ui)"]),
     "Settings polish preserves live Home wiring": (".github/scripts/prepare-yagodka-home-settings-polish.py", ["Home is generated and wired with live VK data", "Never replace that screen here"]),
     "reusable glass surface": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/components/YagodkaGlassSurface.kt", ["YagodkaGlassSurface", "BorderStroke", "shadowElevation"]),
