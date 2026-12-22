@@ -50,7 +50,7 @@ checks = {
 
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt": (
         "onProfileClicked: (userid: Long) -> Unit = {}", "onProfileClicked(id)",
-        "onProfileClicked(it.userId)", "friendRequestRows.forEach"
+        "onProfileClicked(friend.userId)", "friendRequestRows.forEach"
     ),
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/FriendsNavigation.kt": (
         "onProfileClicked: (userId: Long) -> Unit = {}", "onProfileClicked = onProfileClicked"
