@@ -482,6 +482,43 @@ patch(
     "show current and total voice duration"
 )
 
+voice_player = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt"
+patch(
+    voice_player,
+    """                override fun onPlaybackStateChanged(playbackState: Int) {
+                    val duration = created.duration
+                        .takeIf { it != C.TIME_UNSET }
+                        ?.coerceAtLeast(0L) ?: 0L
+                    mutableState.value = mutableState.value.copy(
+                        isReady = playbackState == Player.STATE_READY,
+                        durationMs = duration,
+                        isPlaying = created.isPlaying,
+                        positionMs = if (playbackState == Player.STATE_ENDED) 0L else mutableState.value.positionMs
+                    )
+                }
+""",
+    """                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) {
+                        created.removeListener(this)
+                        if (exoPlayer === created) exoPlayer = null
+                        created.release()
+                        mutableState.value = YagodkaVoicePlaybackState()
+                        return
+                    }
+                    val duration = created.duration
+                        .takeIf { it != C.TIME_UNSET }
+                        ?.coerceAtLeast(0L) ?: 0L
+                    mutableState.value = mutableState.value.copy(
+                        isReady = playbackState == Player.STATE_READY,
+                        durationMs = duration,
+                        isPlaying = created.isPlaying,
+                        positionMs = mutableState.value.positionMs
+                    )
+                }
+""",
+    "release shared player after playback completes"
+)
+
 route = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
 patch(
     route,
