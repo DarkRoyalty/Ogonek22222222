@@ -44,7 +44,7 @@ rep(bubble,
 """,
     """                        .then(
                             if (isOut) Modifier.background(
-                                Brush.linearGradient(listOf(Color(0xFF8A2BE2), Color(0xFFC03AB8)))
+                                Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9)))
                             ) else Modifier.background(Color.White.copy(alpha = 0.07f))
                         )
                         .border(
