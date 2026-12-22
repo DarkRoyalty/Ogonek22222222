@@ -239,7 +239,8 @@ replace_once(
     view_model,
     '''                        old.copy(
                             avatarUrl = user.photo200,
-                            fullName = user.fullName
+                            fullName = user.fullName,
+                            online = user.onlineStatus.isOnline()
                         )
                     }
 ''',
