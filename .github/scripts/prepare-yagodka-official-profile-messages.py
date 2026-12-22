@@ -17,7 +17,7 @@ convo = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/Conv
 title_anchor = '''                        text = convo.title,
                         minLines = 1,
                         maxLines = maxLines,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
 '''
 title_replacement = title_anchor + '''                        color = MaterialTheme.colorScheme.onSurface,
 '''
