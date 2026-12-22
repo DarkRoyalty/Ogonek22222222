@@ -137,31 +137,40 @@ fun YagodkaSystemsScreen() {
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("YAGODKA NEXT", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Text("Инструменты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Медиатека, защита данных и обслуживание приложения.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("VK", color = HubAccent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Сервисы", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Возможности VK в одном месте.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
-            HubCard("Сервисы VK", "Быстрый доступ к основным разделам твоего аккаунта VK.") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { navController?.navigate(Friends) }) { Text("Друзья") }
-                        Button(onClick = { navController?.navigate(YagodkaDiscoveryHub) }) { Text("Сообщества") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Фотографии") }
-                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Видео") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }) { Text("Музыка") }
-                        OutlinedButton(onClick = { navController?.navigate(YagodkaHome) }) { Text("Стена") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { status = "Закладки VK пока не подключены к внутреннему API. Внешний переход отключён." }) { Text("Закладки") }
-                        OutlinedButton(onClick = { status = "Подарки VK пока не подключены к внутреннему API. Внешний переход отключён." }) { Text("Подарки") }
-                    }
+            HubCard("Поиск и сканер", "Найди нужный сервис или открой QR-код.") {
+                OutlinedButton(onClick = { status = "Поиск сервисов VK" }, modifier = Modifier.fillMaxWidth()) { Text("⌕  Поиск сервисов") }
+                OutlinedButton(onClick = { status = "Сканер QR-кодов доступен из профиля и инструментов." }, modifier = Modifier.fillMaxWidth()) { Text("▦  Сканер") }
+            }
+        }
+        item {
+            HubCard("Разделы VK", "Основные разделы приложения.") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    HubCategory("♙", "Сообщества", "Группы и страницы")
+                    HubCategory("♫", "Музыка", "Аудиозаписи и подборки")
+                    HubCategory("▷", "Видео", "Видео и клипы")
+                    HubCategory("◉", "Трансляции", "Прямые эфиры")
+                    HubCategory("▣", "События", "Мероприятия и встречи")
+                    HubCategory("◖", "Подкасты", "Аудиошоу")
+                    HubCategory("▤", "Покупки", "Товары и услуги")
                 }
+                Button(onClick = { navController?.navigate(YagodkaDiscoveryHub) }, modifier = Modifier.fillMaxWidth()) { Text("Открыть сообщества") }
+                OutlinedButton(onClick = { navController?.navigate(YagodkaMediaHub) }, modifier = Modifier.fillMaxWidth()) { Text("Открыть музыку и видео") }
+            }
+        }
+        item {
+            HubCard("VK Pay", "Платёжные возможности VK.") {
+                Text("VK Pay откроется после подключения поддерживаемого платёжного сценария.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            HubCard("Мини-приложения", "Каталог мини-приложений VK.") {
+                Text("Каталог мини-приложений пока не подключён к API клиента.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
