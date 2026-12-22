@@ -210,6 +210,11 @@ components_script = read(".github/scripts/prepare-yagodka-compose-components.py"
 navigation_script = read(".github/scripts/prepare-yagodka-navigation-drawer.py")
 home_generator_script = read(".github/scripts/prepare-yagodka.py")
 home_reference_script = read(".github/scripts/prepare-yagodka-reference-home.py")
+profile_generator_script = read(".github/scripts/prepare-yagodka-profile-screen.py")
+settings_generator_script = read(".github/scripts/prepare-yagodka-settings-groups.py")
+conversation_generator_script = read(".github/scripts/prepare-yagodka-conversation-components.py")
+feed_card_generator_script = read(".github/scripts/prepare-yagodka-feed-post-card.py")
+media_generator_script = read(".github/scripts/prepare-yagodka-media-hub.py")
 for token, label in [
     ("private fun HomeQuickTile(", "Home shortcuts must use the dedicated compact tile component"),
     ("height(108.dp)", "Home shortcut tiles must keep the reference's compact card height"),
@@ -230,6 +235,35 @@ for token, label in [
     ('HomeQuickTile(Modifier.weight(1f), "▶", "Медиа", onOpenMedia)', "Home reference must retain the media shortcut"),
 ]:
     if token not in home_reference_script:
+        missing.append(label)
+for token, label in [
+    ("YagodkaPanel(", "profile information must use the shared panel component"),
+    ("contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)", "profile information panel must use consistent VK spacing"),
+]:
+    if token not in profile_generator_script:
+        missing.append(label)
+for token, label in [
+    ("shadowElevation = 2.dp", "settings account cards must use restrained elevation"),
+    ("shadowElevation = 1.dp", "settings fields and rows must use restrained elevation"),
+    ("Accent.copy(alpha = 0.22f)", "settings cards must use a subtle berry outline"),
+    ("RoundedCornerShape(20.dp)", "settings cards must use compact VK-style corners"),
+]:
+    if token not in settings_generator_script:
+        missing.append(label)
+for token, label in [
+    ("YagodkaPanel(", "conversation rows must use the shared panel component"),
+]:
+    if token not in conversation_generator_script:
+        missing.append(label)
+for token, label in [
+    ("YagodkaPanel(", "feed posts must use the shared panel component"),
+]:
+    if token not in feed_card_generator_script:
+        missing.append(label)
+for token, label in [
+    ("YagodkaPanel(", "media entries must use the shared panel component"),
+]:
+    if token not in media_generator_script:
         missing.append(label)
 for token, label in [
     ("RoundedCornerShape(20.dp)", "shared panels must use the compact VK-like radius"),
