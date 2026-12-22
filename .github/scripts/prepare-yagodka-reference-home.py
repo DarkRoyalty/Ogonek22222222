@@ -428,7 +428,7 @@ if tile_start < 0:
     raise RuntimeError("Could not locate the existing HomeQuickTile declaration for reference replacement")
 # Replace only this top-level composable, regardless of which helper follows it
 # in the pinned upstream snapshot.
-next_composable = re.search(r"(?m)^@Composable\\s*$", home_source[tile_start + len(tile_anchor):])
+next_composable = re.search(r"(?m)^@Composable\s*$", home_source[tile_start + len(tile_anchor):])
 if next_composable is None:
     tile_end = len(home_source)
 else:
