@@ -725,15 +725,28 @@ patch(
     """    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit = { _, _ -> },""",
     "main screen voice navigation callback"
 )
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    """                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked)""",
-    """                            YagodkaMediaHubScreen(
-                                onPhotoClicked = onPhotoClicked,
-                                onNavigateToMessagesHistory = onNavigateToMessagesHistory
-                            )""",
-    "media hub composer callback"
+# The profile navigation generator may format the same destination with extra
+# initialTab arguments; target only the typed Media Hub route, not profile shortcuts.
+main_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+main_screen_source = main_screen_path.read_text(encoding="utf-8")
+import re
+media_route_pattern = r'(composable<YagodkaMediaHub>\\s*\\{\\s*YagodkaMediaHubScreen\\()([^)]*)(\\))'
+def add_voice_route_callback(match):
+    args = match.group(2).strip().rstrip(",")
+    if "onNavigateToMessagesHistory" in args:
+        return match.group(0)
+    separator = ",\\n" if args else ""
+    return match.group(1) + args + separator + "                                onNavigateToMessagesHistory = onNavigateToMessagesHistory" + match.group(3)
+main_screen_source, media_route_count = re.subn(
+    media_route_pattern,
+    add_voice_route_callback,
+    main_screen_source,
+    count=1,
+    flags=re.DOTALL
 )
+if media_route_count != 1:
+    raise RuntimeError("Media Hub typed destination callback anchor missing or ambiguous")
+main_screen_path.write_text(main_screen_source, encoding="utf-8")
 patch(
     "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
     """                                        onNavigateToMessagesHistory(intent.convoId)""",
