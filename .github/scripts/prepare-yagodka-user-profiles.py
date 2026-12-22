@@ -443,4 +443,63 @@ patch(root_screen,
 """,
       "root chat-to-profile navigation")
 
-print("Friends, requests, people search/suggestions and feed authors now open the shared profile/{userId} destination.")
+# Conversation list identity: the row still opens the chat; only the avatar/name
+# opens a one-to-one user's profile. VK group peer IDs (>= 2,000,000,000) are excluded.
+convo_item = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt"
+ensure_import(convo_item, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.combinedClickable\n")
+patch(convo_item,
+      "    convo: UiConvo,\n    modifier: Modifier = Modifier",
+      "    convo: UiConvo,\n    onProfileClicked: (Long) -> Unit = {},\n    modifier: Modifier = Modifier",
+      "conversation item profile callback")
+patch(convo_item,
+      "                Box(modifier = Modifier.size(56.dp)) {",
+      """                Box(modifier = Modifier.size(56.dp).then(
+                    if (!isUserAccount && convo.id in 1L until 2_000_000_000L) Modifier.clickable { onProfileClicked(convo.id) }
+                    else Modifier
+                )) {""",
+      "conversation avatar profile click")
+patch(convo_item,
+      """                    Text(
+                        text = convo.title,
+                        minLines = 1,""",
+      """                    Text(
+                        text = convo.title,
+                        modifier = if (!isUserAccount && convo.id in 1L until 2_000_000_000L) Modifier.clickable { onProfileClicked(convo.id) } else Modifier,
+                        minLines = 1,""",
+      "conversation title profile click")
+convos_list = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
+patch(convos_list,
+      "    padding: PaddingValues\n",
+      "    padding: PaddingValues,\n    onProfileClicked: (Long) -> Unit = {}\n",
+      "conversations list profile callback")
+patch(convos_list,
+      "                convo = convo,\n",
+      "                convo = convo,\n                onProfileClicked = onProfileClicked,\n",
+      "conversation item callback forwarding")
+convos_screen = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
+patch(convos_screen,
+      "    isArchive: Boolean,\n",
+      "    isArchive: Boolean,\n    onProfileClicked: (Long) -> Unit = {},\n",
+      "conversations screen profile callback")
+patch(convos_screen,
+      "                padding = padding\n",
+      "                padding = padding,\n                onProfileClicked = onProfileClicked\n",
+      "conversations list callback forwarding")
+convos_route = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosRoute.kt"
+patch(convos_route,
+      "    isArchive: Boolean,\n",
+      "    isArchive: Boolean,\n    onProfileClicked: (Long) -> Unit = {},\n",
+      "conversations route profile callback")
+patch(convos_route,
+      "        isArchive = isArchive,\n",
+      "        isArchive = isArchive,\n        onProfileClicked = onProfileClicked,\n",
+      "conversations screen callback forwarding")
+convos_nav = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt"
+patch(convos_nav,
+      "        isArchive = viewModel.filter == ConvosFilter.ARCHIVE,\n",
+      """        isArchive = viewModel.filter == ConvosFilter.ARCHIVE,
+        onProfileClicked = { userId -> navController.navigate("profile/$userId") },
+""",
+      "conversation list in-app profile navigation")
+
+print("Friends, requests, people search/suggestions, feed authors, conversation rows and chat headers use profile/{userId}.")
