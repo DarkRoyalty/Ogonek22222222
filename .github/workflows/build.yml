@@ -294,6 +294,9 @@ jobs:
       - name: Fix screenshot-verified YAGODKA NEXT contrast, glass and spacing defects
         run: python3 .github/scripts/prepare-yagodka-screenshot-acceptance.py vendor/fast-messenger
 
+      - name: Rebuild reference-structured YAGODKA NEXT drawer and Settings
+        run: python3 .github/scripts/prepare-yagodka-drawer-settings.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
