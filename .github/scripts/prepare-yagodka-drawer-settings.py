@@ -398,6 +398,45 @@ settings = settings.replace(
 'title = section.title?.title ?: "Дополнительно",',
 'title = settingsSectionLabel(section),'
 )
+settings = settings.replace(
+'''            if (openedSectionKey == null) {
+                items(items = visibleSections) { section ->
+                    SettingsFolderRow(
+                        title = section.title?.title ?: "Дополнительно",
+                        description = "Открыть параметры раздела",
+                        onClick = { openedSectionKey = section.title?.key }
+                    )
+                }
+            } else {
+                item {
+                    if (openedSection != null) {
+                        SettingsSectionCard(
+                            items = openedSection.items,
+                            onClick = onSettingsItemClicked,
+                            onLongClick = onSettingsItemLongClicked,
+                            onChanged = onSettingsItemValueChanged
+                        )
+                    } else {
+                        Text("Раздел не найден", color = SettingsReferencePalette.SecondaryText)
+                    }
+                }
+            }''',
+'''            items(items = visibleSections) { section ->
+                Text(
+                    text = settingsSectionLabel(section),
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
+                    color = SettingsReferencePalette.Accent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                SettingsSectionCard(
+                    items = section.items,
+                    onClick = onSettingsItemClicked,
+                    onLongClick = onSettingsItemLongClicked,
+                    onChanged = onSettingsItemValueChanged
+                )
+            }'''
+)
 
 settings = settings.replace('text = title.title,','text = settingsSectionLabel(section),')
 settings = settings.replace('fontSize = 16.sp,\n                        fontWeight = FontWeight.SemiBold','fontSize = 13.sp,\n                        fontWeight = FontWeight.Bold')
