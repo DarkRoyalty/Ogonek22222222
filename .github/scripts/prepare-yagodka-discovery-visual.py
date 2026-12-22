@@ -54,9 +54,9 @@ replace_once(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
 ''',
 '''                    ), shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.035f)),
+                        border = BorderStroke(1.dp, Color(0x29FF8CDC)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
 ''',
 "discovery result glass card"
 )
