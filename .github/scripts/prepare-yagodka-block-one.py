@@ -84,7 +84,8 @@ patch(
     route,
     "            onOpenSubscriptions = onOpenSubscriptions,\n",
     "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
-    "Foreign Profile navigation action forwarding"
+    "Foreign Profile navigation action forwarding",
+    expected=2
 )
 
 screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
