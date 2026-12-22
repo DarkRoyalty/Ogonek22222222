@@ -233,10 +233,32 @@ friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentat
 patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
 # FriendItem profile callbacks are installed by prepare-yagodka-friends-details-qr.py.
-patch_all(friendsList,
-      "onProfileClicked = { selectedFriend = it }",
-      "onProfileClicked = { onProfileClicked(it.userId) }",
-      "friend row profile navigation")
+friends_list_path = root / friendsList
+friends_list_source = friends_list_path.read_text(encoding="utf-8")
+friend_item_calls = 0
+
+def route_friend_item(match):
+    global friend_item_calls
+    body = match.group(1)
+    if "onToggleImportant = toggleImportant" not in body:
+        return match.group(0)
+    friend_item_calls += 1
+    body = re.sub(r"\s*onProfileClicked\s*=\s*\{[^}]*\},?", "", body)
+    body = body.replace(
+        "onToggleImportant = toggleImportant",
+        "onToggleImportant = toggleImportant,\n                    onProfileClicked = { friend -> onProfileClicked(friend.userId) }"
+    )
+    return "FriendItem(" + body + "\n)"
+
+friends_list_source = re.sub(
+    r"FriendItem\((.*?)\n\s*\)",
+    route_friend_item,
+    friends_list_source,
+    flags=re.DOTALL
+)
+if friend_item_calls != 2:
+    raise RuntimeError(f"FriendsList: expected two friend item call sites, found {friend_item_calls}")
+friends_list_path.write_text(friends_list_source, encoding="utf-8")
 ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
 patch(friendsList, """                            AsyncImage(
                                 model = request["photo_100"] as? String,
