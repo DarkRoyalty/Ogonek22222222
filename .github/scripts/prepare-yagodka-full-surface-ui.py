@@ -123,7 +123,7 @@ if "import androidx.compose.ui.text.font.FontWeight\n" not in convos_source:
         raise RuntimeError(f"{convos}: typography import anchor missing or ambiguous")
     convos_source = convos_source.replace(anchor, anchor + "import androidx.compose.ui.text.font.FontWeight\n", 1)
 
-if "Ягодка NEXT  /  СООБЩЕНИЯ" not in convos_source:
+if 'text = "Ягодка NEXT"' not in convos_source:
     top_bar_start = convos_source.find("TopAppBar(")
     title_start = convos_source.find("title = {", top_bar_start)
     navigation_start = convos_source.find("navigationIcon = {", title_start)
