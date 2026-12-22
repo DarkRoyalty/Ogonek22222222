@@ -220,15 +220,13 @@ fun YagodkaSystemsScreen() {
 private fun HubCard(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     YagodkaPanel(
-        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         contentPadding = PaddingValues(17.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
@@ -240,10 +238,9 @@ private fun HubCard(
 private fun HubCategory(
     marker: String,
     title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier
+    subtitle: String
 ) {
-    Row(modifier = modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(marker, color = HubAccent, fontWeight = FontWeight.Bold)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
