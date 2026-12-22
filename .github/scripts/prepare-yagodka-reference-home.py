@@ -415,6 +415,21 @@ if "private fun HomeQuickTileIcon(" not in home_source:
     home_path.write_text(home_source, encoding="utf-8")
 
 
+
+// Always replace the legacy HomeQuickTile implementation as well. Some pinned
+// source snapshots already define HomeQuickTile, so adding only the icon helper
+// leaves the old glyph/card UI in place and fails the approved reference.
+home_source = home_path.read_text(encoding="utf-8")
+tile_function = tile[tile.index("@Composable\nprivate fun HomeQuickTile("):]
+tile_anchor = "@Composable\nprivate fun HomeQuickTile("
+action_anchor = "@Composable\nprivate fun HomeActionCard("
+tile_start = home_source.find(tile_anchor)
+tile_end = home_source.find(action_anchor, tile_start + len(tile_anchor))
+if tile_start < 0 or tile_end < 0:
+    raise RuntimeError("Could not locate the existing HomeQuickTile block for reference replacement")
+home_source = home_source[:tile_start] + tile_function + "\n" + home_source[tile_end:]
+home_path.write_text(home_source, encoding="utf-8")
+
 # Discovery and Media Hub initialTab parameters are installed earlier by
 # prepare-yagodka-profile-navigation.py. Keep this stage focused on Home routing.
 
