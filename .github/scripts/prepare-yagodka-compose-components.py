@@ -212,14 +212,19 @@ fun YagodkaButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = YagodkaDesignTokens.Sizes.TouchTarget),
+        modifier = modifier
+            .defaultMinSize(minHeight = YagodkaDesignTokens.Sizes.TouchTarget)
+            .background(
+                Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))),
+                RoundedCornerShape(YagodkaDesignTokens.Radius.Large)
+            ),
         enabled = enabled,
         shape = RoundedCornerShape(YagodkaDesignTokens.Radius.Large),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = Color.Transparent,
+            contentColor = Color.White
         ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp, pressedElevation = 3.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 12.dp),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Text(text, fontWeight = FontWeight.SemiBold)
