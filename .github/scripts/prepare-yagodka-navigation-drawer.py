@@ -369,9 +369,9 @@ fun MainScreen(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                     border = BorderStroke(
                         1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
                     ),
-                    shadowElevation = 8.dp
+                    shadowElevation = 4.dp
                 ) {
                     NavigationBar(
                         modifier = Modifier.clip(RoundedCornerShape(24.dp)),
@@ -431,9 +431,9 @@ fun MainScreen(
                             },
                             alwaysShowLabel = true,
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
