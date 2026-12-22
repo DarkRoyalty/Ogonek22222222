@@ -9,7 +9,7 @@ checks = {
     "app/src/main/AndroidManifest.xml": ["android.permission.RECORD_AUDIO"],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoiceRecorder.kt": [
         "AudioRecord", "MediaCodec", "MUXER_OUTPUT_OGG", "SAMPLE_RATE = 16_000",
-        "BIT_RATE = 16_000", "MAX_DURATION_MILLIS = 60_000L"
+        "BIT_RATE = 16_000", "MAX_DURATION_MILLIS = 60_000L", "fun elapsedMillis()", "fun readAmplitude()", "workerError"
     ],
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/voice/YagodkaVoicePlayer.kt": [
         "ExoPlayer", "MutableStateFlow", "PlaybackParameters", "fun toggle"
@@ -29,6 +29,7 @@ checks = {
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/InputBar.kt"] = [
     "detectTapGestures(", "onLongPress =", "tryAwaitRelease()", "voiceRecorder.start()",
     "voiceRecorder.stop()", "voiceRecorder.cancel()", "onVoiceMessageRecorded",
+    "Отпустите — отправить", "Смахните — отменить",
     "ЗАПИСЬ", "Отпустите — отправить", "Смахните — отменить", "formatVoiceDuration(recordingElapsedMillis)"
 ]
 
