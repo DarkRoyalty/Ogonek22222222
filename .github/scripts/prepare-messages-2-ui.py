@@ -38,7 +38,7 @@ rep(bubble,
 """)
 rep(bubble,
     "import androidx.compose.foundation.background\n",
-    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\nimport androidx.compose.foundation.layout.padding\n")
+    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 rep(bubble,
     """                        .background(colors.container)
 """,
