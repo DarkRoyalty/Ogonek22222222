@@ -30,7 +30,9 @@ checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/
     "uploadVoiceMessage(peerId, file)", "sendingVoiceFiles", "sentVoiceFiles",
     "preserveVoiceFileForRetry(file)", "onSuccess =", "onFailure =", "onComplete =",
     "attachments = listOf(voiceMessage)", "messagesUseCase.sendMessage(",
-    "attachments = attachments", "voice_file_consumed"
+    "attachments = attachments", "voiceRandomIds", "stableRandomId",
+    "randomId = stableRandomId", "randomId = randomId ?: Random.nextInt().toLong()",
+    "voiceRandomIds.remove(randomKey)", "voice_file_consumed"
 ]
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessagesHistoryArguments.kt"] = [
     "voiceFilePath: String? = null"
