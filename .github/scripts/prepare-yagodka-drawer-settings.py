@@ -137,11 +137,9 @@ drawer = r'''            ModalDrawerSheet(
                         val drawerLabel = when (item.route) {
                             Profile -> "Профиль"
                             ConvoGraph -> "Мессенджер"
-                            YagodkaMediaHub -> "Музыка и видео"
                             YagodkaSystems -> "Сервисы"
                             Friends -> "Друзья"
                             YagodkaHome -> "Главная"
-                            YagodkaDiscoveryHub -> "Лента и рекомендации"
                             else -> null
                         }
                         if (drawerLabel != null) {
@@ -196,6 +194,40 @@ drawer = r'''            ModalDrawerSheet(
                         }
                     }
                     NavigationDrawerItem(
+                        label = { Text("Медиа", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                navController.navigate(YagodkaMediaHub) { launchSingleTop = true }
+                            }
+                        },
+                        icon = { Text("♫", color = Color(0xFFFF8CDC), fontSize = 20.sp) },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Color(0x2EFF4DB8),
+                            selectedTextColor = Color.White,
+                            unselectedTextColor = Color.White
+                        )
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Лента и рекомендации", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                navController.navigate(YagodkaDiscoveryHub) { launchSingleTop = true }
+                            }
+                        },
+                        icon = { Text("▤", color = Color(0xFFFF8CDC), fontSize = 20.sp) },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Color(0x2EFF4DB8),
+                            selectedTextColor = Color.White,
+                            unselectedTextColor = Color.White
+                        )
+                    )
+                    NavigationDrawerItem(
                         label = { Text("Настройки VK", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
                         selected = false,
                         onClick = {
@@ -225,7 +257,6 @@ drawer = r'''            ModalDrawerSheet(
                         color = Color(0xFFB8A8C2),
                         fontSize = 12.sp
                     )
-                    Text("✎", color = Color(0xFFB8A8C2), fontSize = 18.sp)
                 }
             }'''
 main = main[:start] + drawer + main[end:]
@@ -350,6 +381,30 @@ settings = settings.replace(
 }
 
 private fun groupSettings(items: List<UiItem>): List<SettingsSection> {'''
+)
+settings = settings.replace(
+'''    return result
+}
+
+private fun settingsItemVisible''',
+'''    val merged = result
+        .filter { it.items.isNotEmpty() }
+        .groupBy { settingsSectionLabel(it) }
+        .map { (_, groups) -> SettingsSection(groups.first().title, groups.flatMap { it.items }) }
+    return merged.sortedBy { section ->
+        when (settingsSectionLabel(section)) {
+            "Оформление" -> 0
+            "Лента" -> 1
+            "Сообщения" -> 2
+            "Медиа" -> 3
+            "Приватность и уведомления" -> 4
+            "Система" -> 5
+            else -> 6
+        }
+    }
+}
+
+private fun settingsItemVisible'''
 )
 if "searchExpanded" in settings:
     raise SystemExit("Search toggle state still referenced; inspect settings generator output")
