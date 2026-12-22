@@ -297,8 +297,8 @@ patch(friendsList, """            confirmButton = {
 
 # MainScreen uses the existing profile destination and preserves the previous list in the back stack.
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
-patch(main, "                            onMessageClicked = onMessageClicked,\n                            onScrolledToTop = {",
-      "                            onMessageClicked = onMessageClicked,\n                            onProfileClicked = { userId -> navController.navigate(\"profile/$userId\") },\n                            onScrolledToTop = {", "friends to profile route")
+patch(main, "                                onMessageClicked = onMessageClicked,\n                                onScrolledToTop = {",
+      "                                onMessageClicked = onMessageClicked,\n                                onProfileClicked = { userId -> navController.navigate(\"profile/$userId\") },\n                                onScrolledToTop = {", "friends to profile route")
 patch(main, "                                onMessageClicked = { currentUserId?.let(onMessageClicked) },",
       "                                onMessageClicked = onMessageClicked,\n                                onBack = { navController.popBackStack() },", "profile actions")
 # Request the cover field that the existing users.get parser already understands.
