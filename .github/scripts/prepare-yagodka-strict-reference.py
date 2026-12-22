@@ -45,8 +45,10 @@ def convos_pass(source: str) -> str:
         ("import androidx.compose.foundation.background\n", "import androidx.compose.foundation.layout.Column\n"),
         ("import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.background\n"),
         ("import androidx.compose.foundation.layout.Row\n", "import androidx.compose.foundation.layout.Column\n"),
+        ("import androidx.compose.foundation.layout.Box\n", "import androidx.compose.foundation.layout.Column\n"),
         ("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Row\n"),
         ("import androidx.compose.ui.draw.clip\n", "import androidx.compose.ui.Modifier\n"),
+        ("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.Modifier\n"),
         ("import androidx.compose.ui.graphics.Brush\n", "import androidx.compose.ui.graphics.Color\n"),
     ):
         source = add_import(source, line, anchor)
