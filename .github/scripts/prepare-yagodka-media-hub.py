@@ -152,7 +152,7 @@ private data class YagodkaMediaEntry(
 @Composable
 fun YagodkaMediaHubScreen(
     onPhotoClicked: (String) -> Unit,
-    onNavigateToMessagesHistory: (Long, String?) -> Unit,
+    onNavigateToMessagesHistory: ((Long, String?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val accountId = LocalUser.current?.id
