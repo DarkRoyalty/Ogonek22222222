@@ -656,33 +656,44 @@ fun YagodkaDiscoveryScreen() {
 
     LaunchedEffect(service) { load(0) }
     Column(Modifier.fillMaxSize()) {
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
+        Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("YAGODKA NEXT  /  VK", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                    Text(when (tab) { 0 -> "Лента"; 1 -> "Сообщества"; 2 -> "Уведомления"; else -> "Поиск VK" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                    Text(when (tab) { 0 -> "Публикации друзей и сообществ"; 1 -> "Ваши сообщества и рекомендации"; 2 -> "События вашего аккаунта"; else -> "Поиск людей, сообществ и публикаций" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.2.sp)
+                    Text(when (tab) { 0 -> "Лента"; 1 -> "Сообщества"; 2 -> "Уведомления"; else -> "Поиск" },
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    Text(when (tab) { 0 -> "Публикации друзей и сообществ"; 1 -> "Ваши сообщества и рекомендации"; 2 -> "События вашего аккаунта"; else -> "Поиск по VK" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
-                TextButton(
-                    onClick = {
-                        loaded = false
-                        rows = emptyList()
-                        nextFeedCursor = null
-                        communitiesOffset = 0
-                        load()
-                    },
-                    enabled = !loading && (tab != 3 || query.trim().length >= 2)
-                ) { Text("↻") }
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.size(40.dp).clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
+                        .clickable(enabled = !loading && (tab != 3 || query.trim().length >= 2)) {
+                            loaded = false
+                            rows = emptyList()
+                            nextFeedCursor = null
+                            communitiesOffset = 0
+                            load()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text("↻", color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                }
             }
+            androidx.compose.material3.HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f),
+                thickness = 1.dp
+            )
         }
         PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
             listOf("Лента", "Сообщества", "Уведомления", "Поиск").forEachIndexed { index, label ->
@@ -711,7 +722,7 @@ fun YagodkaDiscoveryScreen() {
                 )
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
