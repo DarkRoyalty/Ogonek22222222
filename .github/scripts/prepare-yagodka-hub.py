@@ -217,9 +217,14 @@ fun YagodkaSystemsScreen() {
 }
 
 @Composable
-private fun HubCard(title: String, subtitle: String, content: @Composable () -> Unit) {
+private fun HubCard(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
     YagodkaPanel(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         contentPadding = PaddingValues(17.dp)
     ) {
@@ -232,8 +237,13 @@ private fun HubCard(title: String, subtitle: String, content: @Composable () -> 
 }
 
 @Composable
-private fun HubCategory(marker: String, title: String, subtitle: String) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun HubCategory(
+    marker: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(marker, color = HubAccent, fontWeight = FontWeight.Bold)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
