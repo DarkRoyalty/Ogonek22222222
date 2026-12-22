@@ -55,8 +55,12 @@ checks = {
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/navigation/FriendsNavigation.kt": (
         "onProfileClicked: (userId: Long) -> Unit = {}", "onProfileClicked = onProfileClicked"
     ),
+    "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt": (
+        "onProfileClicked: (UiFriend) -> Unit = {}", "onProfileClicked(friend)"
+    ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
-        "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))"
+        "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))",
+        "onOpenProfile: (Long) -> Unit = {}", "row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)"
     ),
 }
 failures = []
