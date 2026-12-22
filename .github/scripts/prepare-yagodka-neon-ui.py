@@ -13,6 +13,10 @@ palette = {
     "0xFFE3A6FF": "0xFFB8A8C2",
     "0xFF6724A8": "0xFFB03AE0",
     "0xFF121016": "0xFF0E0810",
+    "0xFF1A1520": "0x08FFFFFF",
+    "0xFF1E1B24": "0x08FFFFFF",
+    "0xFF23202A": "0x08FFFFFF",
+    "0xFFFF8CDC": "0x29FF8CDC",
     "0xFF170B29": "0xFF0E0810",
     "0xCCB84BFF": "0xCCFF4DB8",
     "0xFFB238F5": "0xFFB03AE0",
@@ -35,7 +39,7 @@ palette = {
     "0xFF17131F": "0x08FFFFFF",
     "0xFF100D17": "0xFF0E0810",
     "0xFF080510": "0xFF0E0810",
-    "0xFF110C1C": "0x08FFFFFF",
+    "0xFF110C1C": "0xFF0E0810",
     "0xFF1B1529": "0x08FFFFFF",
     "0xFF261D3A": "0x08FFFFFF",
     "0xFF8E3BFF": "0xFFB03AE0",
@@ -70,11 +74,6 @@ palette = {
     "0x08FFFFFF": "0x08FFFFFF",
     "0xFF60445F": "0xFF7A2BD9",
     "0xE6211725": "0xE61B102B",
-    "0xFF4DEBFF": "0xFFFF4DB8",
-    "0xFFBFFF72": "0xFFB8A8C2",
-    "0xFF31D6B0": "0xFFB03AE0",
-    "0xFF9BFFDF": "0xFFB8A8C2",
-    "0xFF22AFA5": "0xFFB03AE0",
     "0xFFE7A6FF": "0xFFB8A8C2",
     "0x08FFFFFF": "0x08FFFFFF",
     "0x08FFFFFF": "0x08FFFFFF",
@@ -123,7 +122,6 @@ palette = {
     "0xFFEAECF4": "0xFFF6DDFF",
     "0xFF20243A": "0x08FFFFFF",
     "0xFF62677D": "0xFFC9B8DA",
-    "0xFF4C9EFF": "0xFFB03AE0",
     "0xFF001B35": "0xFF1B0B29",
     "0xFF9CCAFF": "0xFFB8A8C2",
     "0xFF101722": "0xFF0E0810",
@@ -248,6 +246,20 @@ for path, markers in required.items():
 
 if missing:
     raise RuntimeError("YAGODKA Neon UI palette pass failed:\n- " + "\n- ".join(missing))
+
+legacy_hexes = ("121016", "1A1520", "1E1B24", "23202A", "E843C5", "9B2FAE")
+legacy_hits = []
+for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
+    folder = root / folder_name
+    if not folder.exists():
+        continue
+    for kotlin_file in folder.rglob("*.kt"):
+        content = kotlin_file.read_text(encoding="utf-8")
+        for legacy in legacy_hexes:
+            if legacy.lower() in content.lower():
+                legacy_hits.append(f"{kotlin_file.relative_to(root)} still contains {legacy}")
+if legacy_hits:
+    raise RuntimeError("Legacy YAGODKA palette remains in Compose sources:\\n- " + "\\n- ".join(legacy_hits))
 
 print(
     "YAGODKA near-black neon glass UI applied across generated screens: "
