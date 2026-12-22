@@ -397,25 +397,38 @@ if 'Text("Приватность")' not in settings and 'listOf("Приватн�
                 }
             }
 """)
+system_rows = []
 if '"Хранилище и загрузки"' not in settings:
-    settings_insert_parts.append("""            item {
-                YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки")) {
-                    navController?.navigate("yagodka_tools")
-                }
-            }
-""")
+    system_rows.append("Хранилище и загрузки")
 if '"Резервная копия"' not in settings:
+    system_rows.append("Резервная копия")
+if system_rows:
+    system_labels = ", ".join('"' + label + '"' for label in system_rows)
     settings_insert_parts.append("""            item {
-                YagodkaSettingsToolsGroup("Система", listOf("Резервная копия")) {
+                YagodkaSettingsToolsGroup("Система", listOf(__ROWS__)) {
                     navController?.navigate("yagodka_tools")
                 }
             }
-""")
+""".replace("__ROWS__", system_labels))
 settings_insert = "".join(settings_insert_parts)
 if settings_insert:
     anchor = settings.find("if (visibleSections.isEmpty())")
     if anchor < 0:
-        raise RuntimeError("Settings LazyColumn insertion anchor was not found")
+        spacer_anchor = settings.find("Spacer(modifier = Modifier.navigationBarsPadding())")
+        if spacer_anchor >= 0:
+            anchor = settings.rfind("            item {", 0, spacer_anchor)
+        else:
+            visible_items = settings.find("items(items = visibleSections)")
+            if visible_items >= 0:
+                lambda_marker = settings.find("{ section ->", visible_items)
+                block_open = settings.find("{", lambda_marker)
+                anchor = matching_brace(settings, block_open) + 1
+            else:
+                lazy_start = settings.find("LazyColumn(")
+                lazy_open = settings.find("{", lazy_start)
+                if lazy_start < 0 or lazy_open < 0:
+                    raise RuntimeError("Settings LazyColumn insertion anchor was not found")
+                anchor = lazy_open + 1
     settings = settings[:anchor] + settings_insert + settings[anchor:]
 if "private fun YagodkaSettingsToolsGroup(" not in settings:
     settings += r'''
