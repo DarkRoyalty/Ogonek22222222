@@ -424,9 +424,15 @@ tile_function = tile[tile.index("@Composable\nprivate fun HomeQuickTile("):]
 tile_anchor = "@Composable\nprivate fun HomeQuickTile("
 action_anchor = "@Composable\nprivate fun HomeActionCard("
 tile_start = home_source.find(tile_anchor)
-tile_end = home_source.find(action_anchor, tile_start + len(tile_anchor))
-if tile_start < 0 or tile_end < 0:
-    raise RuntimeError("Could not locate the existing HomeQuickTile block for reference replacement")
+if tile_start < 0:
+    raise RuntimeError("Could not locate the existing HomeQuickTile declaration for reference replacement")
+# Replace only this top-level composable, regardless of which helper follows it
+# in the pinned upstream snapshot.
+next_composable = re.search(r"(?m)^@Composable\\s*$", home_source[tile_start + len(tile_anchor):])
+if next_composable is None:
+    tile_end = len(home_source)
+else:
+    tile_end = tile_start + len(tile_anchor) + next_composable.start()
 home_source = home_source[:tile_start] + tile_function + "\n" + home_source[tile_end:]
 home_path.write_text(home_source, encoding="utf-8")
 
