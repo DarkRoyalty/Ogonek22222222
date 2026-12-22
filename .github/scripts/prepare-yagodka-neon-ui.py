@@ -231,7 +231,7 @@ required = {
     design_system: ("object YagodkaDesignTokens", "object Colors", "object Spacing", "object Radius", "object Motion"),
     settings: ("SettingsReferencePalette", "SettingsSectionCard", "SettingsNavigationRow"),
     home: ("fun YagodkaHomeScreen(",),
-    bubble: ("messageBubbleColors",),
+    bubble: ("messageBubbleColors", "Brush.linearGradient", "0xFFFF4DB8", "0xFFB03AE0", "0xFF7A2BD9"),
     main_screen: ("Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"),
     login: ("YagodkaBerryMark(",),
     validation: ("Подтверждение",),
@@ -249,7 +249,7 @@ for path, markers in required.items():
 if missing:
     raise RuntimeError("YAGODKA Neon UI palette pass failed:\n- " + "\n- ".join(missing))
 
-legacy_hexes = ("121016", "1A1520", "1E1B24", "23202A", "1E1E1E", "E843C5", "9B2FAE", "0xFFFF8CDC")
+legacy_hexes = ("121016", "1A1520", "1E1B24", "23202A", "1E1E1E", "E843C5", "9B2FAE", "FFFF8CDC")
 legacy_hits = []
 for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"):
     folder = root / folder_name
@@ -263,6 +263,7 @@ for folder_name in ("app", "feature", "features", "core/ui", "core/designsystem"
 if legacy_hits:
     raise RuntimeError("Legacy YAGODKA palette remains in Compose sources:\\n- " + "\\n- ".join(legacy_hits))
 
+print("YAGODKA Compose legacy-hex audit PASSED: 121016, 1A1520, 1E1B24, 23202A, E843C5, 9B2FAE and FFFF8CDC absent from generated Kotlin sources.")
 print(
     "YAGODKA near-black neon glass UI applied across generated screens: "
     f"{changed_files} Kotlin files, {replacement_count} legacy palette values normalized."
