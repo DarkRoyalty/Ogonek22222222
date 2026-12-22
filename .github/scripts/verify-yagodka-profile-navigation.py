@@ -58,9 +58,13 @@ checks = {
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendItem.kt": (
         "onProfileClicked: (UiFriend) -> Unit = {}", "onProfileClicked(friend)"
     ),
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
+        "postOwnerId = id", 'row.key.startsWith("person_")',
+        'row.key.startsWith("notification_")', "onOpenProfile: (Long) -> Unit = {}"
+    ),
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
         "onProfileClicked: (Long) -> Unit = {}", "onProfileClicked(convo.id)",
-        "convo.id in 1L until 2_000_000_000L"
+        "convo.peerType == PeerType.USER"
     ),
     "feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt": (
         'navController.navigate("profile/$userId")'
@@ -69,7 +73,7 @@ checks = {
         "canOpenProfile", "Modifier.clickable(onClick = onProfileClicked)"
     ),
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt": (
-        "onOpenProfile: (Long) -> Unit = {}", "canOpenProfile = screenState.convoId"
+        "onOpenProfile: (Long) -> Unit = {}", "canOpenProfile = screenState.convo.peerType == PeerType.USER"
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt": (
         "profileScreen(", 'navController.navigate("profile/$userId")'
