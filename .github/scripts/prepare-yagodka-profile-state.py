@@ -12,6 +12,7 @@ data class ProfileScreenState(
     val avatarUrl: String?,
     val fullName: String?,
     val userId: Long? = null,
+    val isOwnProfile: Boolean = true,
     val birthday: String? = null,
     val onlineLabel: String? = null,
     val friendsCount: Int? = null,
