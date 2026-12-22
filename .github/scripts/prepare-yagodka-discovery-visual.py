@@ -24,7 +24,7 @@ replace_once(anchor, anchor + "import androidx.compose.foundation.BorderStroke\n
 
 
 replace_once(
-'''                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+'''                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
 ''',
 '''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()),
@@ -34,7 +34,7 @@ replace_once(
 )
 
 replace_once(
-'''                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
+'''                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
@@ -44,7 +44,7 @@ replace_once(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
-                    selected = communityFilter == "all",
+                    selected = communityFilter == "mine",
 ''',
 "community filter horizontal scrolling"
 )
