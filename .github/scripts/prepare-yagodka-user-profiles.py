@@ -204,8 +204,16 @@ patch(friendsScreen, "                    onMessageClicked = onMessageClicked,\n
 friendsList = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
 patch(friendsList, "    onMessageClicked: (userid: Long) -> Unit,\n",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends list callback")
-patch(friendsList, "                onMessageClicked = onMessageClicked\n",
-      "                onMessageClicked = onMessageClicked,\n                onProfileClicked = { onProfileClicked(it.userId) }\n", "friend row callback")
+p_friends = root / friendsList
+s_friends = p_friends.read_text(encoding="utf-8")
+friend_calls = s_friends.count("onToggleImportant = toggleImportant")
+if friend_calls != 2:
+    raise RuntimeError(f"FriendsList: expected two FriendItem call sites, found {friend_calls}")
+s_friends = s_friends.replace(
+    "onToggleImportant = toggleImportant",
+    "onToggleImportant = toggleImportant,\\n                    onProfileClicked = { onProfileClicked(it.userId) }"
+)
+p_friends.write_text(s_friends, encoding="utf-8")
 ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
 patch(friendsList, """                            AsyncImage(
                                 model = request["photo_100"] as? String,
