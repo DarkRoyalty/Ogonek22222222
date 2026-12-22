@@ -1,59 +1,42 @@
 #!/usr/bin/env python3
-"""Generate the single canonical YAGODKA NEXT live VK profile screen."""
 from pathlib import Path
 import sys
-
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-
-# 1. Profile: full branded composition, while showing only fields returned by VK.
 profile = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 profile.write_text(r'''package dev.meloda.fast.profile.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import dev.meloda.fast.ui.components.YagodkaPanel
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import dev.meloda.fast.profile.model.ProfileScreenState
-import dev.meloda.fast.ui.R
+import dev.meloda.fast.ui.components.YagodkaPanel
+
+private val Pink = Color(0xFFFF4DB8)
+private val Purple = Color(0xFFB03AE0)
+private val Violet = Color(0xFF7A2BD9)
+private val MainText = Color(0xFFF9F2FC)
+private val MutedText = Color(0xFFBDAFC5)
 
 @Composable
 fun ProfileRoute(
@@ -65,18 +48,9 @@ fun ProfileRoute(
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {},
 ) {
-    ProfileScreen(
-        screenState = screenState,
-        onSettingsButtonClicked = onSettingsButtonClicked,
-        onPhotoClicked = onPhotoClicked,
-        onOpenFriends = onOpenFriends,
-        onOpenPhotos = onOpenPhotos,
-        onOpenMusic = onOpenMusic,
-        onOpenSubscriptions = onOpenSubscriptions
-    )
+    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     screenState: ProfileScreenState = ProfileScreenState.EMPTY,
@@ -87,126 +61,161 @@ fun ProfileScreen(
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {}
 ) {
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Моя страница", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Профиль VK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                actions = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.primary
-                )
-            )
-        }
-    ) { padding ->
+    Scaffold(containerColor = Color(0xFF0E0810)) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(
-                start = 18.dp,
-                top = padding.calculateTopPadding() + 12.dp,
-                end = 18.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item { ProfileCover(screenState, onSettingsButtonClicked, onPhotoClicked) }
+
             item {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(124.dp)
-                            .shadow(22.dp, CircleShape, ambientColor = Color(0x66FF4DB8), spotColor = Color(0x55B03AE0))
-                            .border(
-                                2.5.dp,
-                                Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))),
-                                CircleShape
-                            )
-                            .padding(5.dp)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        color = Color.Transparent
                     ) {
-                        AsyncImage(
-                            model = screenState.avatarUrl,
-                            contentDescription = "Аватар профиля",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                                .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
-                                    onPhotoClicked(screenState.avatarUrl.orEmpty())
-                                },
-                            contentScale = ContentScale.Crop,
-                            placeholder = painterResource(R.drawable.ic_account_circle_fill_round_24)
-                        )
+                        Box(Modifier.background(Brush.horizontalGradient(listOf(Pink, Purple, Violet))), contentAlignment = Alignment.Center) {
+                            Text("Сообщение", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
                     }
-                    screenState.fullName?.takeIf { it.isNotBlank() }?.let { name ->
-                        Text(
-                            name,
-                            color = Color.White,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
+                    if (screenState.isFriend != null) {
+                        Surface(
+                            modifier = Modifier.weight(1f).height(48.dp),
+                            shape = RoundedCornerShape(15.dp),
+                            color = Color(0xFF211727),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FF8CDC))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(if (screenState.isFriend) "У Вас в друзьях ▾" else "Добавить в друзья", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null || screenState.followersCount != null) {
+                item {
+                    YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(20.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (screenState.friendsCount != null || screenState.mutualFriendsCount != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(buildString {
+                                            screenState.friendsCount?.let { append(it).append(" друзей") }
+                                            if (screenState.friendsCount != null && screenState.mutualFriendsCount != null) append(" · ")
+                                            screenState.mutualFriendsCount?.let { append(it).append(" общих") }
+                                        }, color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                                        Text("Друзья", color = MutedText, fontSize = 12.sp)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                                        screenState.friendAvatarUrls.take(5).forEach { url ->
+                                            AsyncImage(url, "Аватар друга", Modifier.size(30.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                                        }
+                                    }
+                                }
+                            }
+                            screenState.followersCount?.let { ProfileInfoLine("Подписчики", it.toString()) }
+                        }
+                    }
+                }
+            }
+
+            if (!screenState.city.isNullOrBlank() || !screenState.workplace.isNullOrBlank()) {
+                item {
+                    YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 7.dp), shape = RoundedCornerShape(20.dp)) {
+                        Column {
+                            screenState.city?.takeIf { it.isNotBlank() }?.let { ProfileInfoLine("Город", it) }
+                            screenState.workplace?.takeIf { it.isNotBlank() }?.let { ProfileInfoLine("Место работы", it) }
+                        }
+                    }
+                }
+            }
+
+            screenState.status?.takeIf { it.isNotBlank() }?.let { status ->
+                item {
+                    YagodkaPanel(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(20.dp)) {
+                        Text(status, color = MainText, fontSize = 14.sp)
+                    }
+                }
+            }
+
+            item {
+                YagodkaPanel(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable(onClick = onSettingsButtonClicked),
+                    contentPadding = PaddingValues(16.dp), shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Подробная информация", color = MainText, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        Text("›", color = MutedText, fontSize = 22.sp)
+                    }
+                }
+            }
+
+            if (screenState.photos.isNotEmpty()) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("ФОТОГРАФИИ " + screenState.photos.size, color = MainText, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text("Все фото  ›", color = Pink, fontSize = 12.sp, modifier = Modifier.clickable(onClick = onOpenPhotos))
+                        }
+                        screenState.photos.take(6).chunked(3).forEach { photoRow ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                photoRow.forEach { url ->
+                                    AsyncImage(url, "Фотография профиля", Modifier.weight(1f).height(112.dp).clip(RoundedCornerShape(12.dp)).clickable { onPhotoClicked(url) }, contentScale = ContentScale.Crop)
+                                }
+                                repeat(3 - photoRow.size) { Spacer(Modifier.weight(1f).height(112.dp)) }
+                            }
+                        }
                     }
                 }
             }
 
             if (screenState.isLoading && screenState.fullName == null) {
-                item {
-                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+                item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pink) } }
             }
-
-            // Optional VK profile fields are intentionally not fabricated.
-            // Current ProfileScreenState exposes only isLoading, avatarUrl and fullName.
-            // Missing from this screen model: verified badge, friends/followers counters,
-            // profile status text, and online presence (online_info exists in VkUserData
-            // but ProfileViewModel does not forward it into ProfileScreenState).
-            // Crown/decor is omitted because no real entitlement/source is available.
-
-            item {
-                YagodkaPanel(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
-                    shape = RoundedCornerShape(20.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ProfileActionRow("Друзья", "♙", onOpenFriends)
-                        ProfileActionRow("Фотографии", "▧", onOpenPhotos)
-                        ProfileActionRow("Музыка", "♫", onOpenMusic)
-                        ProfileActionRow("Подписки", "♡", onOpenSubscriptions)
-                    }
-                }
-            }
-
         }
     }
 }
 
 @Composable
-private fun ProfileActionRow(title: String, glyph: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().height(236.dp)
+            .background(Brush.linearGradient(listOf(Color(0xFF24112C), Color(0xFF100A17), Color(0xFF32142F))))
     ) {
-        Text(glyph, color = Color(0xFFFF4DB8), style = MaterialTheme.typography.titleLarge)
-        Text(title, modifier = Modifier.weight(1f), color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-        Text("›", color = Color(0xFFB8A8C2), style = MaterialTheme.typography.titleLarge)
+        state.coverUrl?.takeIf { it.isNotBlank() }?.let { cover ->
+            AsyncImage(cover, "Обложка профиля", Modifier.fillMaxSize().clickable { onPhotoClicked(cover) }, contentScale = ContentScale.Crop)
+        }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x220E0810), Color(0x330E0810), Color(0xF20E0810)))))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.End) {
+            Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
+                Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+            }
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            state.fullName?.takeIf { it.isNotBlank() }?.let {
+                Text(it, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            state.online?.let { online ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF48D597) else MutedText))
+                    Text(if (online) "в сети" else "не в сети", color = Color(0xFFE5DCE9), fontSize = 12.sp)
+                }
+            }
+        }
     }
 }
-''')
+
+@Composable
+private fun ProfileInfoLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = MutedText, fontSize = 13.sp, modifier = Modifier.weight(0.85f))
+        Text(value, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1.15f))
+    }
+}
+''', encoding="utf-8")
+print("Generated VK-structured YAGODKA NEXT profile.")
