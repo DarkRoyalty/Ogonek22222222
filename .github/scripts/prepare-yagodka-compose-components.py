@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
@@ -61,7 +62,12 @@ fun YagodkaPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.shadow(
+            elevation = 12.dp,
+            shape = shape,
+            ambientColor = Color(0x73FF4DB8),
+            spotColor = Color(0x73FF4DB8)
+        ),
         shape = shape,
         color = Color.White.copy(alpha = 0.035f),
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -216,6 +222,7 @@ fun YagodkaButton(
         onClick = onClick,
         modifier = modifier
             .defaultMinSize(minHeight = YagodkaDesignTokens.Sizes.TouchTarget)
+            .shadow(12.dp, RoundedCornerShape(YagodkaDesignTokens.Radius.Large), ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73FF4DB8))
             .background(
                 Brush.linearGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9))),
                 RoundedCornerShape(YagodkaDesignTokens.Radius.Large)
