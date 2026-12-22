@@ -211,7 +211,7 @@ if friend_calls != 2:
     raise RuntimeError(f"FriendsList: expected two FriendItem call sites, found {friend_calls}")
 s_friends = s_friends.replace(
     "onToggleImportant = toggleImportant",
-    "onToggleImportant = toggleImportant,\\n                    onProfileClicked = { onProfileClicked(it.userId) }"
+    "onToggleImportant = toggleImportant,\n                    onProfileClicked = { onProfileClicked(it.userId) }"
 )
 p_friends.write_text(s_friends, encoding="utf-8")
 ensure_import(friendsList, "import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.layout.Arrangement\n")
