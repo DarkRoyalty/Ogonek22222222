@@ -118,7 +118,7 @@ import java.io.File
 @Composable
 fun YagodkaVoiceStudioScreen(
     onClose: () -> Unit,
-    onNavigateToMessagesHistory: ((Long, String?) -> Unit)?,
+    onNavigateToMessagesHistory: ((Long, String?) -> Unit)? = null,
 ) {
     VoiceStudioPanel(
         onClose = onClose,
