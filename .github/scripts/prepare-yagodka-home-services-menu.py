@@ -243,7 +243,7 @@ private fun ServiceDestinationCard(title: String, subtitle: String, marker: Stri
 '''
 services = services.replace("import androidx.compose.foundation.layout.Arrangement", "import androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.Arrangement")
 services = services.replace("modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))", "modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810)).statusBarsPadding().padding(top = 28.dp)")
-services = ensure_import(services, "import androidx.compose.foundation.layout.statusBarsPadding\\n", "import androidx.compose.foundation.layout.padding\\n")
+services = ensure_import(services, "import androidx.compose.foundation.layout.statusBarsPadding\n", "import androidx.compose.foundation.layout.padding\n")
 write(systems_path, services)
 
 # MainScreen: register tools, Music and the existing local Video Studio destinations.
