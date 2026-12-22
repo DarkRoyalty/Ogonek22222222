@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -116,71 +117,44 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(156.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(24.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF4B233D),
-                                    Color(0xFF8C3E61),
-                                    Color(0xFF301D38)
-                                )
-                            )
-                        )
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomStart).padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(124.dp)
+                            .shadow(22.dp, CircleShape, ambientColor = Color(0x66FF4DB8), spotColor = Color(0x55B03AE0))
+                            .border(
+                                2.5.dp,
+                                Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))),
+                                CircleShape
+                            )
+                            .padding(5.dp)
                     ) {
-                        Text(
-                            "YAGODKA NEXT",
-                            color = Color(0xFFFFC2D5),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "ТВОЯ СТРАНИЦА",
-                            color = Color.White,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
+                        AsyncImage(
+                            model = screenState.avatarUrl,
+                            contentDescription = "Аватар профиля",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                                .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
+                                    onPhotoClicked(screenState.avatarUrl.orEmpty())
+                                },
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(R.drawable.ic_account_circle_fill_round_24)
                         )
                     }
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(15.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AsyncImage(
-                        model = screenState.avatarUrl,
-                        contentDescription = "Аватар профиля",
-                        modifier = Modifier
-                            .size(94.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.38f), CircleShape)
-                            .clickable(enabled = !screenState.avatarUrl.isNullOrBlank()) {
-                                onPhotoClicked(screenState.avatarUrl.orEmpty())
-                            },
-                        contentScale = ContentScale.Crop,
-                        placeholder = painterResource(R.drawable.ic_account_circle_fill_round_24)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
+                    screenState.fullName?.takeIf { it.isNotBlank() }?.let { name ->
                         Text(
-                            screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль VK",
-                            style = MaterialTheme.typography.titleLarge,
+                            name,
+                            color = Color.White,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                 }
@@ -204,44 +178,27 @@ fun ProfileScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            "ИНФОРМАЦИЯ",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        screenState.fullName?.takeIf { it.isNotBlank() }?.let { ProfileInfoRow("Имя аккаунта", it) }
-                        Text(
-                            "Пока доступны только имя и фотография аккаунта. Остальные поля подключим после реализации загрузки и сохранения через VK.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        ProfileActionRow("Друзья", "♙", onOpenFriends)
+                        ProfileActionRow("Фотографии", "▧", onOpenPhotos)
+                        ProfileActionRow("Музыка", "♫", onOpenMusic)
+                        ProfileActionRow("Подписки", "♡", onOpenSubscriptions)
                     }
                 }
             }
 
-            item {
-                Text(
-                    "Данные профиля загружаются из подключённого аккаунта. Недоступные VK сведения не подменяются демонстрационными значениями.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun ProfileInfoRow(label: String, value: String) {
+private fun ProfileActionRow(title: String, glyph: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(glyph, color = Color(0xFFFF4DB8), style = MaterialTheme.typography.titleLarge)
+        Text(title, modifier = Modifier.weight(1f), color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text("›", color = Color(0xFFB8A8C2), style = MaterialTheme.typography.titleLarge)
     }
 }
-''', encoding="utf-8")
-
-print("Canonical YAGODKA NEXT live VK profile screen generated.")
