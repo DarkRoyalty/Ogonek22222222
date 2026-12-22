@@ -96,19 +96,6 @@ old_cover = """            item {
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        screenState.onlineLabel?.let { label ->
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    label,
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
                     }
                 }
             }
