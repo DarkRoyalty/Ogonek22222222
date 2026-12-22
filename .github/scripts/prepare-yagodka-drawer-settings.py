@@ -365,6 +365,13 @@ settings = settings.replace(
 '''            // Account summary is intentionally omitted from the Settings page.'''
 )
 settings = settings.replace(
+'''                SettingsAccountCard(
+                    name = accountName,
+                    photoUrl = accountPhoto
+                )''',
+'''                // Account summary is intentionally omitted from the Settings page.'''
+)
+settings = settings.replace(
 '''                VoiceStudioSettingsCard(
                     onOpen = { navController?.navigate("yagodka_voice_studio") }
                 )''',
