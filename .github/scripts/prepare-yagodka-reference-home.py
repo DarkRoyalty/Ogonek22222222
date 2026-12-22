@@ -20,7 +20,6 @@ home = "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.k
 patch(
     home,
     """    onOpenProfile: () -> Unit,
-    accountPhotoUrl: String?,
     onOpenStory: (String) -> Unit
 ) {""",
     """    onOpenProfile: () -> Unit,
