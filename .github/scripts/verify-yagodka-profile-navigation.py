@@ -13,7 +13,10 @@ checks = {
         "friendStatus: Int?", "coverUrl: String?", "friendAvatars: List<String>"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
-        "PROFILE_USER_FIELDS", "friendsCount = user.friendsCount", "statusText = user.statusText", "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()", "online = user.onlineStatus.isOnline()"
+        "PROFILE_USER_FIELDS", "userId = user.id", "birthday = user.birthday",
+        "friendsCount = user.friendsCount", "statusText = user.statusText",
+        "loadProfileExtras(user.id)", "online = user?.onlineStatus?.isOnline()",
+        "online = user.onlineStatus.isOnline()"
     ),
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
         "ProfileCover(screenState", "Сообщение", "У Вас в друзьях",
