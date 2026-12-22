@@ -228,6 +228,8 @@ private fun ServiceDestinationCard(title: String, subtitle: String, marker: Stri
 }
 '''
 services = services.replace("import androidx.compose.foundation.layout.Arrangement", "import androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.Arrangement")
+services = services.replace("modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810))", "modifier = Modifier.fillMaxSize().background(Color(0xFF0E0810)).statusBarsPadding().padding(top = 28.dp)")
+services = services.replace("import androidx.compose.foundation.layout.size\\n", "import androidx.compose.foundation.layout.size\\nimport androidx.compose.foundation.layout.statusBarsPadding\\n")
 write(systems_path, services)
 
 # MainScreen: register tools, Music and the existing local Video Studio destinations.
@@ -446,6 +448,10 @@ new_scope = '''    val compositionScope = rememberCoroutineScope()
     }'''
 if old_scope in media:
     media = replace_once(media, old_scope, new_scope, "Media Hub lifecycle scope")
+
+if "import androidx.compose.foundation.layout.statusBarsPadding\n" not in media:
+    media = ensure_import(media, "import androidx.compose.foundation.layout.statusBarsPadding\n", "import androidx.compose.foundation.layout.padding\n")
+media = media.replace("Column(Modifier.fillMaxSize()) {", "Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 28.dp)) {", 1)
 if "import androidx.compose.runtime.DisposableEffect\n" not in media:
     media = ensure_import(media, "import androidx.compose.runtime.DisposableEffect\n", "import androidx.compose.runtime.Composable\n")
 if "import androidx.compose.runtime.rememberCoroutineScope\n" not in media:
@@ -467,6 +473,28 @@ for base in (root / "app", root / "feature", root / "core", root / ".github/scri
         if updated != value:
             file.write_text(updated, encoding="utf-8")
 
+
+
+# Keep the floating menu clear of status bars and the Home greeting.
+home_top_anchor = "contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)"
+home_top_replacement = "contentPadding = PaddingValues(start = 18.dp, top = 42.dp, end = 18.dp, bottom = 18.dp)"
+if home_top_anchor in home:
+    home = replace_once(home, home_top_anchor, home_top_replacement, "Home top inset")
+# The account identity is already shown in the greeting and live-avatar banner.
+home = remove_item_containing(home, "ТВОЙ АККАУНТ")
+
+# Stories use the same YAGODKA gradient ring as profile avatars.
+story_modifier_old = """                                modifier = Modifier
+                                    .size(62.dp)
+                                    .clip(CircleShape),"""
+story_modifier_new = """                                modifier = Modifier
+                                    .size(62.dp)
+                                    .shadow(12.dp, CircleShape, ambientColor = Color(0x73FF4DB8), spotColor = Color(0x73B03AE0))
+                                    .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
+                                    .padding(2.5.dp)
+                                    .clip(CircleShape),"""
+if story_modifier_old in home:
+    home = replace_once(home, story_modifier_old, story_modifier_new, "Home story gradient ring")
 
 # Build VK-style post cards from fields already returned by newsfeed.get.
 home_path = root / "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt"
