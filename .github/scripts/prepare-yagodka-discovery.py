@@ -293,8 +293,9 @@ private fun YagodkaStoryStrip(
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     androidx.compose.foundation.layout.Box(
-                        modifier = Modifier.size(60.dp).clip(CircleShape)
+                        modifier = Modifier.size(60.dp)
                             .shadow(12.dp, CircleShape, ambientColor = Color(0x55FF4DB8), spotColor = Color(0x44B03AE0))
+                            .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.035f))
                             .border(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFFF4DB8), Color(0xFFB03AE0), Color(0xFF7A2BD9), Color(0xFFFF4DB8))), CircleShape)
                             .padding(3.dp),
