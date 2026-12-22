@@ -607,6 +607,15 @@ print("Installed VK voice-message upload, attachment serialization, hold-to-reco
 # Voice Studio -> existing conversation composer bridge.
 patch(
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+    """class MessagesHistoryViewModelImpl(""",
+    """private typealias VoiceSendCompletion = () -> Unit
+private typealias VoiceSendFailure = (State.Error) -> Unit
+
+class MessagesHistoryViewModelImpl(""",
+    "voice send callback type aliases"
+)
+patch(
+    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
     """    private var lastMessageText: String? = null""",
     """    private var lastMessageText: String? = null
     private val sendingVoiceFiles = mutableSetOf<String>()
@@ -628,9 +637,9 @@ if "onComplete:" not in params:
         indent + "private fun sendMessage(\n"
         + indent + "    attachments: List<VkAttachment>? = null,\n"
         + indent + "    messageText: String? = screenState.value.message.text,\n"
-        + indent + "    onSuccess: () -> Unit = {},\n"
-        + indent + "    onFailure: (State.Error) -> Unit = {},\n"
-        + indent + "    onComplete: () -> Unit = {}\n"
+        + indent + "    onSuccess: VoiceSendCompletion = {},\n"
+        + indent + "    onFailure: VoiceSendFailure = {},\n"
+        + indent + "    onComplete: VoiceSendCompletion = {}\n"
         + indent + ") {"
     )
     vm_source = vm_source[:send_match.start()] + new_decl + vm_source[send_match.end():]
