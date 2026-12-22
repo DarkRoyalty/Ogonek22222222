@@ -382,39 +382,37 @@ write(main_path, main)
 # Add moved tools to the matching Settings groups, only when an equivalent row is absent.
 settings_path = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 settings = read(settings_path)
-settings_insert = r'''            if ('Text("Органайзер бесед")' not in settings and '"Органайзер бесед"' not in settings) {
-                item {
-                    YagodkaSettingsToolsGroup("Сообщения", listOf("Органайзер бесед")) {
-                        navController?.navigate("yagodka_tools")
-                    }
+settings_insert_parts = []
+if 'Text("Органайзер бесед")' not in settings and '"Органайзер бесед"' not in settings:
+    settings_insert_parts.append("""            item {
+                YagodkaSettingsToolsGroup("Сообщения", listOf("Органайзер бесед")) {
+                    navController?.navigate("yagodka_tools")
                 }
             }
-            if ('Text("Приватность")' not in settings and 'listOf("Приватность")' not in settings) {
-                item {
-                    YagodkaSettingsToolsGroup("Приватность и уведомления", listOf("Приватность")) {
-                        navController?.navigate("yagodka_tools")
-                    }
+""")
+if 'Text("Приватность")' not in settings and 'listOf("Приватность")' not in settings:
+    settings_insert_parts.append("""            item {
+                YagodkaSettingsToolsGroup("Приватность и уведомления", listOf("Приватность")) {
+                    navController?.navigate("yagodka_tools")
                 }
             }
-            if ('"Хранилище и загрузки"' not in settings) {
-                item {
-                    YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки")) {
-                        navController?.navigate("yagodka_tools")
-                    }
+""")
+if '"Хранилище и загрузки"' not in settings:
+    settings_insert_parts.append("""            item {
+                YagodkaSettingsToolsGroup("Система", listOf("Хранилище и загрузки")) {
+                    navController?.navigate("yagodka_tools")
                 }
             }
-            if ('"Резервная копия"' not in settings) {
-                item {
-                    YagodkaSettingsToolsGroup("Система", listOf("Резервная копия")) {
-                        navController?.navigate("yagodka_tools")
-                    }
+""")
+if '"Резервная копия"' not in settings:
+    settings_insert_parts.append("""            item {
+                YagodkaSettingsToolsGroup("Система", listOf("Резервная копия")) {
+                    navController?.navigate("yagodka_tools")
                 }
             }
-
-'''
-if "YagodkaSettingsToolsGroup(" not in settings_insert:
-    raise RuntimeError("Settings insertion block was not authored")
-if "YagodkaSettingsToolsGroup(" not in settings or any(token not in settings for token in ('"Органайзер бесед"', '"Приватность"', '"Хранилище и загрузки"', '"Резервная копия"')):
+""")
+settings_insert = "".join(settings_insert_parts)
+if settings_insert:
     anchor = settings.find("if (visibleSections.isEmpty())")
     if anchor < 0:
         raise RuntimeError("Settings LazyColumn insertion anchor was not found")
