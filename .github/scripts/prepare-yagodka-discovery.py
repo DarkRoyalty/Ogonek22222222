@@ -127,6 +127,7 @@ import android.widget.Toast
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -289,8 +290,9 @@ private fun YagodkaStoryStrip(
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     androidx.compose.foundation.layout.Box(
-                        modifier = Modifier.size(66.dp).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                        modifier = Modifier.size(70.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f))
+                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f), CircleShape)
                             .padding(3.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -714,6 +716,14 @@ fun YagodkaDiscoveryScreen() {
             }
         }
         if (tab == 0) {
+            if (storyRows.isNotEmpty()) {
+                YagodkaStoryStrip(
+                    stories = storyRows,
+                    onStoryClick = { url ->
+                        Toast.makeText(context, "Внутренний просмотр этой публикации ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
             if (isShowingCachedFeed) {
                 Text(
                     "Показаны сохранённые публикации · обновление недоступно",
@@ -876,16 +886,6 @@ fun YagodkaDiscoveryScreen() {
                 if (tab != 3) Button(onClick = { load() }) { Text("Обновить") }
             }
             else -> LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (tab == 0 && storyRows.isNotEmpty()) {
-                    item(key = "yagodka_real_stories") {
-                        YagodkaStoryStrip(
-                            stories = storyRows,
-                            onStoryClick = { url ->
-                                Toast.makeText(context, "Внутренний просмотр этой публикации ещё подключается. Внешний переход отключён.", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
-                }
                 items(displayRows, key = { it.key }) { row ->
                     Card(Modifier.fillMaxWidth().then(
                         if (row.communityId != null) Modifier.clickable {
