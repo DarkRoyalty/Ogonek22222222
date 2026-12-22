@@ -36,11 +36,11 @@ object YagodkaDesignTokens {
         val PrimaryContainer = Color(0xFF8A2BE2)
         val Secondary = Color(0xFFB03AE0)
         val Tertiary = Color(0xFF7A2BD9)
-        val TextPrimary = Color(0xFFF4EEFF)
+        val TextPrimary = Color(0xFFFFFFFF)
         val TextSecondary = Color(0xFFB8A8C2)
         val TextMuted = Color(0xFF7A6A85)
-        val Outline = Color(0x66FFFFFF)
-        val OutlineSubtle = Color(0x666E6A78)
+        val Outline = Color(0x29FF8CDC)
+        val OutlineSubtle = Color(0x1FFFFFFF)
         val Success = Color(0xFF3DDC84)
         val Warning = Color(0xFFFFC66D)
         val Error = Color(0xFFFF8B9A)
@@ -51,7 +51,7 @@ object YagodkaDesignTokens {
         val Online = Color(0xFF3DDC84)
         val Separator = Color(0x29FF8CDC)
         val IconSecondary = Color(0xFFB8A8C2)
-        val Skeleton = Color(0x08FFFFFF)
+        val Skeleton = Color(0x12FFFFFF)
     }
 
     object Spacing {
