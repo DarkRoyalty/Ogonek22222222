@@ -14,13 +14,15 @@ def edit(path, old, new):
 
 def add_imports(path, anchor, lines):
     p = root / path
-    s = p.read_text(encoding="utf-8")
-    for line in lines:
-        if line not in s:
-            if s.count(anchor) != 1:
-                raise RuntimeError(f"{path}: import anchor missing")
-            s = s.replace(anchor, anchor + line + "\n", 1)
-    p.write_text(s, encoding="utf-8")
+    source = p.read_text(encoding="utf-8")
+    newline = chr(10)
+    anchor = anchor.replace("\\\\n", newline)
+    if source.count(anchor) != 1:
+        raise RuntimeError(f"{path}: import anchor missing or ambiguous")
+    missing = [line.replace("\\\\n", "") for line in lines if line not in source]
+    if missing:
+        source = source.replace(anchor, anchor + newline.join(missing) + newline, 1)
+    p.write_text(source, encoding="utf-8")
 
 def ensure_param(path, declaration):
     p = root / path
@@ -171,6 +173,12 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "java.util.Calendar",
     "kotlinx.coroutines.delay",
 ])
+p = root / screen
+screen_source = p.read_text(encoding="utf-8").replace("\\\\nimport ", chr(10) + "import ")
+if "val filteredUiMessages" not in screen_source:
+    raise RuntimeError(f"{screen}: Messages 2.0 search state was not installed before chat search")
+p.write_text(screen_source, encoding="utf-8")
+
 # The main message timeline remains unchanged; search results are rendered as a compact overlay.
 anchor = "    val hazeState = remember { HazeState(true) }\n"
 extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
