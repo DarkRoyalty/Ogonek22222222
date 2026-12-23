@@ -326,6 +326,30 @@ old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoC
 if profile_source.count(old_profile_call) != 1:
     raise RuntimeError("ProfileScreen: expected one ProfileScreen callback forwarding call")
 profile_source = profile_source.replace(old_profile_call, old_profile_call[:-1] + ", onOpenVideo)", 1)
+old_route_video_param = "    onOpenVideo: () -> Unit = {},\n"
+if profile_source.count(old_route_video_param) != 1:
+    raise RuntimeError("ProfileRoute: expected one onOpenVideo callback declaration")
+profile_source = profile_source.replace(
+    old_route_video_param,
+    old_route_video_param + "    onOpenPrivacy: () -> Unit = {},\n",
+    1
+)
+old_screen_video_param = "    onOpenVideo: () -> Unit = {}\n"
+if profile_source.count(old_screen_video_param) != 1:
+    raise RuntimeError("ProfileScreen: expected one terminal onOpenVideo callback declaration")
+profile_source = profile_source.replace(
+    old_screen_video_param,
+    "    onOpenVideo: () -> Unit = {},\n    onOpenPrivacy: () -> Unit = {}\n",
+    1
+)
+old_profile_call_video = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenStory, onOpenVoice, onOpenVideo)"
+if profile_source.count(old_profile_call_video) != 1:
+    raise RuntimeError("ProfileScreen: expected one onOpenVideo callback forwarding call")
+profile_source = profile_source.replace(
+    old_profile_call_video,
+    old_profile_call_video[:-1] + ", onOpenPrivacy)",
+    1
+)
 profile_screen_path.write_text(profile_source, encoding="utf-8")
 
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"

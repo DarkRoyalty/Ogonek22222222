@@ -28,7 +28,8 @@ for token in (
     "openLinkDialog = true", "uriHandler.openUri", "SettingsViewModel",
     "SettingsDialog.LogOut", "SettingsIntent.ItemClick(SettingsKeys.KEY_ACCOUNT_LOGOUT)",
     "SettingsIntent.Dialog.ConfirmClick()", "onOnlineClick = { showOnlineDialog = true }",
-    'Text("Онлайн"', "showOnlineDialog",
+    'Text("Онлайн"', "showOnlineDialog", "onOpenPrivacy", "showBlockWarning",
+    "VK-блокировка пользователя не выполняется", "Открыть приватность",
     "uri.scheme?.lowercase() in listOf(\"http\", \"https\")"
 ):
     if token not in profile:
@@ -41,7 +42,7 @@ profile_rows = (
 for item in profile_rows:
     if f'"{item}"' not in profile:
         raise SystemExit(f"Vertical profile row is not visible: {item}")
-if "ProfileActionRow(" not in profile or "height(54.dp)" not in profile:
+if "ProfileActionRow(" not in profile or "height(54.dp)" not in profile or "if (screenState.isOwnProfile)" not in profile:
     raise SystemExit("Compact vertical profile row component is missing.")
 if "Отдельный экран VK Закладок" not in profile or "Отдельный экран ответов" not in profile:
     raise SystemExit("Unsupported profile destinations must disclose their limitation.")
@@ -51,9 +52,13 @@ if "implementation(projects.feature.settings)" not in gradle:
     raise SystemExit("Profile feature cannot access the existing SettingsViewModel.")
 
 route = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
-for token in ("onOpenTools", "onOpenStory"):
+for token in ("onOpenTools", "onOpenStory", "onOpenPrivacy"):
     if token not in route:
         raise SystemExit(f"Profile route callback is missing: {token}")
+
+main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt")
+if "navController.navigate<YagodkaSystems>()" not in main_screen:
+    raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
 root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
 if 'composable("yagodka_tools")' not in root_screen:
@@ -68,4 +73,4 @@ if "Color.Black" in profile or "Color(0xFF000000)" in profile:
 
 print("YAGODKA profile stage one verified: all 9 overflow entries and 11 vertical rows are visible.")
 print("Birthdays, Settings, Tools Hub, Stories, URL opening and SettingsViewModel logout are connected.")
-print("Accounts switching, VK block, wall, replies and bookmarks are explicitly disclosed as limited.")
+print("Accounts switching, VK blocking, wall, replies and bookmarks are explicitly disclosed as limited; Block opens the local privacy center.")

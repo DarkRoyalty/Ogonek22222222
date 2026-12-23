@@ -94,7 +94,8 @@ replace_once(
 detail_anchor = """            item {
                 YagodkaPanel(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { showDetails = !showDetails },"""
-profile_rows = """            item {
+profile_rows = """            if (screenState.isOwnProfile) {
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     ProfileActionRow("♙", "Друзья", onOpenFriends)
                     ProfileActionRow("▤", "Стена") {
@@ -117,6 +118,7 @@ profile_rows = """            item {
                     ProfileActionRow("◉", "Полный профиль") { showDetails = true }
                 }
             }
+            }
 
 """ + detail_anchor
 replace_once(detail_anchor, profile_rows, "vertical profile list insertion")
@@ -131,6 +133,7 @@ replace_once(
                     onOpenTools = onOpenTools,
                     onOpenStory = onOpenStory,
                     onOpenVideo = onOpenVideo,
+                    onOpenPrivacy = onOpenPrivacy,
                     onOnlineClick = { showOnlineDialog = true },
                     onShowNotice = { message, openSettings ->
                         profileNotice = message
@@ -172,6 +175,7 @@ extended_signature = """private fun ProfileCover(
     onOpenTools: () -> Unit,
     onOpenStory: () -> Unit,
     onOpenVideo: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     onOnlineClick: () -> Unit,
     onShowNotice: (String, Boolean) -> Unit,
     onPhotoClicked: (String) -> Unit,
@@ -221,6 +225,7 @@ replace_once(
     val settingsState by settingsViewModel.screenStateFlow.collectAsState()
     var openLinkDialog by remember { mutableStateOf(false) }
     var linkValue by remember { mutableStateOf("") }
+    var showBlockWarning by remember { mutableStateOf(false) }
 
     LaunchedEffect(settingsViewModel) {
         settingsViewModel.screenEffectFlow.collect { effect ->
@@ -279,12 +284,7 @@ menu_body = """
                             "Игры" to onOpenTools,
                             "История" to onOpenStory,
                             "Открыть ссылку" to { openLinkDialog = true },
-                            "Заблокировать" to {
-                                onShowNotice(
-                                    "VK-блокировка этим пунктом не выполняется. Можно открыть настройки и проверить доступные параметры приватности/чёрного списка.",
-                                    true
-                                )
-                            },
+                            "Заблокировать" to { showBlockWarning = true },
                             "Выход" to {
                                 settingsViewModel.handleIntent(
                                     SettingsIntent.ItemClick(SettingsKeys.KEY_ACCOUNT_LOGOUT)
@@ -348,6 +348,32 @@ for index in range(brace_open, len(source)):
 if close_cover < 0:
     raise RuntimeError("Could not locate end of ProfileCover")
 dialogs = """
+    if (showBlockWarning) {
+        AlertDialog(
+            onDismissRequest = { showBlockWarning = false },
+            title = { Text("Приватность и чёрный список", color = MainText) },
+            text = {
+                Text(
+                    "VK-блокировка пользователя не выполняется. Откроется локальный центр приватности YAGODKA; его настройки не изменяют чёрный список VK.",
+                    color = MutedText
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showBlockWarning = false
+                    onOpenPrivacy()
+                }) { Text("Открыть приватность", color = Pink) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBlockWarning = false }) { Text("Отмена", color = MutedText) }
+            },
+            containerColor = Color(0xF40E0810),
+            titleContentColor = MainText,
+            textContentColor = MutedText,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
+
     if (openLinkDialog) {
         AlertDialog(
             onDismissRequest = { openLinkDialog = false },
@@ -422,6 +448,8 @@ for required in (
     '"Ответы"', '"Дни рождения"', '"Настройки"', '"Учётные записи"', '"Игры"',
     '"История"', '"Открыть ссылку"', '"Заблокировать"', '"Выход"',
     "SettingsDialog.LogOut", "SettingsIntent.Dialog.ConfirmClick()",
+    "onOpenPrivacy", "showBlockWarning", "Открыть приватность",
+    "if (screenState.isOwnProfile)",
     "uri.scheme?.lowercase() in listOf(\"http\", \"https\")"
 ):
     if required not in source:
