@@ -95,7 +95,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                         "materials" to "Материалы из беседы",
                         "screenshot" to "Сделать скриншот",
                         "wallpaper" to "Фон сообщений",
-                        "mute" to "Отключить уведомления",
+                        "mute" to "Настройки уведомлений приложения",
                         "beginning" to "Начало переписки",
                         "unread" to "Закрыть непрочитанным"
                     ).forEach { (key, title) ->
@@ -153,6 +153,8 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import android.content.ClipData",
     "import android.content.ClipboardManager",
     "import android.content.Context",
+    "import android.content.Intent",
+    "import android.provider.Settings",
     "import android.graphics.Bitmap",
     "import android.graphics.Canvas",
     "import android.widget.Toast",
@@ -335,10 +337,13 @@ menu_callback = """                onChatMenuAction = { action ->
                             Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
                         }
                         "mute" -> {
-                            val key = "yagodka_chat_muted_" + screenState.convoId
-                            val muted = !AppSettings.getBoolean(key, false)
-                            AppSettings.put(key, muted)
-                            Toast.makeText(context, if (muted) "Локальный mute сохранён. Push-уведомления VK этим флагом пока не фильтруются." else "Локальная настройка уведомлений включена.", Toast.LENGTH_LONG).show()
+                            runCatching {
+                                val settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                context.startActivity(settingsIntent)
+                            }.onFailure { error ->
+                                Toast.makeText(context, "Не удалось открыть настройки уведомлений: " + error.message, Toast.LENGTH_LONG).show()
+                            }
                         }
                         "beginning" -> {
                             beginningPagesRequested = 0
