@@ -72,6 +72,9 @@ def main() -> int:
         ("prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py"),
         ("prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py"),
         ("prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py"),
+        ("prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py"),
+        ("prepare-yagodka-performance-pass.py", "verify-yagodka-performance.py"),
+        ("prepare-yagodka-performance-pass.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-tools-root-navigation.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-tools-root-navigation.py", "verify-yagodka-navigation-routes.py"),
         ("prepare-yagodka-block-one.py", "verify-yagodka-ui.py"),
@@ -105,7 +108,7 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py"}
+    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
         if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
@@ -113,7 +116,7 @@ def main() -> int:
                 "An unapproved source-mutating generator appears after final Neon normalizer: "
                 + generator
             )
-    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py")
+    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py", "verify-yagodka-performance.py")
     for verifier_name in verifier_names:
         if verifier_name not in positions or positions[verifier_name] <= normalizer_index:
             raise RuntimeError(

@@ -318,6 +318,12 @@ jobs:
       - name: Register YAGODKA Tools Hub in the root navigation graph
         run: python3 .github/scripts/prepare-yagodka-tools-root-navigation.py vendor/fast-messenger
 
+      - name: Optimize YAGODKA tab restoration, image preloading and add performance metrics
+        run: python3 .github/scripts/prepare-yagodka-performance-pass.py vendor/fast-messenger
+
+      - name: Verify YAGODKA performance and API/media preservation
+        run: python3 .github/scripts/verify-yagodka-performance.py vendor/fast-messenger
+
       - name: Audit every literal Compose navigation destination
         run: python3 .github/scripts/verify-yagodka-navigation-routes.py vendor/fast-messenger
 
