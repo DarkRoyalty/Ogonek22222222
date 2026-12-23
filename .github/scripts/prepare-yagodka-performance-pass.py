@@ -47,7 +47,6 @@ for line in (
     "import kotlinx.coroutines.delay",
 ):
     main = ensure_import(main, line)
-main = main.replace("import coil.compose.SubcomposeAsyncImage\n", "")
 
 # The generated YAGODKA five-tab MainScreen already saves/restores tab stacks.
 # Its only graph-rebuild trigger is a startDestination tied to mutable selectedItemIndex.
