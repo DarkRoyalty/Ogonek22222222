@@ -129,6 +129,11 @@ def patch_root(s):
         if s.count(anchor) != 1: raise SystemExit("RootScreen theme state anchor missing")
         s = s.replace(anchor, anchor + "\n    val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()", 1)
     s = s.replace("selectedColorScheme = 0,", "selectedColorScheme = selectedColorScheme,", 1)
+    s = s.replace(
+        "        useSystemFont\\n    ) {",
+        "        useSystemFont,\\n        enableAnimations\\n    ) {",
+        1
+    )
     return s
 edit(root_screen, patch_root, "RootScreen")
 
@@ -139,6 +144,7 @@ def patch_theme_screen(s):
         "import androidx.compose.material3.TextButton",
         "import androidx.compose.material3.Switch",
         "import androidx.compose.runtime.mutableStateOf",
+        "import androidx.compose.runtime.mutableIntStateOf",
         "import androidx.compose.runtime.rememberSaveable",
         "import androidx.compose.runtime.setValue",
         "import androidx.compose.runtime.getValue",
@@ -308,4 +314,14 @@ def unforce_dark(s):
     s = s.replace("YagodkaGlassTokens.ForceBrandDarkTheme || appForceDarkMode ||", "appForceDarkMode ||")
     return s
 edit("core/ui/src/main/kotlin/dev/meloda/fast/ui/util/Extensions.kt", unforce_dark, "Theme mode")
+
+def enable_classic_preset(s):
+    anchor = "            scheme.copy(\\n                primary = Color(0xFFFF4DB8)"
+    if "if (selectedColorScheme == 1) darkColorScheme() else scheme.copy(" in s:
+        return s
+    if s.count(anchor) != 1:
+        raise SystemExit("Neon AppTheme palette anchor missing; refusing a cosmetic-only preset")
+    return s.replace(anchor,
+        "            if (selectedColorScheme == 1) darkColorScheme() else scheme.copy(\\n                primary = Color(0xFFFF4DB8)", 1)
+edit("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", enable_classic_preset, "Theme presets")
 print("YAGODKA NEXT appearance editor installed.")
