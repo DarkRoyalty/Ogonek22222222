@@ -2082,6 +2082,7 @@ replace_once(
     "import androidx.compose.material3.FilterChip\n"
     "import androidx.compose.material3.HorizontalDivider\n"
     "import androidx.compose.material3.OutlinedTextField\n"
+    "import androidx.compose.material3.OutlinedTextFieldDefaults\n"
 )
 replace_once(
     convos_screen_path,
