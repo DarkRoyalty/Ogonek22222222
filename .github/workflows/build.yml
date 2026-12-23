@@ -339,6 +339,9 @@ jobs:
       - name: Install YAGODKA glass message context menu
         run: python3 .github/scripts/prepare-yagodka-message-context-menu.py vendor/fast-messenger
 
+      - name: Compact YAGODKA NEXT VK Friends screen
+        run: python3 .github/scripts/prepare-yagodka-friends-compact.py vendor/fast-messenger
+
       - name: Verify non-blocking conversations and friends loading
         run: python3 .github/scripts/verify-yagodka-nonblocking-list-loading.py vendor/fast-messenger
 
