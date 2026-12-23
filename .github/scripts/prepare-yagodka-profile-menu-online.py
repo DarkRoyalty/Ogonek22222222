@@ -251,4 +251,88 @@ replace_once(
     "OnlineService preference guard",
 )
 
-print("Kate-style YAGODKA profile menu installed; existing online preference now gates OnlineService.")
+replace_once(
+    profile,
+    '                        ProfileMenuRow("♫", "Аудио / Музыка") { showProfileMenu = false; onOpenMusic() }\n',
+    '                        ProfileMenuRow("♫", "Аудио / Музыка") { showProfileMenu = false; onOpenMusic() }\n                        ProfileMenuRow("▣", "Видео") { showProfileMenu = false; onOpenVideo() }\n',
+    "local Video Studio menu row",
+)
+
+# Extend the existing profile callbacks without adding any VK API method.
+profile_screen_path = root / profile
+profile_source = profile_screen_path.read_text(encoding="utf-8")
+old_subscription_param = "    onOpenSubscriptions: () -> Unit = {},\n"
+if profile_source.count(old_subscription_param) != 2:
+    raise RuntimeError("ProfileScreen: expected two onOpenSubscriptions callback declarations")
+profile_source = profile_source.replace(
+    old_subscription_param,
+    old_subscription_param + "    onOpenVideo: () -> Unit = {},\n",
+    2,
+)
+old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)"
+if profile_source.count(old_profile_call) != 1:
+    raise RuntimeError("ProfileScreen: expected one ProfileScreen callback forwarding call")
+profile_source = profile_source.replace(old_profile_call, old_profile_call[:-1] + ", onOpenVideo)", 1)
+profile_screen_path.write_text(profile_source, encoding="utf-8")
+
+route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
+replace_once(
+    route,
+    "    onOpenSubscriptions: () -> Unit\n)",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenVideo: () -> Unit\n)",
+    "profile navigation video callback",
+)
+replace_once(
+    route,
+    "            onOpenSubscriptions = onOpenSubscriptions\n",
+    "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenVideo = onOpenVideo\n",
+    "profile navigation video callback forwarding",
+)
+
+main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
+replace_once(
+    main,
+    '''                        composable("yagodka_profile_music") {
+                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked, initialTab = 2)
+                        }
+''',
+    '''                        composable("yagodka_profile_music") {
+                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked, initialTab = 2)
+                        }
+                        composable("yagodka_profile_video_studio") {
+                            YagodkaMediaHubScreen(onPhotoClicked = onPhotoClicked, initialTab = 6)
+                        }
+''',
+    "local Video Studio destination",
+)
+replace_once(
+    main,
+    '''                                onOpenSubscriptions = {
+                                    navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+                                }
+''',
+    '''                                onOpenSubscriptions = {
+                                    navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+                                },
+                                onOpenVideo = {
+                                    navController.navigate("yagodka_profile_video_studio") { launchSingleTop = true }
+                                }
+''',
+    "local Video Studio profile callback",
+)
+
+media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
+replace_once(
+    media,
+    "var selectedTab by remember { mutableIntStateOf(if (initialTab in setOf(0, 2, 3)) initialTab else 0) }",
+    "var selectedTab by remember { mutableIntStateOf(if (initialTab in setOf(0, 2, 3, 6)) initialTab else 0) }",
+    "allow local Video Studio initial tab",
+)
+replace_once(
+    media,
+    "ScrollableTabRow(selectedTabIndex = listOf(0, 2, 3).indexOf(selectedTab).coerceAtLeast(0), edgePadding = 12.dp)",
+    "ScrollableTabRow(selectedTabIndex = listOf(0, 2, 3, 4, 5, 6, 7).indexOf(selectedTab).coerceAtLeast(0), edgePadding = 12.dp)",
+    "local Video Studio tab selection mapping",
+)
+
+print("Kate-style YAGODKA profile menu installed with local Video Studio; existing online preference now gates OnlineService.")
