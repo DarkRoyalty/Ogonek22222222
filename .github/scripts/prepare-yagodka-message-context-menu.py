@@ -8,25 +8,25 @@ relative = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshist
 path = root / relative
 source = path.read_text(encoding="utf-8")
 
-imports = [
-    ("import androidx.compose.foundation.border\n", "import androidx.compose.foundation.clickable\n"),
-    ("import androidx.compose.foundation.layout.Arrangement\n", "import androidx.compose.foundation.layout.Column\n"),
-    ("import androidx.compose.foundation.layout.height\n", "import androidx.compose.foundation.layout.fillMaxWidth\n"),
-    ("import androidx.compose.foundation.layout.heightIn\n", "import androidx.compose.foundation.layout.height\n"),
-    ("import androidx.compose.foundation.layout.size\n", "import androidx.compose.foundation.layout.padding\n"),
-    ("import androidx.compose.foundation.layout.widthIn\n", "import androidx.compose.foundation.layout.width\n"),
-    ("import androidx.compose.foundation.rememberScrollState\n", "import androidx.compose.foundation.shape.RoundedCornerShape\n"),
-    ("import androidx.compose.foundation.verticalScroll\n", "import androidx.compose.foundation.rememberScrollState\n"),
-    ("import androidx.compose.material3.HorizontalDivider\n", "import androidx.compose.material3.DropdownMenuItem\n"),
-    ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.Text\n"),
-    ("import androidx.compose.ui.Alignment\n", "import androidx.compose.ui.Modifier\n"),
-    ("import androidx.compose.ui.window.Dialog\n", "import androidx.compose.ui.unit.dp\n"),
+required_imports = [
+    "import androidx.compose.foundation.border",
+    "import androidx.compose.foundation.layout.Column",
+    "import androidx.compose.foundation.layout.heightIn",
+    "import androidx.compose.foundation.layout.size",
+    "import androidx.compose.foundation.rememberScrollState",
+    "import androidx.compose.foundation.shape.RoundedCornerShape",
+    "import androidx.compose.foundation.verticalScroll",
+    "import androidx.compose.material3.HorizontalDivider",
+    "import androidx.compose.material3.Surface",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.window.Dialog",
 ]
-for line, anchor in imports:
-    if line not in source:
-        if source.count(anchor) != 1:
-            raise RuntimeError(f"{relative}: cannot add import {line.strip()}")
-        source = source.replace(anchor, anchor + line, 1)
+for import_line in required_imports:
+    if import_line not in source:
+        package_end = source.find("\n", source.find("package "))
+        if package_end < 0:
+            raise RuntimeError(f"{relative}: package declaration not found")
+        source = source[:package_end + 1] + "\n" + import_line + source[package_end + 1:]
 
 source = source.replace("import androidx.compose.material3.DropdownMenuItem\n", "")
 start = source.find("    MaterialDialog(onDismissRequest = onDismissed) {", source.find("fun MessageOptionsDialog"))
@@ -70,7 +70,7 @@ replacement = """    val panelShape = RoundedCornerShape(18.dp)
                         iconResId = R.drawable.ic_visibility_round_24,
                         tintColor = Color(0xFFFF8CDC),
                         enabled = false,
-                        showDivider = options.isNotEmpty(),
+                        showDivider = messageOptions.isNotEmpty(),
                         onClick = {}
                     )
                 }
@@ -150,13 +150,11 @@ private fun MessageOptionItem(
 """
 source = source[:helper_start] + helper + source[helper_end:]
 
-# Fail fast if the stock menu or its default color-coupled layout returns.
 if "DropdownMenuItem(" in source:
     raise RuntimeError(f"{relative}: stock DropdownMenuItem remains in message context menu")
-if "Color(0x29FF8CDC)" not in source or "height(48.dp)" not in source:
-    raise RuntimeError(f"{relative}: glass panel or 48dp action rows were not installed")
-if '"messageId" to message.id' not in source or '"cmId" to message.cmId' not in source:
-    raise RuntimeError(f"{relative}: existing message action payload was changed")
+for required in ("Color(0x29FF8CDC)", ".height(48.dp)", '"messageId" to message.id', '"cmId" to message.cmId'):
+    if required not in source:
+        raise RuntimeError(f"{relative}: required menu invariant missing: {required}")
 
 path.write_text(source, encoding="utf-8")
 print("YAGODKA message context menu installed: opaque glass panel, separate icons/text, 48dp rows and existing actions preserved.")
