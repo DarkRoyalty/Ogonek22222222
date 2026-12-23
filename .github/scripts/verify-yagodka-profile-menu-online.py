@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the Kate-style profile menu and real OnlineService preference wiring."""
+"""Verify the persisted online preference and OnlineService integration."""
 from pathlib import Path
 import sys
 
@@ -11,43 +11,27 @@ def read(relative: str) -> str:
 
 
 profile = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt")
-required_menu = (
-    'ProfileMenuRow("♙", "Друзья")',
-    'ProfileMenuRow("▤", "Группы / Сообщества")',
-    'ProfileMenuRow("▧", "Фото")',
-    'ProfileMenuRow("♫", "Аудио / Музыка")',
-    'ProfileMenuRow("▣", "Видео")',
-    'onOpenVideo()',
-    'ProfileMenuRow("◉", "Полный профиль")',
-    'showProfileMenu = true',
-    'screenState.fullName',
-    'screenState.avatarUrl',
-    'screenState.online == true',
-    'AppSettings.Activity.sendOnlineStatus = true',
-    'AppSettings.Activity.sendOnlineStatus = false',
-    'Быть онлайн, когда приложение запущено',
-    'По возможности быть оффлайн',
+required = (
+    "showOnlineDialog",
+    "state.fullName",
+    "state.avatarUrl",
+    "state.online?.let { online ->",
+    "if (online) Color(0xFF48D597) else MutedText",
+    "AppSettings.Activity.sendOnlineStatus = true",
+    "AppSettings.Activity.sendOnlineStatus = false",
+    "Быть онлайн, когда приложение запущено",
+    "По возможности быть оффлайн",
     'Text("Отмена", color = Pink)',
-    'Color(0xF40E0810)',
-    'Color(0x09FFFFFF)',
-    'Brush.horizontalGradient(listOf(Pink, Purple, Violet))',
-    'Brush.linearGradient(listOf(Pink, Purple, Violet))',
-    'shadowElevation = if (selected) 7.dp else 0.dp',
-    'Color(0x29FF8CDC)',
-    'Color(0xFFFF8CDC)',
+    "Color(0xF40E0810)",
+    "Color(0x29FF8CDC)",
+    "Brush.horizontalGradient(listOf(Pink, Purple, Violet))",
 )
-for token in required_menu:
+for token in required:
     if token not in profile:
-        raise SystemExit(f"Profile menu missing required UI/wiring: {token}")
+        raise SystemExit(f"Profile online preference is missing: {token}")
 
-if "@Composable\nprivate fun ProfileMenuRow(" not in profile:
-    raise SystemExit("ProfileMenuRow is missing its @Composable annotation.")
-if "@Composable\nprivate fun ProfileCover(" not in profile or "onBack: () -> Unit" not in profile.split("private fun ProfileCover(", 1)[1].split(") {", 1)[0]:
-    raise SystemExit("ProfileCover lost its existing back-navigation callback or @Composable annotation.")
-
-for hidden in ("Стена", "Кэш аудио", "Закладки", "Ответы"):
-    if hidden in profile:
-        raise SystemExit(f"Unsupported profile menu item must remain hidden: {hidden}")
+if "showProfileMenu" in profile or "ProfileMenuRow(" in profile:
+    raise SystemExit("Legacy full-screen profile drawer must be replaced by the anchored overflow menu.")
 
 if "Color.Black" in profile or "Color(0xFF000000)" in profile:
     raise SystemExit("Profile screen contains black foreground color on dark surfaces.")
@@ -82,7 +66,6 @@ if service.index(guard) > service.index("useCase.setOnline("):
 if "setOnline(" not in service or "AccountUseCase" not in service:
     raise SystemExit("Existing OnlineService mechanism was unexpectedly removed.")
 
-print("Profile menu verified: Friends, Communities, Photos, local Music and current Full Profile only.")
-print("Unsupported Wall, Audio Cache, Bookmarks and Answers remain hidden; Video opens only the local Video Studio.")
-print("Online preference is persisted and gates the existing OnlineService setOnline signal.")
+print("Profile online preference verified: local persistence, immediate selection, existing OnlineService guard.")
+print("Legacy side-panel menu is absent; the profile overflow menu is verified by its dedicated verifier.")
 print("No new VK API method or black-on-dark profile text was introduced.")
