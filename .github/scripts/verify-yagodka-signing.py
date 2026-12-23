@@ -31,8 +31,11 @@ if 'signingConfig = signingConfigs.getByName("debug")' in gradle:
 
 if 'applicationId = "com.vknofeelings.app"' not in gradle:
     raise SystemExit("Unexpected applicationId: update installs require the established package id.")
-if "applicationIdSuffix" in gradle:
-    raise SystemExit("Debug applicationIdSuffix is forbidden: Debug and Release must install as the same app.")
+if 'applicationIdSuffix = ".debug"' not in gradle:
+    raise SystemExit("Debug package suffix must remain .debug to preserve updates from the previously distributed Debug APK.")
+release_block = gradle.split('named("release") {', 1)[1].split("\n        }", 1)[0]
+if "applicationIdSuffix" in release_block:
+    raise SystemExit("Release package id must remain the base applicationId.")
 import re
 version_match = re.search(r"versionCode\s*=\s*(\d+)", gradle)
 if not version_match or int(version_match.group(1)) < 12:
