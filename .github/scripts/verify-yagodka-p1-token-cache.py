@@ -52,8 +52,16 @@ if "randomId = failedMessage.randomId" not in messages_view_model:
     raise RuntimeError("Failed-message retry must reuse the original VK random_id.")
 if "sendingMessages.any { it.randomId == failedMessage.randomId }" not in messages_view_model:
     raise RuntimeError("Concurrent retries of the same logical message are not blocked.")
-if "if (screenState.value.message.text.isBlank()) return" not in messages_view_model:
-    raise RuntimeError("Empty duplicate send activation is not blocked.")
+if "if (attachments.isNullOrEmpty() && messageText.isNullOrBlank()) return" not in messages_view_model:
+    raise RuntimeError("Empty duplicate text send activation is not blocked.")
+if "val stableRandomId = voiceSendRandomId(file)" not in messages_view_model:
+    raise RuntimeError("Voice sends do not persist a stable operation id.")
+if "randomId = stableRandomId" not in messages_view_model:
+    raise RuntimeError("Voice send does not pass its stable VK random_id.")
+if "voiceSendRandomIdFile(target)" not in messages_view_model:
+    raise RuntimeError("Voice retry copy does not preserve its original VK random_id.")
+if "randomId = randomId" not in messages_view_model:
+    raise RuntimeError("Shared send function does not use the supplied operation id.")
 if "trustedHash = null" not in user_config or "exchangeToken = null" not in user_config:
     raise RuntimeError("Logout does not clear every in-memory credential.")
 if "[REDACTED]" not in entity or "override fun toString()" not in entity:
