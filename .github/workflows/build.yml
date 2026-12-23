@@ -451,7 +451,7 @@ jobs:
         working-directory: vendor/fast-messenger
         timeout-minutes: 60
         env:
-          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/vendor/fast-messenger/app/keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -461,7 +461,7 @@ jobs:
         working-directory: vendor/fast-messenger
         timeout-minutes: 60
         env:
-          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/vendor/fast-messenger/app/keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -472,7 +472,7 @@ jobs:
         working-directory: vendor/fast-messenger
         env:
           BUILD_RELEASE: ${{ inputs.build_release }}
-          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/vendor/fast-messenger/app/keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -486,18 +486,21 @@ jobs:
       - name: Verify Debug APK signature
         working-directory: vendor/fast-messenger
         env:
-          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/vendor/fast-messenger/app/keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
           test -n "$APK"
+          test -f "$ANDROID_KEYSTORE_PATH" || { echo "Configured keystore file does not exist: $ANDROID_KEYSTORE_PATH"; exit 1; }
           APK_CERT="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           KEY_CERT="$(keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print $1}')"
           test -n "$APK_CERT"
+          test -n "$KEY_CERT"
+          echo "Debug APK certificate SHA-256: $APK_CERT"
+          echo "Configured keystore certificate SHA-256: $KEY_CERT"
           test "$APK_CERT" = "$KEY_CERT" || { echo "Debug APK certificate does not match the configured application key"; exit 1; }
-          echo "Debug signing certificate SHA-256: $APK_CERT"
 
       - name: Verify Release APK signature
         if: inputs.build_release == true
