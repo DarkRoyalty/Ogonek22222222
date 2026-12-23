@@ -20,7 +20,8 @@ for token in (
     "convo.message.text.contains(query, ignoreCase = true)",
     "convosOverride = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
     "focusedContainerColor = Color(0x08FFFFFF)",
-    "unfocusedBorderColor = Color(0x29FF8CDC)"
+    "unfocusedBorderColor = Color(0x29FF8CDC)",
+    "Сообщения"
 ):
     if token not in screen:
         raise SystemExit(f"Conversation header/search is missing: {token}")
