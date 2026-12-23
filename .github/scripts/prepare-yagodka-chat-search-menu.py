@@ -310,12 +310,12 @@ if "onChatMenuAction = { action ->" not in screen_source:
                 },
 """
     if close_anchor in screen_source:
-        screen_source = screen_source.replace(close_anchor, close_anchor + menu_callback + "\\n", 1)
+        screen_source = screen_source.replace(close_anchor, close_anchor + menu_callback + "\n", 1)
     else:
         refresh_anchor = "                onRefresh = onRefresh,\n"
         if screen_source.count(refresh_anchor) != 1:
             raise RuntimeError(f"{screen}: cannot attach chat menu action")
-        screen_source = screen_source.replace(refresh_anchor, refresh_anchor + menu_callback + "\\n", 1)
+        screen_source = screen_source.replace(refresh_anchor, refresh_anchor + menu_callback + "\n", 1)
 screen_path.write_text(screen_source, encoding="utf-8")
 
 
