@@ -747,3 +747,44 @@ for relative in (top, container, screen):
     normalized_imports = "".join(line.rstrip("\n") + "\n" for line in dict.fromkeys(import_lines))
     source = source_without_imports[:header_end] + "\n" + normalized_imports + source_without_imports[header_end:].lstrip("\n")
     target.write_text(source, encoding="utf-8")
+
+# Pin or unpin the current conversation using the existing domain operation.
+ensure_param(screen, "    onToggleConversationPinClicked: () -> Unit = {},")
+edit(screen,
+     """                        "archive_conversation" -> onArchiveConversationClicked()
+""",
+     """                        "archive_conversation" -> onArchiveConversationClicked()
+                        "toggle_pin" -> onToggleConversationPinClicked()
+""")
+edit(top,
+     """                        "mark_read" to "Отметить прочитанным"
+""",
+     """                        "mark_read" to "Отметить прочитанным",
+                        "toggle_pin" to "Закрепить / открепить беседу"
+""")
+edit(historyInterface,
+     "    fun onArchiveConversationClicked()\\n",
+     "    fun onArchiveConversationClicked()\\n    fun onToggleConversationPinClicked()\\n")
+edit(historyImpl,
+     """    override fun onArchiveConversationClicked() {
+""",
+     """    override fun onToggleConversationPinClicked() {
+        val convo = screenState.value.convo
+        convoUseCase.changePinState(
+            peerId = screenState.value.convoId,
+            pin = !convo.isPinned()
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onArchiveConversationClicked() {
+""")
+edit(historyRoute,
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n",
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\\n")
