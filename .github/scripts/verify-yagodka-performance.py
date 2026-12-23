@@ -27,7 +27,7 @@ if 'startsWith("/method/")' not in metrics or "YagodkaMetricsInterceptor()" not 
 convos = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt")
 friends_screen = read("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsScreen.kt")
 friends_vm = read("feature/friends/src/main/kotlin/dev/meloda/fast/friends/FriendsViewModel.kt")
-if "imagesToPreload.take(6).forEach" not in convos or "imagesToPreload.take(6).forEach" not in friends_screen:
+if "response.mapNotNull { it.extractAvatar().extractUrl() }.take(6)" not in convos or "imagesToPreload.take(6).forEach" not in friends_screen:
     raise SystemExit("Avatar preloading must be bounded to six items")
 if "conversations_load_ms=" not in convos or "friends_load_ms=" not in friends_vm or "online_friends_load_ms=" not in friends_vm:
     raise SystemExit("List load timing metrics are incomplete")
