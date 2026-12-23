@@ -78,7 +78,7 @@ patch(
 friends_path = root / friends
 friends_source = friends_path.read_text(encoding="utf-8")
 friends_source, spacing_count = re.subn(
-    r"Spacer\\(modifier = Modifier\\.height\\((?:12|16)\\.dp\\)\\)",
+    r"Spacer\(modifier = Modifier\.height\((?:12|16)\.dp\)\)",
     "Spacer(modifier = Modifier.height(8.dp))",
     friends_source
 )
@@ -86,13 +86,21 @@ friends_path.write_text(friends_source, encoding="utf-8")
 print(f"Compacted friend-list spacers: {spacing_count}")
 
 # Compact request/search/suggestion rows without changing their click callbacks.
-row_anchor = """modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)"""
-row_compact = """modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)"""
-patch(friends, row_anchor, row_compact, minimum=3)
+row_pattern = re.compile(
+    r"(modifier = Modifier\\.fillMaxWidth\\(\\)),\\n(\\s*)verticalAlignment = Alignment\\.CenterVertically,\\n\\2horizontalArrangement = Arrangement\\.spacedBy\\(\\d+\\.dp\\)"
+)
+friends_source = (root / friends).read_text(encoding="utf-8")
+friends_source, row_count = row_pattern.subn(
+    lambda match: (
+        match.group(1) + ".heightIn(min = 64.dp),\\n" + match.group(2)
+        + "verticalAlignment = Alignment.CenterVertically,\\n" + match.group(2)
+        + "horizontalArrangement = Arrangement.spacedBy(8.dp)"
+    ),
+    friends_source
+)
+if row_count < 3:
+    raise RuntimeError(f"{friends}: expected at least three compactable people rows, found {row_count}")
+(root / friends).write_text(friends_source, encoding="utf-8")
 
 # Standardize visible people avatars at 48dp.
 patch(friends, "modifier = Modifier.size(44.dp).clip(CircleShape)", "modifier = Modifier.size(48.dp).clip(CircleShape)")
