@@ -309,6 +309,12 @@ jobs:
       - name: Connect VK user rows to reusable YAGODKA profiles
         run: python3 .github/scripts/prepare-yagodka-user-profiles.py vendor/fast-messenger
 
+      - name: Guard foreign profile identity and connect own friends statistics
+        run: python3 .github/scripts/prepare-yagodka-profile-identity-fix.py vendor/fast-messenger
+
+      - name: Install VK-structured Communities overview and subscriptions list
+        run: python3 .github/scripts/prepare-yagodka-communities-screen.py vendor/fast-messenger
+
       - name: Install YAGODKA NEXT VK-style Home, clean Services, drawer and Settings
         run: python3 .github/scripts/prepare-yagodka-home-services-menu.py vendor/fast-messenger
 
@@ -345,6 +351,9 @@ jobs:
 
       - name: Final verification of profile routes and VK Video exclusion
         run: python3 .github/scripts/verify-yagodka-profile-navigation.py vendor/fast-messenger
+
+      - name: Verify VK Communities and profile identity/stat navigation
+        run: python3 .github/scripts/verify-yagodka-communities-profile-fixes.py vendor/fast-messenger
 
       # Normalize the pinned vendor dependency after every generator has finished.
       # The earlier identity step runs too early: later source preparation can restore this file.
