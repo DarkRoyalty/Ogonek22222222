@@ -97,9 +97,9 @@ main = replace_once(
     "BackHandler tab timing"
 )
 
-tab_pattern = re.compile(r"(?m)^([ \\t]*)selectedItemIndex = index\\n[ \\t]*navController\\.navigate\\(item\\.route\\) \\{")
+tab_pattern = re.compile(r"(?m)^([ \t]*)selectedItemIndex = index\n[ \t]*navController\.navigate\(item\.route\) \{")
 main, tab_count = tab_pattern.subn(
-    lambda match: match.group(1) + "recordTabNavigation(item.route)\\n" + match.group(0),
+    lambda match: match.group(1) + "recordTabNavigation(item.route)\n" + match.group(0),
     main
 )
 if tab_count == 0 and main.count("recordTabNavigation(item.route)") >= 2:
