@@ -192,7 +192,7 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
 ])
 p = root / screen
 screen_source = p.read_text(encoding="utf-8").replace("\\nimport ", chr(10) + "import ")
-if "val filteredUiMessages" not in screen_source:
+if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in screen_source:
     search_state = """    val filteredUiMessages = remember(uiMessages, messageSearchQuery) {
         if (messageSearchQuery.isBlank()) uiMessages else {
             val query = messageSearchQuery.trim()
@@ -214,6 +214,10 @@ if "val filteredUiMessages" not in screen_source:
     if screen_source.count(query_anchor) != 1:
         raise RuntimeError(f"{screen}: cannot attach the missing filtered message list")
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
+print("CHAT_SEARCH_STATE_PRESENT", "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" in screen_source)
+for line_number, line in enumerate(screen_source.splitlines(), 1):
+    if 160 <= line_number <= 190:
+        print(f"CHAT_SEARCH_STATE_LINE_{line_number}: {line!r}")
 p.write_text(screen_source, encoding="utf-8")
 
 # The main message timeline remains unchanged; search results are rendered as a compact overlay.
