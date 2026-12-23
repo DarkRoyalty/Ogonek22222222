@@ -19,7 +19,7 @@ profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/
 replace_once(
     profile,
     "import androidx.compose.material3.MaterialTheme\n",
-    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.RadioButton\n",
+    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.ui.window.Dialog\nimport androidx.compose.ui.window.DialogProperties\nimport androidx.compose.material3.RadioButton\n",
     "profile radio button import",
 )
 replace_once(
@@ -58,67 +58,76 @@ replace_once(
         }
 ''',
     '''        if (showProfileMenu) {
-            AlertDialog(
+            Dialog(
                 onDismissRequest = { showProfileMenu = false },
-                title = { Text("Профиль", color = MainText, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                    Surface(
+                        modifier = Modifier.fillMaxHeight().fillMaxWidth(0.86f),
+                        shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
+                        color = Color(0xFF160B1B),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 22.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            screenState.avatarUrl?.takeIf { it.isNotBlank() }?.let { avatar ->
-                                AsyncImage(
-                                    avatar,
-                                    "Аватар профиля",
-                                    Modifier.size(44.dp).clip(CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(
-                                    screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль",
-                                    color = MainText,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                screenState.statusText?.takeIf { it.isNotBlank() }?.let {
-                                    Text(it, color = MutedText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                            Surface(
-                                modifier = Modifier.size(42.dp).clickable { showProfileMenu = false; showOnlineDialog = true },
-                                shape = CircleShape,
-                                color = Color(0x12FFFFFF),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(11.dp)
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Box(
-                                            Modifier.size(9.dp).clip(CircleShape)
-                                                .background(if (screenState.online == true) Color(0xFF3DDC84) else Color(0xFF8C8292))
-                                        )
-                                        Text("Онлайн", color = MutedText, fontSize = 8.sp)
+                                screenState.avatarUrl?.takeIf { it.isNotBlank() }?.let { avatar ->
+                                    AsyncImage(
+                                        avatar,
+                                        "Аватар профиля",
+                                        Modifier.size(48.dp).clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль",
+                                        color = MainText,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    screenState.statusText?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, color = MutedText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier.size(42.dp).clickable { showProfileMenu = false; showOnlineDialog = true },
+                                    shape = CircleShape,
+                                    color = Color(0x12FFFFFF),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Box(
+                                                Modifier.size(9.dp).clip(CircleShape)
+                                                    .background(if (screenState.online == true) Color(0xFF3DDC84) else Color(0xFF8C8292))
+                                            )
+                                            Text("Онлайн", color = MutedText, fontSize = 8.sp)
+                                        }
                                     }
                                 }
                             }
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x1AFFFFFF)))
+                            ProfileMenuRow("♙", "Друзья") { showProfileMenu = false; onOpenFriends() }
+                            ProfileMenuRow("▤", "Группы / Сообщества") { showProfileMenu = false; onOpenSubscriptions() }
+                            ProfileMenuRow("▧", "Фото") { showProfileMenu = false; onOpenPhotos() }
+                            ProfileMenuRow("♫", "Аудио / Музыка") { showProfileMenu = false; onOpenMusic() }
+                            ProfileMenuRow("◉", "Полный профиль") { showProfileMenu = false }
+                            Spacer(Modifier.weight(1f))
+                            Text("YAGODKA NEXT", color = Color(0xFFFF8CDC), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        ProfileMenuRow("♙", "Друзья") { showProfileMenu = false; onOpenFriends() }
-                        ProfileMenuRow("▤", "Группы / Сообщества") { showProfileMenu = false; onOpenSubscriptions() }
-                        ProfileMenuRow("▧", "Фото") { showProfileMenu = false; onOpenPhotos() }
-                        ProfileMenuRow("♫", "Аудио / Музыка") { showProfileMenu = false; onOpenMusic() }
-                        ProfileMenuRow("◉", "Полный профиль") { showProfileMenu = false }
                     }
-                },
-                confirmButton = {},
-                containerColor = Color(0xFF160B1B),
-                titleContentColor = MainText,
-                textContentColor = MutedText,
-                shape = RoundedCornerShape(20.dp)
-            )
+                }
+            }
         }
         if (showOnlineDialog) {
             AlertDialog(
