@@ -49,14 +49,14 @@ replace_once(
 
 # Add only the imports used by the anchored popup. Existing imports remain intact.
 imports = (
-    "import androidx.compose.material3.DropdownMenu\\n"
-    "import androidx.compose.material3.DropdownMenuItem\\n"
-    "import androidx.compose.ui.window.PopupProperties\\n"
+    "import androidx.compose.material3.DropdownMenu\n"
+    "import androidx.compose.material3.DropdownMenuItem\n"
+    "import androidx.compose.ui.window.PopupProperties\n"
 )
-if "import androidx.compose.material3.DropdownMenu\\n" not in source:
+if "import androidx.compose.material3.DropdownMenu\n" not in source:
     replace_once(
-        "import androidx.compose.material3.CircularProgressIndicator\\n",
-        "import androidx.compose.material3.CircularProgressIndicator\\n" + imports,
+        "import androidx.compose.material3.CircularProgressIndicator\n",
+        "import androidx.compose.material3.CircularProgressIndicator\n" + imports,
         "DropdownMenu imports",
     )
 
@@ -116,9 +116,9 @@ replace_once(old_button, new_button, "three-dot anchored dropdown")
 
 # Keep the existing menu row helper out of the generated screen; the old
 # full-screen profile drawer is no longer part of the interaction.
-helper_start = source.find("@Composable\\nprivate fun ProfileMenuRow(")
+helper_start = source.find("@Composable\nprivate fun ProfileMenuRow(")
 if helper_start >= 0:
-    helper_end = source.find("\\n@Composable\\nprivate fun ProfileCover(", helper_start)
+    helper_end = source.find("\n@Composable\nprivate fun ProfileCover(", helper_start)
     if helper_end < 0:
         raise RuntimeError("Could not locate end of obsolete ProfileMenuRow helper")
     source = source[:helper_start] + source[helper_end + 1:]
