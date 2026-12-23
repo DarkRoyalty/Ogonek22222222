@@ -75,12 +75,15 @@ patch(
     'modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),\n                verticalArrangement = Arrangement.spacedBy(10.dp)',
     'modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),\n                verticalArrangement = Arrangement.spacedBy(6.dp)'
 )
-patch(
-    friends,
-    "Spacer(modifier = Modifier.height(16.dp))",
+friends_path = root / friends
+friends_source = friends_path.read_text(encoding="utf-8")
+friends_source, spacing_count = re.subn(
+    r"Spacer\\(modifier = Modifier\\.height\\((?:12|16)\\.dp\\)\\)",
     "Spacer(modifier = Modifier.height(8.dp))",
-    minimum=2
+    friends_source
 )
+friends_path.write_text(friends_source, encoding="utf-8")
+print(f"Compacted friend-list spacers: {spacing_count}")
 
 # Compact request/search/suggestion rows without changing their click callbacks.
 row_anchor = """modifier = Modifier.fillMaxWidth(),
