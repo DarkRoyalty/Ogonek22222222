@@ -66,13 +66,17 @@ replace_once(
                     Surface(
                         modifier = Modifier.fillMaxHeight().fillMaxWidth(0.86f),
                         shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
-                        color = Color(0xFF160B1B),
+                        color = Color(0xF40E0810),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
                     ) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 22.dp),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
+                            Box(
+                                Modifier.fillMaxWidth().height(2.dp)
+                                    .background(Brush.horizontalGradient(listOf(Pink, Purple, Violet)))
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -103,7 +107,8 @@ replace_once(
                                     modifier = Modifier.size(42.dp).clickable { showProfileMenu = false; showOnlineDialog = true },
                                     shape = CircleShape,
                                     color = Color(0x12FFFFFF),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC)),
+                                    shadowElevation = 7.dp
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -135,33 +140,19 @@ replace_once(
                 title = { Text("Онлайн", color = MainText, fontWeight = FontWeight.Bold, fontSize = 16.sp) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                selected = sendOnlineStatus,
-                                onClick = {
-                                    sendOnlineStatus = true
-                                    AppSettings.Activity.sendOnlineStatus = true
-                                },
-                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
-                                    selectedColor = Pink,
-                                    unselectedColor = MutedText
-                                )
-                            )
-                            Text("Быть онлайн, когда приложение запущено", color = MainText, fontSize = 14.sp)
+                        ProfileOnlineOption(
+                            selected = sendOnlineStatus,
+                            title = "Быть онлайн, когда приложение запущено"
+                        ) {
+                            sendOnlineStatus = true
+                            AppSettings.Activity.sendOnlineStatus = true
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                selected = !sendOnlineStatus,
-                                onClick = {
-                                    sendOnlineStatus = false
-                                    AppSettings.Activity.sendOnlineStatus = false
-                                },
-                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
-                                    selectedColor = Pink,
-                                    unselectedColor = MutedText
-                                )
-                            )
-                            Text("По возможности быть оффлайн", color = MainText, fontSize = 14.sp)
+                        ProfileOnlineOption(
+                            selected = !sendOnlineStatus,
+                            title = "По возможности быть оффлайн"
+                        ) {
+                            sendOnlineStatus = false
+                            AppSettings.Activity.sendOnlineStatus = false
                         }
                         Text(
                             "Настройка прекращает дальнейшую отправку сигналов онлайн. VK может сохранять текущий статус до истечения своего времени активности.",
@@ -175,7 +166,7 @@ replace_once(
                         Text("Отмена", color = Pink)
                     }
                 },
-                containerColor = Color(0xFF160B1B),
+                containerColor = Color(0xF40E0810),
                 titleContentColor = MainText,
                 textContentColor = MutedText,
                 shape = RoundedCornerShape(20.dp)
@@ -193,11 +184,41 @@ replace_once(
 replace_once(
     profile,
     '''private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {''',
-    '''private fun ProfileMenuRow(icon: String, title: String, onClick: () -> Unit) {
+    '''private fun ProfileOnlineOption(selected: Boolean, title: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) Color(0x18FF4DB8) else Color(0x07FFFFFF),
+        border = if (selected) {
+            androidx.compose.foundation.BorderStroke(1.dp, Brush.linearGradient(listOf(Pink, Purple, Violet)))
+        } else {
+            androidx.compose.foundation.BorderStroke(1.dp, Color(0x1FFFFFFF))
+        },
+        shadowElevation = if (selected) 7.dp else 0.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                    selectedColor = Pink,
+                    unselectedColor = MutedText
+                )
+            )
+            Text(title, color = MainText, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun ProfileMenuRow(icon: String, title: String, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().height(52.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(13.dp),
-        color = Color(0x08FFFFFF),
+        color = Color(0x09FFFFFF),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
     ) {
         Row(
