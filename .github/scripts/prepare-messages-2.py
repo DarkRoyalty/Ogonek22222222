@@ -97,40 +97,90 @@ rep(container,
 
 # 3. Search loaded messages without changing VK pagination, selection, or message actions.
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
-
-# 2. Persist each dialog's unsent text locally, keyed by conversation ID.
 rep(screen,
-    "import androidx.compose.runtime.Composable\n",
-    "import androidx.compose.runtime.Composable\nimport kotlinx.coroutines.delay\n")
+    "import androidx.compose.material3.MaterialTheme\n",
+    "import androidx.compose.material3.MaterialTheme\n")
 rep(screen,
-    "    val context = LocalContext.current\n",
-    "    val context = LocalContext.current\n    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(true) }\n")
+    "import dev.meloda.fast.common.emptyImmutableList\n",
+    "import dev.meloda.fast.common.emptyImmutableList\nimport dev.meloda.fast.common.buildImmutableList\n")
 rep(screen,
-    "    val coroutineScope = rememberCoroutineScope()\n",
-    """    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(screenState.convoId) {
-        draftRestorePending = true
-        val key = screenState.convoId.toString()
-        val drafts = context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
-        val savedDraft = drafts.getString(key, null).orEmpty()
-        if (savedDraft.isNotEmpty() && screenState.message.text.isEmpty()) {
-            onMessageInputChanged(TextFieldValue(savedDraft))
+    "    val hazeState = remember { HazeState(true) }\n",
+    """    val hazeState = remember { HazeState(true) }
+    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
+    val filteredUiMessages = remember(uiMessages, messageSearchQuery) {
+        if (messageSearchQuery.isBlank()) {
+            uiMessages
+        } else {
+            val query = messageSearchQuery.trim()
+            buildImmutableList {
+                uiMessages.values.filter { item ->
+                    when (item) {
+                        is MessageUiItem.Message ->
+                            item.name.contains(query, ignoreCase = true) ||
+                                item.text?.text?.contains(query, ignoreCase = true) == true
+                        is MessageUiItem.ActionMessage ->
+                            item.text.text.contains(query, ignoreCase = true)
+                    }
+                }.forEach { add(it) }
+            }
         }
-        draftRestorePending = false
+    }
+    val searchResultCount = remember(filteredUiMessages, messageSearchQuery) {
+        if (messageSearchQuery.isBlank()) 0
+        else filteredUiMessages.values.count { it is MessageUiItem.Message }
     }
 
-    LaunchedEffect(screenState.convoId, screenState.message.text, draftRestorePending) {
-        if (!draftRestorePending) {
-            delay(350)
-            val key = screenState.convoId.toString()
-            val drafts = context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
-            drafts.edit().putString(key, screenState.message.text.take(100_000)).apply()
+    // Drafts are local to this device and isolated by VK peer ID.
+    var draftRestored by remember(screenState.convoId) { mutableStateOf(false) }
+    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(false) }
+    val draftPreferences = remember(context) {
+        context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
+    }
+    LaunchedEffect(screenState.convoId, screenState.isLoading) {
+        if (screenState.convoId > 0 && !screenState.isLoading && !draftRestored && screenState.editCmId == null) {
+            val draftKey = UserConfig.userId.toString() + "_" + screenState.convoId
+            val draft = draftPreferences.getString(draftKey, null)
+            if (!draft.isNullOrBlank() && screenState.message.text.isBlank()) {
+                draftRestorePending = true
+                onMessageInputChanged(TextFieldValue(draft))
+            }
+            draftRestored = true
+        }
+    }
+    LaunchedEffect(screenState.convoId, screenState.message.text, screenState.editCmId, draftRestored, draftRestorePending) {
+        if (draftRestorePending && screenState.message.text.isBlank()) return@LaunchedEffect
+        if (draftRestorePending && screenState.message.text.isNotBlank()) draftRestorePending = false
+        if (draftRestored && screenState.convoId > 0 && screenState.editCmId == null) {
+            val key = UserConfig.userId.toString() + "_" + screenState.convoId
+            if (screenState.message.text.isBlank()) {
+                draftPreferences.edit().remove(key).apply()
+            } else {
+                draftPreferences.edit().putString(key, screenState.message.text.take(100_000)).apply()
+            }
         }
     }
 """)
-# Keep the original message list for stable pagination and scroll positions.
-# Search results are presented in the dedicated overlay installed by the chat menu generator.
+rep(screen,
+    "                onRefresh = onRefresh,\n",
+    """                onRefresh = onRefresh,
+                onSearchClicked = {
+                    if (searchVisible) {
+                        searchVisible = false
+                        messageSearchQuery = ""
+                    } else {
+                        searchVisible = true
+                    }
+                },
+                showSearchField = searchVisible,
+                searchQuery = messageSearchQuery,
+                searchResultCount = searchResultCount,
+                onSearchQueryChanged = { messageSearchQuery = it },
+                onSearchCloseClicked = {
+                    messageSearchQuery = ""
+                    searchVisible = false
+                },
+""")
 # 4. Ensure search closes cleanly on back without interfering with selection/edit back handling.
 rep(screen,
     """    BackHandler(
