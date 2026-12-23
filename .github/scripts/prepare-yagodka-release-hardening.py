@@ -118,7 +118,7 @@ placeholder.write_text('''<?xml version="1.0" encoding="utf-8"?>
     android:viewportHeight="96">
     <path android:fillColor="#211625" android:pathData="M0,0h96v96h-96z" />
     <path android:fillColor="#38263F" android:pathData="M0,68L34,34L58,58L74,42L96,64V96H0Z" />
-    <circle android:fillColor="#754B80" android:alpha="0.8" android:cx="66" android:cy="27" android:radius="9" />
+    <path android:fillColor="#754B80" android:alpha="0.8" android:pathData="M66,18 C70.97,18 75,22.03 75,27 C75,31.97 70.97,36 66,36 C61.03,36 57,31.97 57,27 C57,22.03 61.03,18 66,18 Z" />
 </vector>
 ''', encoding="utf-8")
 
