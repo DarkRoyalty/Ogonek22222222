@@ -463,5 +463,30 @@ if "implementation(projects.feature.settings)" not in gradle:
         raise RuntimeError("Profile SettingsViewModel dependency anchor missing")
     gradle_path.write_text(gradle.replace(anchor, anchor + "    implementation(projects.feature.settings)\n", 1), encoding="utf-8")
 
+route_relative = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
+route_path = root / route_relative
+route_source = route_path.read_text(encoding="utf-8")
+if "onOpenPrivacy: () -> Unit" not in route_source:
+    route_anchor = "    onOpenTools: () -> Unit = {},\n"
+    if route_source.count(route_anchor) == 1:
+        route_source = route_source.replace(
+            route_anchor,
+            route_anchor + "    onOpenPrivacy: () -> Unit = {},\n",
+            1
+        )
+    else:
+        route_anchor = "    onOpenTools: () -> Unit = {}\n"
+        if route_source.count(route_anchor) != 1:
+            raise RuntimeError("ProfileRoute: cannot insert the local privacy callback parameter")
+        route_source = route_source.replace(
+            route_anchor,
+            "    onOpenTools: () -> Unit = {},\n    onOpenPrivacy: () -> Unit = {}\n",
+            1
+        )
+    route_path.write_text(route_source, encoding="utf-8")
+if "onOpenPrivacy: () -> Unit" not in route_source:
+    raise RuntimeError("ProfileRoute: local privacy callback parameter is missing")
+print("PROFILE_ROUTE_PRIVACY_PARAMETER_OK")
+
 path.write_text(source, encoding="utf-8")
 print("YAGODKA profile stage one generated: nine overflow entries, eleven compact profile rows, validated URL opening, real SettingsViewModel logout confirmation.")

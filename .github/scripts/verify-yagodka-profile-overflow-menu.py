@@ -52,6 +52,9 @@ if "implementation(projects.feature.settings)" not in gradle:
     raise SystemExit("Profile feature cannot access the existing SettingsViewModel.")
 
 route = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
+if "onOpenPrivacy: () -> Unit" not in route:
+    raise SystemExit("Profile navigation route does not declare the local privacy callback.")
+
 for token in ("onOpenTools", "onOpenStory", "onOpenPrivacy"):
     if token not in route:
         raise SystemExit(f"Profile route callback is missing: {token}")
