@@ -70,20 +70,20 @@ if 'composable("yagodka_story_studio")' not in main_source:
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 patch(
     route,
-    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {}\n",
     "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "Profile navigation action parameters"
 )
 patch(
     route,
-    "            onOpenBirthdays = onOpenBirthdays\n",
-    "            onOpenBirthdays = onOpenBirthdays,\n",
+    "            onOpenTools = onOpenTools\n",
+    "            onOpenTools = onOpenTools,\n",
     "Normalize own Profile navigation argument separator"
 )
 patch(
     route,
-    "            onOpenBirthdays = onOpenBirthdays,\n",
-    "            onOpenBirthdays = onOpenBirthdays,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
+    "            onOpenTools = onOpenTools,\n",
+    "            onOpenTools = onOpenTools,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
     "Foreign Profile navigation action forwarding",
     expected=2
 )
@@ -91,14 +91,14 @@ patch(
 screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 patch(
     screen,
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "ProfileRoute action parameters"
 )
 patch(
     screen,
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {}\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {}\n",
     "ProfileScreen action parameters"
 )
 
@@ -120,8 +120,8 @@ elif avatar_new not in profile_text:
 profile_path.write_text(profile_text, encoding="utf-8")
 patch(
     screen,
-    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays)",
-    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenStory, onOpenVoice)",
+    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)",
+    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenStory, onOpenVoice)",
     "Profile screen action forwarding"
 )
 
@@ -205,7 +205,8 @@ profile_callback_anchor = '''                                onOpenSubscriptions
                                 },
                                 onOpenBirthdays = {
                                     navController.navigate("yagodka_profile_birthdays") { launchSingleTop = true }
-                                }'''
+                                },
+                                onOpenTools = onOpenTools'''
 profile_callback_value = profile_callback_anchor + ''',
                                 onOpenStory = {
                                     navController.navigate("yagodka_story_studio") { launchSingleTop = true }
