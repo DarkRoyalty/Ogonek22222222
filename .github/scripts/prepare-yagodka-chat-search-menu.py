@@ -22,6 +22,16 @@ def add_imports(path, anchor, lines):
             s = s.replace(anchor, anchor + line + "\n", 1)
     p.write_text(s, encoding="utf-8")
 
+def ensure_param(path, declaration):
+    p = root / path
+    source = p.read_text(encoding="utf-8")
+    if declaration not in source:
+        anchor = "    onRefresh: () -> Unit = {},\\n"
+        if source.count(anchor) != 1:
+            raise RuntimeError(f"{path}: cannot locate callback parameter insertion point")
+        source = source.replace(anchor, anchor + declaration + "\\n", 1)
+        p.write_text(source, encoding="utf-8")
+
 top = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
 add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
     "import androidx.compose.foundation.border",
@@ -32,12 +42,24 @@ add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.foundation.verticalScroll",
 ])
-edit(top, "    onSearchClicked: () -> Unit = {},\\n",
-     "    onSearchClicked: () -> Unit = {},\\n    onChatMenuAction: (String) -> Unit = {},\\n")
-edit(top, """                TextButton(onClick = onSearchClicked) {
+ensure_param(top, "    onSearchClicked: () -> Unit = {},")
+ensure_param(top, "    onChatMenuAction: (String) -> Unit = {}")
+p = root / top
+s = p.read_text(encoding="utf-8")
+for obsolete_search in (
+    """                TextButton(onClick = onSearchClicked) {
                     Text("Поиск", color = Color(0xFFFF8EAC))
                 }
-""", "")
+""",
+    """                YagodkaActionChip(
+                    text = "⌕  Поиск",
+                    onClick = onSearchClicked
+                )
+"""
+):
+    if obsolete_search in s:
+        s = s.replace(obsolete_search, "", 1)
+p.write_text(s, encoding="utf-8")
 p = root / top
 s = p.read_text(encoding="utf-8")
 start = s.find("                val dropDownItems = mutableListOf<@Composable () -> Unit>()")
@@ -96,10 +118,16 @@ s = s[:start] + branch + s[end:]
 p.write_text(s, encoding="utf-8")
 
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
-edit(container, "    onSearchClicked: () -> Unit = {},\\n",
-     "    onSearchClicked: () -> Unit = {},\\n    onChatMenuAction: (String) -> Unit = {},\\n")
-edit(container, "            onSearchClicked = onSearchClicked,\\n",
-     "            onSearchClicked = onSearchClicked,\\n            onChatMenuAction = onChatMenuAction,\\n")
+ensure_param(container, "    onSearchClicked: () -> Unit = {},")
+ensure_param(container, "    onChatMenuAction: (String) -> Unit = {}")
+p = root / container
+s = p.read_text(encoding="utf-8")
+if "onChatMenuAction = onChatMenuAction," not in s:
+    anchor = "            onRefresh = onRefresh,\\n"
+    if s.count(anchor) != 1:
+        raise RuntimeError(f"{container}: callback forwarding anchor missing")
+    s = s.replace(anchor, anchor + "            onChatMenuAction = onChatMenuAction,\\n", 1)
+p.write_text(s, encoding="utf-8")
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
 add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
