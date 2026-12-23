@@ -221,6 +221,101 @@ replace_once(
     "clear account cache on logout"
 )
 
+# Retry a failed message with the original VK random_id. VK uses random_id
+# for duplicate suppression, so an uncertain first response must never get a
+# fresh ID on retry. A per-ViewModel guard also prevents concurrent retries.
+messages_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+replace_once(
+    messages_path,
+    "                    MessageOption.Retry -> {\n"
+    "                        // TODO: 28-Mar-25, Danil Nikolaev: retry sending\n"
+    "                    }\n",
+    "                    MessageOption.Retry -> retryMessage(dialog.message)\n",
+    "wire idempotent failed-message retry"
+)
+replace_once(
+    messages_path,
+    "    private fun sendMessage() {\n",
+    "    private fun sendMessage() {\n"
+    "        if (screenState.value.message.text.isBlank()) return\n",
+    "ignore empty duplicate send activation"
+)
+retry_method = """    private fun retryMessage(failedMessage: VkMessage) {
+        if (!failedMessage.isFailed()) return
+        if (sendingMessages.any { it.randomId == failedMessage.randomId }) return
+
+        val updatedMessages = messages.value.toMutableList()
+        val failedIndex = updatedMessages.indexOfFirst { it.id == failedMessage.id }
+        if (failedIndex < 0) return
+
+        val temporaryId = -1L - sendingMessages.size
+        val retryingMessage = failedMessage.copy(id = temporaryId, cmId = temporaryId)
+        updatedMessages[failedIndex] = retryingMessage
+        messages.setValue { updatedMessages }
+        failedMessages.removeAll { it.randomId == failedMessage.randomId }
+        sendingMessages += retryingMessage
+        syncUiMessages()
+
+        val forward = failedMessage.replyMessage?.let { reply ->
+            buildJsonObject {
+                put("peer_id", failedMessage.peerId)
+                put("conversation_message_ids", buildJsonArray { add(reply.cmId) })
+                put("is_reply", true)
+            }.toString()
+        }
+
+        messagesUseCase.sendMessage(
+            peerId = failedMessage.peerId,
+            randomId = failedMessage.randomId,
+            message = failedMessage.text,
+            forward = forward,
+            attachments = failedMessage.attachments,
+            formatData = failedMessage.formatData
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                any = { sendingMessages.remove(retryingMessage) },
+                error = {
+                    val failedId = if (failedMessage.id <= -500_000L) {
+                        failedMessage.id
+                    } else {
+                        -500_000L - failedMessages.size
+                    }
+                    val failedRetryMessage = retryingMessage.copy(
+                        id = failedId,
+                        cmId = failedId
+                    )
+                    failedMessages += failedRetryMessage
+
+                    val newMessages = messages.value.toMutableList()
+                    val retryIndex = newMessages.indexOf(retryingMessage)
+                    if (retryIndex >= 0) newMessages[retryIndex] = failedRetryMessage
+                    messages.setValue { newMessages }
+                    syncUiMessages()
+                },
+                success = { response ->
+                    val newMessages = messages.value.toMutableList()
+                    val retryIndex = newMessages.indexOf(retryingMessage)
+                    if (retryIndex >= 0) {
+                        newMessages[retryIndex] = retryingMessage.copy(
+                            id = response.messageId,
+                            cmId = response.cmId
+                        )
+                    }
+                    messages.setValue { newMessages }
+                    syncUiMessages()
+                }
+            )
+        }
+    }
+
+"""
+replace_once(
+    messages_path,
+    "    private fun confirmDeleteCurrentEditMessage() {\n",
+    retry_method + "    private fun confirmDeleteCurrentEditMessage() {\n",
+    "add retry with stable VK random_id"
+)
+
 # Do not leave secondary credentials in the process-global config after logout.
 user_config_path = "core/data/src/main/kotlin/dev/meloda/fast/data/UserConfig.kt"
 replace_once(
