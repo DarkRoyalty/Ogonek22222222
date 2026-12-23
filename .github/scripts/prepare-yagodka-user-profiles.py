@@ -95,12 +95,14 @@ patch(route, "    onMessageClicked: () -> Unit,\n", "    onMessageClicked: (Long
 patch(route, "            onMessageClicked = onMessageClicked,\n",
       "            onMessageClicked = onMessageClicked,\n            onBack = onBack,\n", "profile route forwarding")
 patch(route, """            onOpenBirthdays = onOpenBirthdays,
-            onOpenTools = onOpenTools
+            onOpenTools = onOpenTools,
+            onOpenPrivacy = onOpenPrivacy
         )
     }
 }""",
       """            onOpenBirthdays = onOpenBirthdays,
-            onOpenTools = onOpenTools
+            onOpenTools = onOpenTools,
+            onOpenPrivacy = onOpenPrivacy
         )
     }
 
@@ -121,6 +123,7 @@ patch(route, """            onOpenBirthdays = onOpenBirthdays,
             onOpenSubscriptions = onOpenSubscriptions,
             onOpenBirthdays = onOpenBirthdays,
             onOpenTools = onOpenTools,
+            onOpenPrivacy = onOpenPrivacy,
             onRetry = { viewModel.loadProfile(userId) }
         )
     }
