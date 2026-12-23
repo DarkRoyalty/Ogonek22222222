@@ -178,21 +178,21 @@ convos = replace_once(
                     val newConvos = if (offset == 0) {""",
     "Conversation load duration"
 )
-preload_anchor = "imagesToPreload.forEach { url ->"
-if convos.count(preload_anchor) == 1:
-    convos = convos.replace(preload_anchor, "imagesToPreload.take(6).forEach { url ->", 1)
-elif "imagesToPreload.take(6).forEach" not in convos:
-    raise RuntimeError(f"Conversation avatar preload anchor count: {convos.count(preload_anchor)}")
+preload_source = "response.mapNotNull { it.extractAvatar().extractUrl() }"
+if convos.count(preload_source) == 1:
+    convos = convos.replace(preload_source, preload_source + ".take(6)", 1)
+elif preload_source + ".take(6)" not in convos:
+    raise RuntimeError(f"Conversation avatar source anchor count: {convos.count(preload_source)}")
 write(convos_path, convos)
 
 # Coil still loads every image when its LazyColumn item becomes visible; only eager preloading is bounded.
 friends_screen_path = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsScreen.kt"
-friends_screen = replace_once(
-    read(friends_screen_path),
-    "        imagesToPreload.forEach { url ->",
-    "        imagesToPreload.take(6).forEach { url ->",
-    "Friend avatar preload cap"
-)
+friends_screen = read(friends_screen_path)
+friend_preload_anchor = "imagesToPreload.forEach { url ->"
+if friends_screen.count(friend_preload_anchor) == 1:
+    friends_screen = friends_screen.replace(friend_preload_anchor, "imagesToPreload.take(6).forEach { url ->", 1)
+elif "imagesToPreload.take(6).forEach" not in friends_screen:
+    raise RuntimeError(f"Friend avatar preload anchor count: {friends_screen.count(friend_preload_anchor)}")
 write(friends_screen_path, friends_screen)
 
 friends_vm_path = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/FriendsViewModel.kt"
