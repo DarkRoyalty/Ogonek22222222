@@ -42,10 +42,14 @@ if not root_screen.is_file() or not main_screen.is_file():
 else:
     root_text = root_screen.read_text(encoding="utf-8")
     main_text = main_screen.read_text(encoding="utf-8")
-    if 'composable("yagodka_tools")' not in root_text:
-        failures.append("yagodka_tools must be registered in RootScreen's root NavHost")
+    if root_text.count('composable("yagodka_tools")') != 1:
+        failures.append("yagodka_tools must be registered exactly once in RootScreen's root NavHost")
     if 'composable("yagodka_tools")' in main_text:
         failures.append("yagodka_tools must not be registered in MainScreen's nested NavHost")
+    if 'onOpenTools = {' not in root_text or 'navController.navigate("yagodka_tools")' not in root_text:
+        failures.append("RootScreen must pass the root Tools navigation callback into MainScreen")
+    if 'onOpenTools = onOpenTools' not in main_text:
+        failures.append("MainScreen must forward the root Tools callback to Services")
 
 settings = root / "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt"
 services = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt"
