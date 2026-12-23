@@ -9,7 +9,7 @@ path = root / relative
 source = path.read_text(encoding="utf-8")
 for import_line, import_anchor in (
     ("import androidx.compose.foundation.layout.Box\n", "import androidx.compose.foundation.layout.Arrangement\n"),
-    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.layout.Size\n"),
+    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.layout.Row\n"),
     ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.Tab\n"),
     ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
 ):
