@@ -359,7 +359,7 @@ private fun YagodkaCommunitiesScreen(
                 item { Text("Результаты поиска", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 if (searchLoading) item { CircularProgressIndicator(color = Color(0xFFFF4DB8)) }
                 items(searchResults, key = { it.key }) { row ->
-                    CommunityCompactRow(row, busyIds.contains(row.communityId), onOpen, onToggle)
+                    CommunityCompactRow(row, row.communityId?.let(busyIds::contains) == true, onOpen, onToggle)
                 }
                 if (!searchLoading && searchResults.isEmpty()) item {
                     Text("Сообщества по этому запросу не найдены.", color = Color(0xFFBDAFC5))
@@ -425,7 +425,7 @@ private fun YagodkaCommunitiesScreen(
                                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             Button(
                                                 onClick = { onToggle(row) },
-                                                enabled = row.communityId !in busyIds && !row.isMember,
+                                                enabled = row.communityId?.let { it !in busyIds } == true && !row.isMember,
                                                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
                                             ) { Text(if (row.isMember) "Вы подписаны" else "Подписаться") }
                                         }
