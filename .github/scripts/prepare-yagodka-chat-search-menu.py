@@ -106,6 +106,25 @@ p.write_text(s, encoding="utf-8")
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
 ensure_param(container, "    onSearchClicked: () -> Unit = {},")
 ensure_param(container, "    onChatMenuAction: (String) -> Unit = {}")
+add_imports(container, "import androidx.compose.foundation.layout.Column\\n", [
+    "import androidx.compose.foundation.border",
+    "import androidx.compose.foundation.shape.RoundedCornerShape",
+    "import androidx.compose.ui.draw.clip",
+])
+edit(container, "                    modifier = Modifier.weight(1f),\\n                    singleLine = true,\\n", """                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(999.dp))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(999.dp)),
+                    shape = RoundedCornerShape(999.dp),
+                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFFFF8CDC),
+                        unfocusedBorderColor = Color(0x29FF8CDC),
+                        focusedTextColor = Color(0xFFF7EEF7),
+                        unfocusedTextColor = Color(0xFFF7EEF7),
+                        cursorColor = Color(0xFFFF8CDC)
+                    ),
+                    singleLine = true,
+""")
 p = root / container
 s = p.read_text(encoding="utf-8")
 for forwarding in (
