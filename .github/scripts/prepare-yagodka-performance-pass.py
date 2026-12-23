@@ -178,12 +178,11 @@ convos = replace_once(
                     val newConvos = if (offset == 0) {""",
     "Conversation load duration"
 )
-convos = convos.replace(
-    "                    imagesToPreload.forEach { url ->",
-    "                    imagesToPreload.take(6).forEach { url ->"
-)
-if "imagesToPreload.take(6).forEach" not in convos:
-    raise RuntimeError("Conversation avatar preload was not bounded")
+preload_anchor = "imagesToPreload.forEach { url ->"
+if convos.count(preload_anchor) == 1:
+    convos = convos.replace(preload_anchor, "imagesToPreload.take(6).forEach { url ->", 1)
+elif "imagesToPreload.take(6).forEach" not in convos:
+    raise RuntimeError(f"Conversation avatar preload anchor count: {convos.count(preload_anchor)}")
 write(convos_path, convos)
 
 # Coil still loads every image when its LazyColumn item becomes visible; only eager preloading is bounded.
