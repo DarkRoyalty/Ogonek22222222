@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Install the YAGODKA NEXT appearance editor using existing settings contracts."""
+from pathlib import Path
+import re
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def edit(path, transform, label):
+    p = root / path
+    if not p.exists():
+        raise SystemExit(f"{label}: missing {p}")
+    old = p.read_text(encoding="utf-8")
+    new = transform(old)
+    if new == old:
+        raise SystemExit(f"{label}: no change; source anchor may have drifted")
+    p.write_text(new, encoding="utf-8")
+
+base = "feature/settings/src/main/kotlin/dev/meloda/fast/settings/"
+keys = "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt"
+app_settings = "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/AppSettings.kt"
+user_settings = "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/UserSettings.kt"
+root_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+
+def add_key(s):
+    anchor = '    const val KEY_COLOR_SCHEME = "appearance_color_scheme"'
+    if "KEY_YAGODKA_THEME_SCREEN" not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsKeys color scheme anchor missing")
+        s = s.replace(anchor, anchor + '\n    const val KEY_YAGODKA_THEME_SCREEN = "yagodka_theme_screen"', 1)
+    return s
+edit(keys, add_key, "SettingsKeys")
+
+def add_app_setting(s):
+    anchor = '''        var useSystemFont: Boolean
+            get() = get(
+                SettingsKeys.KEY_USE_SYSTEM_FONT,
+                SettingsKeys.DEFAULT_USE_SYSTEM_FONT
+            )
+            set(value) = put(SettingsKeys.KEY_USE_SYSTEM_FONT, value)'''
+    add = anchor + '''
+
+        var colorScheme: Int
+            get() = get(SettingsKeys.KEY_COLOR_SCHEME, SettingsKeys.DEFAULT_COLOR_SCHEME)
+            set(value) = put(SettingsKeys.KEY_COLOR_SCHEME, value)'''
+    if "var colorScheme: Int" in s: return s
+    if s.count(anchor) != 1: raise SystemExit("AppSettings Appearance anchor missing")
+    return s.replace(anchor, add, 1)
+edit(app_settings, add_app_setting, "AppSettings")
+
+def add_user_settings(s):
+    s = s.replace(
+        "    val enableAnimations: StateFlow<Boolean>\n",
+        "    val enableAnimations: StateFlow<Boolean>\n    val colorScheme: StateFlow<Int>\n",
+        1
+    ) if "val colorScheme: StateFlow<Int>" not in s else s
+    s = s.replace(
+        "    fun onUseSystemFontChanged(use: Boolean)\n",
+        "    fun onUseSystemFontChanged(use: Boolean)\n    fun onEnableAnimationsChanged(enable: Boolean)\n    fun onColorSchemeChanged(scheme: Int)\n",
+        1
+    ) if "fun onColorSchemeChanged" not in s else s
+    s = s.replace(
+        "    override val enableAnimations = MutableStateFlow(AppSettings.Experimental.moreAnimations)\n",
+        "    override val enableAnimations = MutableStateFlow(AppSettings.Experimental.moreAnimations)\n    override val colorScheme = MutableStateFlow(AppSettings.Appearance.colorScheme)\n",
+        1
+    ) if "override val colorScheme" not in s else s
+    anchor = '''    override fun onUseSystemFontChanged(use: Boolean) {
+        useSystemFont.value = use
+    }'''
+    add = anchor + '''
+
+    override fun onEnableAnimationsChanged(enable: Boolean) {
+        AppSettings.Experimental.moreAnimations = enable
+        enableAnimations.value = enable
+    }
+
+    override fun onColorSchemeChanged(scheme: Int) {
+        AppSettings.Appearance.colorScheme = scheme
+        colorScheme.value = scheme
+    }'''
+    if "override fun onColorSchemeChanged" not in s:
+        if s.count(anchor) != 1: raise SystemExit("UserSettings setter anchor missing")
+        s = s.replace(anchor, add, 1)
+    return s
+edit(user_settings, add_user_settings, "UserSettings")
+
+def patch_vm(s):
+    anchor = '''            SettingsKeys.KEY_USE_SYSTEM_FONT -> {
+                val use = newValue as? Boolean ?: SettingsKeys.DEFAULT_USE_SYSTEM_FONT
+                userSettings.onUseSystemFontChanged(use)
+            }'''
+    add = anchor + '''
+
+            SettingsKeys.KEY_MORE_ANIMATIONS -> {
+                userSettings.onEnableAnimationsChanged(newValue as? Boolean ?: false)
+            }
+
+            SettingsKeys.KEY_COLOR_SCHEME -> {
+                userSettings.onColorSchemeChanged(newValue as? Int ?: SettingsKeys.DEFAULT_COLOR_SCHEME)
+            }'''
+    if "SettingsKeys.KEY_COLOR_SCHEME ->" not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance handler anchor missing")
+        s = s.replace(anchor, add, 1)
+    anchor = '''        val appearanceLanguage = SettingsItem.TitleText('''
+    row = '''        val appearanceThemeEditor = SettingsItem.TitleText(
+            key = SettingsKeys.KEY_YAGODKA_THEME_SCREEN,
+            title = UiText.Simple("Тема оформления"),
+            text = UiText.Simple("Цвета, режим, шрифт и эффекты")
+        )
+        val appearanceLanguage = SettingsItem.TitleText('''
+    if "appearanceThemeEditor" not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance row anchor missing")
+        s = s.replace(anchor, row, 1)
+    anchor = '''            appearanceTitle,
+            appearanceMultiline,
+            appearanceDarkTheme,'''
+    repl = '''            appearanceTitle,
+            appearanceThemeEditor,
+            appearanceMultiline,
+            appearanceDarkTheme,'''
+    if "appearanceThemeEditor," not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance list anchor missing")
+        s = s.replace(anchor, repl, 1)
+    return s
+edit(base + "SettingsViewModel.kt", patch_vm, "SettingsViewModel")
+
+def patch_root(s):
+    if "val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()" not in s:
+        anchor = "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()"
+        if s.count(anchor) != 1: raise SystemExit("RootScreen theme state anchor missing")
+        s = s.replace(anchor, anchor + "\n    val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()", 1)
+    s = s.replace("selectedColorScheme = 0,", "selectedColorScheme = selectedColorScheme,", 1)
+    return s
+edit(root_screen, patch_root, "RootScreen")
+
+def patch_theme_screen(s):
+    imports = [
+        "import androidx.compose.material3.AlertDialog",
+        "import androidx.compose.material3.RadioButton",
+        "import androidx.compose.material3.TextButton",
+        "import androidx.compose.material3.Switch",
+        "import androidx.compose.runtime.mutableStateOf",
+        "import androidx.compose.runtime.rememberSaveable",
+        "import androidx.compose.runtime.setValue",
+        "import androidx.compose.runtime.getValue",
+        "import androidx.compose.ui.graphics.Color",
+        "import androidx.compose.foundation.layout.Column",
+        "import androidx.compose.foundation.layout.Row",
+        "import androidx.compose.foundation.layout.Arrangement",
+        "import androidx.compose.ui.Alignment",
+        "import dev.meloda.fast.datastore.AppSettings",
+        "import dev.meloda.fast.datastore.SettingsKeys",
+        "import androidx.appcompat.app.AppCompatDelegate",
+    ]
+    first = re.search(r"^import .+$", s, re.M)
+    if not first: raise SystemExit("SettingsScreen imports not found")
+    for imp in imports:
+        if imp not in s:
+            s = s[:first.start()] + imp + "\n" + s[first.start():]
+            first = re.search(r"^import .+$", s, re.M)
+    anchor = '''    val onSettingsItemClicked by rememberUpdatedState { key: String ->
+        handleIntent(SettingsIntent.ItemClick(key))
+    }'''
+    repl = '''    var showThemeEditor by rememberSaveable { mutableStateOf(false) }
+    val onSettingsItemClicked by rememberUpdatedState { key: String ->
+        if (key == SettingsKeys.KEY_YAGODKA_THEME_SCREEN) showThemeEditor = true
+        else handleIntent(SettingsIntent.ItemClick(key))
+    }'''
+    if "var showThemeEditor" not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsScreen click callback anchor missing")
+        s = s.replace(anchor, repl, 1)
+    anchor = '''    val hazeState = remember { HazeState(true) }
+
+    Scaffold('''
+    dialog = '''    val hazeState = remember { HazeState(true) }
+
+    if (showThemeEditor) {
+        YagodkaThemeEditor(
+            onDismiss = { showThemeEditor = false },
+            onApply = { values ->
+                values.forEach { (key, value) ->
+                    handleIntent(SettingsIntent.ItemValueChanged(key, value))
+                }
+                showThemeEditor = false
+            }
+        )
+    }
+
+    Scaffold('''
+    if "YagodkaThemeEditor(" not in s:
+        if s.count(anchor) != 1: raise SystemExit("SettingsScreen dialog insertion anchor missing")
+        s = s.replace(anchor, dialog, 1)
+    component = r'''
+
+@Composable
+private fun YagodkaThemeEditor(
+    onDismiss: () -> Unit,
+    onApply: (List<Pair<String, Any?>>) -> Unit
+) {
+    var mode by rememberSaveable {
+        mutableIntStateOf(AppSettings.Appearance.darkMode.value)
+    }
+    var amoled by rememberSaveable { mutableStateOf(AppSettings.Appearance.enableAmoledDark) }
+    var dynamic by rememberSaveable { mutableStateOf(AppSettings.Appearance.enableDynamicColors) }
+    var scheme by rememberSaveable { mutableIntStateOf(AppSettings.Appearance.colorScheme) }
+    var systemFont by rememberSaveable { mutableStateOf(AppSettings.Appearance.useSystemFont) }
+    var blur by rememberSaveable { mutableStateOf(AppSettings.Experimental.useBlur) }
+    var animations by rememberSaveable { mutableStateOf(AppSettings.Experimental.moreAnimations) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Тема оформления") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("Режим темы", color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold)
+                listOf(
+                    AppCompatDelegate.MODE_NIGHT_NO to "Светлая",
+                    AppCompatDelegate.MODE_NIGHT_YES to "Тёмная",
+                    AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM to "Системная"
+                ).forEach { (value, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = mode == value, onClick = { mode = value })
+                        Text(label, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text("Вариант оформления", color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold)
+                listOf(0 to "YAGODKA NEXT", 1 to "Классический").forEach { (value, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = scheme == value, onClick = { scheme = value })
+                        Text(label, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                ThemeEditorSwitch("AMOLED-чёрный", amoled) { amoled = it }
+                ThemeEditorSwitch("Динамические цвета Android 12+", dynamic) { dynamic = it }
+                ThemeEditorSwitch("Системный шрифт", systemFont) { systemFont = it }
+                ThemeEditorSwitch("Размытие интерфейса", blur) { blur = it }
+                ThemeEditorSwitch("Дополнительные анимации", animations) { animations = it }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Предпросмотр", color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(7.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(24.dp).clip(CircleShape)
+                                .background(if (scheme == 0) Color(0xFFFF4DB8) else MaterialTheme.colorScheme.primary))
+                            Box(Modifier.size(24.dp).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondary))
+                            Box(Modifier.size(24.dp).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiary))
+                            Text("YAGODKA NEXT", color = MaterialTheme.colorScheme.onSurface)
+                        }
+                        Text("Карточка · текст · акцент", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onApply(listOf(
+                    SettingsKeys.KEY_APPEARANCE_DARK_MODE to mode,
+                    SettingsKeys.KEY_APPEARANCE_AMOLED_THEME to amoled,
+                    SettingsKeys.KEY_USE_DYNAMIC_COLORS to dynamic,
+                    SettingsKeys.KEY_COLOR_SCHEME to scheme,
+                    SettingsKeys.KEY_USE_SYSTEM_FONT to systemFont,
+                    SettingsKeys.KEY_USE_BLUR to blur,
+                    SettingsKeys.KEY_MORE_ANIMATIONS to animations
+                ))
+            }) { Text("Применить") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+@Composable
+private fun ThemeEditorSwitch(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp,
+            modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+'''
+    if "private fun YagodkaThemeEditor" not in s:
+        s += component
+    return s
+edit(base + "presentation/SettingsScreen.kt", patch_theme_screen, "SettingsScreen")
+
+def unforce_dark(s):
+    s = s.replace("YagodkaGlassTokens.ForceBrandDarkTheme || appForceDarkMode ||", "appForceDarkMode ||")
+    return s
+edit("core/ui/src/main/kotlin/dev/meloda/fast/ui/util/Extensions.kt", unforce_dark, "Theme mode")
+print("YAGODKA NEXT appearance editor installed.")
