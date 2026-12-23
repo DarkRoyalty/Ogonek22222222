@@ -35,7 +35,7 @@ for token in (
         raise SystemExit(f"Compact conversation row styling/data is missing: {token}")
 
 rows = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt")
-for token in ("key = UiConvo::id", "HorizontalDivider", "convos.values"):
+for token in ("key = UiConvo::id", "HorizontalDivider", "convosOverride ?: convos"):
     if token not in rows:
         raise SystemExit(f"Conversation LazyColumn structure is missing: {token}")
 

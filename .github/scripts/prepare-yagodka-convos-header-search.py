@@ -2,7 +2,6 @@
 """Add the VK-style compact conversations header and local search over loaded dialogs."""
 from pathlib import Path
 import sys
-import re
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
@@ -129,13 +128,35 @@ replace_once(
     "glass search pill"
 )
 
-list_start = source.find("ConvosList(")
-if list_start < 0:
-    raise RuntimeError(f"{relative}: ConvosList invocation not found")
-data_index = source.find("screenState.convos", list_start)
-if data_index < 0:
-    raise RuntimeError(f"{relative}: ConvosList data source not found; call snippet={source[list_start:list_start + 1400]!r}")
-source = source[:data_index] + "filteredConvos" + source[data_index + len("screenState.convos"):]
+# Pass the filtered immutable list through a dedicated optional override. This preserves
+# every existing ConvosList caller and avoids rewriting its existing source argument.
+list_relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
+list_path = root / list_relative
+list_source = list_path.read_text(encoding="utf-8")
+
+def replace_list_once(old: str, new: str, label: str) -> None:
+    global list_source
+    count = list_source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{list_relative}: expected one {label} anchor, found {count}")
+    list_source = list_source.replace(old, new, 1)
+
+replace_list_once(
+    "    onProfileClicked: (Long) -> Unit = {}\\n",
+    "    onProfileClicked: (Long) -> Unit = {},\\n    convosOverride: ImmutableList<UiConvo>? = null\\n",
+    "optional filtered conversation list parameter"
+)
+replace_list_once(
+    "            items = convos.values,\\n",
+    "            items = (convosOverride ?: convos).values,\\n",
+    "filtered conversation items source"
+)
+replace_once(
+    "                onProfileClicked = onProfileClicked\\n",
+    "                onProfileClicked = onProfileClicked,\\n                convosOverride = filteredConvos\\n",
+    "filtered conversation list forwarding"
+)
+list_path.write_text(list_source, encoding="utf-8")
 
 replace_once(
     """                    if (screenState.convos.isEmpty()) {
