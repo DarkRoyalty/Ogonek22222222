@@ -111,7 +111,7 @@ add_imports(container, "import androidx.compose.foundation.layout.Column\\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.ui.draw.clip",
 ])
-edit(container, "                    modifier = Modifier.weight(1f),\\n                    singleLine = true,\\n", """                    modifier = Modifier
+edit(container, "                    modifier = Modifier.weight(1f),\n                    singleLine = true,\n", """                    modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(999.dp))
                         .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(999.dp)),
