@@ -1,6 +1,6 @@
 # YAGODKA application signing
 
-Debug and Release must use the same `applicationId` (`com.vknofeelings.app`) and the same application certificate. Debug must not have an `applicationIdSuffix`; otherwise Android treats it as a different app and cannot update the Release installation. Increase `versionCode` for every distributed update. The private keystore and all passwords stay outside Git.
+Debug and Release use the same application signing certificate. Preserve the established package identities: Debug is `com.vknofeelings.app.debug` (keep `.debug` so new Debug APKs update the previously distributed Debug app), while Release is `com.vknofeelings.app`. Android treats these as separate installation tracks; a Debug APK updates an existing Debug install, and a Release APK updates an existing Release install. Do not switch tracks if you need an in-place update. Increase `versionCode` for every distributed update. The private keystore and all passwords stay outside Git.
 
 ## GitHub Actions
 
