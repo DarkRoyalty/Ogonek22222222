@@ -25,6 +25,7 @@ required_cipher = (
     'GCMParameterSpec',
     'Base64.encodeToString',
     'Base64.decode',
+    "fun needsEncryption(value: String?): Boolean",
     'PREFIX = "enc:v1:"',
 )
 missing = [item for item in required_cipher if item not in cipher]
