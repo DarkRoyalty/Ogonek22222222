@@ -19,7 +19,8 @@ def replace_once(source, old, new, label):
     if count == 0 and new in source:
         return source
     if count != 1:
-        raise RuntimeError(f"{label}: expected one anchor, found {count}")
+        preview = source[max(0, source.find(old) - 180):source.find(old) + 520] if old in source else "<anchor not present>"
+        raise RuntimeError(f"{label}: expected one anchor, found {count}; context={preview!r}")
     return source.replace(old, new, 1)
 
 # The previous ImageLoader singleton performed a synchronous directory listing
@@ -53,6 +54,50 @@ write(app_global_path, app_global)
 # Android 13+ permission dialog. The latter must not cover/delay initial UI.
 activity_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
 activity = read(activity_path)
+# Remove the old fixed 1.4-second decorative overlay. It delayed every cold start
+# even when the app was already ready; RootScreen now owns the real account-loading state.
+old_splash_wrapper = """            CompositionLocalProvider(LocalLogger provides logger) {
+                var showYagodkaSplash by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    delay(1400)
+                    showYagodkaSplash = false
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    RootScreen(
+                        toggleLongPollService = { enable, inBackground ->
+                            toggleLongPollService(
+                                enable = enable,
+                                inBackground = inBackground
+                                    ?: AppSettings.Experimental.longPollInBackground
+                            )
+                        },
+                        toggleOnlineService = ::toggleOnlineService
+                    )
+                    if (showYagodkaSplash) {
+                        YagodkaSplash()
+                    }
+                }
+            }
+"""
+new_splash_wrapper = """            CompositionLocalProvider(LocalLogger provides logger) {
+                RootScreen(
+                    toggleLongPollService = { enable, inBackground ->
+                        toggleLongPollService(
+                            enable = enable,
+                            inBackground = inBackground
+                                ?: AppSettings.Experimental.longPollInBackground
+                        )
+                    },
+                    toggleOnlineService = ::toggleOnlineService
+                )
+            }
+"""
+activity = replace_once(
+    activity,
+    old_splash_wrapper,
+    new_splash_wrapper,
+    "Remove fixed 1.4-second startup overlay"
+)
 activity = replace_once(
     activity,
     """        createNotificationChannels()
