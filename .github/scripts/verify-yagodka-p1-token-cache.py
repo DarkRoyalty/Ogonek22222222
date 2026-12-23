@@ -14,13 +14,16 @@ contract = source("core/data/src/main/kotlin/dev/meloda/fast/data/db/AccountsRep
 memory = source("core/data/src/main/kotlin/dev/meloda/fast/data/VkMemoryCache.kt")
 login = source("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/LoginViewModel.kt")
 settings = source("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
+messages_view_model = source("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt")
 user_config = source("core/data/src/main/kotlin/dev/meloda/fast/data/UserConfig.kt")
 entity = source("core/model/src/main/kotlin/dev/meloda/fast/model/database/AccountEntity.kt")
 constants = source("core/common/src/main/kotlin/dev/meloda/fast/common/VkConstants.kt")
 
 required_cipher = (
-    'KeyStore.getInstance("AndroidKeyStore")',
-    'Cipher.getInstance("AES/GCM/NoPadding")',
+    'KEYSTORE = "AndroidKeyStore"',
+    'TRANSFORMATION = "AES/GCM/NoPadding"',
+    "KeyStore.getInstance(KEYSTORE)",
+    "Cipher.getInstance(TRANSFORMATION)",
     'KeyGenParameterSpec.Builder',
     'GCMParameterSpec',
     'Base64.encodeToString',
@@ -43,6 +46,14 @@ if "accountsRepository.clearAccountScopedCache()" not in login:
     raise RuntimeError("Login account switch does not clear the previous account cache.")
 if settings.count("accountsRepository.clearAccountScopedCache()") < 2:
     raise RuntimeError("Settings account import and logout must clear account cache.")
+if "MessageOption.Retry -> retryMessage(dialog.message)" not in messages_view_model:
+    raise RuntimeError("Failed-message retry is not wired.")
+if "randomId = failedMessage.randomId" not in messages_view_model:
+    raise RuntimeError("Failed-message retry must reuse the original VK random_id.")
+if "sendingMessages.any { it.randomId == failedMessage.randomId }" not in messages_view_model:
+    raise RuntimeError("Concurrent retries of the same logical message are not blocked.")
+if "if (screenState.value.message.text.isBlank()) return" not in messages_view_model:
+    raise RuntimeError("Empty duplicate send activation is not blocked.")
 if "trustedHash = null" not in user_config or "exchangeToken = null" not in user_config:
     raise RuntimeError("Logout does not clear every in-memory credential.")
 if "[REDACTED]" not in entity or "override fun toString()" not in entity:
