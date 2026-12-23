@@ -37,7 +37,7 @@ edit(top, "    onSearchClicked: () -> Unit = {},\\n",
 edit(top, """                TextButton(onClick = onSearchClicked) {
                     Text("Поиск", color = Color(0xFFFF8EAC))
                 }
-""", "", top)
+""", "")
 p = root / top
 s = p.read_text(encoding="utf-8")
 start = s.find("                val dropDownItems = mutableListOf<@Composable () -> Unit>()")
