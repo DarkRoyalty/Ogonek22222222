@@ -62,20 +62,23 @@ replace_once(
 """,
     """        // Never attach network logging to Release or authentication/OAuth clients.
         // Auth requests may contain passwords and client secrets in their query/body.
-        if (BuildConfig.DEBUG && !forAuth) {
-            val loggingInterceptor = HttpLoggingInterceptor()
-            loggingInterceptor.redactHeader("Authorization")
-            loggingInterceptor.redactQueryParams(
-                "access_token",
-                "password",
-                "client_secret",
-                "trusted_hash",
-                "exchange_token",
-                "fast_token"
-            )
-            loggingInterceptor.level =
-                HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
-            addInterceptor(loggingInterceptor)
+        .apply {
+            if (BuildConfig.DEBUG && !forAuth) {
+                val loggingInterceptor = HttpLoggingInterceptor()
+                loggingInterceptor.redactHeader("Authorization")
+                loggingInterceptor.redactQueryParams(
+                    "access_token",
+                    "password",
+                    "client_secret",
+                    "trusted_hash",
+                    "exchange_token",
+                    "fast_token"
+                )
+                loggingInterceptor.level =
+                    HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
+                addInterceptor(loggingInterceptor)
+            }
+            this
         }
 """,
     "gate and redact HTTP logging",
