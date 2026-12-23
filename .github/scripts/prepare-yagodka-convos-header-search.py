@@ -216,10 +216,12 @@ source = source[:fab_start] + "        floatingActionButton = {}" + source[fab_e
 for required in (
     "conversationSearchVisible", "conversationSearchQuery", "convo.title.contains",
     "convo.message.text.contains", "convos = filteredConvos", 'Text("⌕"',
-    "ConvoIntent.CreateChatClick", "OutlinedTextField", "Диалоги не найдены"
+    "ConvoIntent.CreateChatClick", "OutlinedTextField"
 ):
     if required not in source:
         raise RuntimeError(f"Conversation header/search is missing: {required}")
+if "Диалоги не найдены" not in list_source:
+    raise RuntimeError("Conversation search empty state is missing from ConvosList")
 
 path.write_text(source, encoding="utf-8")
 print("YAGODKA conversation header/search installed: local search, real compose route, loaded-data filtering and existing LazyColumn keys.")
