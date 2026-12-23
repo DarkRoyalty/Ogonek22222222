@@ -57,6 +57,9 @@ jobs:
       - name: Apply Yagodka identity and safe debug signing
         run: python3 .github/scripts/prepare-yagodka.py vendor/fast-messenger
 
+      - name: Harden Release, exclude platform backup, and remove demo image endpoints
+        run: python3 .github/scripts/prepare-yagodka-release-hardening.py vendor/fast-messenger
+
       - name: Install five-tab VK navigation and secondary drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
