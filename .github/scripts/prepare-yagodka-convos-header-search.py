@@ -133,11 +133,6 @@ replace_once(
     "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\n",
     "messages list title"
 )
-replace_once(
-    "                            style = MaterialTheme.typography.headlineSmall\n",
-    "                            style = MaterialTheme.typography.headlineSmall.copy(\n                                fontSize = 20.sp,\n                                fontWeight = FontWeight.Bold,\n                                color = Color(0xFFF9F2FC)\n                            )\n",
-    "bold white messages title"
-)
 
 # Pass the filtered immutable list through a dedicated optional override. This preserves
 # every existing ConvosList caller and avoids rewriting its existing source argument.
