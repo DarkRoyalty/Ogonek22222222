@@ -347,20 +347,31 @@ import dev.meloda.fast.domain.FriendsUseCase
 import dev.meloda.fast.model.api.domain.VkUser
 import kotlinx.coroutines.flow.collect
 import org.koin.compose.koinInject
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
 
 private data class YagodkaBirthdayEntry(val user: VkUser, val daysUntil: Long)
 
-private fun nextBirthday(value: String?, today: LocalDate): LocalDate? {
+private fun daysUntilBirthday(value: String?, now: Calendar): Long? {
     if (value.isNullOrBlank()) return null
     val parts = value.split(".")
     if (parts.size !in 2..3) return null
     val day = parts[0].toIntOrNull() ?: return null
     val month = parts[1].toIntOrNull() ?: return null
-    val currentYearDate = runCatching { LocalDate.of(today.year, month, day) }.getOrNull() ?: return null
-    if (!currentYearDate.isBefore(today)) return currentYearDate
-    return runCatching { LocalDate.of(today.year + 1, month, day) }.getOrNull()
+    if (month !in 1..12 || day !in 1..31) return null
+    val today = (now.clone() as Calendar).apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val next = (today.clone() as Calendar).apply {
+        set(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.MONTH, month - 1)
+        set(Calendar.DAY_OF_MONTH, day)
+    }
+    if (next.before(today)) next.add(Calendar.YEAR, 1)
+    return TimeUnit.MILLISECONDS.toDays(next.timeInMillis - today.timeInMillis)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -378,10 +389,10 @@ fun YagodkaBirthdaysScreen(
         friendsUseCase.getFriends(order = "hints", count = 500, offset = 0).collect { state ->
             when (state) {
                 is State.Success -> {
-                    val today = LocalDate.now()
+                    val today = Calendar.getInstance()
                     entries = state.data.mapNotNull { user ->
-                        val date = nextBirthday(user.birthday, today) ?: return@mapNotNull null
-                        YagodkaBirthdayEntry(user, ChronoUnit.DAYS.between(today, date))
+                        val days = daysUntilBirthday(user.birthday, today) ?: return@mapNotNull null
+                        YagodkaBirthdayEntry(user, days)
                     }.sortedWith(compareBy<YagodkaBirthdayEntry> { it.daysUntil }.thenBy { it.user.fullName })
                     loading = false
                     failed = false
