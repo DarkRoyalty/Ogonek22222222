@@ -13,9 +13,10 @@ def read(relative: str) -> str:
 profile = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt")
 required = (
     "showOnlineDialog",
-    "screenState.fullName",
-    "screenState.avatarUrl",
-    "screenState.online == true",
+    "state.fullName",
+    "state.avatarUrl",
+    "state.online?.let { online ->",
+    "if (online) Color(0xFF48D597) else MutedText",
     "AppSettings.Activity.sendOnlineStatus = true",
     "AppSettings.Activity.sendOnlineStatus = false",
     "Быть онлайн, когда приложение запущено",
