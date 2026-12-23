@@ -31,9 +31,9 @@ def replace_once(relative: str, old: str, new: str, label: str) -> None:
 # CacheDatabase type, so core:data must see Room's inherited supertype directly.
 replace_once(
     "core/data/build.gradle.kts",
-    "    implementation(libs.koin.android)\\n",
-    "    implementation(libs.koin.android)\\n"
-    "    implementation(libs.room.runtime)\\n",
+    "    implementation(libs.koin.android)\n",
+    "    implementation(libs.koin.android)\n"
+    "    implementation(libs.room.runtime)\n",
     "add Room runtime to the direct core:data compile classpath"
 )
 
