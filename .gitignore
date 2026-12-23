@@ -1,0 +1,15 @@
+# Local credentials, signing material and developer-only configuration
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Android Studio / Gradle
+.gradle/
+.idea/
+build/
+.kotlin/
+.DS_Store
