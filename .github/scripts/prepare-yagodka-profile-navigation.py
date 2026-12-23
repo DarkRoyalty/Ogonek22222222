@@ -286,3 +286,154 @@ replace_once(
 )
 
 print("YAGODKA profile menu is connected to internal Friends, Photos, Music and Subscriptions destinations.")
+
+# Real birthdays destination backed by the existing FriendsUseCase and cached VK friend data.
+birthdays_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaBirthdaysScreen.kt"
+birthdays_path.write_text(r'''package dev.meloda.fast.presentation
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import dev.meloda.fast.data.State
+import dev.meloda.fast.domain.FriendsUseCase
+import dev.meloda.fast.model.api.domain.VkUser
+import kotlinx.coroutines.flow.collect
+import org.koin.compose.koinInject
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+private data class YagodkaBirthdayEntry(val user: VkUser, val daysUntil: Long)
+
+private fun nextBirthday(value: String?, today: LocalDate): LocalDate? {
+    if (value.isNullOrBlank()) return null
+    val parts = value.split(".")
+    if (parts.size !in 2..3) return null
+    val day = parts[0].toIntOrNull() ?: return null
+    val month = parts[1].toIntOrNull() ?: return null
+    val currentYearDate = runCatching { LocalDate.of(today.year, month, day) }.getOrNull() ?: return null
+    if (!currentYearDate.isBefore(today)) return currentYearDate
+    return runCatching { LocalDate.of(today.year + 1, month, day) }.getOrNull()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun YagodkaBirthdaysScreen(
+    onOpenProfile: (Long) -> Unit,
+    onBack: () -> Unit
+) {
+    val friendsUseCase: FriendsUseCase = koinInject()
+    var entries by remember { mutableStateOf<List<YagodkaBirthdayEntry>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var failed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(friendsUseCase) {
+        friendsUseCase.getFriends(order = "hints", count = 500, offset = 0).collect { state ->
+            when (state) {
+                is State.Success -> {
+                    val today = LocalDate.now()
+                    entries = state.data.mapNotNull { user ->
+                        val date = nextBirthday(user.birthday, today) ?: return@mapNotNull null
+                        YagodkaBirthdayEntry(user, ChronoUnit.DAYS.between(today, date))
+                    }.sortedWith(compareBy<YagodkaBirthdayEntry> { it.daysUntil }.thenBy { it.user.fullName })
+                    loading = false
+                    failed = false
+                }
+                is State.Error -> { loading = false; failed = true }
+                State.Loading -> { loading = true; failed = false }
+                State.Idle -> Unit
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = Color(0xFF0E0810),
+        topBar = {
+            TopAppBar(
+                title = { Text("Дни рождения", color = Color(0xFFF9F2FC)) },
+                navigationIcon = {
+                    TextButton(onClick = onBack) { Text("‹", color = Color(0xFFFF8CDC), fontSize = 25.sp) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0E0810))
+            )
+        }
+    ) { padding ->
+        when {
+            loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Color(0xFFFF8CDC))
+            }
+            failed -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text("Не удалось загрузить друзей. Проверьте подключение и повторите попытку.", color = Color(0xFFF9F2FC))
+            }
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                items(entries, key = { it.user.id }) { entry ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenProfile(entry.user.id) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFF1A1020)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            AsyncImage(
+                                model = entry.user.photo100,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp).clip(CircleShape)
+                            )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(entry.user.fullName, color = Color(0xFFF9F2FC), fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    if (entry.daysUntil == 0L) "Сегодня" else "Через ${entry.daysUntil} дн.",
+                                    color = Color(0xFFBDAFC5), fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+                if (entries.isEmpty()) item {
+                    Text("У друзей нет доступных дат рождения.", color = Color(0xFFBDAFC5), modifier = Modifier.padding(16.dp))
+                }
+            }
+        }
+    }
+}
+''', encoding="utf-8")
+print("YAGODKA real birthdays screen generated from FriendsUseCase.")
