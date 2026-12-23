@@ -70,7 +70,7 @@ if 'composable("yagodka_story_studio")' not in main_source:
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 patch(
     route,
-    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {}\n",
     "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "Profile navigation action parameters"
 )
