@@ -89,7 +89,7 @@ def main() -> int:
         ("prepare-yagodka-user-profiles.py", "prepare-yagodka-profile-identity-fix.py"),
         ("prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py"),
         ("prepare-yagodka-communities-screen.py", "prepare-yagodka-cold-start.py"),
-        ("prepare-yagodka-cold-start.py", "verify-yagodka-communities-profile-fixes.py", "verify-yagodka-profile-menu-online.py"),
+        ("prepare-yagodka-cold-start.py", "verify-yagodka-communities-profile-fixes.py"),
         ("prepare-yagodka-cold-start.py", "verify-yagodka-cold-start.py"),
         ("prepare-yagodka-profile-navigation.py", "prepare-yagodka-profile-menu-online.py"),
     )
