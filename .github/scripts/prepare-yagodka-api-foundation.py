@@ -92,7 +92,14 @@ class VkTransientApiException(message: String, val retryAfterMs: Long? = null) :
 class VkRequestQueue(maxConcurrentRequests: Int = 3) {
     private val semaphore = Semaphore(maxConcurrentRequests)
     init { require(maxConcurrentRequests in 1..8) }
-    suspend fun <T> withPermit(block: suspend () -> T): T = semaphore.withPermit { block() }
+    suspend fun <T> withPermit(block: suspend () -> T): T {
+        semaphore.acquire()
+        try {
+            return block()
+        } finally {
+            semaphore.release()
+        }
+    }
 }
 
 /** Bounded, process-memory-only TTL cache. */
