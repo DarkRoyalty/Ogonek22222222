@@ -71,19 +71,20 @@ route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/Prof
 patch(
     route,
     "    onOpenSubscriptions: () -> Unit\n",
-    "    onOpenSubscriptions: () -> Unit,\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "Profile navigation action parameters"
 )
 patch(
     route,
-    "            onOpenSubscriptions = onOpenSubscriptions\n",
-    "            onOpenSubscriptions = onOpenSubscriptions,\n",
+    "            onOpenBirthdays = onOpenBirthdays\n",
+    "            onOpenBirthdays = onOpenBirthdays,\n",
     "Normalize own Profile navigation argument separator"
 )
 patch(
     route,
-    "            onOpenSubscriptions = onOpenSubscriptions,\n",
-    "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
+    "            onOpenBirthdays = onOpenBirthdays,\n",
+    "            onOpenBirthdays = onOpenBirthdays,\n            onOpenStory = onOpenStory,\n            onOpenVoice = onOpenVoice,\n",
     "Foreign Profile navigation action forwarding",
     expected=2
 )
@@ -92,13 +93,15 @@ screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/P
 patch(
     screen,
     "    onOpenSubscriptions: () -> Unit = {},\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "ProfileRoute action parameters"
 )
 patch(
     screen,
     "    onOpenSubscriptions: () -> Unit = {}\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {}\n",
     "ProfileScreen action parameters"
 )
 
@@ -120,8 +123,8 @@ elif avatar_new not in profile_text:
 profile_path.write_text(profile_text, encoding="utf-8")
 patch(
     screen,
-    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)",
-    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenStory, onOpenVoice)",
+    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays)",
+    "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenStory, onOpenVoice)",
     "Profile screen action forwarding"
 )
 
