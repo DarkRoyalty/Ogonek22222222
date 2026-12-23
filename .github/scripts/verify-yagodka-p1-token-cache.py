@@ -18,6 +18,7 @@ messages_view_model = source("feature/messageshistory/src/main/kotlin/dev/meloda
 user_config = source("core/data/src/main/kotlin/dev/meloda/fast/data/UserConfig.kt")
 entity = source("core/model/src/main/kotlin/dev/meloda/fast/model/database/AccountEntity.kt")
 constants = source("core/common/src/main/kotlin/dev/meloda/fast/common/VkConstants.kt")
+data_gradle = source("core/data/build.gradle.kts")
 
 required_cipher = (
     'KEYSTORE = "AndroidKeyStore"',
@@ -40,6 +41,8 @@ for item in ("AccountTokenCipher.encrypt", "AccountTokenCipher.decrypt", "cacheD
         raise RuntimeError(f"AccountsRepositoryImpl missing required protection: {item}")
 if "clearAccountScopedCache()" not in contract:
     raise RuntimeError("Account cache clearing is not exposed through AccountsRepository.")
+if "implementation(libs.room.runtime)" not in data_gradle:
+    raise RuntimeError("core:data must compile against the Room runtime supertype.")
 if "fun clear()" not in memory or "messages.clear()" not in memory or "convos.clear()" not in memory:
     raise RuntimeError("In-memory private message/conversation cache cannot be cleared.")
 if "accountsRepository.clearAccountScopedCache()" not in login:
