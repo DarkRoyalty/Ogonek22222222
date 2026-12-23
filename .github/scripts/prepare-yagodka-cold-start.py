@@ -39,8 +39,14 @@ app_global = replace_once(
         }""",
     "Defer network observer until first frame"
 )
-app_global = replace_once(
-    app_global,
+write(app_global_path, app_global)
+
+# ImageLoader is declared in the Koin application module, not AppGlobal.
+# Remove the discarded synchronous full-cache directory listing from its factory.
+application_module_path = "app/src/main/kotlin/dev/meloda/fast/common/di/ApplicationModule.kt"
+application_module = read(application_module_path)
+application_module = replace_once(
+    application_module,
     """.build()
             .also {
                 it.diskCache?.directory?.toFile()?.listFiles()
@@ -48,7 +54,7 @@ app_global = replace_once(
     """.build()""",
     "Remove synchronous unused Coil cache directory scan"
 )
-write(app_global_path, app_global)
+write(application_module_path, application_module)
 
 # Draw the actual UI before creating notification channels or showing the
 # Android 13+ permission dialog. The latter must not cover/delay initial UI.
