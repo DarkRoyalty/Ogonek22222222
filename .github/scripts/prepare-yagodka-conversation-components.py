@@ -201,7 +201,7 @@ replace_once(
 )
 replace_once(
     item,
-    ".background(MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp))",
+    ".background(MaterialTheme.colorScheme.primary.copy(alpha = 0.075f))",
     ".background(Brush.linearGradient(listOf(Color(0x12FF4DB8), Color(0x087A2BD9))))",
     "YAGODKA unread glass highlight"
 )
