@@ -483,7 +483,7 @@ patch(convo_item,
       "    convo: UiConvo,\n    onProfileClicked: (Long) -> Unit = {},\n    modifier: Modifier = Modifier",
       "conversation item profile callback")
 patch(convo_item,
-      "                Box(modifier = Modifier.size(50.dp)) {",
+      "                Box(modifier = Modifier.size(48.dp)) {",
       """                Box(modifier = Modifier.size(50.dp).then(
                     if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) }
                     else Modifier
