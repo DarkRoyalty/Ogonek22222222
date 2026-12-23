@@ -233,12 +233,103 @@ replace_once(
     "                    MessageOption.Retry -> retryMessage(dialog.message)\n",
     "wire idempotent failed-message retry"
 )
+# Voice Studio extends sendMessage() with attachment and callback parameters
+# earlier in the ordered pipeline. Guard only a truly empty text operation.
+import re
+messages_source = read(messages_path)
+send_declaration = re.search(
+    r"(?m)^    private fun sendMessage\\s*\\([^)]*\\)\\s*\\{",
+    messages_source
+)
+if not send_declaration:
+    raise RuntimeError("sendMessage declaration not found while adding empty-send guard")
+empty_send_guard = "\\n        if (attachments.isNullOrEmpty() && messageText.isNullOrBlank()) return"
+guard_position = send_declaration.end()
+if empty_send_guard.strip() not in messages_source[guard_position:guard_position + 220]:
+    messages_source = (
+        messages_source[:guard_position]
+        + empty_send_guard
+        + messages_source[guard_position:]
+    )
+    write(messages_path, messages_source)
+
+# A stable sidecar random_id survives process restarts and is copied alongside
+# a failed recording. VK receives the same random_id if Voice Studio retries it.
 replace_once(
     messages_path,
-    "    private fun sendMessage() {\n",
-    "    private fun sendMessage() {\n"
-    "        if (screenState.value.message.text.isBlank()) return\n",
-    "ignore empty duplicate send activation"
+    "import java.io.File\\n",
+    "import java.io.File\\nimport java.security.MessageDigest\\n",
+    "voice send id digest import"
+)
+replace_once(
+    messages_path,
+    "                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)\\n",
+    "                val stableRandomId = voiceSendRandomId(file)\\n"
+    "                val voiceMessage = filesRepository.uploadVoiceMessage(peerId, file)\\n",
+    "load stable voice send operation id"
+)
+replace_once(
+    messages_path,
+    "                    messageText = null,\\n",
+    "                    messageText = null,\\n"
+    "                    randomId = stableRandomId,\\n",
+    "reuse stable voice send operation id"
+)
+replace_once(
+    messages_path,
+    "                        sentVoiceFiles.add(key)\\n",
+    "                        sentVoiceFiles.add(key)\\n"
+    "                        voiceSendRandomIdFile(file).delete()\\n",
+    "remove completed voice operation id"
+)
+replace_once(
+    messages_path,
+    "    private fun preserveVoiceFileForRetry(file: File) {\\n",
+    "    private fun voiceSendRandomIdFile(file: File): File {\\n"
+    "        val path = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)\\n"
+    "        val digest = MessageDigest.getInstance(\\\"SHA-256\\\")\\n"
+    "            .digest(path.toByteArray(Charsets.UTF_8))\\n"
+    "            .joinToString(\\\"\\\") { byte -> \\\"%02x\\\".format(byte.toInt() and 0xff) }\\n"
+    "        val directory = File(applicationContext.filesDir, \\\"voice-send-ids\\\")\\n"
+    "        if (!directory.exists() && !directory.mkdirs()) {\\n"
+    "            throw IllegalStateException(\\\"Cannot create voice send operation directory\\\")\\n"
+    "        }\\n"
+    "        return File(directory, \\\"$digest.id\\\")\\n"
+    "    }\\n\\n"
+    "    private fun voiceSendRandomId(file: File): Long {\\n"
+    "        val idFile = voiceSendRandomIdFile(file)\\n"
+    "        val existing = runCatching { idFile.readText().trim().toLong() }.getOrNull()\\n"
+    "        if (existing != null) return existing\\n"
+    "        val generated = Random.nextInt().toLong()\\n"
+    "        idFile.writeText(generated.toString())\\n"
+    "        return generated\\n"
+    "    }\\n\\n"
+    "    private fun preserveVoiceFileForRetry(file: File) {\\n",
+    "persist voice retry id"
+)
+replace_once(
+    messages_path,
+    "            file.copyTo(target, overwrite = false)\\n",
+    "            file.copyTo(target, overwrite = false)\\n"
+    "            val sourceId = voiceSendRandomIdFile(file)\\n"
+    "            if (sourceId.exists()) {\\n"
+    "                sourceId.copyTo(voiceSendRandomIdFile(target), overwrite = true)\\n"
+    "            }\\n",
+    "preserve voice retry id with copied recording"
+)
+# Voice and text sends share one request function; make the operation id injectable.
+replace_once(
+    messages_path,
+    "    messageText: String? = screenState.value.message.text,\\n",
+    "    messageText: String? = screenState.value.message.text,\\n"
+    "    randomId: Long = Random.nextInt().toLong(),\\n",
+    "allow stable random id for voice and text sends"
+)
+replace_once(
+    messages_path,
+    "            randomId = Random.nextInt().toLong(),\\n",
+    "            randomId = randomId,\\n",
+    "use supplied stable random id"
 )
 retry_method = """    private fun retryMessage(failedMessage: VkMessage) {
         if (!failedMessage.isFailed()) return
