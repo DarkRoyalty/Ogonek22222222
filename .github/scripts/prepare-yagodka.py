@@ -2049,6 +2049,20 @@ private fun HomeQuickTile(
 # Messages: live search across loaded conversations plus server-backed filters.
 convos_screen_path = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
 
+def ensure_convos_import(import_line: str, anchor: str) -> None:
+    target = root / convos_screen_path
+    content = target.read_text(encoding="utf-8")
+    if import_line not in content:
+        if content.count(anchor) != 1:
+            raise RuntimeError(f"ConvosScreen import anchor missing for {import_line}")
+        target.write_text(content.replace(anchor, anchor + import_line, 1), encoding="utf-8")
+
+ensure_convos_import("import androidx.compose.foundation.border\\n", "import androidx.compose.foundation.layout.Column\\n")
+ensure_convos_import("import androidx.compose.foundation.shape.RoundedCornerShape\\n", "import androidx.compose.foundation.layout.Column\\n")
+ensure_convos_import("import androidx.compose.ui.draw.clip\\n", "import androidx.compose.ui.Modifier\\n")
+ensure_convos_import("import androidx.compose.ui.graphics.Color\\n", "import androidx.compose.ui.Modifier\\n")
+ensure_convos_import("import androidx.compose.material3.OutlinedTextFieldDefaults\\n", "import androidx.compose.material3.OutlinedTextField\\n")
+
 replace_once(
     convos_screen_path,
     "import androidx.compose.foundation.layout.Column\n",
@@ -2112,22 +2126,37 @@ replace_once(
     """                AnimatedVisibility(!showHorizontalProgressBar) {
                     HorizontalDivider()
                 }
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 3.dp),
-                    singleLine = true,
-                    placeholder = {
-                        Text(
-                            text = "Поиск по диалогам и сообщениям",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    shape = RoundedCornerShape(18.dp)
-                )
+                AnimatedVisibility(conversationSearchVisible) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 3.dp)
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(999.dp)),
+                        singleLine = true,
+                        placeholder = {
+                            Text(
+                                text = "Поиск по диалогам и сообщениям",
+                                color = Color(0xFFB8A8C2),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color(0xFFF9F2FC),
+                            unfocusedTextColor = Color(0xFFF9F2FC),
+                            focusedBorderColor = Color(0xFFFF8CDC),
+                            unfocusedBorderColor = Color(0x29FF8CDC),
+                            cursorColor = Color(0xFFFF8CDC),
+                            focusedContainerColor = Color(0x08FFFFFF),
+                            unfocusedContainerColor = Color(0x08FFFFFF)
+                        ),
+                        shape = RoundedCornerShape(999.dp)
+                    )
+                }
                 androidx.compose.foundation.layout.Row(
                     modifier = Modifier
                         .fillMaxWidth()

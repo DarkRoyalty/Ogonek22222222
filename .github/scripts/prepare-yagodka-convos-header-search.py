@@ -40,21 +40,7 @@ for line in (
 replace_once(
     "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
     """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
-    var conversationSearchVisible by remember { mutableStateOf(false) }
-    var conversationSearchQuery by remember { mutableStateOf("") }
-    val filteredConvos = remember(screenState.convos, conversationSearchQuery) {
-        if (conversationSearchQuery.isBlank()) {
-            screenState.convos
-        } else {
-            val query = conversationSearchQuery.trim()
-            buildImmutableList {
-                screenState.convos.values.filter { convo ->
-                    convo.title.contains(query, ignoreCase = true) ||
-                        convo.message.text.contains(query, ignoreCase = true)
-                }.forEach { add(it) }
-            }
-        }
-    }
+    var conversationSearchVisible by remember { mutableStateOf(true) }
 """,
     "conversation search state"
 )
@@ -85,7 +71,7 @@ replace_once(
                             IconButton(
                                 onClick = {
                                     conversationSearchVisible = !conversationSearchVisible
-                                    if (!conversationSearchVisible) conversationSearchQuery = ""
+                                    if (!conversationSearchVisible) searchQuery = ""
                                 }
                             ) {
                                 Text("⌕", color = Color(0xFFFF8CDC), fontSize = 25.sp, fontWeight = FontWeight.Bold)
@@ -102,91 +88,12 @@ replace_once(
     "search and compose header actions"
 )
 
-replace_once(
-    "                val showHorizontalProgressBar by remember(screenState) {",
-    """                if (conversationSearchVisible && !isArchive) {
-                    OutlinedTextField(
-                        value = conversationSearchQuery,
-                        onValueChange = { conversationSearchQuery = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
-                        singleLine = true,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
-                        placeholder = { Text("Поиск по диалогам", color = Color(0xFFB8A8C2)) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color(0xFFF9F2FC),
-                            unfocusedTextColor = Color(0xFFF9F2FC),
-                            focusedBorderColor = Color(0xFFFF8CDC),
-                            unfocusedBorderColor = Color(0x29FF8CDC),
-                            cursorColor = Color(0xFFFF8CDC),
-                            focusedContainerColor = Color(0x08FFFFFF),
-                            unfocusedContainerColor = Color(0x08FFFFFF)
-                        )
-                    )
-                }
-
-                val showHorizontalProgressBar by remember(screenState) {""",
-    "glass search pill"
-)
 
 replace_once(
     "                            text = stringResource(\n",
     "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\n",
     "messages list title"
 )
-
-# Pass the filtered immutable list through a dedicated optional override. This preserves
-# every existing ConvosList caller and avoids rewriting its existing source argument.
-list_relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt"
-list_path = root / list_relative
-list_source = list_path.read_text(encoding="utf-8")
-
-def replace_list_once(old: str, new: str, label: str) -> None:
-    global list_source
-    count = list_source.count(old)
-    if count != 1:
-        raise RuntimeError(f"{list_relative}: expected one {label} anchor, found {count}")
-    list_source = list_source.replace(old, new, 1)
-
-replace_list_once(
-    "import androidx.compose.material3.IconButtonDefaults\n",
-    "import androidx.compose.material3.IconButtonDefaults\nimport androidx.compose.material3.Text\n",
-    "search empty-state Text import"
-)
-
-replace_list_once(
-    "    onProfileClicked: (Long) -> Unit = {}\n",
-    "    onProfileClicked: (Long) -> Unit = {},\n    convosOverride: ImmutableList<UiConvo>? = null\n",
-    "optional filtered conversation list parameter"
-)
-replace_list_once(
-    "            items = convos.values,\n",
-    "            items = (convosOverride ?: convos).values,\n",
-    "filtered conversation items source"
-)
-replace_list_once(
-    "        items(\n            items = (convosOverride ?: convos).values,\n",
-    """        if (convosOverride != null && convosOverride.values.isEmpty()) {
-            item {
-                Text(
-                    text = "Диалоги не найдены",
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    color = Color(0xFFB8A8C2)
-                )
-            }
-        }
-        items(
-            items = (convosOverride ?: convos).values,
-""",
-    "search empty-state LazyColumn item"
-)
-
-replace_once(
-    "                onProfileClicked = onProfileClicked\n",
-    "                onProfileClicked = onProfileClicked,\n                convosOverride = filteredConvos\n",
-    "filtered conversation list forwarding"
-)
-list_path.write_text(list_source, encoding="utf-8")
-
 
 fab_start = source.find("        floatingActionButton = {")
 if fab_start < 0:
@@ -220,14 +127,16 @@ if fab_end < 0:
 source = source[:fab_start] + "        floatingActionButton = {}" + source[fab_end + 1:]
 
 for required in (
-    "conversationSearchVisible", "conversationSearchQuery", "convo.title.contains",
-    "convo.message.text.contains", "convosOverride = filteredConvos", 'Text("⌕"',
-    "ConvoIntent.CreateChatClick", "OutlinedTextField"
+    "conversationSearchVisible", "searchQuery",
+    "convo.title.contains(searchQuery, ignoreCase = true)",
+    "convo.message.text.contains(searchQuery, ignoreCase = true)",
+    "convos = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
+    "OutlinedTextField", "filteredConvos.isEmpty()"
 ):
     if required not in source:
         raise RuntimeError(f"Conversation header/search is missing: {required}")
-if "Диалоги не найдены" not in list_source:
-    raise RuntimeError("Conversation search empty state is missing from ConvosList")
+if source.count("val filteredConvos") != 1:
+    raise RuntimeError("Conversation list must reuse the existing organizer filter exactly once.")
 
 lines = source.splitlines()
 for line_number, line in enumerate(lines, 1):

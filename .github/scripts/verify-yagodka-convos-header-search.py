@@ -15,10 +15,11 @@ def read(relative: str) -> str:
 
 screen = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt")
 for token in (
-    "conversationSearchVisible", "conversationSearchQuery", "OutlinedTextField",
-    "convo.title.contains(query, ignoreCase = true)",
-    "convo.message.text.contains(query, ignoreCase = true)",
-    "convosOverride = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
+    "conversationSearchVisible", "searchQuery", "OutlinedTextField",
+    "convo.title.contains(searchQuery, ignoreCase = true)",
+    "convo.message.text.contains(searchQuery, ignoreCase = true)",
+    "convos = filteredConvos", "filteredConvos.isEmpty()", "Сбросить фильтры",
+    'Text("⌕"', "ConvoIntent.CreateChatClick",
     "focusedContainerColor = Color(0x08FFFFFF)",
     "unfocusedBorderColor = Color(0x29FF8CDC)",
     "Сообщения"
@@ -36,7 +37,7 @@ for token in (
         raise SystemExit(f"Compact conversation row styling/data is missing: {token}")
 
 rows = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt")
-for token in ("key = UiConvo::id", "HorizontalDivider", "convosOverride ?: convos", "Диалоги не найдены"):
+for token in ("key = UiConvo::id", "HorizontalDivider"):
     if token not in rows:
         raise SystemExit(f"Conversation LazyColumn structure is missing: {token}")
 
