@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Add the Kate Lite-style profile menu and connect the existing online preference to OnlineService."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+
+def replace_once(relative: str, old: str, new: str, label: str) -> None:
+    path = root / relative
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one {label} anchor, found {count}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
+profile = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
+replace_once(
+    profile,
+    "import androidx.compose.material3.MaterialTheme\n",
+    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.RadioButton\n",
+    "profile radio button import",
+)
+replace_once(
+    profile,
+    "import dev.meloda.fast.profile.model.ProfileScreenState\n",
+    "import dev.meloda.fast.profile.model.ProfileScreenState\nimport dev.meloda.fast.datastore.AppSettings\n",
+    "profile AppSettings import",
+)
+replace_once(
+    profile,
+    "    var showAppInfo by remember { mutableStateOf(false) }\n",
+    "    var showProfileMenu by remember { mutableStateOf(false) }\n    var showOnlineDialog by remember { mutableStateOf(false) }\n    var sendOnlineStatus by remember { mutableStateOf(AppSettings.Activity.sendOnlineStatus) }\n",
+    "profile menu and online state",
+)
+replace_once(
+    profile,
+    '''        if (showAppInfo) {
+            AlertDialog(
+                onDismissRequest = { showAppInfo = false },
+                title = { Text("Информация о приложении", color = MainText) },
+                text = {
+                    Text(
+                        "YAGODKA NEXT\\nСодержимое этого раздела добавим позже.",
+                        color = MutedText
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showAppInfo = false }) {
+                        Text("Закрыть", color = Pink)
+                    }
+                },
+                containerColor = Color(0xFF1A101E),
+                titleContentColor = MainText,
+                textContentColor = MutedText
+            )
+        }
+''',
+    '''        if (showProfileMenu) {
+            AlertDialog(
+                onDismissRequest = { showProfileMenu = false },
+                title = { Text("Профиль", color = MainText, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            screenState.avatarUrl?.takeIf { it.isNotBlank() }?.let { avatar ->
+                                AsyncImage(
+                                    avatar,
+                                    "Аватар профиля",
+                                    Modifier.size(44.dp).clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    screenState.fullName?.takeIf { it.isNotBlank() } ?: "Профиль",
+                                    color = MainText,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                screenState.statusText?.takeIf { it.isNotBlank() }?.let {
+                                    Text(it, color = MutedText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.size(42.dp).clickable { showProfileMenu = false; showOnlineDialog = true },
+                                shape = CircleShape,
+                                color = Color(0x12FFFFFF),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Box(
+                                            Modifier.size(9.dp).clip(CircleShape)
+                                                .background(if (screenState.online == true) Color(0xFF3DDC84) else Color(0xFF8C8292))
+                                        )
+                                        Text("Онлайн", color = MutedText, fontSize = 8.sp)
+                                    }
+                                }
+                            }
+                        }
+                        ProfileMenuRow("♙", "Друзья") { showProfileMenu = false; onOpenFriends() }
+                        ProfileMenuRow("▤", "Группы / Сообщества") { showProfileMenu = false; onOpenSubscriptions() }
+                        ProfileMenuRow("▧", "Фото") { showProfileMenu = false; onOpenPhotos() }
+                        ProfileMenuRow("♫", "Аудио / Музыка") { showProfileMenu = false; onOpenMusic() }
+                        ProfileMenuRow("◉", "Полный профиль") { showProfileMenu = false }
+                    }
+                },
+                confirmButton = {},
+                containerColor = Color(0xFF160B1B),
+                titleContentColor = MainText,
+                textContentColor = MutedText,
+                shape = RoundedCornerShape(20.dp)
+            )
+        }
+        if (showOnlineDialog) {
+            AlertDialog(
+                onDismissRequest = { showOnlineDialog = false },
+                title = { Text("Онлайн", color = MainText, fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = sendOnlineStatus,
+                                onClick = {
+                                    sendOnlineStatus = true
+                                    AppSettings.Activity.sendOnlineStatus = true
+                                },
+                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                    selectedColor = Pink,
+                                    unselectedColor = MutedText
+                                )
+                            )
+                            Text("Быть онлайн, когда приложение запущено", color = MainText, fontSize = 14.sp)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = !sendOnlineStatus,
+                                onClick = {
+                                    sendOnlineStatus = false
+                                    AppSettings.Activity.sendOnlineStatus = false
+                                },
+                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                    selectedColor = Pink,
+                                    unselectedColor = MutedText
+                                )
+                            )
+                            Text("По возможности быть оффлайн", color = MainText, fontSize = 14.sp)
+                        }
+                        Text(
+                            "Настройка прекращает дальнейшую отправку сигналов онлайн. VK может сохранять текущий статус до истечения своего времени активности.",
+                            color = MutedText,
+                            fontSize = 11.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showOnlineDialog = false }) {
+                        Text("Отмена", color = Pink)
+                    }
+                },
+                containerColor = Color(0xFF160B1B),
+                titleContentColor = MainText,
+                textContentColor = MutedText,
+                shape = RoundedCornerShape(20.dp)
+            )
+        }
+''',
+    "profile and online dialogs",
+)
+replace_once(
+    profile,
+    "item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
+    "item { ProfileCover(screenState, { showProfileMenu = true }, onPhotoClicked) }",
+    "profile cover menu action",
+)
+replace_once(
+    profile,
+    '''private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {''',
+    '''private fun ProfileMenuRow(icon: String, title: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(52.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(13.dp),
+        color = Color(0x08FFFFFF),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC))
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(icon, color = Color(0xFFFF8CDC), fontSize = 22.sp)
+            Text(title, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {''',
+    "profile menu row component",
+)
+
+# The profile feature owns the preference UI, so declare its existing datastore dependency.
+replace_once(
+    "feature/profile/build.gradle.kts",
+    "    implementation(projects.core.domain)\n",
+    "    implementation(projects.core.domain)\n    implementation(projects.core.datastore)\n",
+    "profile datastore dependency",
+)
+
+# Preserve the current app behavior by default, then honor explicit user choice.
+replace_once(
+    "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt",
+    "    const val DEFAULT_VALUE_KEY_ACTIVITY_SEND_ONLINE_STATUS = false",
+    "    const val DEFAULT_VALUE_KEY_ACTIVITY_SEND_ONLINE_STATUS = true",
+    "online preference default",
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/service/OnlineService.kt",
+    "import dev.meloda.fast.data.UserConfig\n",
+    "import dev.meloda.fast.data.UserConfig\nimport dev.meloda.fast.datastore.AppSettings\n",
+    "OnlineService AppSettings import",
+)
+replace_once(
+    "app/src/main/kotlin/dev/meloda/fast/service/OnlineService.kt",
+    '''    private fun setOnline() {
+        if (onlineJob != null) return
+''',
+    '''    private fun setOnline() {
+        if (!AppSettings.Activity.sendOnlineStatus) {
+            logger.debug(this::class, "setOnline(): disabled by user preference")
+            return
+        }
+        if (onlineJob != null) return
+''',
+    "OnlineService preference guard",
+)
+
+print("Kate-style YAGODKA profile menu installed; existing online preference now gates OnlineService.")
