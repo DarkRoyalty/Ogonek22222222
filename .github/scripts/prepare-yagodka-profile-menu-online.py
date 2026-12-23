@@ -186,13 +186,13 @@ replace_once(
 )
 replace_once(
     profile,
-    "item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
-    "item { ProfileCover(screenState, { showProfileMenu = true }, onPhotoClicked) }",
+    "item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }",
+    "item { ProfileCover(screenState, { showProfileMenu = true }, onPhotoClicked, onBack) }",
     "profile cover menu action",
 )
 replace_once(
     profile,
-    '''private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {''',
+    '''private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {''',
     '''private fun ProfileMenuRow(icon: String, title: String, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().height(52.dp).clickable(onClick = onClick),
