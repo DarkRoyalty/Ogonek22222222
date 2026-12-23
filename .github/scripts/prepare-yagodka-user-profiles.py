@@ -94,11 +94,13 @@ ensure_import(route, "import androidx.compose.runtime.LaunchedEffect\n", "import
 patch(route, "    onMessageClicked: () -> Unit,\n", "    onMessageClicked: (Long) -> Unit,\n    onBack: () -> Unit = {},\n", "profile route callback")
 patch(route, "            onMessageClicked = onMessageClicked,\n",
       "            onMessageClicked = onMessageClicked,\n            onBack = onBack,\n", "profile route forwarding")
-patch(route, """            onOpenBirthdays = onOpenBirthdays
+patch(route, """            onOpenBirthdays = onOpenBirthdays,
+            onOpenTools = onOpenTools
         )
     }
 }""",
-      """            onOpenBirthdays = onOpenBirthdays
+      """            onOpenBirthdays = onOpenBirthdays,
+            onOpenTools = onOpenTools
         )
     }
 
@@ -118,6 +120,7 @@ patch(route, """            onOpenBirthdays = onOpenBirthdays
             onOpenMusic = onOpenMusic,
             onOpenSubscriptions = onOpenSubscriptions,
             onOpenBirthdays = onOpenBirthdays,
+            onOpenTools = onOpenTools,
             onRetry = { viewModel.loadProfile(userId) }
         )
     }
@@ -137,8 +140,8 @@ screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/P
 patch_all(screen, "    onMessageClicked: () -> Unit = {},\n",
       "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n", "profile route args")
 patch(screen,
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays)\n",
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
       "profile screen call")
 patch(screen, "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
       "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }", "profile cover")
