@@ -11,7 +11,6 @@ source = r'''package dev.meloda.fast.network
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import java.util.LinkedHashMap
 
 /**
