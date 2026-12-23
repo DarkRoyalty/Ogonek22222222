@@ -128,7 +128,7 @@ def main() -> int:
                 "An unapproved source-mutating generator appears after final Neon normalizer: "
                 + generator
             )
-    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py", "verify-yagodka-performance.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py")
+    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py", "verify-yagodka-performance.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py", "verify-yagodka-profile-menu-online.py")
     for verifier_name in verifier_names:
         if verifier_name not in positions or positions[verifier_name] <= normalizer_index:
             raise RuntimeError(
