@@ -214,10 +214,6 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
     if screen_source.count(query_anchor) != 1:
         raise RuntimeError(f"{screen}: cannot attach the missing filtered message list")
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
-print("CHAT_SEARCH_STATE_PRESENT", "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" in screen_source)
-for line_number, line in enumerate(screen_source.splitlines(), 1):
-    if 170 <= line_number <= 215 or 575 <= line_number <= 635:
-        print(f"CHAT_SEARCH_STATE_LINE_{line_number}: {line!r}")
 p.write_text(screen_source, encoding="utf-8")
 
 # The main message timeline remains unchanged; search results are rendered as a compact overlay.
@@ -251,12 +247,38 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             highlightedMessageCmId = null
         }
     }
-    LaunchedEffect(jumpToBeginning, uiMessages.values.size, screenState.isPaginating, screenState.isPaginationExhausted) {
-        if (jumpToBeginning && uiMessages.values.isNotEmpty() && !screenState.isPaginating) {
-            listState.animateScrollToItem(uiMessages.values.size)
-            if (screenState.isPaginationExhausted) {
+    var beginningPagesRequested by remember(screenState.convoId) { mutableStateOf(0) }
+    var lastRequestedBeginningHistorySize by remember(screenState.convoId) { mutableStateOf(-1) }
+    LaunchedEffect(
+        jumpToBeginning,
+        uiMessages.values.size,
+        messages.values.size,
+        screenState.isLoading,
+        screenState.isPaginating,
+        screenState.isPaginationExhausted,
+        canPaginate,
+        baseError
+    ) {
+        if (!jumpToBeginning) return@LaunchedEffect
+        val reachedBeginning = baseError != null ||
+            screenState.isPaginationExhausted ||
+            (!screenState.isLoading && !screenState.isPaginating && !canPaginate) ||
+            beginningPagesRequested >= 20
+        when {
+            reachedBeginning -> {
+                if (uiMessages.values.isNotEmpty()) {
+                    listState.animateScrollToItem(uiMessages.values.size)
+                }
                 jumpToBeginning = false
                 Toast.makeText(context, "Показано начало доступной истории", Toast.LENGTH_SHORT).show()
+            }
+            !screenState.isLoading &&
+                !screenState.isPaginating &&
+                canPaginate &&
+                messages.values.size != lastRequestedBeginningHistorySize -> {
+                lastRequestedBeginningHistorySize = messages.values.size
+                beginningPagesRequested += 1
+                onPaginationConditionsMet()
             }
         }
     }
@@ -293,7 +315,7 @@ menu_callback = """                onChatMenuAction = { action ->
                                 messageSearchQuery = ""
                             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
                         }
-                        "materials" -> onTopBarClicked()
+                        "materials" -> Toast.makeText(context, "Отдельный экран материалов беседы пока не реализован; вложения доступны в самой истории сообщений.", Toast.LENGTH_LONG).show()
                         "screenshot" -> {
                             runCatching {
                                 val rootView = view.rootView
@@ -315,9 +337,13 @@ menu_callback = """                onChatMenuAction = { action ->
                             val key = "yagodka_chat_muted_" + screenState.convoId
                             val muted = !AppSettings.getBoolean(key, false)
                             AppSettings.put(key, muted)
-                            Toast.makeText(context, if (muted) "Локальная настройка отключения уведомлений сохранена." else "Локальная настройка уведомлений включена.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, if (muted) "Локальный mute сохранён. Push-уведомления VK этим флагом пока не фильтруются." else "Локальная настройка уведомлений включена.", Toast.LENGTH_LONG).show()
                         }
-                        "beginning" -> { jumpToBeginning = true; if (uiMessages.values.isNotEmpty()) coroutineScope.launch { listState.animateScrollToItem(uiMessages.values.size) } }
+                        "beginning" -> {
+                            beginningPagesRequested = 0
+                            lastRequestedBeginningHistorySize = -1
+                            jumpToBeginning = true
+                        }
                         "unread" -> {
                             AppSettings.put("yagodka_chat_unread_" + screenState.convoId, true)
                             Toast.makeText(context, "Локальная пометка «непрочитано» сохранена; статус VK не изменён.", Toast.LENGTH_LONG).show()
@@ -370,9 +396,6 @@ if "onChatMenuAction = { action ->" not in screen_source:
             raise RuntimeError(f"{screen}: cannot attach chat menu action")
         screen_source = screen_source.replace(refresh_anchor, refresh_anchor + menu_callback + "\n", 1)
 screen_path.write_text(screen_source, encoding="utf-8")
-for line_number, line in enumerate(screen_source.splitlines(), 1):
-    if 92 <= line_number <= 104:
-        print(f"CHAT_SCREEN_LINE_{line_number}: {line!r}")
 
 
 
