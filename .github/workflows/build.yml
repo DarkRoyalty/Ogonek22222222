@@ -315,6 +315,12 @@ jobs:
       - name: Complete YAGODKA NEXT block 1 profile actions and service routes
         run: python3 .github/scripts/prepare-yagodka-block-one.py vendor/fast-messenger
 
+      - name: Register YAGODKA Tools Hub in the root navigation graph
+        run: python3 .github/scripts/prepare-yagodka-tools-root-navigation.py vendor/fast-messenger
+
+      - name: Audit every literal Compose navigation destination
+        run: python3 .github/scripts/verify-yagodka-navigation-routes.py vendor/fast-messenger
+
       - name: Verify strict Yagodka NEXT interface template
         run: python3 .github/scripts/verify-yagodka-ui.py vendor/fast-messenger
 
