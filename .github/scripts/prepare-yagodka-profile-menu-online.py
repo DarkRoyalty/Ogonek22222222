@@ -30,14 +30,14 @@ replace_once(
 )
 replace_once(
     profile,
-    "import dev.meloda.fast.datastore.AppSettings\\n",
-    "import dev.meloda.fast.datastore.AppSettings\\nimport dev.meloda.fast.datastore.UserSettings\\n",
+    "import dev.meloda.fast.datastore.AppSettings\n",
+    "import dev.meloda.fast.datastore.AppSettings\nimport dev.meloda.fast.datastore.UserSettings\n",
     "profile UserSettings import",
 )
 replace_once(
     profile,
-    "    val newsfeedService = koinInject<NewsfeedService>()\\n",
-    "    val newsfeedService = koinInject<NewsfeedService>()\\n    val userSettings: UserSettings = koinInject()\\n",
+    "    val newsfeedService = koinInject<NewsfeedService>()\n",
+    "    val newsfeedService = koinInject<NewsfeedService>()\n    val userSettings: UserSettings = koinInject()\n",
     "profile UserSettings injection",
 )
 replace_once(
