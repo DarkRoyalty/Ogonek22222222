@@ -26,11 +26,12 @@ replace_once(
     "",
     "remove ChuckerInterceptor import",
 )
-replace_once(
-    "import dev.meloda.fast.common.AppConstants\n",
-    "import dev.meloda.fast.common.AppConstants\nimport dev.meloda.fast.network.BuildConfig\n",
-    "add network BuildConfig import",
-)
+if "import dev.meloda.fast.network.BuildConfig\\n" not in source:
+    replace_once(
+        "import dev.meloda.fast.common.AppConstants\\n",
+        "import dev.meloda.fast.common.AppConstants\\nimport dev.meloda.fast.network.BuildConfig\\n",
+        "add network BuildConfig import",
+    )
 replace_once(
     "    single { ChuckerCollector(get()) }\n",
     "",
