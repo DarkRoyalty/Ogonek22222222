@@ -291,7 +291,7 @@ replace_once(
                                     navController.navigate("yagodka_profile_birthdays") { launchSingleTop = true }
                                 },
                                 onOpenTools = onOpenTools,
-                                onOpenPrivacy = { navController.navigate<YagodkaSystems>() { launchSingleTop = true } }
+                                onOpenPrivacy = { navController.navigate(YagodkaSystems) { launchSingleTop = true } }
                             )""",
     "profile menu navigation wiring"
 )

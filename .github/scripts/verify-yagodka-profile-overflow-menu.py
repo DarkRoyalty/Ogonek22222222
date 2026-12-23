@@ -60,7 +60,7 @@ for token in ("onOpenTools", "onOpenStory", "onOpenPrivacy"):
         raise SystemExit(f"Profile route callback is missing: {token}")
 
 main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt")
-if "navController.navigate<YagodkaSystems>()" not in main_screen:
+if "navController.navigate(YagodkaSystems)" not in main_screen:
     raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
 root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")

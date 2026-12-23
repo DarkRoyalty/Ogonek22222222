@@ -389,9 +389,9 @@ replace_once(
 )
 replace_once(
     main,
-    '''                                onOpenPrivacy = { navController.navigate<YagodkaSystems>() { launchSingleTop = true } }
+    '''                                onOpenPrivacy = { navController.navigate(YagodkaSystems) { launchSingleTop = true } }
 ''',
-    '''                                onOpenPrivacy = { navController.navigate<YagodkaSystems>() { launchSingleTop = true } },
+    '''                                onOpenPrivacy = { navController.navigate(YagodkaSystems) { launchSingleTop = true } },
                                 onOpenVideo = {
                                     navController.navigate("yagodka_profile_video_studio") { launchSingleTop = true }
                                 }
