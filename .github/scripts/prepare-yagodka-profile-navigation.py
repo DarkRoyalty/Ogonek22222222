@@ -44,7 +44,8 @@ replace_once(
     onOpenFriends: () -> Unit,
     onOpenPhotos: () -> Unit,
     onOpenMusic: () -> Unit,
-    onOpenSubscriptions: () -> Unit
+    onOpenSubscriptions: () -> Unit,
+    onOpenBirthdays: () -> Unit = {}
 ) {""",
     "profile route callback parameters"
 )
@@ -59,7 +60,8 @@ replace_once(
             onOpenFriends = onOpenFriends,
             onOpenPhotos = onOpenPhotos,
             onOpenMusic = onOpenMusic,
-            onOpenSubscriptions = onOpenSubscriptions
+            onOpenSubscriptions = onOpenSubscriptions,
+            onOpenBirthdays = onOpenBirthdays
         )""",
     "profile route callback forwarding"
 )
@@ -242,6 +244,12 @@ replace_once(
                         composable("yagodka_profile_subscriptions") {
                             YagodkaDiscoveryScreen(initialTab = 1)
                         }
+                        composable("yagodka_profile_birthdays") {
+                            YagodkaBirthdaysScreen(
+                                onOpenProfile = { userId -> navController.navigate("profile/$userId") },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
                         composable<YagodkaDiscoveryHub> {""",
     "profile section destinations"
 )
@@ -269,6 +277,9 @@ replace_once(
                                 },
                                 onOpenSubscriptions = {
                                     navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+                                },
+                                onOpenBirthdays = {
+                                    navController.navigate("yagodka_profile_birthdays") { launchSingleTop = true }
                                 }
                             )""",
     "profile menu navigation wiring"
