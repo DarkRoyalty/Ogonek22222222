@@ -82,4 +82,15 @@ if "ChuckerInterceptor" in source or "ChuckerCollector" in source:
     raise RuntimeError("Chucker must not capture requests while sensitive query parameters are in use.")
 
 target.write_text(source, encoding="utf-8")
-print("P0 safe network logging applied: Release/auth logging disabled, sensitive query/header fields redacted in Debug, Chucker capture removed.")
+
+settings_path = root / "core/datastore/src/main/kotlin/dev/meloda/fast/datastore/SettingsKeys.kt"
+settings_source = settings_path.read_text(encoding="utf-8")
+old_default = "    const val DEFAULT_NETWORK_LOG_LEVEL = 3"
+new_default = "    const val DEFAULT_NETWORK_LOG_LEVEL = 0"
+if settings_source.count(old_default) == 1:
+    settings_source = settings_source.replace(old_default, new_default, 1)
+elif settings_source.count(new_default) != 1:
+    raise RuntimeError("Expected exactly one default network log level setting.")
+settings_path.write_text(settings_source, encoding="utf-8")
+
+print("P0 safe network logging applied: Release/auth logging disabled, sensitive query/header fields redacted in Debug, default level NONE, Chucker capture removed.")
