@@ -216,7 +216,7 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
 print("CHAT_SEARCH_STATE_PRESENT", "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" in screen_source)
 for line_number, line in enumerate(screen_source.splitlines(), 1):
-    if 160 <= line_number <= 190:
+    if 170 <= line_number <= 215 or 575 <= line_number <= 635:
         print(f"CHAT_SEARCH_STATE_LINE_{line_number}: {line!r}")
 p.write_text(screen_source, encoding="utf-8")
 
