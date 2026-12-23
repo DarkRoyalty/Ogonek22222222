@@ -236,9 +236,9 @@ patch(
 
 # Swap the generic community list for the VK overview and second-level subscriptions list.
 patch(
-"""        Column(Modifier.fillMaxSize()) {
+"""    Column(Modifier.fillMaxSize()) {
 """,
-"""        if (tab == 1) {
+"""    if (tab == 1) {
             YagodkaCommunitiesScreen(
                 subscriptions = rows,
                 recommendations = recommendationRows,
