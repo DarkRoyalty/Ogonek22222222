@@ -60,6 +60,12 @@ jobs:
       - name: Harden Release, exclude platform backup, and remove demo image endpoints
         run: python3 .github/scripts/prepare-yagodka-release-hardening.py vendor/fast-messenger
 
+      - name: Apply P0-safe network logging
+        run: python3 .github/scripts/prepare-yagodka-safe-network-logging.py vendor/fast-messenger
+
+      - name: Verify P0-safe network logging
+        run: python3 .github/scripts/verify-yagodka-safe-network-logging.py vendor/fast-messenger
+
       - name: Install five-tab VK navigation and secondary drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
