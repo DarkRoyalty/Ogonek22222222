@@ -155,9 +155,6 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "kotlinx.coroutines.delay",
 ])
 # The main message timeline remains unchanged; search results are rendered as a compact overlay.
-edit(screen, "                uiMessages = filteredUiMessages,\n", "                uiMessages = uiMessages,\n")
-edit(screen, "                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)\n",
-     "                    val index = uiMessages.values.indexOfMessageByCmId(cmId)\n")
 anchor = "    val hazeState = remember { HazeState(true) }\n"
 extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
     var highlightedMessageCmId by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
