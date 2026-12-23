@@ -16,7 +16,7 @@ screens = {
     ),
     "03 Conversation": (
         "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
-        ("messageSearchQuery", "filteredUiMessages", "draftRestorePending", "uiMessages = filteredUiMessages", "text = \"♛\"", "🍇", "uiMessages = filteredUiMessages"),
+        ("messageSearchQuery", "filteredUiMessages", "visibleSearchResults", "highlightedMessageCmId", "draftRestorePending", "uiMessages = uiMessages", "animateScrollToItem(index + 1)", "text = \"♛\"", "🍇"),
     ),
 
     "03a Conversation header glass": (
