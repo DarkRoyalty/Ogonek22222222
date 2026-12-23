@@ -51,6 +51,14 @@ if "onSettingsButtonClicked = onSettingsButtonClicked" not in main:
     raise SystemExit("MainScreen does not forward the existing Settings callback to the profile.")
 if 'composable("yagodka_profile_birthdays")' not in main or "YagodkaBirthdaysScreen(" not in main:
     raise SystemExit("The birthdays destination is not registered in MainScreen.")
+if "onOpenProfile: (Long) -> Unit = {}" not in main or "onOpenProfile = onOpenProfile" not in main:
+    raise SystemExit("MainScreen does not forward birthday profile selection to the root graph.")
+main_graph = read("app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt")
+if "onOpenProfile: (Long) -> Unit" not in main_graph or "onOpenProfile = onOpenProfile" not in main_graph:
+    raise SystemExit("MainGraph does not forward profile selection from MainScreen.")
+root_navigation = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
+if 'onOpenProfile = { userId -> navController.navigate("profile/$userId") }' not in root_navigation:
+    raise SystemExit("RootScreen does not route birthday selections to the existing profile/{userId} destination.")
 birthdays = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaBirthdaysScreen.kt")
 for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 500, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "TimeUnit.MILLISECONDS"):
     if token not in birthdays:
