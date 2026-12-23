@@ -43,7 +43,7 @@ if dialog_count != 1:
 # Keep Settings on the existing RootScreen -> Settings navigation callback.
 replace_once(
     'item { ProfileCover(screenState, { showProfileMenu = true }, onPhotoClicked, onBack) }',
-    'item { ProfileCover(screenState, onSettingsButtonClicked, onPhotoClicked, onBack) }',
+    'item { ProfileCover(screenState, onSettingsButtonClicked, onOpenBirthdays, onPhotoClicked, onBack) }',
     "ProfileCover callback",
 )
 
@@ -63,7 +63,7 @@ if "import androidx.compose.material3.DropdownMenu\n" not in source:
 
 replace_once(
     "private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {",
-    "private fun ProfileCover(state: ProfileScreenState, onSettingsButtonClicked: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {",
+    "private fun ProfileCover(state: ProfileScreenState, onSettingsButtonClicked: () -> Unit, onOpenBirthdays: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {",
     "ProfileCover settings callback signature",
 )
 
@@ -95,6 +95,25 @@ new_button = '''            if (state.isOwnProfile) {
                             .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp)),
                         properties = PopupProperties(focusable = true)
                     ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "Дни рождения",
+                                    color = MainText,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            },
+                            leadingIcon = {
+                                Text("♧", color = Color(0xFFFF8CDC), fontSize = 20.sp)
+                            },
+                            onClick = {
+                                overflowExpanded = false
+                                onOpenBirthdays()
+                            },
+                            modifier = Modifier.height(48.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp)
+                        )
                         DropdownMenuItem(
                             text = {
                                 Text(
