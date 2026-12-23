@@ -100,26 +100,6 @@ def patch_vm(s):
     if "SettingsKeys.KEY_COLOR_SCHEME ->" not in s:
         if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance handler anchor missing")
         s = s.replace(anchor, add, 1)
-    anchor = '''        val appearanceLanguage = SettingsItem.TitleText('''
-    row = '''        val appearanceThemeEditor = SettingsItem.TitleText(
-            key = SettingsKeys.KEY_YAGODKA_THEME_SCREEN,
-            title = UiText.Simple("Тема оформления"),
-            text = UiText.Simple("Цвета, режим, шрифт и эффекты")
-        )
-        val appearanceLanguage = SettingsItem.TitleText('''
-    if "appearanceThemeEditor" not in s:
-        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance row anchor missing")
-        s = s.replace(anchor, row, 1)
-    anchor = '''            appearanceTitle,
-            appearanceMultiline,
-            appearanceDarkTheme,'''
-    repl = '''            appearanceTitle,
-            appearanceThemeEditor,
-            appearanceMultiline,
-            appearanceDarkTheme,'''
-    if "appearanceThemeEditor," not in s:
-        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance list anchor missing")
-        s = s.replace(anchor, repl, 1)
     return s
 edit(base + "SettingsViewModel.kt", patch_vm, "SettingsViewModel")
 
@@ -143,11 +123,7 @@ def patch_theme_screen(s):
         "import androidx.compose.material3.RadioButton",
         "import androidx.compose.material3.TextButton",
         "import androidx.compose.material3.Switch",
-        "import androidx.compose.runtime.mutableStateOf",
         "import androidx.compose.runtime.mutableIntStateOf",
-        "import androidx.compose.runtime.rememberSaveable",
-        "import androidx.compose.runtime.setValue",
-        "import androidx.compose.runtime.getValue",
         "import androidx.compose.ui.graphics.Color",
         "import androidx.compose.foundation.layout.Column",
         "import androidx.compose.foundation.layout.Row",
@@ -161,25 +137,24 @@ def patch_theme_screen(s):
     if not first: raise SystemExit("SettingsScreen imports not found")
     for imp in imports:
         if imp not in s:
-            s = s[:first.start()] + imp + "\n" + s[first.start():]
+            s = s[:first.start()] + imp + "\\n" + s[first.start():]
             first = re.search(r"^import .+$", s, re.M)
-    anchor = '''    val onSettingsItemClicked by rememberUpdatedState { key: String ->
+
+    callback = '''    val onSettingsItemClicked: (String) -> Unit = { key ->
         handleIntent(SettingsIntent.ItemClick(key))
     }'''
-    repl = '''    var showThemeEditor by rememberSaveable { mutableStateOf(false) }
-    val onSettingsItemClicked by rememberUpdatedState { key: String ->
+    replacement = '''    var showThemeEditor by rememberSaveable { mutableStateOf(false) }
+    val onSettingsItemClicked: (String) -> Unit = { key ->
         if (key == SettingsKeys.KEY_YAGODKA_THEME_SCREEN) showThemeEditor = true
         else handleIntent(SettingsIntent.ItemClick(key))
     }'''
     if "var showThemeEditor" not in s:
-        if s.count(anchor) != 1: raise SystemExit("SettingsScreen click callback anchor missing")
-        s = s.replace(anchor, repl, 1)
-    anchor = '''    val hazeState = remember { HazeState(true) }
+        if s.count(callback) != 1: raise SystemExit("SettingsScreen item-click callback anchor missing")
+        s = s.replace(callback, replacement, 1)
 
-    Scaffold('''
-    dialog = '''    val hazeState = remember { HazeState(true) }
-
-    if (showThemeEditor) {
+    dialog_anchor = '''    Scaffold(
+        modifier = Modifier.fillMaxSize(),'''
+    dialog = '''    if (showThemeEditor) {
         YagodkaThemeEditor(
             onDismiss = { showThemeEditor = false },
             onApply = { values ->
@@ -191,10 +166,41 @@ def patch_theme_screen(s):
         )
     }
 
-    Scaffold('''
-    if "YagodkaThemeEditor(" not in s:
-        if s.count(anchor) != 1: raise SystemExit("SettingsScreen dialog insertion anchor missing")
-        s = s.replace(anchor, dialog, 1)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),'''
+    if "if (showThemeEditor)" not in s:
+        if s.count(dialog_anchor) != 1: raise SystemExit("SettingsScreen Scaffold insertion anchor missing")
+        s = s.replace(dialog_anchor, dialog, 1)
+
+    section_anchor = "            items(items = visibleSections) { section ->"
+    entry = '''            item {
+                Surface(
+                    onClick = { onSettingsItemClicked(SettingsKeys.KEY_YAGODKA_THEME_SCREEN) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SettingsReferencePalette.Card,
+                    border = BorderStroke(1.dp, SettingsReferencePalette.Accent.copy(alpha = 0.35f))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("ТЕМА ОФОРМЛЕНИЯ", color = SettingsReferencePalette.Accent,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Цвета, режим, шрифт и эффекты",
+                                color = SettingsReferencePalette.PrimaryText, fontSize = 14.sp)
+                        }
+                        Text("→", color = SettingsReferencePalette.Accent, fontSize = 20.sp)
+                    }
+                }
+            }
+
+''' + section_anchor
+    if "ТЕМА ОФОРМЛЕНИЯ" not in s:
+        if s.count(section_anchor) != 1: raise SystemExit("SettingsScreen sections insertion anchor missing")
+        s = s.replace(section_anchor, entry, 1)
+
     component = r'''
 
 @Composable
@@ -202,9 +208,7 @@ private fun YagodkaThemeEditor(
     onDismiss: () -> Unit,
     onApply: (List<Pair<String, Any?>>) -> Unit
 ) {
-    var mode by rememberSaveable {
-        mutableIntStateOf(AppSettings.Appearance.darkMode.value)
-    }
+    var mode by rememberSaveable { mutableIntStateOf(AppSettings.Appearance.darkMode.value) }
     var amoled by rememberSaveable { mutableStateOf(AppSettings.Appearance.enableAmoledDark) }
     var dynamic by rememberSaveable { mutableStateOf(AppSettings.Appearance.enableDynamicColors) }
     var scheme by rememberSaveable { mutableIntStateOf(AppSettings.Appearance.colorScheme) }
