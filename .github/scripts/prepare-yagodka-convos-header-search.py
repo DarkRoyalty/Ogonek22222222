@@ -184,9 +184,6 @@ replace_list_once(
     "search empty-state LazyColumn item"
 )
 
-    "            items = (convosOverride ?: convos).values,\n",
-    "filtered conversation items source"
-)
 replace_once(
     "                onProfileClicked = onProfileClicked\n",
     "                onProfileClicked = onProfileClicked,\n                convosOverride = filteredConvos\n",
