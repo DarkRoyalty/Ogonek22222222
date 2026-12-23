@@ -71,7 +71,7 @@ route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/Prof
 patch(
     route,
     "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {}\n",
-    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit,\n    onOpenBirthdays: () -> Unit = {},\n    onOpenTools: () -> Unit = {},\n    onOpenStory: () -> Unit = {},\n    onOpenVoice: () -> Unit = {},\n",
     "Profile navigation action parameters"
 )
 patch(
