@@ -19,7 +19,7 @@ def add_imports(path, anchor, lines):
     anchor = anchor.replace("\\n", newline)
     if source.count(anchor) != 1:
         raise RuntimeError(f"{path}: import anchor missing or ambiguous")
-    missing = [line.replace("\\n", "") for line in lines if line not in source]
+    missing = list(dict.fromkeys(line.replace("\\n", "") for line in lines if line not in source))
     if missing:
         source = source.replace(anchor, anchor + newline.join(missing) + newline, 1)
     p.write_text(source, encoding="utf-8")
@@ -153,11 +153,11 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import androidx.compose.ui.Alignment",
     "import androidx.compose.ui.graphics.Color",
     "import androidx.compose.ui.unit.dp",
-    "coil.compose.AsyncImage",
-    "dev.meloda.fast.common.model.UiImage",
-    "dev.meloda.fast.datastore.AppSettings",
-    "java.io.File",
-    "java.io.FileOutputStream",
+    "import coil.compose.AsyncImage",
+    "import dev.meloda.fast.common.model.UiImage",
+    "import dev.meloda.fast.datastore.AppSettings",
+    "import java.io.File",
+    "import java.io.FileOutputStream",
     "import androidx.compose.foundation.background",
     "import androidx.compose.foundation.border",
     "import androidx.compose.foundation.clickable",
