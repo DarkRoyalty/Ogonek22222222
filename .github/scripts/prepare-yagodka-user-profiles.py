@@ -117,6 +117,7 @@ patch(route, """            onOpenBirthdays = onOpenBirthdays
             onOpenPhotos = onOpenPhotos,
             onOpenMusic = onOpenMusic,
             onOpenSubscriptions = onOpenSubscriptions,
+            onOpenBirthdays = onOpenBirthdays,
             onRetry = { viewModel.loadProfile(userId) }
         )
     }
