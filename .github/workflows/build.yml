@@ -395,6 +395,12 @@ jobs:
               raise SystemExit('Expected Koin Android Compose dependency is missing')
           PY
 
+      - name: Apply P1 encrypted account tokens and cache isolation
+        run: python3 .github/scripts/prepare-yagodka-p1-token-cache.py vendor/fast-messenger
+
+      - name: Verify P1 encrypted account tokens and cache isolation
+        run: python3 .github/scripts/verify-yagodka-p1-token-cache.py vendor/fast-messenger
+
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
