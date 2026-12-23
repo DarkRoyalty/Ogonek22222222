@@ -138,4 +138,18 @@ if "debugImplementation(libs.chucker)" not in network_gradle or "releaseImplemen
 if "implementation(libs.chucker)" in network_gradle:
     raise RuntimeError("A global Chucker dependency would leak into Release.")
 
-print("Release hardening applied: non-debuggable Release, backup excluded, all dependency-provided ABIs preserved, local preview placeholder; Chucker Release isolation verified.")
+# Chucker 4.3.1 exposes ChuckerCollector.showNotification. Disable the
+# persistent request notification by default while retaining Debug capture.
+network_module_path = root / "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
+network_module = network_module_path.read_text(encoding="utf-8")
+collector_default = "single { ChuckerCollector(get()) }"
+collector_disabled = "single { ChuckerCollector(get(), showNotification = false) }"
+if collector_default in network_module:
+    network_module = network_module.replace(collector_default, collector_disabled, 1)
+elif collector_disabled not in network_module:
+    raise RuntimeError("Expected the single ChuckerCollector registration in NetworkModule.kt.")
+if network_module.count(collector_disabled) != 1:
+    raise RuntimeError("Chucker notification must be disabled on exactly one collector.")
+network_module_path.write_text(network_module, encoding="utf-8")
+
+print("Release hardening applied: Release is non-debuggable, backup is excluded, dependency ABIs are preserved, Chucker is Debug-only and its persistent notification is off by default.")
