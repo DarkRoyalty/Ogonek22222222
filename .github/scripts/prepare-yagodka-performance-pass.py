@@ -92,14 +92,14 @@ telemetry = anchor + """
         val sample = pendingTabPerfSample ?: return@LaunchedEffect
         withFrameNanos { }
         val firstFrameMs = SystemClock.elapsedRealtime() - sample.startedAtMs
-        Log.i("YAGODKA_PERF", "tab_first_frame_ms=$firstFrameMs route=\${sample.route}")
+        Log.i("YAGODKA_PERF", "tab_first_frame_ms=" + firstFrameMs + " route=" + sample.route)
         delay(220)
         withFrameNanos { }
         val settledMs = SystemClock.elapsedRealtime() - sample.startedAtMs
-        Log.i("YAGODKA_PERF", "tab_transition_settled_ms=$settledMs route=\${sample.route}")
+        Log.i("YAGODKA_PERF", "tab_transition_settled_ms=" + settledMs + " route=" + sample.route)
         delay(780)
         val requestDelta = YagodkaNetworkMetrics.snapshot() - sample.requestCountAtStart
-        Log.i("YAGODKA_PERF", "tab_vk_api_requests_1s=$requestDelta route=\${sample.route}")
+        Log.i("YAGODKA_PERF", "tab_vk_api_requests_1s=" + requestDelta + " route=" + sample.route)
         pendingTabPerfSample = null
     }
 """
@@ -201,7 +201,7 @@ s = once(s, """                success = { response ->
 """                success = { response ->
                     logger.debug(
                         this@ConvosViewModel::class,
-                        "YAGODKA_PERF conversations_load_ms=\${SystemClock.elapsedRealtime() - requestStartedAtMs} offset=\$offset count=\${response.size}"
+                        "YAGODKA_PERF conversations_load_ms=" + (SystemClock.elapsedRealtime() - requestStartedAtMs) + " offset=" + offset + " count=" + response.size
                     )
                     val newConvos = if (offset == 0) {""", "convo load duration")
 s = s.replace("                    imagesToPreload.forEach { url ->", "                    imagesToPreload.take(6).forEach { url ->")
@@ -224,7 +224,7 @@ s = once(s, """    override fun loadFriends(offset: Int) {
 s = once(s, """                success = { response ->
                     val itemsCountSufficient = response.size == LOAD_COUNT""",
 """                success = { response ->
-                    Log.i("YAGODKA_PERF", "friends_load_ms=\${SystemClock.elapsedRealtime() - requestStartedAtMs} offset=\$offset count=\${response.size}")
+                    Log.i("YAGODKA_PERF", "friends_load_ms=" + (SystemClock.elapsedRealtime() - requestStartedAtMs) + " offset=" + offset + " count=" + response.size)
                     val itemsCountSufficient = response.size == LOAD_COUNT""", "friends load duration")
 s = once(s, """    override fun loadFriends(offset: Int) {
         friendsUseCase.getOnlineFriends(null, null)""",
@@ -234,7 +234,7 @@ s = once(s, """    override fun loadFriends(offset: Int) {
 s = once(s, """                                success = { onlineFriends ->
                                     screenState.setValue { old ->""",
 """                                success = { onlineFriends ->
-                                    Log.i("YAGODKA_PERF", "online_friends_load_ms=\${SystemClock.elapsedRealtime() - requestStartedAtMs} ids=\${userIds.size} loaded=\${onlineFriends.size}")
+                                    Log.i("YAGODKA_PERF", "online_friends_load_ms=" + (SystemClock.elapsedRealtime() - requestStartedAtMs) + " ids=" + userIds.size + " loaded=" + onlineFriends.size)
                                     screenState.setValue { old ->""", "online friends load duration")
 write(p, s)
 
