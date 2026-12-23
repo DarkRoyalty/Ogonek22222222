@@ -321,6 +321,12 @@ jobs:
       - name: Optimize YAGODKA tab restoration, image preloading and add performance metrics
         run: python3 .github/scripts/prepare-yagodka-performance-pass.py vendor/fast-messenger
 
+      - name: Render non-blocking list skeletons during first VK load
+        run: python3 .github/scripts/prepare-yagodka-nonblocking-list-loading.py vendor/fast-messenger
+
+      - name: Verify non-blocking conversations and friends loading
+        run: python3 .github/scripts/verify-yagodka-nonblocking-list-loading.py vendor/fast-messenger
+
       - name: Verify YAGODKA performance and API/media preservation
         run: python3 .github/scripts/verify-yagodka-performance.py vendor/fast-messenger
 
