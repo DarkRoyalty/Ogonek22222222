@@ -261,11 +261,11 @@ replace_once(
 # Extend the existing profile callbacks without adding any VK API method.
 profile_screen_path = root / profile
 profile_source = profile_screen_path.read_text(encoding="utf-8")
-old_route_param = "    onOpenVoice: () -> Unit = {},\\n"
+old_route_param = "    onOpenVoice: () -> Unit = {},\n"
 if profile_source.count(old_route_param) != 1:
     raise RuntimeError("ProfileRoute: expected one onOpenVoice callback declaration")
 profile_source = profile_source.replace(old_route_param, old_route_param + "    onOpenVideo: () -> Unit = {},\\n", 1)
-old_screen_param = "    onOpenVoice: () -> Unit = {}\\n"
+old_screen_param = "    onOpenVoice: () -> Unit = {}\n"
 if profile_source.count(old_screen_param) != 1:
     raise RuntimeError("ProfileScreen: expected one terminal onOpenVoice callback declaration")
 profile_source = profile_source.replace(old_screen_param, "    onOpenVoice: () -> Unit = {},\\n    onOpenVideo: () -> Unit = {}\\n", 1)
@@ -278,20 +278,21 @@ profile_screen_path.write_text(profile_source, encoding="utf-8")
 route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt"
 replace_once(
     route,
-    "    onOpenSubscriptions: () -> Unit\n)",
-    "    onOpenVoice: () -> Unit = {},\n)",
-    "    onOpenVoice: () -> Unit = {},\n    onOpenVideo: () -> Unit = {},\n)",
-
+    "    onOpenVoice: () -> Unit = {},\n",
+    "    onOpenVoice: () -> Unit = {},\n    onOpenVideo: () -> Unit = {},\n",
     "profile navigation video callback",
 )
-replace_once(
-    route,
-    "            onOpenSubscriptions = onOpenSubscriptions\n",
-    "            onOpenVoice = onOpenVoice,\n",
-    "            onOpenVoice = onOpenVoice,\n            onOpenVideo = onOpenVideo,\n",
-
-    "profile navigation video callback forwarding",
+route_path = root / route
+route_source = route_path.read_text(encoding="utf-8")
+old_voice_forward = "            onOpenVoice = onOpenVoice,\n"
+if route_source.count(old_voice_forward) != 2:
+    raise RuntimeError("ProfileRoute: expected two onOpenVoice forwarding arguments")
+route_source = route_source.replace(
+    old_voice_forward,
+    old_voice_forward + "            onOpenVideo = onOpenVideo,\n",
+    2,
 )
+route_path.write_text(route_source, encoding="utf-8")
 
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
