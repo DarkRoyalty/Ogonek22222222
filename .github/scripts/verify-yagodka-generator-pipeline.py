@@ -85,7 +85,9 @@ def main() -> int:
         ("prepare-yagodka-user-profiles.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-user-profiles.py", "prepare-yagodka-profile-identity-fix.py"),
         ("prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py"),
-        ("prepare-yagodka-communities-screen.py", "verify-yagodka-communities-profile-fixes.py"),
+        ("prepare-yagodka-communities-screen.py", "prepare-yagodka-cold-start.py"),
+        ("prepare-yagodka-cold-start.py", "verify-yagodka-communities-profile-fixes.py"),
+        ("prepare-yagodka-cold-start.py", "verify-yagodka-cold-start.py"),
     )
     for before, after in required_order:
         if before not in positions or after not in positions:
