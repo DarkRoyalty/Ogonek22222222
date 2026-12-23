@@ -94,11 +94,11 @@ ensure_import(route, "import androidx.compose.runtime.LaunchedEffect\n", "import
 patch(route, "    onMessageClicked: () -> Unit,\n", "    onMessageClicked: (Long) -> Unit,\n    onBack: () -> Unit = {},\n", "profile route callback")
 patch(route, "            onMessageClicked = onMessageClicked,\n",
       "            onMessageClicked = onMessageClicked,\n            onBack = onBack,\n", "profile route forwarding")
-patch(route, """            onOpenSubscriptions = onOpenSubscriptions
+patch(route, """            onOpenBirthdays = onOpenBirthdays
         )
     }
 }""",
-      """            onOpenSubscriptions = onOpenSubscriptions
+      """            onOpenBirthdays = onOpenBirthdays
         )
     }
 
