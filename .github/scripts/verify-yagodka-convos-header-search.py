@@ -18,8 +18,8 @@ for token in (
     "conversationSearchVisible", "conversationSearchQuery", "OutlinedTextField",
     "convo.title.contains(query, ignoreCase = true)",
     "convo.message.text.contains(query, ignoreCase = true)",
-    "convos = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
-    "Диалоги не найдены", "focusedContainerColor = Color(0x08FFFFFF)",
+    "convosOverride = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
+    "focusedContainerColor = Color(0x08FFFFFF)",
     "unfocusedBorderColor = Color(0x29FF8CDC)"
 ):
     if token not in screen:
@@ -29,17 +29,17 @@ item = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/
 for token in (
     "Modifier.size(50.dp)", "Color(0xFF3DDC84)", "fontSize = 15.sp",
     "fontSize = 13.sp", "fontSize = 11.sp", "Color(0xFFFF4DB8)",
-    "Color(0xFFB03AE0)", "convo.isOnline", "unreadCount = extractUnreadCount", "isOnline = !isAccount"
+    "Color(0xFFB03AE0)", "convo.isOnline", 
 ):
     if token not in item:
         raise SystemExit(f"Compact conversation row styling/data is missing: {token}")
 
 rows = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosList.kt")
-for token in ("key = UiConvo::id", "HorizontalDivider", "convosOverride ?: convos"):
+for token in ("key = UiConvo::id", "HorizontalDivider", "convosOverride ?: convos", "Диалоги не найдены"):
     if token not in rows:
         raise SystemExit(f"Conversation LazyColumn structure is missing: {token}")
 
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
-if "convo.unreadCount" not in mapper:
+if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
 print("YAGODKA conversations verified: compact real-data rows, stable LazyColumn keys, search and header compose action.")
