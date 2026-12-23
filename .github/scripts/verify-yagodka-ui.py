@@ -59,6 +59,7 @@ checks = {
     "VK friend request center": ("feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt", ["Заявки в друзья", "Входящие", "Исходящие", "Принять", "Отклонить", "Отменить", "loadFriendRequests", "handleFriendRequest"]),
     "VK friend request API": ("core/network/src/main/kotlin/dev/meloda/fast/network/service/newsfeed/NewsfeedService.kt", ["friends.getRequests", "friends.delete"]),
     "conversation search and filters": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt", ["searchQuery", "filteredConvos", "unread", "pinned", "people", "groups", "chats"]),
+    "compact conversation rows": ("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt", ["convo.isUnread", "size(50.dp)", "fontSize = 15.sp", "fontSize = 13.sp", "Color(0xFF3DDC84)", "Brush.linearGradient"]),
     "VK-style conversation timestamp and unread badge": (".github/scripts/prepare-yagodka-full-surface-ui.py", ["horizontalAlignment = Alignment.End", "style = MaterialTheme.typography.labelSmall", "convo.date", "FontWeight.SemiBold", "Spacer(modifier = Modifier.height(4.dp))"]),
     "compact conversation preview typography": (".github/scripts/prepare-yagodka-official-profile-messages.py", ["style = MaterialTheme.typography.bodyLarge", "MaterialTheme.colorScheme.onSurfaceVariant", "titleMedium.copy"]),
     "Messages 2.0 in-chat search": ("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt", ["messageSearchQuery", "filteredUiMessages", "searchResultCount", "В загруженной истории совпадений нет"]),
@@ -288,10 +289,13 @@ for token, label in [
 ]:
     if token not in settings_generator_script:
         missing.append(label)
+# Conversation rows retain the established YAGODKA surface treatment from the full-surface
+# generator; compact sizing is applied afterward without requiring a second panel wrapper.
 for token, label in [
-    ("YagodkaPanel(", "conversation rows must use the shared panel component"),
+    (".background(MaterialTheme.colorScheme.primary.copy(alpha = 0.075f))", "conversation rows must retain the YAGODKA surface tint"),
+    ("padding(horizontal = 16.dp)", "conversation rows must retain compact horizontal insets"),
 ]:
-    if token not in conversation_generator_script:
+    if token not in read(".github/scripts/prepare-yagodka-full-surface-ui.py") and token not in conversation_generator_script:
         missing.append(label)
 for token, label in [
     ("YagodkaPanel(", "feed posts must use the shared panel component"),
