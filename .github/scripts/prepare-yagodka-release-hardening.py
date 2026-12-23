@@ -138,4 +138,10 @@ if 'android:dataExtractionRules="@xml/data_extraction_rules"' not in manifest:
 if "isDebuggable = false" not in gradle:
     raise RuntimeError("Release debuggable flag is not explicitly disabled.")
 
-print("Release hardening applied: non-debuggable Release, backup excluded, ARM phone ABIs, local preview placeholder.")
+network_gradle = (root / "core/network/build.gradle.kts").read_text(encoding="utf-8")
+if "debugImplementation(libs.chucker)" not in network_gradle or "releaseImplementation(libs.chucker.noop)" not in network_gradle:
+    raise RuntimeError("Chucker must be available only in Debug; Release must use the no-op artifact.")
+if "implementation(libs.chucker)" in network_gradle:
+    raise RuntimeError("A global Chucker dependency would leak into Release.")
+
+print("Release hardening applied: non-debuggable Release, backup excluded, ARM phone ABIs, local preview placeholder; Chucker Release isolation verified.")
