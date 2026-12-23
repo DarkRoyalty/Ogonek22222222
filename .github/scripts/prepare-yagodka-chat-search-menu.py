@@ -431,3 +431,19 @@ elif list_source.count("targetValue = if (item.isSelected)") > 1:
     raise RuntimeError(f"{listFile}: ambiguous selection animation anchors")
 
 print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
+
+# Normalize generated Kotlin imports into the legal file header.
+import re
+for relative in (top, container, screen):
+    target = root / relative
+    source = target.read_text(encoding="utf-8")
+    package_match = re.search(r"^package [^\\n]+\\n", source, re.MULTILINE)
+    if not package_match:
+        raise RuntimeError(f"{relative}: package declaration missing after generation")
+    import_lines = re.findall(r"^import [^\\n]+\\n?", source, re.MULTILINE)
+    source_without_imports = re.sub(r"^import [^\\n]+\\n?", "", source, flags=re.MULTILINE)
+    package_match = re.search(r"^package [^\\n]+\\n", source_without_imports, re.MULTILINE)
+    header_end = package_match.end()
+    normalized_imports = "".join(line.rstrip("\\n") + "\\n" for line in dict.fromkeys(import_lines))
+    source = source_without_imports[:header_end] + "\\n" + normalized_imports + source_without_imports[header_end:].lstrip("\\n")
+    target.write_text(source, encoding="utf-8")
