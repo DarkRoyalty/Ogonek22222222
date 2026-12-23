@@ -46,19 +46,12 @@ ensure_param(top, "    onSearchClicked: () -> Unit = {},")
 ensure_param(top, "    onChatMenuAction: (String) -> Unit = {}")
 p = root / top
 s = p.read_text(encoding="utf-8")
-for obsolete_search in (
-    """                TextButton(onClick = onSearchClicked) {
+obsolete_search = """                TextButton(onClick = onSearchClicked) {
                     Text("Поиск", color = Color(0xFFFF8EAC))
                 }
-""",
-    """                YagodkaActionChip(
-                    text = "⌕  Поиск",
-                    onClick = onSearchClicked
-                )
 """
-):
-    if obsolete_search in s:
-        s = s.replace(obsolete_search, "", 1)
+if obsolete_search in s:
+    s = s.replace(obsolete_search, "", 1)
 p.write_text(s, encoding="utf-8")
 p = root / top
 s = p.read_text(encoding="utf-8")
@@ -66,14 +59,7 @@ start = s.find("                val dropDownItems = mutableListOf<@Composable ()
 end = s.find("\n            }\n        }\n    )", start)
 if start < 0 or end < 0:
     raise RuntimeError(f"{top}: toolbar action branch not found")
-branch = """                IconButton(onClick = onSearchClicked) {
-                    Icon(
-                        painter = painterResource(android.R.drawable.ic_menu_search),
-                        contentDescription = "Поиск по переписке",
-                        tint = Color(0xFFFF8CDC)
-                    )
-                }
-                IconButton(onClick = { dropDownMenuExpanded = true }) {
+branch = """                IconButton(onClick = { dropDownMenuExpanded = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_more_vert_round_24),
                         contentDescription = "Меню беседы",
