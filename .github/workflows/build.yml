@@ -426,29 +426,6 @@ jobs:
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
-      - name: Verify unified Debug and Release signing configuration
-        run: python3 .github/scripts/verify-yagodka-signing.py vendor/fast-messenger
-
-      - name: Compile YAGODKA app Kotlin sources
-        working-directory: vendor/fast-messenger
-        timeout-minutes: 60
-        env:
-          ANDROID_KEYSTORE_PATH: app/keystore/keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:compileDebugKotlin
-
-      - name: Run full unit tests across modules
-        working-directory: vendor/fast-messenger
-        timeout-minutes: 60
-        env:
-          ANDROID_KEYSTORE_PATH: app/keystore/keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon testDebugUnitTest
-
       - name: Prepare unified application signing keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -467,11 +444,35 @@ jobs:
           test -s vendor/fast-messenger/app/keystore/keystore.jks
           keytool -list -keystore vendor/fast-messenger/app/keystore/keystore.jks -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
+      - name: Verify unified Debug and Release signing configuration
+        run: python3 .github/scripts/verify-yagodka-signing.py vendor/fast-messenger
+
+      - name: Compile YAGODKA app Kotlin sources
+        working-directory: vendor/fast-messenger
+        timeout-minutes: 60
+        env:
+          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:compileDebugKotlin
+
+      - name: Run full unit tests across modules
+        working-directory: vendor/fast-messenger
+        timeout-minutes: 60
+        env:
+          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+
       - name: Build Yagodka APKs
         working-directory: vendor/fast-messenger
         env:
           BUILD_RELEASE: ${{ inputs.build_release }}
-          ANDROID_KEYSTORE_PATH: app/keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -485,7 +486,7 @@ jobs:
       - name: Verify Debug APK signature
         working-directory: vendor/fast-messenger
         env:
-          ANDROID_KEYSTORE_PATH: app/keystore/keystore.jks
+          ANDROID_KEYSTORE_PATH: keystore/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
