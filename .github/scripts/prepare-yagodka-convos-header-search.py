@@ -129,8 +129,8 @@ replace_once(
 )
 
 replace_once(
-    "                        convos = screenState.convos,\n",
-    "                        convos = filteredConvos,\n",
+    "convos = screenState.convos,",
+    "convos = filteredConvos,",
     "filtered real dialog list"
 )
 
