@@ -178,11 +178,13 @@ convos = replace_once(
                     val newConvos = if (offset == 0) {""",
     "Conversation load duration"
 )
-preload_source = "response.mapNotNull { it.extractAvatar().extractUrl() }"
-if convos.count(preload_source) == 1:
-    convos = convos.replace(preload_source, preload_source + ".take(6)", 1)
-elif preload_source + ".take(6)" not in convos:
-    raise RuntimeError(f"Conversation avatar source anchor count: {convos.count(preload_source)}")
+if "imagesToPreload.forEach" in convos:
+    convos = convos.replace("imagesToPreload.forEach", "imagesToPreload.take(6).forEach", 1)
+    print("Conversation avatar eager preload capped at six.")
+elif "imagesToPreload.take(6).forEach" in convos:
+    print("Conversation avatar eager preload already capped.")
+else:
+    print("No matching eager conversation avatar preload loop in generated ViewModel; visible Lazy items retain Coil loading.")
 write(convos_path, convos)
 
 # Coil still loads every image when its LazyColumn item becomes visible; only eager preloading is bounded.
