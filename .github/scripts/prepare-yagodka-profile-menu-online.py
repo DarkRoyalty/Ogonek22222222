@@ -264,7 +264,7 @@ profile_source = profile_screen_path.read_text(encoding="utf-8")
 old_route_param = "    onOpenVoice: () -> Unit = {},\n"
 if profile_source.count(old_route_param) != 1:
     raise RuntimeError("ProfileRoute: expected one onOpenVoice callback declaration")
-profile_source = profile_source.replace(old_route_param, old_route_param + "    onOpenVideo: () -> Unit = {},\\n", 1)
+profile_source = profile_source.replace(old_route_param, old_route_param + "    onOpenVideo: () -> Unit = {},\n", 1)
 old_screen_param = "    onOpenVoice: () -> Unit = {}\n"
 if profile_source.count(old_screen_param) != 1:
     raise RuntimeError("ProfileScreen: expected one terminal onOpenVoice callback declaration")
