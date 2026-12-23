@@ -653,6 +653,93 @@ edit(screen,
 
 print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
 
+
+# Connect supported conversation read/archive operations to the existing domain use cases.
+ensure_param(screen, "    onMarkConversationReadClicked: () -> Unit = {},")
+ensure_param(screen, "    onArchiveConversationClicked: () -> Unit = {},")
+edit(screen,
+     """                        "delete_conversation" -> showDeleteConversationInfo = true
+""",
+     """                        "delete_conversation" -> showDeleteConversationInfo = true
+                        "mark_read" -> onMarkConversationReadClicked()
+                        "archive_conversation" -> onArchiveConversationClicked()
+""")
+edit(top,
+     """                IconButton(onClick = { dropDownMenuExpanded = true }) {
+""",
+     """                IconButton(onClick = { onChatMenuAction("archive_conversation") }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_archive_round_24),
+                        contentDescription = "Архивировать беседу",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                IconButton(onClick = { dropDownMenuExpanded = true }) {
+""")
+edit(top,
+     """                        "unread" to "Закрыть непрочитанным"
+""",
+     """                        "mark_read" to "Отметить прочитанным"
+""")
+edit(screen,
+     "    fun onRefresh()\\n",
+     "    fun onRefresh()\\n    fun onMarkConversationReadClicked()\\n    fun onArchiveConversationClicked()\\n")
+edit(historyInterface,
+     "    fun onRefresh()\\n",
+     "    fun onRefresh()\\n    fun onMarkConversationReadClicked()\\n    fun onArchiveConversationClicked()\\n")
+edit(historyImpl,
+     """    override fun onRefresh() {
+""",
+     """    override fun onMarkConversationReadClicked() {
+        val convo = screenState.value.convo
+        val lastMessageId = convo.lastMessageId ?: convo.lastMessage?.id ?: return
+        messagesUseCase.markAsRead(
+            peerId = screenState.value.convoId,
+            startMessageId = lastMessageId
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    val lastMessage = convo.lastMessage
+                    screenState.setValue { old ->
+                        old.copy(
+                            convo = old.convo.copy(
+                                inRead = if (lastMessage?.isOut == false) lastMessageId else old.convo.inRead,
+                                outRead = if (lastMessage?.isOut == true) lastMessageId else old.convo.outRead
+                            )
+                        )
+                    }
+                    syncUiMessages()
+                }
+            )
+        }
+    }
+
+    override fun onArchiveConversationClicked() {
+        convoUseCase.changeArchivedState(
+            peerId = screenState.value.convoId,
+            archive = true
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onRefresh() {
+""")
+edit(historyRoute,
+     "        onRefresh = viewModel::onRefresh,\\n",
+     "        onRefresh = viewModel::onRefresh,\\n        onMarkConversationReadClicked = viewModel::onMarkConversationReadClicked,\\n        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n")
+edit(screen,
+     """                onChatMenuAction = { action ->
+""",
+     """                onChatMenuAction = { action ->
+""")
+
 # Normalize generated Kotlin imports into the legal file header.
 import re
 for relative in (top, container, screen):
