@@ -26,6 +26,8 @@ required = (
     "Color(0x29FF8CDC)",
     "DropdownMenuItem(",
     '"Настройки"',
+    '"Дни рождения"',
+    "onOpenBirthdays()",
     "onSettingsButtonClicked()",
     "overflowExpanded = false",
     "Modifier.height(48.dp)",
@@ -37,7 +39,7 @@ for token in required:
 if "showProfileMenu" in profile or "DialogProperties(usePlatformDefaultWidth = false)" in profile:
     raise SystemExit("The overflow menu must not open the former full-screen profile drawer.")
 
-for unsupported in ("Ответы", "Дни рождения", "Учётные записи", "Игры", "Открыть ссылку", "Заблокировать", "Выход"):
+for unsupported in ("Ответы", "Учётные записи", "Игры", "Открыть ссылку", "Заблокировать", "Выход"):
     if unsupported in profile:
         raise SystemExit(f"Unsupported overflow item must remain hidden: {unsupported}")
 
@@ -47,6 +49,15 @@ if "Color.Black" in profile or "Color(0xFF000000)" in profile:
 main = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt")
 if "onSettingsButtonClicked = onSettingsButtonClicked" not in main:
     raise SystemExit("MainScreen does not forward the existing Settings callback to the profile.")
+if 'composable("yagodka_profile_birthdays")' not in main or "YagodkaBirthdaysScreen(" not in main:
+    raise SystemExit("The birthdays destination is not registered in MainScreen.")
+birthdays = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaBirthdaysScreen.kt")
+for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 500, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "ChronoUnit.DAYS"):
+    if token not in birthdays:
+        raise SystemExit(f"Real birthdays screen is missing data or navigation wiring: {token}")
+profile_navigation = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
+if "onOpenBirthdays" not in profile_navigation:
+    raise SystemExit("ProfileRoute does not forward the birthdays callback.")
 root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
 if "onSettingsButtonClicked = navController::navigateToSettings" not in root_screen:
     raise SystemExit("RootScreen does not connect the profile Settings callback to the existing Settings route.")
