@@ -234,6 +234,12 @@ replace_once(
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
     main,
+    "    onNavigateToCreateChat: () -> Unit = {}\n",
+    "    onNavigateToCreateChat: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {}\n",
+    "MainScreen root profile callback parameter"
+)
+replace_once(
+    main,
     """                        composable("yagodka_voice_studio") {
                             YagodkaVoiceStudioScreen(
                                 onClose = { navController.popBackStack() },
@@ -255,7 +261,7 @@ replace_once(
                         }
                         composable("yagodka_profile_birthdays") {
                             YagodkaBirthdaysScreen(
-                                onOpenProfile = { userId -> navController.navigate("profile/$userId") },
+                                onOpenProfile = onOpenProfile,
                                 onBack = { navController.popBackStack() }
                             )
                         }
