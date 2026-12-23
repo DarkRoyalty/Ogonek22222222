@@ -134,7 +134,7 @@ if list_start < 0:
     raise RuntimeError(f"{relative}: ConvosList invocation not found")
 data_index = source.find("screenState.convos", list_start)
 if data_index < 0:
-    raise RuntimeError(f"{relative}: ConvosList data source not found; inspect generated call")
+    raise RuntimeError(f"{relative}: ConvosList data source not found; call snippet={source[list_start:list_start + 1400]!r}")
 source = source[:data_index] + "filteredConvos" + source[data_index + len("screenState.convos"):]
 
 replace_once(
