@@ -45,7 +45,8 @@ replace_once(
     onOpenPhotos: () -> Unit,
     onOpenMusic: () -> Unit,
     onOpenSubscriptions: () -> Unit,
-    onOpenBirthdays: () -> Unit = {}
+    onOpenBirthdays: () -> Unit = {},
+    onOpenTools: () -> Unit = {}
 ) {""",
     "profile route callback parameters"
 )
@@ -61,7 +62,8 @@ replace_once(
             onOpenPhotos = onOpenPhotos,
             onOpenMusic = onOpenMusic,
             onOpenSubscriptions = onOpenSubscriptions,
-            onOpenBirthdays = onOpenBirthdays
+            onOpenBirthdays = onOpenBirthdays,
+            onOpenTools = onOpenTools
         )""",
     "profile route callback forwarding"
 )
@@ -285,7 +287,8 @@ replace_once(
                                 },
                                 onOpenBirthdays = {
                                     navController.navigate("yagodka_profile_birthdays") { launchSingleTop = true }
-                                }
+                                },
+                                onOpenTools = onOpenTools
                             )""",
     "profile menu navigation wiring"
 )

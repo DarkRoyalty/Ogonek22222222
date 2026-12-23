@@ -94,6 +94,8 @@ def main() -> int:
         ("prepare-yagodka-cold-start.py", "verify-yagodka-cold-start.py"),
         ("prepare-yagodka-profile-navigation.py", "prepare-yagodka-profile-menu-online.py"),
         ("prepare-yagodka-profile-menu-online.py", "prepare-yagodka-profile-overflow-menu.py"),
+        ("prepare-yagodka-profile-overflow-menu.py", "prepare-yagodka-profile-stage-one.py"),
+        ("prepare-yagodka-profile-stage-one.py", "prepare-yagodka-convos-header-search.py"),
     )
     for before, after in required_order:
         if before not in positions or after not in positions:
@@ -122,7 +124,7 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_passes = {"prepare-yagodka-friends-compact.py", "prepare-yagodka-message-context-menu.py", "prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py", "prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py", "prepare-yagodka-cold-start.py", "prepare-yagodka-p1-token-cache.py", "prepare-yagodka-profile-menu-online.py", "prepare-yagodka-profile-overflow-menu.py", "prepare-yagodka-chat-search-menu.py"}
+    approved_final_visual_passes = {"prepare-yagodka-friends-compact.py", "prepare-yagodka-message-context-menu.py", "prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py", "prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py", "prepare-yagodka-cold-start.py", "prepare-yagodka-p1-token-cache.py", "prepare-yagodka-profile-menu-online.py", "prepare-yagodka-profile-overflow-menu.py", "prepare-yagodka-profile-stage-one.py", "prepare-yagodka-convos-header-search.py", "prepare-yagodka-chat-search-menu.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
         if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
@@ -130,7 +132,7 @@ def main() -> int:
                 "An unapproved source-mutating generator appears after final Neon normalizer: "
                 + generator
             )
-    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py", "verify-yagodka-performance.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py", "verify-yagodka-profile-menu-online.py", "verify-yagodka-profile-overflow-menu.py")
+    verifier_names = ("verify-yagodka-ui.py", "verify-yagodka-eight-screens.py", "verify-yagodka-navigation-routes.py", "verify-yagodka-performance.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py", "verify-yagodka-profile-menu-online.py", "verify-yagodka-profile-overflow-menu.py", "verify-yagodka-convos-header-search.py")
     for verifier_name in verifier_names:
         if verifier_name not in positions or positions[verifier_name] <= normalizer_index:
             raise RuntimeError(

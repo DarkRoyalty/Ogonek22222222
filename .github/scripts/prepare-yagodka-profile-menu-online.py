@@ -30,6 +30,18 @@ replace_once(
 )
 replace_once(
     profile,
+    "import dev.meloda.fast.datastore.AppSettings\\n",
+    "import dev.meloda.fast.datastore.AppSettings\\nimport dev.meloda.fast.datastore.UserSettings\\n",
+    "profile UserSettings import",
+)
+replace_once(
+    profile,
+    "    val newsfeedService = koinInject<NewsfeedService>()\\n",
+    "    val newsfeedService = koinInject<NewsfeedService>()\\n    val userSettings: UserSettings = koinInject()\\n",
+    "profile UserSettings injection",
+)
+replace_once(
+    profile,
     "    var showAppInfo by remember { mutableStateOf(false) }\n",
     "    var showProfileMenu by remember { mutableStateOf(false) }\n    var showOnlineDialog by remember { mutableStateOf(false) }\n    var sendOnlineStatus by remember { mutableStateOf(AppSettings.Activity.sendOnlineStatus) }\n",
     "profile menu and online state",
@@ -146,6 +158,7 @@ replace_once(
                         ) {
                             sendOnlineStatus = true
                             AppSettings.Activity.sendOnlineStatus = true
+                            userSettings.onSendOnlineStatusChanged(true)
                         }
                         ProfileOnlineOption(
                             selected = !sendOnlineStatus,
@@ -153,6 +166,7 @@ replace_once(
                         ) {
                             sendOnlineStatus = false
                             AppSettings.Activity.sendOnlineStatus = false
+                            userSettings.onSendOnlineStatusChanged(false)
                         }
                         Text(
                             "Настройка прекращает дальнейшую отправку сигналов онлайн. VK может сохранять текущий статус до истечения своего времени активности.",
