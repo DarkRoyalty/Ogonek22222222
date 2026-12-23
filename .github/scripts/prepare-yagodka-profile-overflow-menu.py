@@ -67,50 +67,54 @@ replace_once(
     "ProfileCover settings callback signature",
 )
 
-old_button = '''            Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
-                Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
-            }'''
-new_button = '''            var overflowExpanded by remember { mutableStateOf(false) }
-            Box {
-                Surface(
-                    modifier = Modifier.size(40.dp).clickable { overflowExpanded = !overflowExpanded },
-                    shape = CircleShape,
-                    color = Color(0xCC1A1020),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC)),
-                    shadowElevation = 5.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("⋮", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    }
+old_button = '''            if (state.isOwnProfile) {
+                Surface(Modifier.size(40.dp).clickable(onClick = onMenu), shape = CircleShape, color = Color(0x667A647F)) {
+                    Box(contentAlignment = Alignment.Center) { Text("⋯", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
                 }
-                DropdownMenu(
-                    expanded = overflowExpanded,
-                    onDismissRequest = { overflowExpanded = false },
-                    modifier = Modifier
-                        .width(232.dp)
-                        .background(Color(0xF40E0810), RoundedCornerShape(18.dp))
-                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp)),
-                    properties = PopupProperties(focusable = true)
-                ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                "Настройки",
-                                color = MainText,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        },
-                        leadingIcon = {
-                            Text("⚙", color = Color(0xFFFF8CDC), fontSize = 20.sp)
-                        },
-                        onClick = {
-                            overflowExpanded = false
-                            onSettingsButtonClicked()
-                        },
-                        modifier = Modifier.height(48.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp)
-                    )
+            }'''
+new_button = '''            if (state.isOwnProfile) {
+                var overflowExpanded by remember { mutableStateOf(false) }
+                Box {
+                    Surface(
+                        modifier = Modifier.size(40.dp).clickable { overflowExpanded = !overflowExpanded },
+                        shape = CircleShape,
+                        color = Color(0xCC1A1020),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC)),
+                        shadowElevation = 5.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("⋮", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = overflowExpanded,
+                        onDismissRequest = { overflowExpanded = false },
+                        modifier = Modifier
+                            .width(232.dp)
+                            .background(Color(0xF40E0810), RoundedCornerShape(18.dp))
+                            .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp)),
+                        properties = PopupProperties(focusable = true)
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "Настройки",
+                                    color = MainText,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            },
+                            leadingIcon = {
+                                Text("⚙", color = Color(0xFFFF8CDC), fontSize = 20.sp)
+                            },
+                            onClick = {
+                                overflowExpanded = false
+                                onSettingsButtonClicked()
+                            },
+                            modifier = Modifier.height(48.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp)
+                        )
+                    }
                 }
             }'''
 replace_once(old_button, new_button, "three-dot anchored dropdown")
