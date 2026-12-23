@@ -23,7 +23,7 @@ checks = {
         "Офлайн-распознавание", "waveform"
     ],
     "feature/messageshistory/build.gradle.kts": ["libs.media3.exoplayer", "libs.vosk.android"],
-    "gradle/libs.versions.toml": ['media3 = "1.11.1"', 'vosk = "0.3.47"']
+    "gradle/libs.versions.toml": ['media3 = "1.11.1"', 'vosk = "0.3.75"']
 }
 
 checks["feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"] = [
