@@ -43,7 +43,7 @@ patch(item, "Box(modifier = Modifier.size(56.dp))", "Box(modifier = Modifier.siz
 item_path = root / item
 item_source = item_path.read_text(encoding="utf-8")
 item_source, style_count = re.subn(
-    r"style = MaterialTheme\\.typography\\.[A-Za-z0-9_]+\\.copy\\([^\\n]*\\)",
+    r"style = MaterialTheme\.typography\.[A-Za-z0-9_]+\.copy\\([^\\n]*\\)",
     "style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)",
     item_source,
     count=1
