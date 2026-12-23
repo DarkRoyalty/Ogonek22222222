@@ -2061,7 +2061,6 @@ ensure_convos_import("import androidx.compose.foundation.border\n", "import andr
 ensure_convos_import("import androidx.compose.foundation.shape.RoundedCornerShape\n", "import androidx.compose.foundation.layout.Column\n")
 ensure_convos_import("import androidx.compose.ui.draw.clip\n", "import androidx.compose.ui.Modifier\n")
 ensure_convos_import("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.Modifier\n")
-ensure_convos_import("import androidx.compose.material3.OutlinedTextFieldDefaults\n", "import androidx.compose.material3.OutlinedTextField\n")
 
 replace_once(
     convos_screen_path,
