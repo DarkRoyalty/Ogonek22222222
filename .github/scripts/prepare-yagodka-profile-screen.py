@@ -59,8 +59,9 @@ fun ProfileRoute(
     onOpenPhotos: () -> Unit = {},
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {},
+    onOpenBirthdays: () -> Unit = {},
 ) {
-    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)
+    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays)
 }
 
 @Composable
@@ -72,7 +73,8 @@ fun ProfileScreen(
     onOpenFriends: () -> Unit = {},
     onOpenPhotos: () -> Unit = {},
     onOpenMusic: () -> Unit = {},
-    onOpenSubscriptions: () -> Unit = {}
+    onOpenSubscriptions: () -> Unit = {},
+    onOpenBirthdays: () -> Unit = {}
 ) {
     val newsfeedService = koinInject<NewsfeedService>()
     val coroutineScope = rememberCoroutineScope()

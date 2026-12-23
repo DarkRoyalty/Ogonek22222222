@@ -308,7 +308,7 @@ old_screen_param = "    onOpenVoice: () -> Unit = {}\n"
 if profile_source.count(old_screen_param) != 1:
     raise RuntimeError("ProfileScreen: expected one terminal onOpenVoice callback declaration")
 profile_source = profile_source.replace(old_screen_param, "    onOpenVoice: () -> Unit = {},\n    onOpenVideo: () -> Unit = {}\n", 1)
-old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenStory, onOpenVoice)"
+old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenStory, onOpenVoice)"
 if profile_source.count(old_profile_call) != 1:
     raise RuntimeError("ProfileScreen: expected one ProfileScreen callback forwarding call")
 profile_source = profile_source.replace(old_profile_call, old_profile_call[:-1] + ", onOpenVideo)", 1)
