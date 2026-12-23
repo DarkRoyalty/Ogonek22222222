@@ -600,7 +600,7 @@ edit(historyImpl,
 """)
 edit(historyNavigation,
      "sealed class MessageNavigation {\n",
-     "sealed class MessageNavigation {\n\n    data object Back : MessageNavigation()\n")
+     "sealed class MessageNavigation {\n\n    object Back : MessageNavigation()\n")
 edit(historyRoute,
      """            is MessageNavigation.ChatMaterials -> {
                 val (peerId, cmId) = navigation
