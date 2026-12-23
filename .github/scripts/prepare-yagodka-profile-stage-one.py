@@ -38,7 +38,7 @@ for line in (
     "import dev.meloda.fast.settings.model.SettingsDialog\n",
     "import dev.meloda.fast.settings.model.SettingsEffect\n",
     "import dev.meloda.fast.settings.model.SettingsIntent\n",
-    "import dev.meloda.fast.settings.navigation.SettingsNavigationIntent\n",
+    "import dev.meloda.fast.settings.model.SettingsNavigationIntent\n",
     "import org.koin.androidx.compose.koinViewModel\n",
     "import kotlinx.coroutines.flow.collect\n",
 ):
