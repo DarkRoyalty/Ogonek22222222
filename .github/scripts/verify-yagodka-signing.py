@@ -34,7 +34,7 @@ if 'applicationId = "com.vknofeelings.app"' not in gradle:
 if "applicationIdSuffix" in gradle:
     raise SystemExit("Debug applicationIdSuffix is forbidden: Debug and Release must install as the same app.")
 import re
-version_match = re.search(r"versionCode\\s*=\\s*(\\d+)", gradle)
+version_match = re.search(r"versionCode\s*=\s*(\d+)", gradle)
 if not version_match or int(version_match.group(1)) < 12:
     raise SystemExit("versionCode must be at least 12 so this build updates the previous YAGODKA version.")
 print("Unified app signing verified: Debug and Release both use signingConfigs.app.")
