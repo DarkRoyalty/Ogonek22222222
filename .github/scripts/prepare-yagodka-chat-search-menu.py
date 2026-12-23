@@ -34,6 +34,10 @@ add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
 ])
 edit(top, "    onSearchClicked: () -> Unit = {},\\n",
      "    onSearchClicked: () -> Unit = {},\\n    onChatMenuAction: (String) -> Unit = {},\\n")
+edit(top, """                TextButton(onClick = onSearchClicked) {
+                    Text("Поиск", color = Color(0xFFFF8EAC))
+                }
+""", "", top)
 p = root / top
 s = p.read_text(encoding="utf-8")
 start = s.find("                val dropDownItems = mutableListOf<@Composable () -> Unit>()")
@@ -164,7 +168,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             highlightedMessageCmId = null
         }
     }
-    LaunchedEffect(jumpToBeginning, uiMessages.size, screenState.isPaginating, screenState.isPaginationExhausted) {
+    LaunchedEffect(jumpToBeginning, uiMessages.values.size, screenState.isPaginating, screenState.isPaginationExhausted) {
         if (jumpToBeginning && uiMessages.values.isNotEmpty() && !screenState.isPaginating) {
             listState.animateScrollToItem(uiMessages.values.size)
             if (screenState.isPaginationExhausted) {
