@@ -27,6 +27,16 @@ def replace_once(relative: str, old: str, new: str, label: str) -> None:
         raise RuntimeError(f"{label}: expected one anchor in {relative}, found {count}")
 
 
+# AccountsRepositoryImpl calls RoomDatabase.clearAllTables() through the
+# CacheDatabase type, so core:data must see Room's inherited supertype directly.
+replace_once(
+    "core/data/build.gradle.kts",
+    "    implementation(libs.koin.android)\\n",
+    "    implementation(libs.koin.android)\\n"
+    "    implementation(libs.room.runtime)\\n",
+    "add Room runtime to the direct core:data compile classpath"
+)
+
 # Tokens are encrypted before Room writes and transparently migrated when
 # legacy plaintext records are read. The AES key never leaves Android Keystore.
 cipher_path = "core/data/src/main/kotlin/dev/meloda/fast/data/db/AccountTokenCipher.kt"
