@@ -65,6 +65,15 @@ replace_once(
         )""",
     "profile route callback forwarding"
 )
+replace_once(
+    route,
+    """            onOpenSubscriptions = onOpenSubscriptions,
+            onRetry = { viewModel.loadProfile(userId) }""",
+    """            onOpenSubscriptions = onOpenSubscriptions,
+            onOpenBirthdays = onOpenBirthdays,
+            onRetry = { viewModel.loadProfile(userId) }""",
+    "foreign profile birthdays callback forwarding"
+)
 
 # The Media Hub already owns the live VK photo gallery and local Music Center.
 media = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
