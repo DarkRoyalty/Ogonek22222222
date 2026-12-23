@@ -26,10 +26,10 @@ def ensure_param(path, declaration):
     p = root / path
     source = p.read_text(encoding="utf-8")
     if declaration not in source:
-        anchor = "    onRefresh: () -> Unit = {},\\n"
+        anchor = "    onRefresh: () -> Unit = {},\n"
         if source.count(anchor) != 1:
             raise RuntimeError(f"{path}: cannot locate callback parameter insertion point")
-        source = source.replace(anchor, anchor + declaration + "\\n", 1)
+        source = source.replace(anchor, anchor + declaration + "\n", 1)
         p.write_text(source, encoding="utf-8")
 
 top = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
@@ -123,10 +123,10 @@ ensure_param(container, "    onChatMenuAction: (String) -> Unit = {}")
 p = root / container
 s = p.read_text(encoding="utf-8")
 if "onChatMenuAction = onChatMenuAction," not in s:
-    anchor = "            onRefresh = onRefresh,\\n"
+    anchor = "            onRefresh = onRefresh,\n"
     if s.count(anchor) != 1:
         raise RuntimeError(f"{container}: callback forwarding anchor missing")
-    s = s.replace(anchor, anchor + "            onChatMenuAction = onChatMenuAction,\\n", 1)
+    s = s.replace(anchor, anchor + "            onChatMenuAction = onChatMenuAction,\n", 1)
 p.write_text(s, encoding="utf-8")
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
