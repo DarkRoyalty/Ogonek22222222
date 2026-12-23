@@ -18,7 +18,7 @@ def patch(path: str, old: str, new: str, label: str) -> None:
 patch(
     "gradle/libs.versions.toml",
     'okhttp = "5.4.0"',
-    'okhttp = "5.4.0"\nmedia3 = "1.11.1"\nvosk = "0.3.47"',
+    'okhttp = "5.4.0"\nmedia3 = "1.11.1"\nvosk = "0.3.75"',
     "media and Vosk versions"
 )
 patch(
