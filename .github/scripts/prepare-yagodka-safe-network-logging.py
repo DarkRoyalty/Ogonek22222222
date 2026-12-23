@@ -38,6 +38,11 @@ replace_once(
     "remove ChuckerCollector registration",
 )
 replace_once(
+    "    single { ChuckerCollector(get(), showNotification = false) }\n",
+    "",
+    "remove hardened ChuckerCollector registration",
+)
+replace_once(
     "    single { ChuckerInterceptor.Builder(get()).collector(get()).build() }\n",
     "",
     "remove ChuckerInterceptor registration",
