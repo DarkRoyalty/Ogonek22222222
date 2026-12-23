@@ -16,7 +16,7 @@ def replace_once(path: str, old: str, new: str, label: str) -> None:
     target.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
-# Explicit release hardening and phone-focused native ABI packaging.
+# Explicit release hardening without narrowing the dependency-provided ABI set.
 gradle_path = "app/build.gradle.kts"
 gradle = (root / gradle_path).read_text(encoding="utf-8")
 release_anchor = '        named("release") {\n'
@@ -31,16 +31,10 @@ if "isDebuggable = false" not in gradle:
 default_anchor = '        versionName = "1.0.0"\n'
 if gradle.count(default_anchor) != 1:
     raise RuntimeError("Expected generated YAGODKA versionName in defaultConfig.")
-if "abiFilters += setOf(\"armeabi-v7a\", \"arm64-v8a\")" not in gradle:
-    gradle = gradle.replace(
-        default_anchor,
-        default_anchor
-        + '        ndk {\n'
-        + '            // Physical Android phones; omit x86 emulator-only native payloads.\n'
-        + '            abiFilters += setOf("armeabi-v7a", "arm64-v8a")\n'
-        + '        }\n',
-        1
-    )
+# Keep all ABIs supplied by Android dependencies. In particular, do not
+# remove armeabi-v7a or x86 from devices that still rely on 32-bit native code.
+if "abiFilters" in gradle:
+    raise RuntimeError("ABI filters are not allowed: preserve all dependency-provided Android ABIs.")
 if 'applicationIdSuffix = ".debug"' not in gradle:
     raise RuntimeError("Debug applicationIdSuffix is missing.")
 if 'applicationId = "com.vknofeelings.app"' not in gradle:
@@ -144,4 +138,4 @@ if "debugImplementation(libs.chucker)" not in network_gradle or "releaseImplemen
 if "implementation(libs.chucker)" in network_gradle:
     raise RuntimeError("A global Chucker dependency would leak into Release.")
 
-print("Release hardening applied: non-debuggable Release, backup excluded, ARM phone ABIs, local preview placeholder; Chucker Release isolation verified.")
+print("Release hardening applied: non-debuggable Release, backup excluded, all dependency-provided ABIs preserved, local preview placeholder; Chucker Release isolation verified.")
