@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stabilize the generated five-tab graph, defer avatar preloads and add performance metrics."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
@@ -96,12 +97,15 @@ main = replace_once(
     "BackHandler tab timing"
 )
 
-tab_anchor = "                                        selectedItemIndex = index\n                                        navController.navigate(item.route) {"
-tab_replacement = "                                        recordTabNavigation(item.route)\n                                        selectedItemIndex = index\n                                        navController.navigate(item.route) {"
-if main.count(tab_anchor) == 2:
-    main = main.replace(tab_anchor, tab_replacement)
-elif main.count(tab_replacement) != 2:
-    raise RuntimeError(f"Expected two drawer/bottom tab navigation anchors, found {main.count(tab_anchor)}")
+tab_pattern = re.compile(r"(?m)^([ \\t]*)selectedItemIndex = index\\n[ \\t]*navController\\.navigate\\(item\\.route\\) \\{")
+main, tab_count = tab_pattern.subn(
+    lambda match: match.group(1) + "recordTabNavigation(item.route)\\n" + match.group(0),
+    main
+)
+if tab_count == 0 and main.count("recordTabNavigation(item.route)") >= 2:
+    pass
+elif tab_count != 2:
+    raise RuntimeError(f"Expected two drawer/bottom tab navigation anchors, found {tab_count}")
 
 for index_name in ("friendsIndex", "messagesIndex", "profileIndex"):
     anchor = f"                                        selectedItemIndex = {index_name}\n                                        navController.navigate(navigationItems[{index_name}].route) {{"
