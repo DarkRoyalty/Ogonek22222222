@@ -681,12 +681,9 @@ edit(top,
 """,
      """                        "mark_read" to "Отметить прочитанным"
 """)
-edit(screen,
-     "    fun onRefresh()\\n",
-     "    fun onRefresh()\\n    fun onMarkConversationReadClicked()\\n    fun onArchiveConversationClicked()\\n")
 edit(historyInterface,
-     "    fun onRefresh()\\n",
-     "    fun onRefresh()\\n    fun onMarkConversationReadClicked()\\n    fun onArchiveConversationClicked()\\n")
+     "    fun onRefresh()\n",
+     "    fun onRefresh()\n    fun onMarkConversationReadClicked()\n    fun onArchiveConversationClicked()\n")
 edit(historyImpl,
      """    override fun onRefresh() {
 """,
@@ -734,12 +731,6 @@ edit(historyImpl,
 edit(historyRoute,
      "        onRefresh = viewModel::onRefresh,\\n",
      "        onRefresh = viewModel::onRefresh,\\n        onMarkConversationReadClicked = viewModel::onMarkConversationReadClicked,\\n        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n")
-edit(screen,
-     """                onChatMenuAction = { action ->
-""",
-     """                onChatMenuAction = { action ->
-""")
-
 # Normalize generated Kotlin imports into the legal file header.
 import re
 for relative in (top, container, screen):
