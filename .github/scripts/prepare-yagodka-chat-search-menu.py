@@ -282,3 +282,107 @@ edit(screen, "                onSearchCloseClicked = {\n                    mess
                 },
 """)
 
+
+# Keep the timeline complete while showing compact conversation-local search results.
+edit(screen, "                uiMessages = filteredUiMessages,\n", "                uiMessages = uiMessages,\n")
+edit(screen, "                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)\n",
+     "                    val index = uiMessages.values.indexOfMessageByCmId(cmId)\n")
+edit(screen, "                .fillMaxSize()\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))",
+     "                .fillMaxSize()\n                .background(chatWallpaperColors[chatWallpaperIndex.coerceIn(chatWallpaperColors.indices)])\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))")
+edit(screen, "                uiMessages = uiMessages,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,",
+     "                uiMessages = uiMessages,\n                highlightedMessageCmId = highlightedMessageCmId,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,")
+edit(screen, "            InputBar(\n", """            if (searchVisible && (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null)) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .heightIn(max = 360.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xF20E0810))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp))
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 6.dp)
+                ) {
+                    if (visibleSearchResults.isEmpty()) {
+                        Text("Ничего не найдено", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFF7EEF7))
+                    } else {
+                        visibleSearchResults.forEach { item ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable {
+                                    val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                    if (index >= 0) {
+                                        searchVisible = false
+                                        messageSearchQuery = ""
+                                        selectedSearchDateMillis = null
+                                        highlightedMessageCmId = item.cmId
+                                        coroutineScope.launch { listState.animateScrollToItem(index + 1) }
+                                    }
+                                }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF6D286D)), contentAlignment = Alignment.Center) {
+                                    val avatarUrl = (item.avatar as? UiImage.Url)?.extractUrl()
+                                    if (avatarUrl != null) {
+                                        AsyncImage(model = avatarUrl, contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+                                    } else {
+                                        Text(item.name.take(1).ifBlank { "?" }, color = Color.White)
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(item.name, color = Color(0xFFF7EEF7), style = MaterialTheme.typography.labelLarge)
+                                    val rawText = item.text?.text.orEmpty()
+                                    val query = messageSearchQuery.trim()
+                                    val matchAt = if (query.isBlank()) -1 else rawText.indexOf(query, ignoreCase = true)
+                                    val snippetStart = if (matchAt < 0) 0 else (matchAt - 34).coerceAtLeast(0)
+                                    val snippetEnd = if (matchAt < 0) rawText.length.coerceAtMost(100) else (matchAt + query.length + 66).coerceAtMost(rawText.length)
+                                    val highlighted = buildAnnotatedString {
+                                        if (matchAt >= 0 && query.isNotBlank()) {
+                                            append(rawText.substring(snippetStart, matchAt))
+                                            withStyle(SpanStyle(color = Color(0xFFFF8CDC), background = Color(0x553F173E))) {
+                                                append(rawText.substring(matchAt, (matchAt + query.length).coerceAtMost(rawText.length)))
+                                            }
+                                            append(rawText.substring((matchAt + query.length).coerceAtMost(rawText.length), snippetEnd))
+                                        } else append(if (rawText.isBlank()) "Вложение или системное сообщение" else rawText.take(100))
+                                    }
+                                    Text(highlighted, color = Color(0xFFE6DCE8), maxLines = 2, style = MaterialTheme.typography.bodySmall)
+                                    Text(item.date, color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (showDeleteConversationInfo) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { showDeleteConversationInfo = false },
+                    title = { Text("Удаление переписки", color = Color(0xFFF7EEF7)) },
+                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Понятно", color = Color(0xFFFF8CDC))
+                        }
+                    }
+                )
+            }
+
+            InputBar(
+""")
+
+listFile = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
+add_imports(listFile, "import androidx.compose.ui.Modifier\n", ["import androidx.compose.ui.graphics.Color"])
+edit(listFile, "    uiMessages: ImmutableList<MessageUiItem>,\n",
+     "    uiMessages: ImmutableList<MessageUiItem>,\n    highlightedMessageCmId: Long? = null,\n")
+edit(listFile, """                        targetValue = if (item.isSelected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                        } else {
+                            Color.Transparent
+                        }
+""", """                        targetValue = when {
+                            item.isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            item.cmId == highlightedMessageCmId -> Color(0x66FF8CDC)
+                            else -> Color.Transparent
+                        }
+""")
+print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
