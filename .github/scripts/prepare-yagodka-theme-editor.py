@@ -84,23 +84,30 @@ def add_user_settings(s):
 edit(user_settings, add_user_settings, "UserSettings")
 
 def patch_vm(s):
-    anchor = '''            SettingsKeys.KEY_USE_SYSTEM_FONT -> {
-                val use = newValue as? Boolean ?: SettingsKeys.DEFAULT_USE_SYSTEM_FONT
-                userSettings.onUseSystemFontChanged(use)
-            }'''
-    add = anchor + '''
-
-            SettingsKeys.KEY_MORE_ANIMATIONS -> {
+    # The grouped-settings generator keeps the existing when(key) handler and
+    # the upstream font branch is not a stable insertion point. Insert directly
+    # before the stable debug-category branch instead.
+    marker = '''            SettingsKeys.KEY_SHOW_DEBUG_CATEGORY -> {'''
+    additions = '''            SettingsKeys.KEY_MORE_ANIMATIONS -> {
                 userSettings.onEnableAnimationsChanged(newValue as? Boolean ?: false)
             }
 
             SettingsKeys.KEY_COLOR_SCHEME -> {
                 userSettings.onColorSchemeChanged(newValue as? Int ?: SettingsKeys.DEFAULT_COLOR_SCHEME)
-            }'''
+            }
+
+'''
+    missing = []
+    if "SettingsKeys.KEY_MORE_ANIMATIONS ->" not in s:
+        missing.append("SettingsKeys.KEY_MORE_ANIMATIONS")
     if "SettingsKeys.KEY_COLOR_SCHEME ->" not in s:
-        if s.count(anchor) != 1: raise SystemExit("SettingsViewModel appearance handler anchor missing")
-        s = s.replace(anchor, add, 1)
-    return s
+        missing.append("SettingsKeys.KEY_COLOR_SCHEME")
+    if not missing:
+        return s
+    if s.count(marker) != 1:
+        raise SystemExit("SettingsViewModel stable settings-handler anchor missing")
+    return s.replace(marker, additions + marker, 1)
+
 edit(base + "SettingsViewModel.kt", patch_vm, "SettingsViewModel")
 
 def patch_root(s):
