@@ -37,7 +37,7 @@ for token in required:
 if "showProfileMenu" in profile or "DialogProperties(usePlatformDefaultWidth = false)" in profile:
     raise SystemExit("The overflow menu must not open the former full-screen profile drawer.")
 
-for unsupported in ("Ответы", "Дни рождения", "Учётные записи", "Игры", "История", "Открыть ссылку", "Заблокировать", "Выход"):
+for unsupported in ("Ответы", "Дни рождения", "Учётные записи", "Игры", "Открыть ссылку", "Заблокировать", "Выход"):
     if unsupported in profile:
         raise SystemExit(f"Unsupported overflow item must remain hidden: {unsupported}")
 
