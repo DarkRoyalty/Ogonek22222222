@@ -131,6 +131,7 @@ replace_once(
                     onOpenTools = onOpenTools,
                     onOpenStory = onOpenStory,
                     onOpenVideo = onOpenVideo,
+                    onOnlineClick = { showOnlineDialog = true },
                     onShowNotice = { message, openSettings ->
                         profileNotice = message
                         profileNoticeOpenSettings = openSettings
@@ -171,6 +172,7 @@ extended_signature = """private fun ProfileCover(
     onOpenTools: () -> Unit,
     onOpenStory: () -> Unit,
     onOpenVideo: () -> Unit,
+    onOnlineClick: () -> Unit,
     onShowNotice: (String, Boolean) -> Unit,
     onPhotoClicked: (String) -> Unit,
     onBack: () -> Unit
