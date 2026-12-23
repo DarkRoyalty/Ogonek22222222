@@ -19,6 +19,8 @@ required = (
     "if (online) Color(0xFF48D597) else MutedText",
     "AppSettings.Activity.sendOnlineStatus = true",
     "AppSettings.Activity.sendOnlineStatus = false",
+    "userSettings.onSendOnlineStatusChanged(true)",
+    "userSettings.onSendOnlineStatusChanged(false)",
     "Быть онлайн, когда приложение запущено",
     "По возможности быть оффлайн",
     'Text("Отмена", color = Pink)',

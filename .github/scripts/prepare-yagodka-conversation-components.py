@@ -184,6 +184,28 @@ replace_once(
     "remove idle bottom whitespace"
 )
 
+# Keep the real VK online state visible as a small green avatar indicator.
+replace_once(
+    item,
+    """                    if (convo.isOnline) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .size(18.dp)""",
+    """                    if (convo.isOnline) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .size(12.dp)""",
+    "compact online presence dot"
+)
+replace_once(
+    item,
+    ".background(MaterialTheme.colorScheme.primary.copy(alpha = 0.075f))",
+    ".background(Brush.linearGradient(listOf(Color(0x12FF4DB8), Color(0x087A2BD9))))",
+    "YAGODKA unread glass highlight"
+)
+
 # Use 99+ for large unread totals without changing the underlying VK unread count.
 mapper = "core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoMapper.kt"
 replace_once(

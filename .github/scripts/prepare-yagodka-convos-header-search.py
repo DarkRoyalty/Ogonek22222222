@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Add the VK-style compact conversations header and local search over loaded dialogs."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
+path = root / relative
+source = path.read_text(encoding="utf-8")
+
+
+def replace_once(old: str, new: str, label: str) -> None:
+    global source
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(f"{relative}: expected one {label} anchor, found {count}")
+    source = source.replace(old, new, 1)
+
+
+def add_import(line: str) -> None:
+    global source
+    if line in source:
+        return
+    anchor = "import androidx.compose.material3.IconButton\n"
+    if source.count(anchor) != 1:
+        raise RuntimeError(f"{relative}: import anchor missing for {line}")
+    source = source.replace(anchor, anchor + line, 1)
+
+
+for line in (
+    "import androidx.compose.material3.OutlinedTextField\n",
+    "import androidx.compose.material3.OutlinedTextFieldDefaults\n",
+    "import androidx.compose.material3.TextButton\n",
+    "import androidx.compose.ui.graphics.Color\n",
+    "import androidx.compose.ui.text.font.FontWeight\n",
+    "import androidx.compose.ui.unit.sp\n",
+):
+    add_import(line)
+
+replace_once(
+    "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
+    """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
+    var conversationSearchVisible by remember { mutableStateOf(true) }
+""",
+    "conversation search state"
+)
+
+replace_once(
+    """                        if (dropDownItems.isNotEmpty()) {
+                            DropdownMenu(
+                                modifier = Modifier.defaultMinSize(minWidth = 140.dp),
+                                expanded = dropDownMenuExpanded,
+                                onDismissRequest = { dropDownMenuExpanded = false },
+                                offset = DpOffset(x = (-4).dp, y = (-60).dp)
+                            ) {
+                                dropDownItems.forEach { it.invoke() }
+                            }
+                        }
+                    },""",
+    """                        if (dropDownItems.isNotEmpty()) {
+                            DropdownMenu(
+                                modifier = Modifier.defaultMinSize(minWidth = 140.dp),
+                                expanded = dropDownMenuExpanded,
+                                onDismissRequest = { dropDownMenuExpanded = false },
+                                offset = DpOffset(x = (-4).dp, y = (-60).dp)
+                            ) {
+                                dropDownItems.forEach { it.invoke() }
+                            }
+                        }
+                        if (!isArchive) {
+                            IconButton(
+                                onClick = {
+                                    conversationSearchVisible = !conversationSearchVisible
+                                    if (!conversationSearchVisible) searchQuery = ""
+                                }
+                            ) {
+                                Text("⌕", color = Color(0xFFFF8CDC), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            }
+                            IconButton(onClick = { handleIntent(ConvoIntent.CreateChatClick) }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_edit_round_24),
+                                    contentDescription = "Новое сообщение",
+                                    tint = Color(0xFFFF8CDC)
+                                )
+                            }
+                        }
+                    },""",
+    "search and compose header actions"
+)
+
+
+replace_once(
+    "                            text = stringResource(\n",
+    "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\n",
+    "messages list title"
+)
+
+fab_start = source.find("        floatingActionButton = {")
+if fab_start < 0:
+    raise RuntimeError("Conversation floating compose action not found")
+brace_open = source.find("{", fab_start)
+depth = 0
+fab_end = -1
+in_string = False
+escaped = False
+for index in range(brace_open, len(source)):
+    ch = source[index]
+    if in_string:
+        if escaped:
+            escaped = False
+        elif ch == "\\":
+            escaped = True
+        elif ch == '"':
+            in_string = False
+        continue
+    if ch == '"':
+        in_string = True
+    elif ch == "{":
+        depth += 1
+    elif ch == "}":
+        depth -= 1
+        if depth == 0:
+            fab_end = index
+            break
+if fab_end < 0:
+    raise RuntimeError("Could not match floating compose action block")
+source = source[:fab_start] + "        floatingActionButton = {}" + source[fab_end + 1:]
+
+for required in (
+    "conversationSearchVisible", "searchQuery",
+    "convo.title.contains(searchQuery, ignoreCase = true)",
+    "convo.message.text.contains(searchQuery, ignoreCase = true)",
+    "convos = filteredConvos", 'Text("⌕"', "ConvoIntent.CreateChatClick",
+    "OutlinedTextField", "filteredConvos.isEmpty()"
+):
+    if required not in source:
+        raise RuntimeError(f"Conversation header/search is missing: {required}")
+if source.count("val filteredConvos") != 1:
+    raise RuntimeError("Conversation list must reuse the existing organizer filter exactly once.")
+
+lines = source.splitlines()
+for line_number, line in enumerate(lines, 1):
+    if "val filteredConvos" in line:
+        start = max(1, line_number - 3)
+        end = min(len(lines), line_number + 14)
+        print(f"CONVOS_FILTER_BLOCK_{line_number}:")
+        print("\n".join(f"{n}: {lines[n - 1]}" for n in range(start, end + 1)))
+
+path.write_text(source, encoding="utf-8")
+print("YAGODKA conversation header/search installed: local search, real compose route, loaded-data filtering and existing LazyColumn keys.")

@@ -85,7 +85,7 @@ replace_once(
 
 replace_once(
     """                onRequestScrollToCmId = { cmId ->
-                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)
+                    val index = uiMessages.values.indexOfMessageByCmId(cmId)
                     if (index == null) { // сообщения нет в списке
                         // pizdets
                     } else {
@@ -96,7 +96,7 @@ replace_once(
                 },
 """,
     """                onRequestScrollToCmId = { cmId ->
-                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)
+                    val index = uiMessages.values.indexOfMessageByCmId(cmId)
                     if (index == null) {
                         pendingReplyCmId = cmId
                         lastRequestedReplyHistorySize = -1

@@ -345,6 +345,9 @@ jobs:
       - name: Install YAGODKA glass message context menu
         run: python3 .github/scripts/prepare-yagodka-message-context-menu.py vendor/fast-messenger
 
+      - name: Install YAGODKA NEXT conversation-local search and 11-item chat menu
+        run: python3 .github/scripts/prepare-yagodka-chat-search-menu.py vendor/fast-messenger
+
       - name: Compact YAGODKA NEXT VK Friends screen
         run: python3 .github/scripts/prepare-yagodka-friends-compact.py vendor/fast-messenger
 
@@ -410,8 +413,17 @@ jobs:
       - name: Verify YAGODKA profile menu and online presence preference
         run: python3 .github/scripts/verify-yagodka-profile-menu-online.py vendor/fast-messenger
 
+      - name: Complete YAGODKA profile menu, profile list and real actions
+        run: python3 .github/scripts/prepare-yagodka-profile-stage-one.py vendor/fast-messenger
+
+      - name: Add VK-style conversation search and top-bar compose action
+        run: python3 .github/scripts/prepare-yagodka-convos-header-search.py vendor/fast-messenger
+
       - name: Verify YAGODKA profile overflow menu and Settings navigation
         run: python3 .github/scripts/verify-yagodka-profile-overflow-menu.py vendor/fast-messenger
+
+      - name: Verify compact YAGODKA conversation list and header search
+        run: python3 .github/scripts/verify-yagodka-convos-header-search.py vendor/fast-messenger
 
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks

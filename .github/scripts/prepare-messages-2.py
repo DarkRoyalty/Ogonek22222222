@@ -181,34 +181,6 @@ rep(screen,
                     searchVisible = false
                 },
 """)
-rep(screen,
-    "                uiMessages = uiMessages,\n",
-    "                uiMessages = filteredUiMessages,\n")
-rep(screen,
-    "                    val index = uiMessages.values.indexOfMessageByCmId(cmId)\n",
-    "                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)\n")
-rep(screen,
-    """            when {
-                screenState.isLoading && messages.values.isEmpty() -> {
-""",
-    """            if (searchVisible && messageSearchQuery.isNotBlank() && filteredUiMessages.values.isEmpty()) {
-                androidx.compose.material3.Surface(
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
-                ) {
-                    androidx.compose.material3.Text(
-                        "В загруженной истории совпадений нет. Попробуй другой запрос или загрузи более ранние сообщения.",
-                        modifier = Modifier.padding(18.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            when {
-                screenState.isLoading && messages.values.isEmpty() -> {
-""")
-
 # 4. Ensure search closes cleanly on back without interfering with selection/edit back handling.
 rep(screen,
     """    BackHandler(
