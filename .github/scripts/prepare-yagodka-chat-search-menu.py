@@ -345,10 +345,6 @@ menu_callback = """                onChatMenuAction = { action ->
                             lastRequestedBeginningHistorySize = -1
                             jumpToBeginning = true
                         }
-                        "unread" -> {
-                            AppSettings.put("yagodka_chat_unread_" + screenState.convoId, true)
-                            Toast.makeText(context, "Локальная пометка «непрочитано» сохранена; статус VK не изменён.", Toast.LENGTH_LONG).show()
-                        }
                     }
                 },"""
 screen_path = root / screen
@@ -715,7 +711,7 @@ edit(historyImpl,
     override fun onArchiveConversationClicked() {
         convoUseCase.changeArchivedState(
             peerId = screenState.value.convoId,
-            archive = true
+            archive = !screenState.value.convo.isArchived
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = ::handleError,
