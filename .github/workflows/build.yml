@@ -3,12 +3,9 @@ name: Build Yagodka VK Client
 # Synced development branch build trigger.
 
 on:
-  # One authoritative build for pull requests; branch pushes are verified by that PR run.
-  # The main branch still gets its own post-merge build.
+  # Verify every pushed branch directly; no separate pull_request build.
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: ['**']
   # Builds are intentionally manual during active UI implementation.
   # Run workflow_dispatch only after the interface is ready for final verification.
   workflow_dispatch:
@@ -23,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
