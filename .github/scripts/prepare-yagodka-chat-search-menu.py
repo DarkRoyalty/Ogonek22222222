@@ -573,6 +573,84 @@ if list_source.count(highlight_anchor) == 1:
 elif list_source.count("targetValue = if (item.isSelected)") > 1:
     raise RuntimeError(f"{listFile}: ambiguous selection animation anchors")
 
+
+# Delete the current conversation through the existing ConvoUseCase.
+historyInterface = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt"
+historyImpl = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+historyRoute = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
+historyNavigation = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessageNavigation.kt"
+ensure_param(screen, "    onDeleteConversationClicked: () -> Unit = {},")
+edit(historyInterface,
+     "    fun onRefresh()\n",
+     "    fun onRefresh()\n    fun onDeleteConversationClicked()\n")
+edit(historyImpl,
+     "    override fun onRefresh() {\n",
+     """    override fun onDeleteConversationClicked() {
+        convoUseCase.delete(screenState.value.convoId).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onRefresh() {
+""")
+edit(historyNavigation,
+     "sealed class MessageNavigation {\n",
+     "sealed class MessageNavigation {\n\n    data object Back : MessageNavigation()\n")
+edit(historyRoute,
+     """            is MessageNavigation.ChatMaterials -> {
+                val (peerId, cmId) = navigation
+                onNavigateToChatMaterials(peerId, cmId)
+                true
+            }
+""",
+     """            is MessageNavigation.ChatMaterials -> {
+                val (peerId, cmId) = navigation
+                onNavigateToChatMaterials(peerId, cmId)
+                true
+            }
+
+            MessageNavigation.Back -> {
+                onBack()
+                true
+            }
+""")
+edit(historyRoute,
+     "        onRefresh = viewModel::onRefresh,\n",
+     "        onRefresh = viewModel::onRefresh,\n        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n")
+edit(screen,
+     """                    "delete_conversation" -> showDeleteConversationInfo = true
+""",
+     """                    "delete_conversation" -> showDeleteConversationInfo = true
+""")
+edit(screen,
+     """                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Понятно", color = Color(0xFFFF8CDC))
+                        }
+                    }
+""",
+     """                    text = { Text("Удалить эту переписку из списка диалогов VK? Действие выполняется через существующий ConvoUseCase.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            showDeleteConversationInfo = false
+                            onDeleteConversationClicked()
+                        }) {
+                            Text("Удалить", color = Color(0xFFFF8CDC))
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Отмена", color = Color(0xFFE6DCE8))
+                        }
+                    }
+""")
+
 print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
 
 # Normalize generated Kotlin imports into the legal file header.
