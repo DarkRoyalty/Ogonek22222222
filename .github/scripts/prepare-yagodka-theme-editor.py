@@ -130,8 +130,8 @@ def patch_root(s):
         s = s.replace(anchor, anchor + "\n    val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()", 1)
     s = s.replace("selectedColorScheme = 0,", "selectedColorScheme = selectedColorScheme,", 1)
     s = s.replace(
-        "        useSystemFont\\n    ) {",
-        "        useSystemFont,\\n        enableAnimations\\n    ) {",
+        "        useSystemFont\n    ) {",
+        "        useSystemFont,\n        enableAnimations\n    ) {",
         1
     )
     return s
@@ -316,12 +316,12 @@ def unforce_dark(s):
 edit("core/ui/src/main/kotlin/dev/meloda/fast/ui/util/Extensions.kt", unforce_dark, "Theme mode")
 
 def enable_classic_preset(s):
-    anchor = "            scheme.copy(\\n                primary = Color(0xFFFF4DB8)"
+    anchor = "            scheme.copy(\n                primary = Color(0xFFFF4DB8)"
     if "if (selectedColorScheme == 1) darkColorScheme() else scheme.copy(" in s:
         return s
     if s.count(anchor) != 1:
         raise SystemExit("Neon AppTheme palette anchor missing; refusing a cosmetic-only preset")
     return s.replace(anchor,
-        "            if (selectedColorScheme == 1) darkColorScheme() else scheme.copy(\\n                primary = Color(0xFFFF4DB8)", 1)
+        "            if (selectedColorScheme == 1) darkColorScheme() else scheme.copy(\n                primary = Color(0xFFFF4DB8)", 1)
 edit("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", enable_classic_preset, "Theme presets")
 print("YAGODKA NEXT appearance editor installed.")
