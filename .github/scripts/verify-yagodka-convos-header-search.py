@@ -29,7 +29,7 @@ for token in (
 
 item = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt")
 for token in (
-    "Modifier.size(50.dp)", "Color(0xFF3DDC84)", "fontSize = 15.sp",
+    "Modifier.size(48.dp)", "Color(0xFF3DDC84)", "fontSize = 15.sp",
     "fontSize = 13.sp", "fontSize = 11.sp", "Color(0xFFFF4DB8)",
     "Color(0xFFB03AE0)", "convo.isOnline", 
 ):
@@ -44,4 +44,4 @@ for token in ("key = UiConvo::id", "HorizontalDivider"):
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
 if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
-print("YAGODKA conversations verified: compact real-data rows, stable LazyColumn keys, search and header compose action.")
+print("YAGODKA conversations verified: 48dp avatars, ~64dp base rows, stable LazyColumn keys, search and header compose action.")
