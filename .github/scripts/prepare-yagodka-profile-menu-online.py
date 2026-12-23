@@ -261,20 +261,15 @@ replace_once(
 # Extend the existing profile callbacks without adding any VK API method.
 profile_screen_path = root / profile
 profile_source = profile_screen_path.read_text(encoding="utf-8")
-replace_once(
-    profile,
-    "    onOpenSubscriptions: () -> Unit = {},\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenVideo: () -> Unit = {},\n",
-    "ProfileRoute Video callback",
-)
-replace_once(
-    profile,
-    "    onOpenSubscriptions: () -> Unit = {}\n",
-    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenVideo: () -> Unit = {}\n",
-    "ProfileScreen Video callback",
-)
-profile_source = profile_screen_path.read_text(encoding="utf-8")
-old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)"
+old_route_param = "    onOpenVoice: () -> Unit = {},\\n"
+if profile_source.count(old_route_param) != 1:
+    raise RuntimeError("ProfileRoute: expected one onOpenVoice callback declaration")
+profile_source = profile_source.replace(old_route_param, old_route_param + "    onOpenVideo: () -> Unit = {},\\n", 1)
+old_screen_param = "    onOpenVoice: () -> Unit = {}\\n"
+if profile_source.count(old_screen_param) != 1:
+    raise RuntimeError("ProfileScreen: expected one terminal onOpenVoice callback declaration")
+profile_source = profile_source.replace(old_screen_param, "    onOpenVoice: () -> Unit = {},\\n    onOpenVideo: () -> Unit = {}\\n", 1)
+old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenStory, onOpenVoice)"
 if profile_source.count(old_profile_call) != 1:
     raise RuntimeError("ProfileScreen: expected one ProfileScreen callback forwarding call")
 profile_source = profile_source.replace(old_profile_call, old_profile_call[:-1] + ", onOpenVideo)", 1)
@@ -284,13 +279,17 @@ route = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/Prof
 replace_once(
     route,
     "    onOpenSubscriptions: () -> Unit\n)",
-    "    onOpenSubscriptions: () -> Unit,\n    onOpenVideo: () -> Unit\n)",
+    "    onOpenVoice: () -> Unit = {},\n)",
+    "    onOpenVoice: () -> Unit = {},\n    onOpenVideo: () -> Unit = {},\n)",
+
     "profile navigation video callback",
 )
 replace_once(
     route,
     "            onOpenSubscriptions = onOpenSubscriptions\n",
-    "            onOpenSubscriptions = onOpenSubscriptions,\n            onOpenVideo = onOpenVideo\n",
+    "            onOpenVoice = onOpenVoice,\n",
+    "            onOpenVoice = onOpenVoice,\n            onOpenVideo = onOpenVideo,\n",
+
     "profile navigation video callback forwarding",
 )
 
@@ -312,12 +311,12 @@ replace_once(
 )
 replace_once(
     main,
-    '''                                onOpenSubscriptions = {
-                                    navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+    '''                                onOpenVoice = {
+                                    navController.navigate("yagodka_voice_studio") { launchSingleTop = true }
                                 }
 ''',
-    '''                                onOpenSubscriptions = {
-                                    navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+    '''                                onOpenVoice = {
+                                    navController.navigate("yagodka_voice_studio") { launchSingleTop = true }
                                 },
                                 onOpenVideo = {
                                     navController.navigate("yagodka_profile_video_studio") { launchSingleTop = true }
