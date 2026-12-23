@@ -229,5 +229,13 @@ for required in (
 if "Диалоги не найдены" not in list_source:
     raise RuntimeError("Conversation search empty state is missing from ConvosList")
 
+lines = source.splitlines()
+for line_number, line in enumerate(lines, 1):
+    if "val filteredConvos" in line:
+        start = max(1, line_number - 3)
+        end = min(len(lines), line_number + 14)
+        print(f"CONVOS_FILTER_BLOCK_{line_number}:")
+        print("\n".join(f"{n}: {lines[n - 1]}" for n in range(start, end + 1)))
+
 path.write_text(source, encoding="utf-8")
 print("YAGODKA conversation header/search installed: local search, real compose route, loaded-data filtering and existing LazyColumn keys.")
