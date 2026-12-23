@@ -74,7 +74,7 @@ def main() -> int:
         ("prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py"),
         ("prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py"),
         ("prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py"),
-        ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py"),
+        ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-nonblocking-list-loading.py"),
         ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-performance.py"),
         ("prepare-yagodka-performance-pass.py", "verify-yagodka-performance.py"),
         ("prepare-yagodka-performance-pass.py", "verify-yagodka-ui.py"),
