@@ -249,13 +249,10 @@ menu_callback = """                onChatMenuAction = { action ->
                                 check(rootView.width > 0 && rootView.height > 0) { "Экран ещё не готов к снимку" }
                                 val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
                                 rootView.draw(Canvas(bitmap))
-                                val file = File(context.cacheDir, "yagodka_chat_" + System.currentTimeMillis() + ".png")
+                                val file = File(context.filesDir, "yagodka_chat_" + System.currentTimeMillis() + ".png")
                                 FileOutputStream(file).use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
                                 bitmap.recycle()
-                                val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", file)
-                                val share = Intent(Intent.ACTION_SEND).apply { type = "image/png"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                                context.startActivity(Intent.createChooser(share, "Скриншот переписки").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                Toast.makeText(context, "Снимок сохранён в локальный кэш и готов к отправке.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Скриншот сохранён в локальное хранилище приложения.", Toast.LENGTH_LONG).show()
                             }.onFailure { error -> Toast.makeText(context, "Не удалось сделать скриншот: " + error.message, Toast.LENGTH_LONG).show() }
                         }
                         "wallpaper" -> {
