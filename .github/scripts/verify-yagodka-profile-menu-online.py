@@ -36,6 +36,11 @@ for token in required_menu:
     if token not in profile:
         raise SystemExit(f"Profile menu missing required UI/wiring: {token}")
 
+if "@Composable\nprivate fun ProfileMenuRow(" not in profile:
+    raise SystemExit("ProfileMenuRow is missing its @Composable annotation.")
+if "@Composable\nprivate fun ProfileCover(" not in profile or "onBack: () -> Unit" not in profile.split("private fun ProfileCover(", 1)[1].split(") {", 1)[0]:
+    raise SystemExit("ProfileCover lost its existing back-navigation callback or @Composable annotation.")
+
 for hidden in ("Стена", "Кэш аудио", "Закладки", "Ответы"):
     if hidden in profile:
         raise SystemExit(f"Unsupported profile menu item must remain hidden: {hidden}")
