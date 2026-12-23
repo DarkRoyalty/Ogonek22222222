@@ -129,13 +129,13 @@ replace_once(
 )
 
 replace_once(
-    "                            text = stringResource(\\n",
-    "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\\n",
+    "                            text = stringResource(\n",
+    "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\n",
     "messages list title"
 )
 replace_once(
-    "                            style = MaterialTheme.typography.headlineSmall\\n",
-    "                            style = MaterialTheme.typography.headlineSmall.copy(\\n                                fontSize = 20.sp,\\n                                fontWeight = FontWeight.Bold,\\n                                color = Color(0xFFF9F2FC)\\n                            )\\n",
+    "                            style = MaterialTheme.typography.headlineSmall\n",
+    "                            style = MaterialTheme.typography.headlineSmall.copy(\n                                fontSize = 20.sp,\n                                fontWeight = FontWeight.Bold,\n                                color = Color(0xFFF9F2FC)\n                            )\n",
     "bold white messages title"
 )
 
