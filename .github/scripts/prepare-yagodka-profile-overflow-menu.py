@@ -49,6 +49,7 @@ replace_once(
 
 # Add only the imports used by the anchored popup. Existing imports remain intact.
 imports = (
+    "import androidx.compose.foundation.border\n"
     "import androidx.compose.material3.DropdownMenu\n"
     "import androidx.compose.material3.DropdownMenuItem\n"
     "import androidx.compose.ui.window.PopupProperties\n"
