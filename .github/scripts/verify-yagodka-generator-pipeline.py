@@ -44,6 +44,8 @@ def main() -> int:
 
     positions = {Path(name).name: index for index, name in enumerate(scripts)}
     required_order = (
+        ("prepare-yagodka.py", "prepare-yagodka-release-hardening.py"),
+        ("prepare-yagodka-release-hardening.py", "prepare-yagodka-navigation-drawer.py"),
         ("prepare-yagodka.py", "prepare-yagodka-discovery.py"),
         ("prepare-yagodka-feed-cache.py", "prepare-yagodka-discovery.py"),
         ("prepare-yagodka-design-tokens.py", "prepare-yagodka-compose-components.py"),
