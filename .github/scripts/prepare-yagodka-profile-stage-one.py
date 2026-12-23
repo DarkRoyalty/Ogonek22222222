@@ -103,7 +103,9 @@ profile_rows = """            item {
                     ProfileActionRow("▦", "Группы / Сообщества", onOpenSubscriptions)
                     ProfileActionRow("▧", "Фото", onOpenPhotos)
                     ProfileActionRow("♫", "Аудио / Музыка", onOpenMusic)
-                    ProfileActionRow("⇩", "Кэш аудио", onOpenMusic)
+                    ProfileActionRow("⇩", "Кэш аудио") {
+                        profileNotice = "Отдельное управление кэшем аудио пока не подключено. Музыкальный раздел открывается через пункт «Аудио / Музыка»."
+                    }
                     ProfileActionRow("▣", "Видео", onOpenVideo)
                     ProfileActionRow("▧", "Закладки") {
                         profileNotice = "Отдельный экран VK Закладок пока не подключён. Пункт оставлен видимым как честное ограничение."
