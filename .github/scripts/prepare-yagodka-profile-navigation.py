@@ -376,7 +376,7 @@ fun YagodkaBirthdaysScreen(
     var failed by remember { mutableStateOf(false) }
 
     LaunchedEffect(friendsUseCase) {
-        friendsUseCase.getFriends(order = "hints", count = 500, offset = 0).collect { state ->
+        friendsUseCase.getFriends(order = "hints", count = 5000, offset = 0).collect { state ->
             when (state) {
                 is State.Success -> {
                     val today = Calendar.getInstance()
