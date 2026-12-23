@@ -57,11 +57,6 @@ patch(item, "Spacer(modifier = Modifier.width(16.dp))", "Spacer(modifier = Modif
 ensure_import(friends, "import androidx.compose.foundation.layout.heightIn\n")
 patch(
     friends,
-    'text = "Твои люди",',
-    'text = "Друзья",'
-)
-patch(
-    friends,
     'text = "Друзья, важные контакты и быстрый переход к общению",',
     'text = "Контакты и рекомендации VK",'
 )
