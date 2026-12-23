@@ -184,7 +184,8 @@ metrics_file.parent.mkdir(parents=True, exist_ok=True)
 metrics_file.write_text(metrics, encoding="utf-8")
 
 p = "core/network/src/main/kotlin/dev/meloda/fast/network/di/NetworkModule.kt"
-s = once(read(p), "        .addInterceptor(get<LanguageInterceptor>())\n",
+s = imp(read(p), "import dev.meloda.fast.network.YagodkaMetricsInterceptor")
+s = once(s, "        .addInterceptor(get<LanguageInterceptor>())\n",
           "        .addInterceptor(get<LanguageInterceptor>())\n        .addInterceptor(YagodkaMetricsInterceptor())\n",
           "VK REST metrics interceptor")
 write(p, s)
