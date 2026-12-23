@@ -216,11 +216,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
 """
 edit(screen, anchor, anchor + extra)
 # Wire actions into the existing chat toolbar.
-edit(screen, "                onSearchCloseClicked = {\n                    messageSearchQuery = \"\"\n                    searchVisible = false\n                },\n", """                onSearchCloseClicked = {
-                    messageSearchQuery = ""
-                    searchVisible = false
-                },
-                onChatMenuAction = { action ->
+menu_callback = """                onChatMenuAction = { action ->
                     when (action) {
                         "new_message" -> {
                             Toast.makeText(context, "Возврат к списку диалогов: создание новой беседы доступно там.", Toast.LENGTH_LONG).show()
@@ -228,9 +224,9 @@ edit(screen, "                onSearchCloseClicked = {\n                    mess
                         }
                         "delete_conversation" -> showDeleteConversationInfo = true
                         "save" -> {
-                            val exportText = messages.values.sortedBy { it.date }.joinToString("\n\n") { message ->
+                            val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
                                 val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
-                                "$sender · " + message.date + "\n" + message.text.orEmpty()
+                                "$sender · " + message.date + "\\n" + message.text.orEmpty()
                             }
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("Переписка", exportText))
@@ -279,8 +275,54 @@ edit(screen, "                onSearchCloseClicked = {\n                    mess
                             Toast.makeText(context, "Локальная пометка «непрочитано» сохранена; статус VK не изменён.", Toast.LENGTH_LONG).show()
                         }
                     }
+                },"""
+screen_path = root / screen
+screen_source = screen_path.read_text(encoding="utf-8")
+search_args = [
+    """                onSearchClicked = {
+                    if (searchVisible) {
+                        searchVisible = false
+                        messageSearchQuery = ""
+                        selectedSearchDateMillis = null
+                    } else {
+                        searchVisible = true
+                    }
                 },
-""")
+""",
+    "                showSearchField = searchVisible,\n",
+    "                searchQuery = messageSearchQuery,\n",
+    "                searchResultCount = searchResultCount,\n",
+    "                onSearchQueryChanged = { messageSearchQuery = it },\n",
+    """                onSearchCloseClicked = {
+                    messageSearchQuery = ""
+                    searchVisible = false
+                    selectedSearchDateMillis = null
+                },
+"""
+]
+for argument in search_args:
+    key = argument.split(" = ")[0].strip()
+    if key not in screen_source:
+        anchor = "                onRefresh = onRefresh,\n"
+        if screen_source.count(anchor) != 1:
+            raise RuntimeError(f"{screen}: cannot attach missing search argument {key}")
+        screen_source = screen_source.replace(anchor, anchor + argument, 1)
+if "onChatMenuAction = { action ->" not in screen_source:
+    close_anchor = """                onSearchCloseClicked = {
+                    messageSearchQuery = ""
+                    searchVisible = false
+                    selectedSearchDateMillis = null
+                },
+"""
+    if close_anchor in screen_source:
+        screen_source = screen_source.replace(close_anchor, close_anchor + menu_callback + "\\n", 1)
+    else:
+        refresh_anchor = "                onRefresh = onRefresh,\n"
+        if screen_source.count(refresh_anchor) != 1:
+            raise RuntimeError(f"{screen}: cannot attach chat menu action")
+        screen_source = screen_source.replace(refresh_anchor, refresh_anchor + menu_callback + "\\n", 1)
+screen_path.write_text(screen_source, encoding="utf-8")
+
 
 
 # Keep the timeline complete while showing compact conversation-local search results.
