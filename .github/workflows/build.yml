@@ -28,10 +28,8 @@ jobs:
     # Full verification and APK packaging are intentionally manual during active interface work.
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Yagodka and licensed source
+      - name: Checkout Yagodka with tracked Fast Messenger subtree
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Validate Python generator and verifier syntax
         run: python3 -m py_compile .github/scripts/*.py
