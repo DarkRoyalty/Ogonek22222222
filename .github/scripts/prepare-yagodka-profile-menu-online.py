@@ -261,14 +261,19 @@ replace_once(
 # Extend the existing profile callbacks without adding any VK API method.
 profile_screen_path = root / profile
 profile_source = profile_screen_path.read_text(encoding="utf-8")
-old_subscription_param = "    onOpenSubscriptions: () -> Unit = {},\n"
-if profile_source.count(old_subscription_param) != 2:
-    raise RuntimeError("ProfileScreen: expected two onOpenSubscriptions callback declarations")
-profile_source = profile_source.replace(
-    old_subscription_param,
-    old_subscription_param + "    onOpenVideo: () -> Unit = {},\n",
-    2,
+replace_once(
+    profile,
+    "    onOpenSubscriptions: () -> Unit = {},\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenVideo: () -> Unit = {},\n",
+    "ProfileRoute Video callback",
 )
+replace_once(
+    profile,
+    "    onOpenSubscriptions: () -> Unit = {}\n",
+    "    onOpenSubscriptions: () -> Unit = {},\n    onOpenVideo: () -> Unit = {}\n",
+    "ProfileScreen Video callback",
+)
+profile_source = profile_screen_path.read_text(encoding="utf-8")
 old_profile_call = "ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions)"
 if profile_source.count(old_profile_call) != 1:
     raise RuntimeError("ProfileScreen: expected one ProfileScreen callback forwarding call")
