@@ -97,6 +97,38 @@ rep(container,
 
 # 3. Search loaded messages without changing VK pagination, selection, or message actions.
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
+
+# 2. Persist each dialog's unsent text locally, keyed by conversation ID.
+rep(screen,
+    "import androidx.compose.runtime.Composable\\n",
+    "import androidx.compose.runtime.Composable\\nimport kotlinx.coroutines.delay\\n")
+rep(screen,
+    "    val context = LocalContext.current\\n",
+    "    val context = LocalContext.current\\n    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(true) }\\n")
+rep(screen,
+    "    val coroutineScope = rememberCoroutineScope()\\n",
+    """    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(screenState.convoId) {
+        draftRestorePending = true
+        val key = screenState.convoId.toString()
+        val drafts = context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
+        val savedDraft = drafts.getString(key, null).orEmpty()
+        if (savedDraft.isNotEmpty() && screenState.message.text.isEmpty()) {
+            onMessageInputChanged(TextFieldValue(savedDraft))
+        }
+        draftRestorePending = false
+    }
+
+    LaunchedEffect(screenState.convoId, screenState.message.text, draftRestorePending) {
+        if (!draftRestorePending) {
+            delay(350)
+            val key = screenState.convoId.toString()
+            val drafts = context.getSharedPreferences("yagodka_message_drafts", android.content.Context.MODE_PRIVATE)
+            drafts.edit().putString(key, screenState.message.text.take(100_000)).apply()
+        }
+    }
+""")
 # Keep the original message list for stable pagination and scroll positions.
 # Search results are presented in the dedicated overlay installed by the chat menu generator.
 # 4. Ensure search closes cleanly on back without interfering with selection/edit back handling.
