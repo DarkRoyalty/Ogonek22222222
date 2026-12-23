@@ -100,13 +100,13 @@ screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistor
 
 # 2. Persist each dialog's unsent text locally, keyed by conversation ID.
 rep(screen,
-    "import androidx.compose.runtime.Composable\\n",
-    "import androidx.compose.runtime.Composable\\nimport kotlinx.coroutines.delay\\n")
+    "import androidx.compose.runtime.Composable\n",
+    "import androidx.compose.runtime.Composable\nimport kotlinx.coroutines.delay\n")
 rep(screen,
-    "    val context = LocalContext.current\\n",
-    "    val context = LocalContext.current\\n    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(true) }\\n")
+    "    val context = LocalContext.current\n",
+    "    val context = LocalContext.current\n    var draftRestorePending by remember(screenState.convoId) { mutableStateOf(true) }\n")
 rep(screen,
-    "    val coroutineScope = rememberCoroutineScope()\\n",
+    "    val coroutineScope = rememberCoroutineScope()\n",
     """    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(screenState.convoId) {
