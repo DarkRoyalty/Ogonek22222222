@@ -272,7 +272,6 @@ patch(
     if (selectedCommunityId != null) {
 """,
 """    }
-        }
     }
     if (selectedCommunityId != null) {
 """,
