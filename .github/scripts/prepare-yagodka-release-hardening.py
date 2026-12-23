@@ -101,7 +101,7 @@ xml_dir.mkdir(parents=True, exist_ok=True)
 # drawable so previews never make external requests and production remains data-driven.
 preview_path = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/attachments/Previews.kt"
 preview = (root / preview_path).read_text(encoding="utf-8")
-preview, removed = re.subn(r'"https://picsum\\.photos/id/\\d+/\\d+/\\d+"', '""', preview)
+preview, removed = re.subn(r'"https://picsum\.photos/id/\d+/\d+/\d+"', '""', preview)
 if removed != 10:
     raise RuntimeError(f"Expected 10 Picsum preview URLs, replaced {removed}.")
 image_anchor = "                                model = preview.url,"
