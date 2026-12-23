@@ -215,7 +215,7 @@ source = source[:fab_start] + "        floatingActionButton = {}" + source[fab_e
 
 for required in (
     "conversationSearchVisible", "conversationSearchQuery", "convo.title.contains",
-    "convo.message.text.contains", "convos = filteredConvos", 'Text("⌕"',
+    "convo.message.text.contains", "convosOverride = filteredConvos", 'Text("⌕"',
     "ConvoIntent.CreateChatClick", "OutlinedTextField"
 ):
     if required not in source:
