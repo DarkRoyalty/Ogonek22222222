@@ -1,6 +1,6 @@
 # YAGODKA application signing
 
-Debug and Release must be signed with the same application certificate. The private keystore and all passwords stay outside Git.
+Debug and Release must use the same `applicationId` (`com.vknofeelings.app`) and the same application certificate. Debug must not have an `applicationIdSuffix`; otherwise Android treats it as a different app and cannot update the Release installation. Increase `versionCode` for every distributed update. The private keystore and all passwords stay outside Git.
 
 ## GitHub Actions
 
@@ -15,7 +15,7 @@ The workflow decodes the keystore into the ignored path `vendor/fast-messenger/a
 
 ## Local Windows build
 
-Place the same keystore at `vendor/fast-messenger/app/keystore/keystore.jks` (this path is ignored by Git). From PowerShell, set the three credential variables in the current shell without committing them:
+Place the exact same keystore file whose Base64 contents are stored in the GitHub `ANDROID_KEYSTORE_BASE64` secret at `vendor/fast-messenger/app/keystore/keystore.jks` (this path is ignored by Git). Do not generate a second local key: different certificates prevent in-place updates. From PowerShell, set the three credential variables in the current shell without committing them:
 
 ```powershell
 $env:ANDROID_KEYSTORE_PASSWORD = Read-Host "Keystore password"
