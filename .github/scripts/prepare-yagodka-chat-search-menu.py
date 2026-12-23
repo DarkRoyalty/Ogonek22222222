@@ -127,10 +127,10 @@ for forwarding in (
     "            onChatMenuAction = onChatMenuAction,"
 ):
     if forwarding not in s:
-        anchor = "            onRefresh = onRefresh,\\n"
+        anchor = "            onPinnedMessageClicked = onPinnedMessageClicked,\\n"
         if s.count(anchor) != 1:
             raise RuntimeError(f"{container}: callback forwarding anchor missing")
-        s = s.replace(anchor, anchor + forwarding + "\\n", 1)
+        s = s.replace(anchor, forwarding + "\\n" + anchor, 1)
 p.write_text(s, encoding="utf-8")
 
 screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
