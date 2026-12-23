@@ -2,6 +2,7 @@
 """Add the VK-style compact conversations header and local search over loaded dialogs."""
 from pathlib import Path
 import sys
+import re
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt"
@@ -128,11 +129,15 @@ replace_once(
     "glass search pill"
 )
 
-replace_once(
-    "convos = screenState.convos,",
-    "convos = filteredConvos,",
-    "filtered real dialog list"
-)
+list_start = source.find("ConvosList(")
+if list_start < 0:
+    raise RuntimeError(f"{relative}: ConvosList invocation not found")
+list_match = re.search(r"(?m)^(\\s*convos\\s*=\\s*)([^,\\n]+)(,?)$", source[list_start:])
+if not list_match:
+    raise RuntimeError(f"{relative}: ConvosList data argument not found")
+value_start = list_start + list_match.start(2)
+value_end = list_start + list_match.end(2)
+source = source[:value_start] + "filteredConvos" + source[value_end:]
 
 replace_once(
     """                    if (screenState.convos.isEmpty()) {
