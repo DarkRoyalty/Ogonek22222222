@@ -142,18 +142,18 @@ def replace_list_once(old: str, new: str, label: str) -> None:
     list_source = list_source.replace(old, new, 1)
 
 replace_list_once(
-    "    onProfileClicked: (Long) -> Unit = {}\\n",
-    "    onProfileClicked: (Long) -> Unit = {},\\n    convosOverride: ImmutableList<UiConvo>? = null\\n",
+    "    onProfileClicked: (Long) -> Unit = {}\n",
+    "    onProfileClicked: (Long) -> Unit = {},\n    convosOverride: ImmutableList<UiConvo>? = null\n",
     "optional filtered conversation list parameter"
 )
 replace_list_once(
-    "            items = convos.values,\\n",
-    "            items = (convosOverride ?: convos).values,\\n",
+    "            items = convos.values,\n",
+    "            items = (convosOverride ?: convos).values,\n",
     "filtered conversation items source"
 )
 replace_once(
-    "                onProfileClicked = onProfileClicked\\n",
-    "                onProfileClicked = onProfileClicked,\\n                convosOverride = filteredConvos\\n",
+    "                onProfileClicked = onProfileClicked\n",
+    "                onProfileClicked = onProfileClicked,\n                convosOverride = filteredConvos\n",
     "filtered conversation list forwarding"
 )
 list_path.write_text(list_source, encoding="utf-8")
