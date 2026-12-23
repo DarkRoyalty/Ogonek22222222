@@ -56,7 +56,7 @@ replace_once(
     item,
     """                Spacer(modifier = Modifier.width(16.dp))
                 Box(modifier = Modifier.size(56.dp)) {""",
-    """                Box(modifier = Modifier.size(50.dp)) {""",
+    """                Box(modifier = Modifier.size(48.dp)) {""",
     "50dp avatar"
 )
 replace_once(
@@ -301,4 +301,4 @@ elif "YagodkaSectionHeader(" not in friends_source:
     raise RuntimeError(f"{friends_relative}: branded section header anchor missing or ambiguous")
 friends_path.write_text(friends_source, encoding="utf-8")
 
-print("Compact YAGODKA NEXT conversation rows generated: 66dp base row, 50dp avatars, one-line text, real online state and gradient unread badges.")
+print("Compact YAGODKA NEXT conversation rows generated: 64dp base row, 48dp avatars, one-line text, real online state and gradient unread badges.")
