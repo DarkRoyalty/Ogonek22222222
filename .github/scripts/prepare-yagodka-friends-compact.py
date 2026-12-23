@@ -87,13 +87,13 @@ print(f"Compacted friend-list spacers: {spacing_count}")
 
 # Compact request/search/suggestion rows without changing their click callbacks.
 row_pattern = re.compile(
-    r"(modifier = Modifier\\.fillMaxWidth\\(\\)),\\n(\\s*)verticalAlignment = Alignment\\.CenterVertically,\\n\\2horizontalArrangement = Arrangement\\.spacedBy\\(\\d+\\.dp\\)"
+    r"(modifier = Modifier\.fillMaxWidth\(\)),\n(\s*)verticalAlignment = Alignment\.CenterVertically,\n\2horizontalArrangement = Arrangement\.spacedBy\(\d+\.dp\)"
 )
 friends_source = (root / friends).read_text(encoding="utf-8")
 friends_source, row_count = row_pattern.subn(
     lambda match: (
-        match.group(1) + ".heightIn(min = 64.dp),\\n" + match.group(2)
-        + "verticalAlignment = Alignment.CenterVertically,\\n" + match.group(2)
+        match.group(1) + ".heightIn(min = 64.dp),\n" + match.group(2)
+        + "verticalAlignment = Alignment.CenterVertically,\n" + match.group(2)
         + "horizontalArrangement = Arrangement.spacedBy(8.dp)"
     ),
     friends_source
