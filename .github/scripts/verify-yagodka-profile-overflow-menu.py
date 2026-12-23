@@ -46,6 +46,26 @@ if "ProfileActionRow(" not in profile or "height(54.dp)" not in profile or "if (
     raise SystemExit("Compact vertical profile row component is missing.")
 if "Отдельный экран VK Закладок" not in profile or "Отдельный экран ответов" not in profile:
     raise SystemExit("Unsupported profile destinations must disclose their limitation.")
+for disclosure in (
+    "Отдельный экран личной стены пользователя",
+    "Отдельное управление кэшем аудио пока не подключено",
+    "Отдельного экрана переключения аккаунтов пока нет",
+    "VK-блокировка пользователя не выполняется",
+):
+    if disclosure not in profile:
+        raise SystemExit(f"Profile limitation is not disclosed honestly: {disclosure}")
+
+# The profile route must carry the selected VK ID and load that user on entry.
+if 'composable("profile/{userId}")' not in route:
+    raise SystemExit("Parameterized profile/{userId} destination is missing.")
+if "LaunchedEffect(userId) { viewModel.loadProfile(userId) }" not in route:
+    raise SystemExit("Profile destination does not load the requested user on first composition.")
+convos_navigation = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt")
+if 'navController.navigate("profile/$userId")' not in convos_navigation:
+    raise SystemExit("Conversation avatar/name tap is not routed to profile/{userId}.")
+convo_item = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt")
+if "onProfileClicked(convo.id)" not in convo_item:
+    raise SystemExit("Conversation profile tap callback is not attached to the user identity.")
 
 gradle = read("feature/profile/build.gradle.kts")
 if "implementation(projects.feature.settings)" not in gradle:

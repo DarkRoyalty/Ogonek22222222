@@ -83,7 +83,7 @@ checks = {
         "cache.replaceSnapshot(posts)", "start_from"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt": (
-        "convo.isUnread", "size(50.dp)", "fontSize = 15.sp", "fontSize = 13.sp",
+        "convo.isUnread", "size(48.dp)", "fontSize = 15.sp", "fontSize = 13.sp",
         "Color(0xFF3DDC84)", "Brush.linearGradient"
     ),
     root / "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt": (

@@ -428,6 +428,12 @@ jobs:
       - name: Verify compact YAGODKA conversation list and header search
         run: python3 .github/scripts/verify-yagodka-convos-header-search.py vendor/fast-messenger
 
+      - name: Apply YAGODKA NEXT friends, messages and attachment fixes
+        run: python3 .github/scripts/prepare-yagodka-friends-messages-fixes.py vendor/fast-messenger
+
+      - name: Verify YAGODKA NEXT friends, messages and attachment fixes
+        run: python3 .github/scripts/verify-yagodka-friends-messages-fixes.py vendor/fast-messenger
+
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
