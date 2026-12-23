@@ -32,13 +32,13 @@ graph = read(graph_path)
 graph = replace_once(
     graph,
     "    onNavigateToCreateChat: () -> Unit\n",
-    "    onNavigateToCreateChat: () -> Unit,\n    onOpenTools: () -> Unit\n",
+    "    onNavigateToCreateChat: () -> Unit,\n    onOpenProfile: (Long) -> Unit,\n    onOpenTools: () -> Unit\n",
     "MainGraph tools callback parameter"
 )
 graph = replace_once(
     graph,
     "            onNavigateToCreateChat = onNavigateToCreateChat\n",
-    "            onNavigateToCreateChat = onNavigateToCreateChat,\n            onOpenTools = onOpenTools\n",
+    "            onNavigateToCreateChat = onNavigateToCreateChat,\n            onOpenProfile = onOpenProfile,\n            onOpenTools = onOpenTools\n",
     "MainGraph tools callback forwarding"
 )
 write(graph_path, graph)
@@ -48,8 +48,8 @@ main_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 main = read(main_path)
 main = replace_once(
     main,
-    "    onNavigateToCreateChat: () -> Unit = {}\n",
-    "    onNavigateToCreateChat: () -> Unit = {},\n    onOpenTools: () -> Unit = {}\n",
+    "    onNavigateToCreateChat: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {}\n",
+    "    onNavigateToCreateChat: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {},\n    onOpenTools: () -> Unit = {}\n",
     "MainScreen tools callback parameter"
 )
 tools_route = '''                        composable("yagodka_tools") {
@@ -113,6 +113,7 @@ root_screen = replace_once(
     """                                onNavigateToCreateChat = navController::navigateToCreateChat,
                             )""",
     """                                onNavigateToCreateChat = navController::navigateToCreateChat,
+                                onOpenProfile = { userId -> navController.navigate("profile/$userId") },
                                 onOpenTools = {
                                     navController.navigate("yagodka_tools") { launchSingleTop = true }
                                 }
