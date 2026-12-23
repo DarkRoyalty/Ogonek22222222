@@ -16,10 +16,10 @@ def add_imports(path, anchor, lines):
     p = root / path
     source = p.read_text(encoding="utf-8")
     newline = chr(10)
-    anchor = anchor.replace("\\\\n", newline)
+    anchor = anchor.replace("\\n", newline)
     if source.count(anchor) != 1:
         raise RuntimeError(f"{path}: import anchor missing or ambiguous")
-    missing = [line.replace("\\\\n", "") for line in lines if line not in source]
+    missing = [line.replace("\\n", "") for line in lines if line not in source]
     if missing:
         source = source.replace(anchor, anchor + newline.join(missing) + newline, 1)
     p.write_text(source, encoding="utf-8")
@@ -174,7 +174,7 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "kotlinx.coroutines.delay",
 ])
 p = root / screen
-screen_source = p.read_text(encoding="utf-8").replace("\\\\nimport ", chr(10) + "import ")
+screen_source = p.read_text(encoding="utf-8").replace("\\nimport ", chr(10) + "import ")
 if "val filteredUiMessages" not in screen_source:
     raise RuntimeError(f"{screen}: Messages 2.0 search state was not installed before chat search")
 p.write_text(screen_source, encoding="utf-8")
