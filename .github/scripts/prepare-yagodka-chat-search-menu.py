@@ -729,8 +729,8 @@ edit(historyImpl,
     override fun onRefresh() {
 """)
 edit(historyRoute,
-     "        onRefresh = viewModel::onRefresh,\n",
-     "        onRefresh = viewModel::onRefresh,\n        onMarkConversationReadClicked = viewModel::onMarkConversationReadClicked,\n        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n")
+     "        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n",
+     "        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n        onMarkConversationReadClicked = viewModel::onMarkConversationReadClicked,\n        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n")
 # Normalize generated Kotlin imports into the legal file header.
 import re
 for relative in (top, container, screen):
