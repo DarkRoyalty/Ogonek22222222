@@ -19,7 +19,14 @@ def add_imports(path, anchor, lines):
     anchor = anchor.replace("\\n", newline)
     if source.count(anchor) != 1:
         raise RuntimeError(f"{path}: import anchor missing or ambiguous")
-    missing = list(dict.fromkeys(line.replace("\\n", "") for line in lines if line not in source))
+    normalized = []
+    for line in lines:
+        line = line.replace("\\n", "").strip()
+        if not line.startswith("import "):
+            line = "import " + line
+        if line not in source and line not in normalized:
+            normalized.append(line)
+    missing = normalized
     if missing:
         source = source.replace(anchor, anchor + newline.join(missing) + newline, 1)
     p.write_text(source, encoding="utf-8")
