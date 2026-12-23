@@ -66,6 +66,12 @@ jobs:
       - name: Verify P0-safe network logging
         run: python3 .github/scripts/verify-yagodka-safe-network-logging.py vendor/fast-messenger
 
+      - name: Install opt-in VK API Gateway foundation
+        run: python3 .github/scripts/prepare-yagodka-api-foundation.py vendor/fast-messenger
+
+      - name: Verify opt-in VK API Gateway foundation
+        run: python3 .github/scripts/verify-yagodka-api-foundation.py vendor/fast-messenger
+
       - name: Install five-tab VK navigation and secondary drawer
         run: python3 .github/scripts/prepare-yagodka-navigation-drawer.py vendor/fast-messenger
 
