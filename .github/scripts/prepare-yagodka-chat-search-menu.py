@@ -43,7 +43,7 @@ add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
     "import androidx.compose.foundation.verticalScroll",
 ])
 ensure_param(top, "    onSearchClicked: () -> Unit = {},")
-ensure_param(top, "    onChatMenuAction: (String) -> Unit = {}")
+ensure_param(top, "    onChatMenuAction: (String) -> Unit = {},")
 p = root / top
 s = p.read_text(encoding="utf-8")
 obsolete_search = """                TextButton(onClick = onSearchClicked) {
@@ -105,7 +105,7 @@ p.write_text(s, encoding="utf-8")
 
 container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
 ensure_param(container, "    onSearchClicked: () -> Unit = {},")
-ensure_param(container, "    onChatMenuAction: (String) -> Unit = {}")
+ensure_param(container, "    onChatMenuAction: (String) -> Unit = {},")
 add_imports(container, "import androidx.compose.foundation.layout.Column\n", [
     "import androidx.compose.foundation.border",
     "import androidx.compose.foundation.shape.RoundedCornerShape",
