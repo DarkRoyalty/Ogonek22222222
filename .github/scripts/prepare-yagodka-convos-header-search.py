@@ -132,12 +132,10 @@ replace_once(
 list_start = source.find("ConvosList(")
 if list_start < 0:
     raise RuntimeError(f"{relative}: ConvosList invocation not found")
-list_match = re.search(r"(?m)^(\\s*convos\\s*=\\s*)([^,\\n]+)(,?)$", source[list_start:])
-if not list_match:
-    raise RuntimeError(f"{relative}: ConvosList data argument not found")
-value_start = list_start + list_match.start(2)
-value_end = list_start + list_match.end(2)
-source = source[:value_start] + "filteredConvos" + source[value_end:]
+data_index = source.find("screenState.convos", list_start)
+if data_index < 0:
+    raise RuntimeError(f"{relative}: ConvosList data source not found; inspect generated call")
+source = source[:data_index] + "filteredConvos" + source[data_index + len("screenState.convos"):]
 
 replace_once(
     """                    if (screenState.convos.isEmpty()) {
