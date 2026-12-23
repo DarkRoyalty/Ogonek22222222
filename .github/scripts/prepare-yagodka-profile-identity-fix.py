@@ -90,6 +90,16 @@ patch(vm,
 "separate own and target profile loaders")
 
 patch(vm,
+"""                error = { error ->
+                    screenState.setValue { old -> old.copy(isLoading = false, loadError = error.toString()) }
+                },""",
+"""                error = { error ->
+                    if (activeProfileUserId != userId) return@processState
+                    screenState.setValue { old -> old.copy(isLoading = false, loadError = error.toString()) }
+                },""",
+"ignore stale profile error")
+
+patch(vm,
 """                    val user = response ?: run {
 """,
 """                    if (activeProfileUserId != userId) return@processState
