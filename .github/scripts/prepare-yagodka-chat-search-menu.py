@@ -666,7 +666,7 @@ edit(top,
      """                IconButton(onClick = { onChatMenuAction("archive_conversation") }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_archive_round_24),
-                        contentDescription = "Архивировать беседу",
+                        contentDescription = "Переместить беседу в архив или вернуть из архива",
                         tint = Color(0xFFFF8CDC)
                     )
                 }
