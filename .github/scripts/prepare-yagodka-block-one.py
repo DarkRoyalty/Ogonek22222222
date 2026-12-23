@@ -202,6 +202,9 @@ if "private fun ProfileQuickAction(" not in profile_source:
 main_source = main_path.read_text(encoding="utf-8")
 profile_callback_anchor = '''                                onOpenSubscriptions = {
                                     navController.navigate("yagodka_profile_subscriptions") { launchSingleTop = true }
+                                },
+                                onOpenBirthdays = {
+                                    navController.navigate("yagodka_profile_birthdays") { launchSingleTop = true }
                                 }'''
 profile_callback_value = profile_callback_anchor + ''',
                                 onOpenStory = {
