@@ -45,8 +45,10 @@ source = replace_gradle_block(
     source,
     "    signingConfigs {",
     """    signingConfigs {
-        create("release") {
-            storeFile = file("keystore/keystore.jks")
+        create("app") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+                ?: "keystore/keystore.jks"
+            storeFile = file(keystorePath)
             storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             keyAlias = System.getenv("ANDROID_KEY_ALIAS")
             keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
@@ -56,19 +58,18 @@ source = replace_gradle_block(
 source = replace_gradle_block(
     source,
     "    buildTypes {",
-    '''    buildTypes {
-        // Use the standard per-run Android debug key for Debug.
+    """    buildTypes {
+        // Debug and Release must share the registered YAGODKA application certificate.
         named("debug") {
-            // A separate ID lets Debug and signed Release coexist on one device.
+            signingConfig = signingConfigs.getByName("app")
             applicationIdSuffix = ".debug"
         }
         named("release") {
-            // Keep Release functionally equivalent to Debug; only signing differs.
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("app")
             isMinifyEnabled = false
             isShrinkResources = false
         }
-    }'''
+    }"""
 )
 source = source.replace('applicationId = "dev.meloda.fastvk"', 'applicationId = "com.vknofeelings.app"')
 source = source.replace("versionCode = 11", "versionCode = 10")
