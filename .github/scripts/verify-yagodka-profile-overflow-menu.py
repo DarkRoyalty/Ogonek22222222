@@ -52,7 +52,7 @@ if "onSettingsButtonClicked = onSettingsButtonClicked" not in main:
 if 'composable("yagodka_profile_birthdays")' not in main or "YagodkaBirthdaysScreen(" not in main:
     raise SystemExit("The birthdays destination is not registered in MainScreen.")
 birthdays = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaBirthdaysScreen.kt")
-for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 500, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "ChronoUnit.DAYS"):
+for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 500, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "TimeUnit.MILLISECONDS"):
     if token not in birthdays:
         raise SystemExit(f"Real birthdays screen is missing data or navigation wiring: {token}")
 profile_navigation = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
