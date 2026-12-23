@@ -127,7 +127,7 @@ for forwarding in (
     "            onChatMenuAction = onChatMenuAction,"
 ):
     if forwarding not in s:
-        anchor = "            onEditSelectedMessageClicked = onEditSelectedMessageClicked\\n"
+        anchor = "            onEditSelectedMessageClicked = onEditSelectedMessageClicked\n"
         if s.count(anchor) != 1:
             raise RuntimeError(f"{container}: callback forwarding anchor missing")
         s = s.replace(anchor, forwarding + "\\n" + anchor, 1)
