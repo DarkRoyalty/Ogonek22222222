@@ -60,6 +60,9 @@ internal object AccountTokenCipher {
         return PREFIX + Base64.encodeToString(payload, Base64.NO_WRAP)
     }
 
+    fun needsEncryption(value: String?): Boolean =
+        !value.isNullOrEmpty() && !value.startsWith(PREFIX)
+
     fun decrypt(value: String?): String? {
         if (value.isNullOrEmpty() || !value.startsWith(PREFIX)) return value
 
@@ -146,9 +149,13 @@ class AccountsRepositoryImpl(
             trustedHash = AccountTokenCipher.decrypt(entity.trustedHash),
             exchangeToken = AccountTokenCipher.decrypt(entity.exchangeToken)
         )
-        val encrypted = encryptEntity(decrypted)
-        if (encrypted != entity) {
-            accountDao.insert(encrypted)
+        val needsMigration =
+            AccountTokenCipher.needsEncryption(entity.accessToken) ||
+            AccountTokenCipher.needsEncryption(entity.fastToken) ||
+            AccountTokenCipher.needsEncryption(entity.trustedHash) ||
+            AccountTokenCipher.needsEncryption(entity.exchangeToken)
+        if (needsMigration) {
+            accountDao.insert(encryptEntity(decrypted))
         }
         return decrypted
     }
