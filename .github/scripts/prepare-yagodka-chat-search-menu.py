@@ -214,7 +214,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
 """
 edit(screen, anchor, anchor + extra)
 # Wire actions into the existing chat toolbar.
-edit(screen, "                onSearchCloseClicked = {\\n                    messageSearchQuery = \"\"\\n                    searchVisible = false\\n                },\\n", """                onSearchCloseClicked = {
+edit(screen, "                onSearchCloseClicked = {\n                    messageSearchQuery = \"\"\n                    searchVisible = false\n                },\n", """                onSearchCloseClicked = {
                     messageSearchQuery = ""
                     searchVisible = false
                 },
@@ -226,9 +226,9 @@ edit(screen, "                onSearchCloseClicked = {\\n                    mes
                         }
                         "delete_conversation" -> showDeleteConversationInfo = true
                         "save" -> {
-                            val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                            val exportText = messages.values.sortedBy { it.date }.joinToString("\n\n") { message ->
                                 val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
-                                "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                                "$sender · " + message.date + "\n" + message.text.orEmpty()
                             }
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("Переписка", exportText))
