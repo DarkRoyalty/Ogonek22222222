@@ -484,7 +484,7 @@ patch(convo_item,
       "conversation item profile callback")
 patch(convo_item,
       "                Box(modifier = Modifier.size(48.dp)) {",
-      """                Box(modifier = Modifier.size(50.dp).then(
+      """                Box(modifier = Modifier.size(48.dp).then(
                     if (!isUserAccount && convo.peerType == PeerType.USER) Modifier.clickable { onProfileClicked(convo.id) }
                     else Modifier
                 )) {""",
