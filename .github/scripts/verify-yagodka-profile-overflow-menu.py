@@ -27,7 +27,9 @@ for token in (
     "onOpenBirthdays", "onSettingsButtonClicked", "onOpenTools", "onOpenStory",
     "openLinkDialog = true", "uriHandler.openUri", "SettingsViewModel",
     "SettingsDialog.LogOut", "SettingsIntent.ItemClick(SettingsKeys.KEY_ACCOUNT_LOGOUT)",
-    "SettingsIntent.Dialog.ConfirmClick()", "uri.scheme?.lowercase() in listOf(\"http\", \"https\")"
+    "SettingsIntent.Dialog.ConfirmClick()", "onOnlineClick = { showOnlineDialog = true }",
+    'Text("Онлайн"', "showOnlineDialog",
+    "uri.scheme?.lowercase() in listOf(\"http\", \"https\")"
 ):
     if token not in profile:
         raise SystemExit(f"Profile overflow behavior missing: {token}")
