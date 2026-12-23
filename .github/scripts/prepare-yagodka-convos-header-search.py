@@ -146,16 +146,6 @@ replace_list_once(
     "import androidx.compose.material3.IconButtonDefaults\nimport androidx.compose.material3.Text\n",
     "search empty-state Text import"
 )
-replace_list_once(
-    "import androidx.compose.ui.Alignment\n",
-    "import androidx.compose.ui.Alignment\nimport androidx.compose.ui.graphics.Color\n",
-    "search empty-state Color import"
-)
-replace_list_once(
-    "import androidx.compose.foundation.layout.height\n",
-    "import androidx.compose.foundation.layout.height\nimport androidx.compose.foundation.layout.padding\n",
-    "search empty-state padding import"
-)
 
 replace_list_once(
     "    onProfileClicked: (Long) -> Unit = {}\n",
