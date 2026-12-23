@@ -184,6 +184,36 @@ source = source.replace(
 )
 
 replace_once(
+    """                Box {
+                    Surface(
+                        modifier = Modifier.size(40.dp).clickable { overflowExpanded = !overflowExpanded },""",
+    """                Surface(
+                    modifier = Modifier.height(40.dp).clickable(onClick = onOnlineClick),
+                    shape = CircleShape,
+                    color = Color(0xCC1A1020),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x29FF8CDC)),
+                    shadowElevation = 5.dp
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxHeight().padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            Modifier.size(7.dp).clip(CircleShape).background(
+                                if (AppSettings.Activity.sendOnlineStatus) Color(0xFF3DDC84) else MutedText
+                            )
+                        )
+                        Text("Онлайн", color = MainText, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+                Box {
+                    Surface(
+                        modifier = Modifier.size(40.dp).clickable { overflowExpanded = !overflowExpanded },""",
+    "visible online settings entry point"
+)
+
+replace_once(
     extended_signature + "\n",
     extended_signature + """
     val uriHandler = LocalUriHandler.current
