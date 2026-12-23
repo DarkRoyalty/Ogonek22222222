@@ -7,6 +7,16 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 relative = "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 path = root / relative
 source = path.read_text(encoding="utf-8")
+for import_line, import_anchor in (
+    ("import androidx.compose.foundation.layout.Box\n", "import androidx.compose.foundation.layout.Arrangement\n"),
+    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.layout.Size\n"),
+    ("import androidx.compose.material3.Surface\n", "import androidx.compose.material3.Tab\n"),
+    ("import androidx.compose.ui.unit.sp\n", "import androidx.compose.ui.unit.dp\n"),
+):
+    if import_line not in source:
+        if import_anchor not in source:
+            raise RuntimeError("Missing import anchor: " + import_anchor.strip())
+        source = source.replace(import_anchor, import_anchor + import_line, 1)
 
 def patch(old, new, label):
     global source
