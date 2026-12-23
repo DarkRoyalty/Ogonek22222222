@@ -401,6 +401,12 @@ jobs:
       - name: Verify P1 encrypted account tokens and cache isolation
         run: python3 .github/scripts/verify-yagodka-p1-token-cache.py vendor/fast-messenger
 
+      - name: Install Kate-style YAGODKA profile menu and online preference
+        run: python3 .github/scripts/prepare-yagodka-profile-menu-online.py vendor/fast-messenger
+
+      - name: Verify YAGODKA profile menu and online presence preference
+        run: python3 .github/scripts/verify-yagodka-profile-menu-online.py vendor/fast-messenger
+
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
