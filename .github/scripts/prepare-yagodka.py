@@ -62,7 +62,6 @@ source = replace_gradle_block(
         // Debug and Release must share the registered YAGODKA application certificate.
         named("debug") {
             signingConfig = signingConfigs.getByName("app")
-            applicationIdSuffix = ".debug"
         }
         named("release") {
             signingConfig = signingConfigs.getByName("app")
@@ -72,7 +71,7 @@ source = replace_gradle_block(
     }"""
 )
 source = source.replace('applicationId = "dev.meloda.fastvk"', 'applicationId = "com.vknofeelings.app"')
-source = source.replace("versionCode = 11", "versionCode = 10")
+source = source.replace("versionCode = 11", "versionCode = 12")
 source = source.replace('versionName = "0.2.3"', 'versionName = "1.0.0"')
 app_gradle.write_text(source, encoding="utf-8")
 
