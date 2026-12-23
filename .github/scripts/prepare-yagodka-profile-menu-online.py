@@ -215,6 +215,24 @@ private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoC
     "profile menu row component",
 )
 
+# The preceding @Composable annotation originally belonged to ProfileCover.
+# The inserted menu row becomes a second composable, so restore both annotations
+# explicitly and ensure the existing back callback remains in the cover signature.
+profile_path = root / profile
+profile_source = profile_path.read_text(encoding="utf-8")
+menu_signature = "private fun ProfileMenuRow(icon: String, title: String, onClick: () -> Unit) {"
+cover_signature = "private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit, onBack: () -> Unit) {"
+cover_signature_legacy = "private fun ProfileCover(state: ProfileScreenState, onMenu: () -> Unit, onPhotoClicked: (String) -> Unit) {"
+if cover_signature_legacy in profile_source:
+    profile_source = profile_source.replace(cover_signature_legacy, cover_signature, 1)
+if cover_signature not in profile_source:
+    raise RuntimeError("ProfileCover signature with onBack was not generated")
+if "@Composable\\n" + menu_signature not in profile_source:
+    profile_source = profile_source.replace(menu_signature, "@Composable\\n" + menu_signature, 1)
+if "@Composable\\n" + cover_signature not in profile_source:
+    profile_source = profile_source.replace(cover_signature, "@Composable\\n" + cover_signature, 1)
+profile_path.write_text(profile_source, encoding="utf-8")
+
 # The profile feature owns the preference UI, so declare its existing datastore dependency.
 replace_once(
     "feature/profile/build.gradle.kts",
