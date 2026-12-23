@@ -222,6 +222,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     var highlightedMessageCmId by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
     var jumpToBeginning by remember(screenState.convoId) { mutableStateOf(false) }
     var showDeleteConversationInfo by remember(screenState.convoId) { mutableStateOf(false) }
+    var showConversationMaterials by remember(screenState.convoId) { mutableStateOf(false) }
     var chatWallpaperIndex by remember(screenState.convoId) {
         mutableStateOf(AppSettings.getInt("yagodka_chat_wallpaper_" + screenState.convoId, 0))
     }
@@ -315,7 +316,7 @@ menu_callback = """                onChatMenuAction = { action ->
                                 messageSearchQuery = ""
                             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
                         }
-                        "materials" -> Toast.makeText(context, "Отдельный экран материалов беседы пока не реализован; вложения доступны в самой истории сообщений.", Toast.LENGTH_LONG).show()
+                        "materials" -> showConversationMaterials = true
                         "screenshot" -> {
                             runCatching {
                                 val rootView = view.rootView
@@ -479,6 +480,69 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                         }
                     }
                 )
+            }
+
+            if (showConversationMaterials) {
+                val materialMessages = uiMessages.values
+                    .filterIsInstance<MessageUiItem.Message>()
+                    .filter { !it.attachments.isNullOrEmpty() }
+                    .asReversed()
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .heightIn(max = 440.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xF20E0810))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Материалы из беседы", color = Color(0xFFF7EEF7), style = MaterialTheme.typography.titleMedium)
+                            Text("Из сообщений, уже загруженных на устройство", color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                        }
+                        androidx.compose.material3.TextButton(onClick = { showConversationMaterials = false }) {
+                            Text("Закрыть", color = Color(0xFFFF8CDC))
+                        }
+                    }
+                    if (materialMessages.isEmpty()) {
+                        Text("Во вложениях загруженной истории пока ничего нет.", modifier = Modifier.padding(vertical = 18.dp), color = Color(0xFFE6DCE8))
+                    } else {
+                        materialMessages.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 58.dp)
+                                    .clickable {
+                                        val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                        if (index >= 0) {
+                                            showConversationMaterials = false
+                                            coroutineScope.launch { listState.animateScrollToItem(index + 1) }
+                                        }
+                                    }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(item.name, color = Color(0xFFF7EEF7), maxLines = 1)
+                                    Text(item.date, color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text(
+                                    (item.attachments?.size ?: 0).toString() + " влож.",
+                                    color = Color(0xFFFF8CDC),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                            androidx.compose.material3.HorizontalDivider(color = Color(0x1FFFFFFF))
+                        }
+                    }
+                }
             }
 
             InputBar(
