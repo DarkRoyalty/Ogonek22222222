@@ -261,7 +261,11 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
         }
     }
 """
-edit(screen, anchor, anchor + extra)
+edit(
+    screen,
+    "    // Drafts are local to this device and isolated by VK peer ID.\n",
+    extra + "\n    // Drafts are local to this device and isolated by VK peer ID.\n"
+)
 # Wire actions into the existing chat toolbar.
 menu_callback = """                onChatMenuAction = { action ->
                     when (action) {
