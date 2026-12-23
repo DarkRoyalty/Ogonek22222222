@@ -227,10 +227,10 @@ if cover_signature_legacy in profile_source:
     profile_source = profile_source.replace(cover_signature_legacy, cover_signature, 1)
 if cover_signature not in profile_source:
     raise RuntimeError("ProfileCover signature with onBack was not generated")
-if "@Composable\\n" + menu_signature not in profile_source:
-    profile_source = profile_source.replace(menu_signature, "@Composable\\n" + menu_signature, 1)
-if "@Composable\\n" + cover_signature not in profile_source:
-    profile_source = profile_source.replace(cover_signature, "@Composable\\n" + cover_signature, 1)
+if "@Composable\n" + menu_signature not in profile_source:
+    profile_source = profile_source.replace(menu_signature, "@Composable\n" + menu_signature, 1)
+if "@Composable\n" + cover_signature not in profile_source:
+    profile_source = profile_source.replace(cover_signature, "@Composable\n" + cover_signature, 1)
 profile_path.write_text(profile_source, encoding="utf-8")
 
 # The profile feature owns the preference UI, so declare its existing datastore dependency.
