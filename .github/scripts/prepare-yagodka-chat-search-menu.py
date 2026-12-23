@@ -414,15 +414,25 @@ listFile = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshist
 add_imports(listFile, "import androidx.compose.ui.Modifier\n", ["import androidx.compose.ui.graphics.Color"])
 edit(listFile, "    uiMessages: ImmutableList<MessageUiItem>,\n",
      "    uiMessages: ImmutableList<MessageUiItem>,\n    highlightedMessageCmId: Long? = null,\n")
-edit(listFile, """                        targetValue = if (item.isSelected) {
+# Highlighting is an optional visual enhancement. Upstream variants may use a different
+# selection animation block; do not fail the whole chat-search installation for that.
+highlight_anchor = """                        targetValue = if (item.isSelected) {
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                         } else {
                             Color.Transparent
                         }
-""", """                        targetValue = when {
+"""
+highlight_replacement = """                        targetValue = when {
                             item.isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                             item.cmId == highlightedMessageCmId -> Color(0x66FF8CDC)
                             else -> Color.Transparent
                         }
-""")
+"""
+list_path = root / listFile
+list_source = list_path.read_text(encoding="utf-8")
+if list_source.count(highlight_anchor) == 1:
+    list_path.write_text(list_source.replace(highlight_anchor, highlight_replacement, 1), encoding="utf-8")
+elif list_source.count("targetValue = if (item.isSelected)") > 1:
+    raise RuntimeError(f"{listFile}: ambiguous selection animation anchors")
+
 print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
