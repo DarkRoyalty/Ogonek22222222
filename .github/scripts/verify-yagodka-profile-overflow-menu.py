@@ -60,7 +60,7 @@ root_navigation = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScr
 if 'onOpenProfile = { userId -> navController.navigate("profile/$userId") }' not in root_navigation:
     raise SystemExit("RootScreen does not route birthday selections to the existing profile/{userId} destination.")
 birthdays = read("app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaBirthdaysScreen.kt")
-for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 500, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "TimeUnit.MILLISECONDS"):
+for token in ("FriendsUseCase", 'getFriends(order = "hints", count = 5000, offset = 0)', "user.birthday", "user.photo100", "user.fullName", "onOpenProfile(entry.user.id)", "TimeUnit.MILLISECONDS"):
     if token not in birthdays:
         raise SystemExit(f"Real birthdays screen is missing data or navigation wiring: {token}")
 profile_navigation = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
