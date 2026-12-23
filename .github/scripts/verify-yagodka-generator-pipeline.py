@@ -74,7 +74,7 @@ def main() -> int:
         ("prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py"),
         ("prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py"),
         ("prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py"),
-        ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-nonblocking-list-loading.py"),
+        ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-nonblocking-list-loading.py", "verify-yagodka-communities-profile-fixes.py"),
         ("prepare-yagodka-nonblocking-list-loading.py", "verify-yagodka-performance.py"),
         ("prepare-yagodka-performance-pass.py", "verify-yagodka-performance.py"),
         ("prepare-yagodka-performance-pass.py", "verify-yagodka-ui.py"),
@@ -83,6 +83,9 @@ def main() -> int:
         ("prepare-yagodka-block-one.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-home-services-menu.py", "verify-yagodka-ui.py"),
         ("prepare-yagodka-user-profiles.py", "verify-yagodka-ui.py"),
+        ("prepare-yagodka-user-profiles.py", "prepare-yagodka-profile-identity-fix.py"),
+        ("prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py"),
+        ("prepare-yagodka-communities-screen.py", "verify-yagodka-communities-profile-fixes.py"),
     )
     for before, after in required_order:
         if before not in positions or after not in positions:
@@ -111,7 +114,7 @@ def main() -> int:
             raise RuntimeError(
                 f"Visual generator must run before final normalizer: {generator}"
             )
-    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py"}
+    approved_final_visual_passes = {"prepare-yagodka-screenshot-acceptance.py", "prepare-yagodka-drawer-settings.py", "prepare-yagodka-create-chat-contrast.py", "prepare-yagodka-user-profiles.py", "prepare-yagodka-home-services-menu.py", "prepare-yagodka-block-one.py", "prepare-yagodka-tools-root-navigation.py", "prepare-yagodka-performance-pass.py", "prepare-yagodka-nonblocking-list-loading.py", "prepare-yagodka-profile-identity-fix.py", "prepare-yagodka-communities-screen.py"}
     for index, generator in enumerate(scripts):
         name = Path(generator).name
         if index > normalizer_index and not name.startswith("verify-") and name not in approved_final_visual_passes:
