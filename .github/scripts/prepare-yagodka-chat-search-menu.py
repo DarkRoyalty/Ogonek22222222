@@ -327,8 +327,6 @@ screen_path.write_text(screen_source, encoding="utf-8")
 
 # Keep the timeline complete while showing compact conversation-local search results.
 edit(screen, "                uiMessages = filteredUiMessages,\n", "                uiMessages = uiMessages,\n")
-edit(screen, "                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)\n",
-     "                    val index = uiMessages.values.indexOfMessageByCmId(cmId)\n")
 edit(screen, "                .fillMaxSize()\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))",
      "                .fillMaxSize()\n                .background(chatWallpaperColors[chatWallpaperIndex.coerceIn(chatWallpaperColors.indices)])\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))")
 edit(screen, "                uiMessages = uiMessages,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,",
