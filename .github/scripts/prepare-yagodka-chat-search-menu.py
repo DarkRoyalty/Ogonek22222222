@@ -334,6 +334,9 @@ if "onChatMenuAction = { action ->" not in screen_source:
             raise RuntimeError(f"{screen}: cannot attach chat menu action")
         screen_source = screen_source.replace(refresh_anchor, refresh_anchor + menu_callback + "\n", 1)
 screen_path.write_text(screen_source, encoding="utf-8")
+for line_number, line in enumerate(screen_source.splitlines(), 1):
+    if 92 <= line_number <= 104:
+        print(f"CHAT_SCREEN_LINE_{line_number}: {line!r}")
 
 
 
