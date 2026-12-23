@@ -28,7 +28,11 @@ required_menu = (
     'Быть онлайн, когда приложение запущено',
     'По возможности быть оффлайн',
     'Text("Отмена", color = Pink)',
-    'Color(0xFF160B1B)',
+    'Color(0xF40E0810)',
+    'Color(0x09FFFFFF)',
+    'Brush.horizontalGradient(listOf(Pink, Purple, Violet))',
+    'Brush.linearGradient(listOf(Pink, Purple, Violet))',
+    'shadowElevation = if (selected) 7.dp else 0.dp',
     'Color(0x29FF8CDC)',
     'Color(0xFFFF8CDC)',
 )
