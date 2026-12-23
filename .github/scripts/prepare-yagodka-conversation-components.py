@@ -206,6 +206,25 @@ replace_once(
     "YAGODKA unread glass highlight"
 )
 
+replace_once(
+    item,
+    """                    .clip(
+                        RoundedCornerShape(
+                            topStart = 34.dp,
+                            bottomStart = bottomStartCornerRadius
+                        )
+                    )
+                    .background(MaterialTheme.colorScheme.surfaceColorAtElevation(5.dp))""",
+    """                    .clip(
+                        RoundedCornerShape(
+                            topStart = 34.dp,
+                            bottomStart = bottomStartCornerRadius
+                        )
+                    )
+                    .background(Brush.linearGradient(listOf(Color(0x12FF4DB8), Color(0x087A2BD9))))""",
+    "YAGODKA unread and active row glass highlight"
+)
+
 # Use 99+ for large unread totals without changing the underlying VK unread count.
 mapper = "core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoMapper.kt"
 replace_once(
