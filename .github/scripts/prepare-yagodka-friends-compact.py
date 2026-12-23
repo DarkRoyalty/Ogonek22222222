@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compact the existing VK Friends screen without changing its data or navigation."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
@@ -39,11 +40,17 @@ patch(
     "modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onProfileClicked(friend) },"
 )
 patch(item, "Box(modifier = Modifier.size(56.dp))", "Box(modifier = Modifier.size(48.dp))")
-patch(
-    item,
-    "style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)",
-    "style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)"
+item_path = root / item
+item_source = item_path.read_text(encoding="utf-8")
+item_source, style_count = re.subn(
+    r"style = MaterialTheme\\.typography\\.[A-Za-z0-9_]+\\.copy\\([^\\n]*\\)",
+    "style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)",
+    item_source,
+    count=1
 )
+if style_count != 1:
+    raise RuntimeError(f"{item}: expected one generated friend-name typography style, found {style_count}")
+item_path.write_text(item_source, encoding="utf-8")
 patch(item, "Spacer(modifier = Modifier.width(16.dp))", "Spacer(modifier = Modifier.width(12.dp))", minimum=3)
 
 # Compact section spacing while retaining existing search, request, suggestion and online logic.
