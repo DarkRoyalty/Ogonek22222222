@@ -62,6 +62,7 @@ source = replace_gradle_block(
         // Debug and Release must share the registered YAGODKA application certificate.
         named("debug") {
             signingConfig = signingConfigs.getByName("app")
+            applicationIdSuffix = ".debug"
         }
         named("release") {
             signingConfig = signingConfigs.getByName("app")
