@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""YAGODKA NEXT: conversation-local search and the 11-item chat overflow menu."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+def edit(path, old, new):
+    p = root / path
+    s = p.read_text(encoding="utf-8")
+    n = s.count(old)
+    if n != 1:
+        raise RuntimeError(f"{path}: expected one anchor, found {n}: {old[:90]!r}")
+    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+
+def add_imports(path, anchor, lines):
+    p = root / path
+    s = p.read_text(encoding="utf-8")
+    for line in lines:
+        if line not in s:
+            if s.count(anchor) != 1:
+                raise RuntimeError(f"{path}: import anchor missing")
+            s = s.replace(anchor, anchor + line + "\n", 1)
+    p.write_text(s, encoding="utf-8")
+
+top = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt"
+add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
+    "import androidx.compose.foundation.border",
+    "import androidx.compose.foundation.layout.height",
+    "import androidx.compose.foundation.layout.heightIn",
+    "import androidx.compose.foundation.layout.width",
+    "import androidx.compose.foundation.rememberScrollState",
+    "import androidx.compose.foundation.shape.RoundedCornerShape",
+    "import androidx.compose.foundation.verticalScroll",
+])
+edit(top, "    onRefresh: () -> Unit = {},\n",
+     "    onRefresh: () -> Unit = {},\n    onSearchClicked: () -> Unit = {},\n    onChatMenuAction: (String) -> Unit = {},\n")
+p = root / top
+s = p.read_text(encoding="utf-8")
+start = s.find("                val dropDownItems = mutableListOf<@Composable () -> Unit>()")
+end = s.find("\n            }\n        }\n    )", start)
+if start < 0 or end < 0:
+    raise RuntimeError(f"{top}: toolbar action branch not found")
+branch = """                IconButton(onClick = onSearchClicked) {
+                    Icon(
+                        painter = painterResource(android.R.drawable.ic_menu_search),
+                        contentDescription = "Поиск по переписке",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                IconButton(onClick = { dropDownMenuExpanded = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more_vert_round_24),
+                        contentDescription = "Меню беседы",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                DropdownMenu(
+                    modifier = Modifier
+                        .width(240.dp)
+                        .heightIn(max = 600.dp)
+                        .background(Color(0xFF0E0810), RoundedCornerShape(18.dp))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp))
+                        .verticalScroll(rememberScrollState()),
+                    expanded = dropDownMenuExpanded,
+                    onDismissRequest = { dropDownMenuExpanded = false },
+                    offset = DpOffset(x = (-8).dp, y = 0.dp)
+                ) {
+                    listOf(
+                        "new_message" to "Новое сообщение",
+                        "delete_conversation" to "Удалить переписку",
+                        "save" to "Сохранить",
+                        "search" to "Поиск",
+                        "date_search" to "Поиск по дате",
+                        "materials" to "Материалы из беседы",
+                        "screenshot" to "Сделать скриншот",
+                        "wallpaper" to "Фон сообщений",
+                        "mute" to "Отключить уведомления",
+                        "beginning" to "Начало переписки",
+                        "unread" to "Закрыть непрочитанным"
+                    ).forEach { (key, title) ->
+                        DropdownMenuItem(
+                            modifier = Modifier.height(48.dp),
+                            text = { Text(title, color = Color(0xFFF7EEF7), style = MaterialTheme.typography.bodyMedium) },
+                            onClick = {
+                                dropDownMenuExpanded = false
+                                onChatMenuAction(key)
+                            }
+                        )
+                    }
+                }"""
+s = s[:start] + branch + s[end:]
+p.write_text(s, encoding="utf-8")
+
+container = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBarContainer.kt"
+edit(container, "    onRefresh: () -> Unit = {},\n",
+     "    onRefresh: () -> Unit = {},\n    onSearchClicked: () -> Unit = {},\n    onChatMenuAction: (String) -> Unit = {},\n")
+edit(container, "            onRefresh = onRefresh,\n",
+     "            onRefresh = onRefresh,\n            onSearchClicked = onSearchClicked,\n            onChatMenuAction = onChatMenuAction,\n")
+
+screen = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt"
+add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
+    "import android.app.DatePickerDialog",
+    "import android.content.ClipData",
+    "import android.content.ClipboardManager",
+    "import android.content.Context",
+    "import android.content.Intent",
+    "import android.graphics.Bitmap",
+    "import android.graphics.Canvas",
+    "import android.widget.Toast",
+    "import androidx.compose.foundation.background",
+    "import androidx.compose.foundation.border",
+    "import androidx.compose.foundation.clickable",
+    "import androidx.compose.foundation.layout.Column",
+    "import androidx.compose.foundation.layout.Row",
+    "import androidx.compose.foundation.layout.heightIn",
+    "import androidx.compose.foundation.layout.size",
+    "import androidx.compose.foundation.shape.CircleShape",
+    "import androidx.compose.foundation.shape.RoundedCornerShape",
+    "import androidx.compose.foundation.verticalScroll",
+    "import androidx.compose.foundation.rememberScrollState",
+    "import androidx.compose.ui.draw.clip",
+    "import androidx.compose.ui.graphics.Color",
+    "import androidx.compose.ui.text.SpanStyle",
+    "import androidx.compose.ui.text.buildAnnotatedString",
+    "import androidx.compose.ui.text.withStyle",
+    "androidx.core.content.FileProvider",
+    "coil.compose.AsyncImage",
+    "java.io.File",
+    "java.io.FileOutputStream",
+    "java.util.Calendar",
+    "kotlinx.coroutines.delay",
+])
+# The main message timeline remains unchanged; search results are rendered as a compact overlay.
+edit(screen, "                uiMessages = filteredUiMessages,\n", "                uiMessages = uiMessages,\n")
+edit(screen, "                    val index = filteredUiMessages.values.indexOfMessageByCmId(cmId)\n",
+     "                    val index = uiMessages.values.indexOfMessageByCmId(cmId)\n")
+anchor = "    val hazeState = remember { HazeState(true) }\n"
+extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
+    var highlightedMessageCmId by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
+    var jumpToBeginning by remember(screenState.convoId) { mutableStateOf(false) }
+    var showDeleteConversationInfo by remember(screenState.convoId) { mutableStateOf(false) }
+    var chatWallpaperIndex by remember(screenState.convoId) {
+        mutableStateOf(AppSettings.getInt("yagodka_chat_wallpaper_" + screenState.convoId, 0))
+    }
+    val chatWallpaperColors = listOf(Color(0xFF0E0810), Color(0xFF1A0D1D), Color(0xFF101326))
+    val dateMatchedCmIds = remember(messages, selectedSearchDateMillis) {
+        selectedSearchDateMillis?.let { selected ->
+            val selectedCalendar = Calendar.getInstance().apply { timeInMillis = selected }
+            messages.values.filter { message ->
+                val messageCalendar = Calendar.getInstance().apply { timeInMillis = message.date * 1000L }
+                messageCalendar.get(Calendar.YEAR) == selectedCalendar.get(Calendar.YEAR) &&
+                    messageCalendar.get(Calendar.DAY_OF_YEAR) == selectedCalendar.get(Calendar.DAY_OF_YEAR)
+            }.map { it.cmId }.toSet()
+        }
+    }
+    val visibleSearchResults = remember(filteredUiMessages, dateMatchedCmIds) {
+        filteredUiMessages.values.filterIsInstance<MessageUiItem.Message>().filter { item ->
+            dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
+        }.take(100)
+    }
+    LaunchedEffect(highlightedMessageCmId) {
+        if (highlightedMessageCmId != null) {
+            delay(2200)
+            highlightedMessageCmId = null
+        }
+    }
+    LaunchedEffect(jumpToBeginning, uiMessages.size, screenState.isPaginating, screenState.isPaginationExhausted) {
+        if (jumpToBeginning && uiMessages.values.isNotEmpty() && !screenState.isPaginating) {
+            listState.animateScrollToItem(uiMessages.values.size)
+            if (screenState.isPaginationExhausted) {
+                jumpToBeginning = false
+                Toast.makeText(context, "Показано начало доступной истории", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+"""
+edit(screen, anchor, anchor + extra)
+# Wire actions into the existing chat toolbar.
+edit(screen, "                onRefresh = onRefresh,\n", """                onRefresh = onRefresh,
+                onSearchClicked = {
+                    searchVisible = !searchVisible
+                    if (!searchVisible) {
+                        messageSearchQuery = ""
+                        selectedSearchDateMillis = null
+                    }
+                },
+                onChatMenuAction = { action ->
+                    when (action) {
+                        "new_message" -> {
+                            Toast.makeText(context, "Возврат к списку диалогов: создание новой беседы доступно там.", Toast.LENGTH_LONG).show()
+                            onBack()
+                        }
+                        "delete_conversation" -> showDeleteConversationInfo = true
+                        "save" -> {
+                            val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                                val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
+                                "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                            }
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Переписка", exportText))
+                            Toast.makeText(context, "Загруженная часть переписки скопирована в буфер обмена.", Toast.LENGTH_LONG).show()
+                        }
+                        "search" -> {
+                            searchVisible = true
+                            selectedSearchDateMillis = null
+                        }
+                        "date_search" -> {
+                            val now = Calendar.getInstance()
+                            DatePickerDialog(context, { _, year, month, day ->
+                                val selected = Calendar.getInstance().apply {
+                                    set(year, month, day, 0, 0, 0)
+                                    set(Calendar.MILLISECOND, 0)
+                                }
+                                selectedSearchDateMillis = selected.timeInMillis
+                                searchVisible = true
+                                messageSearchQuery = ""
+                            }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
+                        }
+                        "materials" -> onTopBarClicked()
+                        "screenshot" -> {
+                            runCatching {
+                                val rootView = view.rootView
+                                check(rootView.width > 0 && rootView.height > 0) { "Экран ещё не готов к снимку" }
+                                val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
+                                rootView.draw(Canvas(bitmap))
+                                val file = File(context.cacheDir, "yagodka_chat_" + System.currentTimeMillis() + ".png")
+                                FileOutputStream(file).use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
+                                bitmap.recycle()
+                                val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", file)
+                                val share = Intent(Intent.ACTION_SEND).apply {
+                                    type = "image/png"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(share, "Скриншот переписки").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                Toast.makeText(context, "Снимок сохранён в локальный кэш и готов к отправке.", Toast.LENGTH_LONG).show()
+                            }.onFailure { error ->
+                                Toast.makeText(context, "Не удалось сделать скриншот: " + error.message, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        "wallpaper" -> {
+                            chatWallpaperIndex = (chatWallpaperIndex + 1) % chatWallpaperColors.size
+                            AppSettings.put("yagodka_chat_wallpaper_" + screenState.convoId, chatWallpaperIndex)
+                            Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
+                        }
+                        "mute" -> {
+                            val key = "yagodka_chat_muted_" + screenState.convoId
+                            val muted = !AppSettings.getBoolean(key, false)
+                            AppSettings.put(key, muted)
+                            Toast.makeText(context, if (muted) "Локальная настройка отключения уведомлений сохранена." else "Локальная настройка уведомлений включена.", Toast.LENGTH_LONG).show()
+                        }
+                        "beginning" -> {
+                            jumpToBeginning = true
+                            if (uiMessages.values.isNotEmpty()) {
+                                coroutineScope.launch { listState.animateScrollToItem(uiMessages.values.size) }
+                            }
+                        }
+                        "unread" -> {
+                            AppSettings.put("yagodka_chat_unread_" + screenState.convoId, true)
+                            Toast.makeText(context, "Локальная пометка «непрочитано» сохранена; статус VK не изменён.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
+""")
+edit(screen, "                .fillMaxSize()\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))",
+     "                .fillMaxSize()\n                .background(chatWallpaperColors[chatWallpaperIndex.coerceIn(chatWallpaperColors.indices)])\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))")
+# Add actual search result rows, match highlighting and the honest delete-conversation notice.
+edit(screen, "            InputBar(\n", """            if (searchVisible && (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null)) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .heightIn(max = 360.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xF20E0810))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp))
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 6.dp)
+                ) {
+                    if (visibleSearchResults.isEmpty()) {
+                        Text("Ничего не найдено", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFF7EEF7))
+                    } else {
+                        visibleSearchResults.forEach { item ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable {
+                                    val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                    if (index >= 0) {
+                                        searchVisible = false
+                                        messageSearchQuery = ""
+                                        selectedSearchDateMillis = null
+                                        highlightedMessageCmId = item.cmId
+                                        coroutineScope.launch { listState.animateScrollToItem(index + 1) }
+                                    }
+                                }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF6D286D)), contentAlignment = Alignment.Center) {
+                                    val avatarUrl = (item.avatar as? UiImage.Url)?.extractUrl()
+                                    if (avatarUrl != null) {
+                                        AsyncImage(model = avatarUrl, contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+                                    } else {
+                                        Text(item.name.take(1).ifBlank { "?" }, color = Color.White)
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(item.name, color = Color(0xFFF7EEF7), style = MaterialTheme.typography.labelLarge)
+                                    val rawText = item.text?.text.orEmpty()
+                                    val query = messageSearchQuery.trim()
+                                    val matchAt = if (query.isBlank()) -1 else rawText.indexOf(query, ignoreCase = true)
+                                    val snippetStart = if (matchAt < 0) 0 else (matchAt - 34).coerceAtLeast(0)
+                                    val snippetEnd = if (matchAt < 0) rawText.length.coerceAtMost(100) else (matchAt + query.length + 66).coerceAtMost(rawText.length)
+                                    val highlighted = buildAnnotatedString {
+                                        if (matchAt >= 0 && query.isNotBlank()) {
+                                            append(rawText.substring(snippetStart, matchAt))
+                                            withStyle(SpanStyle(color = Color(0xFFFF8CDC), background = Color(0x553F173E))) {
+                                                append(rawText.substring(matchAt, (matchAt + query.length).coerceAtMost(rawText.length)))
+                                            }
+                                            append(rawText.substring((matchAt + query.length).coerceAtMost(rawText.length), snippetEnd))
+                                        } else append(if (rawText.isBlank()) "Вложение или системное сообщение" else rawText.take(100))
+                                    }
+                                    Text(highlighted, color = Color(0xFFE6DCE8), maxLines = 2, style = MaterialTheme.typography.bodySmall)
+                                    Text(item.date, color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (showDeleteConversationInfo) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { showDeleteConversationInfo = false },
+                    title = { Text("Удаление переписки", color = Color(0xFFF7EEF7)) },
+                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Понятно", color = Color(0xFFFF8CDC))
+                        }
+                    }
+                )
+            }
+
+            InputBar(
+""")
+# Pass the transient message highlight into the list.
+edit(screen, "                uiMessages = uiMessages,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,",
+     "                uiMessages = uiMessages,\n                highlightedMessageCmId = highlightedMessageCmId,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,")
+
+listFile = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesList.kt"
+add_imports(listFile, "import androidx.compose.ui.Modifier\n", ["import androidx.compose.ui.graphics.Color"])
+edit(listFile, "    uiMessages: ImmutableList<MessageUiItem>,\n",
+     "    uiMessages: ImmutableList<MessageUiItem>,\n    highlightedMessageCmId: Long? = null,\n")
+edit(listFile, """                        targetValue = if (item.isSelected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                        } else {
+                            Color.Transparent
+                        }
+""", """                        targetValue = when {
+                            item.isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            item.cmId == highlightedMessageCmId -> Color(0x66FF8CDC)
+                            else -> Color.Transparent
+                        }
+""")
+print("YAGODKA conversation search/results and all 11 chat overflow actions installed.")
