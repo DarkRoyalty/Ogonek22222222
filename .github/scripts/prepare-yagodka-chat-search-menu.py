@@ -306,6 +306,9 @@ menu_callback = """                onChatMenuAction = { action ->
                     when (action) {
                         "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
+                        "toggle_pin" -> onToggleConversationPinClicked()
+                        "mark_read" -> onMarkConversationReadClicked()
+                        "archive_conversation" -> onArchiveConversationClicked()
                         "save" -> {
                             if (messages.isEmpty()) {
                                 Toast.makeText(context, "Нет загруженных сообщений для копирования.", Toast.LENGTH_SHORT).show()
@@ -908,6 +911,18 @@ if not search_icon_path.is_file():
     raise RuntimeError("The chat search toolbar vector resource was not generated")
 if "onChatMenuAction = { action ->" not in screen_output:
     raise RuntimeError(f"{screen}: menu callback is not connected to screen actions")
+menu_callback_start = screen_output.find("onChatMenuAction = { action ->")
+menu_callback_end = screen_output.find("\\n                },", menu_callback_start)
+if menu_callback_end < 0:
+    raise RuntimeError(f"{screen}: cannot isolate the actual chat menu callback")
+menu_callback_output = screen_output[menu_callback_start:menu_callback_end]
+for action, handler in (
+    ("toggle_pin", "onToggleConversationPinClicked()"),
+    ("mark_read", "onMarkConversationReadClicked()"),
+    ("archive_conversation", "onArchiveConversationClicked()"),
+):
+    if f'"{action}" -> {handler}' not in menu_callback_output:
+        raise RuntimeError(f"{screen}: menu action {action} is not routed to {handler}")
 for callback in (
     "onDeleteConversationClicked",
     "onMarkConversationReadClicked",
