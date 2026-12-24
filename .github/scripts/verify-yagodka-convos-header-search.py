@@ -332,6 +332,20 @@ for function_name, signature in (
         raise SystemExit(f"{function_name} does not release its in-flight lock.")
     if "VkUtils.parseError(error)" not in block:
         raise SystemExit(f"{function_name} does not report operation failures.")
+    success_at = block.find("success = {")
+    release_at = block.find("pendingConvoOperations.remove(peerId)", success_at)
+    if success_at < 0 or release_at < success_at:
+        raise SystemExit(f"{function_name} must release its peer lock on success.")
+    first_side_effects = [
+        position for marker in ("handleChatMajorChanged(", "handleChatArchived(", "newConvos.removeAt(")
+        if (position := block.find(marker, success_at)) >= 0
+    ]
+    if first_side_effects and release_at > min(first_side_effects):
+        raise SystemExit(f"{function_name} must release its peer lock before applying the server result.")
+    error_at = block.find("error = {")
+    error_release_at = block.find("pendingConvoOperations.remove(peerId)", error_at)
+    if error_at < 0 or error_release_at < error_at:
+        raise SystemExit(f"{function_name} must release its peer lock on failure.")
 
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
