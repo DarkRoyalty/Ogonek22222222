@@ -899,6 +899,12 @@ for callback in (
         raise RuntimeError(f"{callback}: screen/route callback wiring is incomplete")
     if f"fun {callback}()" not in interface_output or f"override fun {callback}()" not in impl_output:
         raise RuntimeError(f"{callback}: ViewModel contract or implementation is missing")
+if "convoUseCase.delete(screenState.value.convoId)" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: delete confirmation is not connected to the existing conversation delete use case.")
+if "convoUseCase.changePinState(" not in impl_output or "pin = !convo.isPinned()" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: pin/unpin is not connected to the existing conversation state.")
+if "convoUseCase.changeArchivedState(" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: archive/unarchive is not connected to the existing conversation state.")
 if "MessageNavigation.Back ->" not in route_output or "object Back : MessageNavigation()" not in navigation_output:
     raise RuntimeError("Conversation back navigation is not exhaustive")
 if "onDeleteConversationClicked()" not in screen_output or "Text(\"Удалить\"" not in screen_output:
