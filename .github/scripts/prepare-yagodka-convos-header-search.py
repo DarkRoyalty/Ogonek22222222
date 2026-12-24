@@ -200,15 +200,24 @@ replace_once(
                     }""",
     """                    if (filteredConvos.isEmpty()) {
                         NoItemsView(
-                            customText = if (searchQuery.isNotBlank()) "Ничего не найдено" else null,
-                            buttonText = if (searchQuery.isNotBlank()) "Сбросить фильтры" else stringResource(R.string.action_refresh),
+                            customText = if (searchQuery.isNotBlank()) "Ничего не найдено среди загруженных диалогов" else null,
+                            buttonText = when {
+                                searchQuery.isNotBlank() && screenState.canPaginate && screenState.isPaginating -> "Загружаем…"
+                                searchQuery.isNotBlank() && screenState.canPaginate -> "Загрузить ещё"
+                                searchQuery.isNotBlank() -> "Сбросить фильтры"
+                                else -> stringResource(R.string.action_refresh)
+                            },
                             onButtonClick = {
-                                if (searchQuery.isNotBlank()) searchQuery = ""
-                                else handleIntent(ConvoIntent.Refresh)
+                                when {
+                                    searchQuery.isNotBlank() && screenState.canPaginate && !screenState.isPaginating ->
+                                        handleIntent(ConvoIntent.PaginationConditionsMet)
+                                    searchQuery.isNotBlank() && !screenState.canPaginate -> searchQuery = ""
+                                    searchQuery.isBlank() -> handleIntent(ConvoIntent.Refresh)
+                                }
                             }
                         )
                     }""",
-    "show a reset action for empty search results"
+    "load another page before declaring that local conversation search has no matches"
 )
 
 fab_start = source.find("        floatingActionButton = {")
