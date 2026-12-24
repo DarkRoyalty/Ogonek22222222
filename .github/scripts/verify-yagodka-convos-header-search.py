@@ -263,9 +263,9 @@ if "ConvoIntent.ErrorActionButtonClick ->" not in intent_handler or "onRefresh()
 screen_error = "screenState.error != null && screenState.convos.isEmpty() ->"
 if screen_error not in screen:
     raise SystemExit("Only an empty conversation list should be replaced by the full-screen load error.")
-if "LaunchedEffect(paginationConditionMet, screenState.isPaginating, screenState.error)" not in screen:
+if "LaunchedEffect(paginationConditionMet, screenState.isLoading, screenState.isPaginating, screenState.error)" not in screen:
     raise SystemExit("Pagination retry effect must observe errors and stop automatic retries.")
-if "paginationConditionMet && !screenState.isPaginating && screenState.error == null" not in screen:
+if "paginationConditionMet && !screenState.isLoading && !screenState.isPaginating && screenState.error == null" not in screen:
     raise SystemExit("A failed pagination request must not immediately launch another request.")
 if "onButtonClick = { handleIntent(ConvoIntent.ErrorActionButtonClick) }" not in screen:
     raise SystemExit("Conversation and archive load error UI must expose its retry action.")
