@@ -394,7 +394,7 @@ for token in (
     "(convos + pageConvos).sorted()",
     "var refreshAfterPagination = false",
     "refreshAfterPagination = offset > 0 && convosAtRequest.keys().toSet() != convos.map { it.id }.toSet()",
-    "if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)",
+    "val restartFromFirstPage = offset > 0 && !state.isLoading() && refreshAfterPagination && requestGeneration == convosRefreshGeneration",
     "loadConvos(offset = 0)"
 ):
     if token not in load_handler:
