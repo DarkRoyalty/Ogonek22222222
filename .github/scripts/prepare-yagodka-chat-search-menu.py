@@ -196,22 +196,8 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
 p = root / screen
 screen_source = p.read_text(encoding="utf-8").replace("\\nimport ", chr(10) + "import ")
 if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in screen_source:
-    search_state = """    val filteredUiMessages = remember(uiMessages, messageSearchQuery) {
-        if (messageSearchQuery.isBlank()) uiMessages else {
-            val query = messageSearchQuery.trim()
-            buildImmutableList {
-                uiMessages.values.filter { item ->
-                    when (item) {
-                        is MessageUiItem.Message ->
-                            item.name.contains(query, ignoreCase = true) ||
-                                item.text?.text?.contains(query, ignoreCase = true) == true
-                        is MessageUiItem.ActionMessage ->
-                            item.text.text.contains(query, ignoreCase = true)
-                    }
-                }.forEach { add(it) }
-            }
-        }
-    }
+    search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
 """
     query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
     if screen_source.count(query_anchor) != 1:
@@ -243,11 +229,20 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             }.map { it.cmId }.toSet()
         }
     }
-    val visibleSearchResults = remember(filteredUiMessages, dateMatchedCmIds) {
-        filteredUiMessages.values.filterIsInstance<MessageUiItem.Message>().filter { item ->
-            dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
-        }.take(100)
-    }
+    val visibleSearchResults: List<MessageUiItem.Message> =
+        remember(uiMessages, messageSearchQuery, dateMatchedCmIds) {
+            val query = messageSearchQuery.trim()
+            uiMessages.values
+                .filterIsInstance<MessageUiItem.Message>()
+                .filter { item ->
+                    val matchesText = query.isBlank() ||
+                        item.name.contains(query, ignoreCase = true) ||
+                        item.text?.text?.contains(query, ignoreCase = true) == true
+                    val matchesDate = dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
+                    matchesText && matchesDate
+                }
+                .take(100)
+        }
     val searchResultCount = visibleSearchResults.size
     LaunchedEffect(highlightedMessageCmId) {
         if (highlightedMessageCmId != null) {

@@ -20,14 +20,14 @@ if len(re.findall(r"^import ", settings, re.M)) < 20:
 for token in (
     "var searchVisible by",
     "var messageSearchQuery by",
-    "val filteredUiMessages =",
+    "val visibleSearchResults:",
     "val searchResultCount =",
 ):
     count = messages.count(token)
     if count != 1:
         raise SystemExit(f"MessagesHistoryScreen.kt: expected one {token!r}, found {count}")
 
-for name in ("uiMessages", "filteredUiMessages", "messages"):
+for name in ("uiMessages", "messages"):
     if re.search(rf"\b{name}\s*\.\s*(?:filter|filterIsInstance|indexOfFirst|sortedBy)\b", messages):
         raise SystemExit(f"MessagesHistoryScreen.kt: {name} is an ImmutableList wrapper; use .values before collection operations")
 
