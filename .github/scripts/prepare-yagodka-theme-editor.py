@@ -111,10 +111,14 @@ def patch_vm(s):
 edit(base + "SettingsViewModel.kt", patch_vm, "SettingsViewModel")
 
 def patch_root(s):
-    if "val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()" not in s:
+    has_selected_scheme_state = (
+        "val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()" in s
+        or "val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()" in s
+    )
+    if not has_selected_scheme_state:
         anchor = "    val dynamicColors by userSettings.enableDynamicColors.collectAsStateWithLifecycle()"
         if s.count(anchor) != 1: raise SystemExit("RootScreen theme state anchor missing")
-        s = s.replace(anchor, anchor + "\n    val selectedColorScheme by userSettings.colorScheme.collectAsStateWithLifecycle()", 1)
+        s = s.replace(anchor, anchor + "\n    val selectedColorScheme by userSettings.selectedColorScheme.collectAsStateWithLifecycle()", 1)
     s = s.replace("selectedColorScheme = 0,", "selectedColorScheme = selectedColorScheme,", 1)
     s = s.replace(
         "        useSystemFont\n    ) {",
