@@ -195,7 +195,7 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
 ])
 p = root / screen
 screen_source = p.read_text(encoding="utf-8").replace("\\nimport ", chr(10) + "import ")
-if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in screen_source:
+if "var messageSearchQuery by remember(screenState.convoId)" not in screen_source:
     search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
     var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
 """
