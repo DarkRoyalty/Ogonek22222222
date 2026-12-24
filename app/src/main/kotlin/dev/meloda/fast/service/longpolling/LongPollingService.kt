@@ -15,7 +15,7 @@ import dev.meloda.fast.common.LongPollController
 import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.common.extensions.listenValue
 import dev.meloda.fast.common.model.LongPollState
-import dev.meloda.fast.data.UserConfig
+import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.processState
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.domain.LongPollEventsHandler
@@ -44,6 +44,7 @@ class LongPollingService : Service() {
     private val logger: FastLogger by inject()
 
     private val longPollController: LongPollController by inject()
+    private val sessionProvider: FastMessengerSessionProvider by inject()
 
     private val job = SupervisorJob()
 
@@ -152,7 +153,7 @@ class LongPollingService : Service() {
                 else LongPollState.InApp
             )
 
-            if (UserConfig.accessToken.isEmpty()) {
+            if (sessionProvider.getAccessToken() == null) {
                 throw NoAccessTokenException()
             }
 
