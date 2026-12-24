@@ -15,4 +15,7 @@ class AccountsRepositoryImpl(
     override suspend fun storeAccounts(
         accounts: List<AccountEntity>
     ) = accountDao.insertAll(accounts)
+
+    override suspend fun clearLegacyCredentials(userId: Long) =
+        accountDao.clearLegacyCredentials(userId)
 }
