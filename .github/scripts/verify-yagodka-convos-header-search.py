@@ -355,9 +355,9 @@ refresh_reset = load_handler.find("paginationRequestInFlight = false")
 if refresh_reset < pagination_start or pagination_release < pagination_lock:
     raise SystemExit("Refresh reset and pagination completion release are misplaced.")
 drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys != convos.map { it.id }.toSet()")
-recovery = load_handler.find("if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)")
-if drift_check < 0 or recovery < pagination_release:
-    raise SystemExit("Offset pagination must refresh the first page after concurrent list membership changes.")
+recovery = load_handler.find("if (restartFromFirstPage)")
+loading_update = load_handler.find("screenState.setValue { old ->")\nif drift_check < 0 or recovery < loading_update or recovery < pagination_release:
+    raise SystemExit("Offset pagination must publish its terminal loading state before refreshing after concurrent list membership changes.")
 
 operation_lock_anchor = "private val pendingConvoOperations = mutableSetOf<Long>()"
 if operation_lock_anchor not in viewmodel:
