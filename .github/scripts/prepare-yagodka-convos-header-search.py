@@ -265,5 +265,49 @@ if viewmodel.count(delete_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: deletion handler insertion anchor mismatch")
 viewmodel = viewmodel.replace(delete_anchor, delete_handler + delete_anchor, 1)
 
+# Long Poll archive events can be repeated or arrive after a local action.
+# Make list membership idempotent so a conversation is never duplicated.
+archive_start = viewmodel.find("    private fun handleChatArchived(")
+archive_end = viewmodel.find("\n    private fun readConvo(", archive_start + 1)
+if archive_start < 0 or archive_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: archive handler boundaries not found")
+old_archive_handler = viewmodel[archive_start:archive_end]
+new_archive_handler = """    private fun handleChatArchived(event: LongPollParsedEvent.ChatArchived) {
+        val convo = event.convo
+        val newConvos = convos.toMutableList()
+        val existingIndex = newConvos.indexOfFirstOrNull { it.id == convo.id }
+
+        when (filter) {
+            ConvosFilter.BUSINESS_NOTIFY -> return
+
+            ConvosFilter.ARCHIVE -> {
+                if (event.archived) {
+                    if (existingIndex == null) newConvos.add(0, convo)
+                    else newConvos[existingIndex] = convo
+                } else {
+                    if (existingIndex == null) return
+                    newConvos.removeAt(existingIndex)
+                }
+            }
+
+            else -> {
+                if (event.archived) {
+                    if (existingIndex == null) return
+                    newConvos.removeAt(existingIndex)
+                } else {
+                    if (existingIndex == null) newConvos.add(convo)
+                    else newConvos[existingIndex] = convo
+                }
+            }
+        }
+
+        replaceConvos(newConvos.sorted())
+        syncUiConvos()
+    }
+"""
+if old_archive_handler.count("private fun handleChatArchived(") != 1:
+    raise RuntimeError(f"{viewmodel_relative}: archive handler replacement target invalid")
+viewmodel = viewmodel[:archive_start] + new_archive_handler.rstrip() + viewmodel[archive_end:]
+
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
-print("YAGODKA conversations installed: local search, real compose route, loaded-data filtering and visible errors for list actions.")
+print("YAGODKA conversations installed: local search, real compose route, loaded-data filtering and synchronized Long Poll list state.")
