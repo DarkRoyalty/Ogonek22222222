@@ -109,7 +109,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                         "materials" to "Материалы из беседы",
                         "screenshot" to "Сделать скриншот",
                         "wallpaper" to "Фон сообщений",
-                        "mute" to "Уведомления приложения",
+                        "mute" to "Отключить / включить уведомления беседы",
                         "beginning" to "Начало переписки",
                         "mark_read" to "Отметить прочитанным"
                     ).forEach { (key, title) ->
@@ -350,13 +350,7 @@ menu_callback = """                onChatMenuAction = { action ->
                             AppSettings.put("yagodka_chat_wallpaper_" + screenState.convoId, chatWallpaperIndex)
                             Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
                         }
-                        "mute" -> {
-                            Toast.makeText(
-                                context,
-                                "Отдельное отключение уведомлений для беседы пока не поддерживается. Настройте уведомления YAGODKA в системных настройках Android.",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
+                        "mute" -> onToggleConversationNotificationsClicked()
                         "beginning" -> {
                             beginningPagesRequested = 0
                             lastRequestedBeginningHistorySize = -1
@@ -784,16 +778,60 @@ for relative in (top, container, screen):
     target.write_text(source, encoding="utf-8")
 
 # Pin or unpin the current conversation using the existing domain operation.
+edit(historyImpl,
+     "import dev.meloda.fast.domain.ConvoUseCase\n",
+     "import dev.meloda.fast.domain.AccountUseCase\nimport dev.meloda.fast.domain.ConvoUseCase\n")
+edit(historyImpl,
+     "    private val convoUseCase: ConvoUseCase,\n",
+     "    private val convoUseCase: ConvoUseCase,\n    private val accountUseCase: AccountUseCase,\n")
+edit(historyImpl,
+     """    override fun onArchiveConversationClicked() {
+""",
+     """    override fun onToggleConversationNotificationsClicked() {
+        val peerId = screenState.value.convoId
+        val notificationsDisabled = screenState.value.convo.isNotificationsDisabled()
+        viewModelScope.launch {
+            accountUseCase.setSilenceMode(
+                peerId = peerId,
+                timeSeconds = if (notificationsDisabled) 0 else -1
+            ).listenValue(viewModelScope) { state ->
+                state.processState(
+                    error = ::handleError,
+                    success = {
+                        screenState.setValue { old ->
+                            old.copy(
+                                convo = old.convo.copy(
+                                    notificationsDisabledForever = !notificationsDisabled,
+                                    notificationsDisabledUntil = null
+                                )
+                            )
+                        }
+                        Toast.makeText(
+                            applicationContext,
+                            if (notificationsDisabled) "Уведомления беседы включены." else "Уведомления беседы отключены.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onArchiveConversationClicked() {
+""")
+# Pin or unpin the current conversation using the existing domain operation.
 ensure_param(screen, "    onToggleConversationPinClicked: () -> Unit = {},")
+ensure_param(screen, "    onToggleConversationNotificationsClicked: () -> Unit = {},")
 edit(screen,
      """                        "archive_conversation" -> onArchiveConversationClicked()
 """,
      """                        "archive_conversation" -> onArchiveConversationClicked()
                         "toggle_pin" -> onToggleConversationPinClicked()
+                        "mute" -> onToggleConversationNotificationsClicked()
 """)
 edit(historyInterface,
      "    fun onArchiveConversationClicked()\n",
-     "    fun onArchiveConversationClicked()\n    fun onToggleConversationPinClicked()\n")
+     "    fun onArchiveConversationClicked()\n    fun onToggleConversationPinClicked()\n    fun onToggleConversationNotificationsClicked()\n")
 edit(historyImpl,
      """    override fun onArchiveConversationClicked() {
 """,
@@ -816,7 +854,7 @@ edit(historyImpl,
 """)
 edit(historyRoute,
      "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n",
-     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\n")
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\n        onToggleConversationNotificationsClicked = viewModel::onToggleConversationNotificationsClicked,\n")
 
 # Label export accurately: it copies the currently loaded text history, not attachments or the full server archive.
 edit(top,
@@ -826,6 +864,13 @@ edit(top,
 """)
 
 # Validate the final generated menu and the complete screen -> route -> ViewModel wiring.
+for relative, source in ((historyInterface, interface_output), (historyImpl, impl_output), (historyRoute, route_output), (screen, screen_output)):
+    if "onToggleConversationNotificationsClicked" not in source:
+        raise RuntimeError(f"{relative}: conversation notification action is not fully wired")
+if "accountUseCase.setSilenceMode(" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: conversation notification action must use the existing AccountUseCase")
+if "timeSeconds = if (notificationsDisabled) 0 else -1" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: mute/unmute must use the supported silence-mode values")
 top_output = (root / top).read_text(encoding="utf-8")
 container_output = (root / container).read_text(encoding="utf-8")
 screen_output = (root / screen).read_text(encoding="utf-8")
