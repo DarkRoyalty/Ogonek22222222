@@ -158,6 +158,13 @@ fun YagodkaApiStatusScreen() {
                     append(" | HTTP ").append(result.httpStatus?.toString() ?: "—")
                     append(" | ").append(result.elapsedMs).append(" ms | ").append(result.errorCategory ?: "OK")
                     result.vkErrorCode?.let { append(" | VK ").append(it) }
+                    result.vkErrorSubcode?.let { subcode ->
+                        append(" | VK_SUBCODE=").append(subcode)
+                        when (subcode) {
+                            1133 -> append(" (method permission denied)")
+                            1134 -> append(" (application type restriction)")
+                        }
+                    }
                     result.errorMessage?.takeIf { it.isNotBlank() }?.let { append(" | ").append(it) }
                     append('\n')
                 }
@@ -273,7 +280,9 @@ fun YagodkaApiStatusScreen() {
                         val result = item.result
                         Text(
                             if (result == null) "${item.method} · пропущено"
-                            else "${item.method} · HTTP ${result.httpStatus ?: "—"} · ${result.elapsedMs} мс · ${result.errorCategory ?: "OK"}",
+                            else "${item.method} · HTTP ${result.httpStatus ?: "—"} · ${result.elapsedMs} мс · ${result.errorCategory ?: "OK"}" +
+                                (result.vkErrorCode?.let { " · VK $it" } ?: "") +
+                                (result.vkErrorSubcode?.let { " / подкод $it" } ?: ""),
                             color = if (item.passed) ApiGreen else ApiMuted, fontSize = 11.sp
                         )
                         (result?.errorMessage ?: item.note)?.takeIf { it.isNotBlank() }?.let {
