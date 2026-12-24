@@ -347,6 +347,22 @@ for function_name, signature in (
     if error_at < 0 or error_release_at < error_at:
         raise SystemExit(f"{function_name} must release its peer lock on failure.")
 
+pin_start = viewmodel.find("private fun pinConvo(")
+pin_end = viewmodel.find("\\n    private fun ", pin_start + 1)
+pin_handler = viewmodel[pin_start:pin_end if pin_end >= 0 else len(viewmodel)]
+for token in (
+    "val currentConvo = convos.firstOrNull { it.id == peerId }",
+    "val alreadyAppliedByLongPoll = currentConvo?.let",
+    "(it.majorId > 0) == pin",
+    "if (!alreadyAppliedByLongPoll)",
+    "pinnedConvosCount.plus(1) * 16",
+    "handleChatMajorChanged("
+):
+    if token not in pin_handler:
+        raise SystemExit(f"Pin response can duplicate a Long Poll state transition: {token}")
+if pin_handler.index("alreadyAppliedByLongPoll") > pin_handler.index("handleChatMajorChanged("):
+    raise SystemExit("Pin state must be checked before synthesizing the majorId event.")
+
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
     end = viewmodel.find("\n    private fun ", start + 1)
