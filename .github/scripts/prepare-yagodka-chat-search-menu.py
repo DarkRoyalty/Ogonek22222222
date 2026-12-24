@@ -825,12 +825,8 @@ edit(historyImpl,
 # Pin or unpin the current conversation using the existing domain operation.
 ensure_param(screen, "    onToggleConversationPinClicked: () -> Unit = {},")
 ensure_param(screen, "    onToggleConversationNotificationsClicked: () -> Unit = {},")
-edit(screen,
-     """                        "archive_conversation" -> onArchiveConversationClicked()
-""",
-     """                        "archive_conversation" -> onArchiveConversationClicked()
-                        "toggle_pin" -> onToggleConversationPinClicked()
-""")
+# The full onChatMenuAction callback was wired above. Avoid patching a second
+# when-branch: the archive action also appears in the toolbar menu.
 edit(historyInterface,
      "    fun onArchiveConversationClicked()\n",
      "    fun onArchiveConversationClicked()\n    fun onToggleConversationPinClicked()\n    fun onToggleConversationNotificationsClicked()\n")
