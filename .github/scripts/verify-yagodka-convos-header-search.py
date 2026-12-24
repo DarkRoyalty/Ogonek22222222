@@ -285,15 +285,17 @@ for token in (
 for token in (
     "newConvos[existingIndex].copy(isArchived = true)",
     "newConvos[existingIndex].copy(isArchived = false)",
-    "newConvos[existingIndex].copy(isArchived = true)",
-    "unreadCount",
     "if (existingIndex == null) newConvos.add(0, convo)",
     "if (existingIndex == null) newConvos.add(convo)",
     "replaceConvos(newConvos.sorted())",
     "syncUiConvos()"
 ):
     if token not in archive_handler:
-        raise SystemExit(f"Archive event overwrites live conversation data or misses UI sync: {token}")
+        raise SystemExit(f"Archive event synchronization is incomplete: {token}")
+
+# copy(isArchived = ...) must preserve unread counters and preview fields by default.
+if ".copy(unreadCount =" in archive_handler or ".copy(lastMessage =" in archive_handler:
+    raise SystemExit("Archive event must not overwrite live unread counters or message preview.")
 
 major_start = viewmodel.find("private fun handleChatMajorChanged(")
 major_end = viewmodel.find("\n    private fun ", major_start + 1)
