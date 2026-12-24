@@ -14,6 +14,24 @@ def read(relative: str) -> str:
 
 
 screen = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt")
+module = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/di/ConvosModule.kt")
+navigation = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt")
+for token in (
+    "viewModel(named(ConvosFilter.ALL))",
+    "viewModel(named(ConvosFilter.ARCHIVE))",
+    "createConvosViewModel(ConvosFilter.ALL)",
+    "createConvosViewModel(ConvosFilter.ARCHIVE)"
+):
+    if token not in module:
+        raise SystemExit(f"Conversation list and archive must have isolated ViewModels: {token}")
+for token in (
+    "getViewModel(named(ConvosFilter.ALL))",
+    "getViewModel<ConvosViewModel>(named(ConvosFilter.ARCHIVE))",
+    "ConvosFilter.ARCHIVE"
+):
+    if token not in navigation:
+        raise SystemExit(f"Navigation does not select the correct isolated conversation state: {token}")
+
 if "LaunchedEffect(paginationConditionMet, screenState.isPaginating)" not in screen:
     raise SystemExit("Near-end pagination must be reevaluated when the current page finishes loading.")
 if "LaunchedEffect(paginationConditionMet)" in screen:
@@ -180,7 +198,9 @@ archive_end = viewmodel.find("\n    private fun readConvo(", archive_start + 1)
 archive_handler = viewmodel[archive_start:archive_end if archive_end >= 0 else len(viewmodel)]
 for token in (
     "ConvosFilter.ARCHIVE", "ConvosFilter.BUSINESS_NOTIFY",
-    "existingIndex == null", "newConvos.removeAt(existingIndex)",
+    "existingIndex == null", "if (existingIndex == null) newConvos.add(0, convo)",
+    "if (existingIndex == null) newConvos.add(convo)",
+    "newConvos.removeAt(existingIndex)",
     "replaceConvos(newConvos.sorted())", "syncUiConvos()"
 ):
     if token not in archive_handler:
@@ -189,6 +209,8 @@ for token in (
 for token in (
     "newConvos[existingIndex].copy(isArchived = true)",
     "newConvos[existingIndex].copy(isArchived = false)",
+    "if (existingIndex == null) newConvos.add(0, convo)",
+    "if (existingIndex == null) newConvos.add(convo)",
     "replaceConvos(newConvos.sorted())",
     "syncUiConvos()"
 ):
