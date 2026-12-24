@@ -68,7 +68,16 @@ class NativeAccountSessionManager(
         appContext.startService(Intent(appContext, LongPollingService::class.java))
     }
 
-    private fun stopLongPoll() {
+    private suspend fun stopLongPoll() {
+        if (!LongPollingService.runningState.value) {
+            appContext.stopService(Intent(appContext, LongPollingService::class.java))
+            return
+        }
         appContext.stopService(Intent(appContext, LongPollingService::class.java))
+        val stopped = withTimeoutOrNull(5_000L) {
+            LongPollingService.runningState.first { isRunning -> !isRunning }
+            true
+        } ?: false
+        check(stopped) { "Long Poll did not stop; refusing to switch account credentials" }
     }
 }
