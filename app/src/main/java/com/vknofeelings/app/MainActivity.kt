@@ -1,6 +1,5 @@
 package com.vknofeelings.app
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -21,8 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import com.vknofeelings.app.data.FastMessengerSessionRestorer
-import dev.meloda.fast.service.longpolling.LongPollingService
+import com.vknofeelings.app.data.NativeAccountSessionManager
 import dev.meloda.fast.data.UserConfig
 import org.koin.androidx.compose.koinInject
 import com.vknofeelings.app.ui.*
@@ -48,18 +46,13 @@ private fun YagodkaRoot() {
     var selectedPeerId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
     val context = LocalContext.current
-    val sessionRestorer = koinInject<FastMessengerSessionRestorer>()
+    val sessionManager = koinInject<NativeAccountSessionManager>()
     var authRevision by remember { mutableIntStateOf(0) }
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
 
 
-    LaunchedEffect(sessionRestorer) {
-        if (sessionRestorer.restore()) {
-            authRevision++
-            // Resume the original Fast Messenger Long Poll runtime after restoring
-            // a previously persisted account; no new credential is created here.
-            context.startService(Intent(context, LongPollingService::class.java))
-        }
+    LaunchedEffect(sessionManager) {
+        if (sessionManager.restoreActive()) authRevision++
     }
 
 
