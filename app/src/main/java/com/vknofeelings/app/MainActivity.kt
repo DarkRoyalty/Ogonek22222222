@@ -52,7 +52,6 @@ private fun YagodkaRoot() {
     var authRevision by remember { mutableIntStateOf(0) }
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
 
-    val hasWebSession = remember(authRevision) { VkWebSessionManager.hasSessionCookies() }
 
     LaunchedEffect(sessionRestorer) {
         if (sessionRestorer.restore()) {
@@ -125,8 +124,7 @@ private fun YagodkaRoot() {
                 YagodkaPage.HOME -> YagodkaHomeScreen(
                     onOpen = { target -> navigate(target) },
                     onSignIn = { navigate(YagodkaPage.AUTH) },
-                    hasLegacySession = hasLegacySession,
-                    hasWebSession = hasWebSession
+                    hasLegacySession = hasLegacySession
                 )
                 YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
                 YagodkaPage.MESSAGES_WEB -> VkWebLoginScreen(
