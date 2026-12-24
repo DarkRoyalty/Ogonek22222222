@@ -734,11 +734,6 @@ edit(top,
                 }
                 IconButton(onClick = { dropDownMenuExpanded = true }) {
 """)
-edit(top,
-     """                        "mark_read" to "Отметить прочитанным"
-""",
-     """                        "mark_read" to "Отметить прочитанным"
-""")
 edit(historyInterface,
      "    fun onRefresh()\n",
      "    fun onRefresh()\n    fun onMarkConversationReadClicked()\n    fun onArchiveConversationClicked()\n")
