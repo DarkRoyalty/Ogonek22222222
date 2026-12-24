@@ -2,6 +2,8 @@ package dev.meloda.fast.data.di
 
 import dev.meloda.fast.data.AccessTokenInterceptor
 import dev.meloda.fast.data.FastMessengerSessionProvider
+import dev.meloda.fast.data.EncryptedSessionVault
+import dev.meloda.fast.data.SessionVault
 import dev.meloda.fast.data.UserConfigFastMessengerSessionProvider
 import dev.meloda.fast.data.api.account.AccountRepository
 import dev.meloda.fast.data.api.account.AccountRepositoryImpl
@@ -25,6 +27,7 @@ import dev.meloda.fast.database.di.databaseModule
 import dev.meloda.fast.datastore.di.dataStoreModule
 import dev.meloda.fast.network.di.networkModule
 import okhttp3.Interceptor
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -62,6 +65,8 @@ val dataModule = module {
     singleOf(::FriendsRepositoryImpl) bind FriendsRepository::class
 
     singleOf(::UserConfigFastMessengerSessionProvider) bind FastMessengerSessionProvider::class
+
+    single<SessionVault> { EncryptedSessionVault(androidContext()) }
 
     single<Interceptor>(named("token_interceptor")) {
         AccessTokenInterceptor(get())
