@@ -315,9 +315,15 @@ new_load_merge = """                    val newConvos = if (offset == 0) {
                         mergedResponse + arrivedDuringLoad
                     } else {
                         // Long Poll can shift offset-based pages while pagination is in flight.
-                        // Keep live rows and append only peers not already present.
+                        // Keep live rows, do not resurrect peers removed since the request began,
+                        // and reapply majorId ordering after appending the new page.
                         val existingIds = convos.map { it.id }.toSet()
-                        convos + response.filterNot { it.id in existingIds }
+                        val currentIds = existingIds
+                        val pageConvos = response.filterNot { pageConvo ->
+                            pageConvo.id in existingIds ||
+                                (pageConvo.id in convosAtRequest && pageConvo.id !in currentIds)
+                        }
+                        (convos + pageConvos).sorted()
                     }"""
 if load_handler.count(old_load_merge) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos merge block mismatch")
