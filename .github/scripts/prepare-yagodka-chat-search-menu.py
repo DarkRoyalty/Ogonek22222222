@@ -201,9 +201,19 @@ search_state = """    var searchVisible by remember(screenState.convoId) { mutab
 query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
 if screen_source.count(query_anchor) != 1:
     raise RuntimeError(f"{screen}: cannot attach conversation search state")
-for declaration in search_state.splitlines(keepends=True):
-    declaration = declaration.rstrip(chr(10))
-    if declaration.strip() not in screen_source:
+for declaration in search_state.splitlines():
+    matching_lines = [line for line in screen_source.splitlines() if line.strip() == declaration.strip()]
+    if len(matching_lines) > 1:
+        kept = False
+        normalized_lines = []
+        for line in screen_source.splitlines():
+            if line.strip() == declaration.strip():
+                if kept:
+                    continue
+                kept = True
+            normalized_lines.append(line)
+        screen_source = chr(10).join(normalized_lines) + chr(10)
+    elif not matching_lines:
         screen_source = screen_source.replace(query_anchor, query_anchor + declaration + chr(10), 1)
         query_anchor = declaration + chr(10)
 p.write_text(screen_source, encoding="utf-8")
