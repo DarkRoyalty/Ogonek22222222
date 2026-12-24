@@ -670,14 +670,6 @@ new_message_handler = new_message_handler.replace(
     "            if (event.inArchive != (filter == ConvosFilter.ARCHIVE)) return\n            val previewGeneration = nextConvoPreviewGeneration(message.peerId)\n",
     1
 )
-old_async_success = """                    success = { response ->
-                        val convo = (response.firstOrNull() ?: return@listenValue)
-                            .copy(lastMessage = message)
-
-                        newConvos.add(pinnedConvosCount, convo)
-                        replaceConvos(newConvos.sorted())
-                        syncUiConvos()
-                    }"""
 new_async_success = """                    success = { response ->
                         if (convoPreviewEventGenerations[message.peerId] != previewGeneration) return@processState
                         // Re-read the live list: another Long Poll event may have arrived
@@ -708,9 +700,20 @@ new_async_success = """                    success = { response ->
                             syncUiConvos()
                         }
                     }"""
-if new_message_handler.count(old_async_success) != 1:
-    raise RuntimeError(f"{viewmodel_relative}: async new-conversation success anchor mismatch")
-new_message_handler = new_message_handler.replace(old_async_success, new_async_success, 1)
+async_success_pattern = re.compile(
+    r"(?m)^                    success = \\{ response ->\\n.*?^                    \\}",
+    re.DOTALL
+)
+async_success_matches = list(async_success_pattern.finditer(new_message_handler))
+if len(async_success_matches) != 1:
+    raise RuntimeError(
+        f"{viewmodel_relative}: expected one async new-conversation success callback, found {len(async_success_matches)}"
+    )
+new_message_handler = async_success_pattern.sub(
+    lambda _: new_async_success,
+    new_message_handler,
+    count=1
+)
 viewmodel = viewmodel[:new_message_start] + new_message_handler + viewmodel[new_message_end:]
 
 # Keep the preview bound to the actual last message and refresh it when that
