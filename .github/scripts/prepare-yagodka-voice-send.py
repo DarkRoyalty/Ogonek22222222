@@ -740,13 +740,17 @@ patch(
     """    onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit,""",
     "main graph voice navigation callback"
 )
-patch(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    """                                onNavigateToMessagesHistory = navController::navigateToMessagesHistory,""",
-    """                                onNavigateToMessagesHistory = { peerId, voiceFilePath ->
-                                    navController.navigateToMessagesHistory(peerId, voiceFilePath)
-                                },""",
-    "root route file forwarding"
-)
+root_screen_path = root / "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+if root_screen_path.is_file():
+    patch(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+        """                                onNavigateToMessagesHistory = navController::navigateToMessagesHistory,""",
+        """                                onNavigateToMessagesHistory = { peerId, voiceFilePath ->
+                                        navController.navigateToMessagesHistory(peerId, voiceFilePath)
+                                    },""",
+        "root route file forwarding"
+    )
+else:
+    print("Skipping legacy RootScreen voice-route forwarding; current YAGODKA navigation is separate.")
 
 print("Voice Studio now selects an existing conversation and opens its composer with the selected local file; VK upload/send remains on the existing repository and messages.send path.")
