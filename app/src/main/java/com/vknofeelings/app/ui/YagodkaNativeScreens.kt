@@ -132,12 +132,14 @@ fun YagodkaNativeMessagesScreen(
     val token = remember(authRevision) { authManager.getAccessToken() }
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var permissionDenied by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(token, authRevision, reload) {
         conversations = emptyList()
         error = null
+        permissionDenied = false
         if (token == null) return@LaunchedEffect
         loading = true
         val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
@@ -150,7 +152,12 @@ fun YagodkaNativeMessagesScreen(
             mapOf("count" to "50", "filter" to "all", "extended" to "1")
         )
         if (result.errorCategory != null) {
-            error = result.errorMessage ?: "Не удалось загрузить диалоги."
+            permissionDenied = result.errorCategory == "vk_api" && result.vkErrorCode == 15
+            error = if (permissionDenied) {
+                "VK не разрешил доступ к сообщениям для текущего VK ID токена (ошибка 15). Откройте официальный раздел сообщений VK во встроенном окне."
+            } else {
+                result.errorMessage ?: "Не удалось загрузить диалоги."
+            }
         } else {
             val response = result.response as? JSONObject
             val items = response?.optJSONArray("items") ?: JSONArray()
@@ -192,18 +199,42 @@ fun YagodkaNativeMessagesScreen(
                 Text("Ваши диалоги VK", color = NativeMuted, fontSize = 12.sp)
             }
             TextButton(onClick = onOpenWebMessages) {
-                Text("Открыть VK", color = NativePink)
+                Text("Сообщения VK", color = NativePink)
             }
             IconButton(onClick = { reload++ }) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
             }
         }
         when {
-            token == null -> NativeAuthRequired(onSignIn)
+            token == null -> Column(
+                Modifier.fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                NativeAuthRequired(onSignIn)
+                OutlinedButton(onClick = onOpenWebMessages) { Text("Открыть сообщения VK") }
+            }
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
-            error != null -> NativeError(error!!) { reload++ }
+            error != null -> Column(
+                Modifier.fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                NativeError(error!!) { reload++ }
+                if (permissionDenied) {
+                    Button(
+                        onClick = onOpenWebMessages,
+                        colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                    ) { Text("Открыть сообщения VK") }
+                    Text(
+                        "Веб-вход работает отдельно от VK ID. Приложение не читает cookies и не использует их для API.",
+                        color = NativeMuted,
+                        fontSize = 11.sp
+                    )
+                }
+            }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
