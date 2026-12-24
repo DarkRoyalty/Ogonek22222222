@@ -56,6 +56,7 @@ for disclosure in (
         raise SystemExit(f"Profile limitation is not disclosed honestly: {disclosure}")
 
 # The profile route must carry the selected VK ID and load that user on entry.
+route = read("feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt")
 if 'composable("profile/{userId}")' not in route:
     raise SystemExit("Parameterized profile/{userId} destination is missing.")
 if "LaunchedEffect(userId) { viewModel.loadProfile(userId) }" not in route:
