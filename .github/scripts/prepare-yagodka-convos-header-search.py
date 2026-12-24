@@ -477,7 +477,7 @@ def guard_convo_operation(function_name: str, signature: str) -> None:
     if start < 0 or end < 0:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} boundaries not found")
     block = viewmodel[start:end]
-    guard = signature + "    \n        if (!pendingConvoOperations.add(peerId)) return"
+    guard = signature + "        if (!pendingConvoOperations.add(peerId)) return\n        "
     if block.count(signature) != 1:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} signature mismatch")
     if "pendingConvoOperations.add(peerId)" not in block:
