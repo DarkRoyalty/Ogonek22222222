@@ -202,12 +202,13 @@ if "replaceConvos(newConvos.sorted())" not in major_handler or "syncUiConvos()" 
     raise SystemExit("Pin-order changes must reorder and synchronize the conversation list.")
 
 load_start = viewmodel.find("private fun loadConvos(")
-load_end = viewmodel.find("\\n    private fun ", load_start + 1)
+load_end = viewmodel.find("\n    private fun ", load_start + 1)
 load_handler = viewmodel[load_start:load_end if load_end >= 0 else len(viewmodel)]
 for token in (
     "val convosAtRequest = convos.associateBy { it.id }",
     "val currentConvos = convos.associateBy { it.id }",
     "previous != null && current == null",
+    "previous == null && current != null -> current",
     "val mergedResponse = response.mapNotNull",
     "lastCmId = maxOf(serverConvo.lastCmId, current.lastCmId)",
     "inReadCmId = if (current.inReadCmId != previous.inReadCmId)",
