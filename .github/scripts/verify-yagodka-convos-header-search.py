@@ -238,6 +238,23 @@ for token in (
 if "private var convosRefreshGeneration = 0L" not in viewmodel:
     raise SystemExit("Conversation list refresh generation guard is missing.")
 
+if "private var paginationRequestInFlight = false" not in viewmodel:
+    raise SystemExit("Conversation pagination in-flight guard is missing.")
+
+pagination_guard = "if (paginationRequestInFlight) return"
+pagination_start = load_handler.find("val requestGeneration = if (offset == 0)")
+pagination_lock = load_handler.find(pagination_guard)
+pagination_release = load_handler.find("if (offset > 0 && !state.isLoading()) paginationRequestInFlight = false")
+if pagination_start < 0 or pagination_lock < pagination_start:
+    raise SystemExit("Pagination must reject a duplicate request before starting another network call.")
+if "paginationRequestInFlight = true" not in load_handler:
+    raise SystemExit("Pagination request must acquire its in-flight guard.")
+if "paginationRequestInFlight = false" not in load_handler or pagination_release < 0:
+    raise SystemExit("Pagination in-flight guard must be released when loading finishes.")
+refresh_reset = load_handler.find("paginationRequestInFlight = false")
+if refresh_reset < pagination_start or pagination_release < pagination_lock:
+    raise SystemExit("Refresh reset and pagination completion release are misplaced.")
+
 operation_lock_anchor = "private val pendingConvoOperations = mutableSetOf<Long>()"
 if operation_lock_anchor not in viewmodel:
     raise SystemExit("Conversation mutations are missing the per-peer in-flight guard.")
