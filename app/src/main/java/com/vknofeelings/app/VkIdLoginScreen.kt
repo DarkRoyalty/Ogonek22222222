@@ -28,7 +28,6 @@ import com.vknofeelings.app.data.vk.VkIdTokenExchangeClient
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
-import dev.meloda.fast.data.UserConfig
 import org.json.JSONArray
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,9 +88,6 @@ fun VkIdLoginScreen(
                             expiresInSeconds = tokens.expiresIn,
                             grantedScopes = tokens.scope
                         )
-                        UserConfig.accessToken = tokens.accessToken
-                        UserConfig.userId = userId
-                        UserConfig.currentUserId = userId
                         signedIn = true
                         status = "VK ID и VK API подтверждены. Нативная API-сессия сохранена."
                         onAuthStateChanged()
@@ -123,7 +119,6 @@ fun VkIdLoginScreen(
                 Text("Токен сохранён в Android Keystore.")
                 Button(onClick = {
                     authManager.clearSession()
-                    UserConfig.clear()
                     signedIn = false
                     status = "Сессия на этом устройстве очищена."
                     onAuthStateChanged()
