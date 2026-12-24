@@ -27,6 +27,7 @@ import com.vknofeelings.app.data.vk.VkIdPkcePrototype
 import com.vknofeelings.app.data.vk.VkIdTokenExchangeClient
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.vk.VkSessionStore
+import com.vknofeelings.app.data.vk.VkAuthManager
 import dev.meloda.fast.data.UserConfig
 import org.json.JSONArray
 
@@ -41,6 +42,7 @@ fun VkIdLoginScreen(
 ) {
     val context = LocalContext.current
     val sessionStore = remember(context) { VkSessionStore(context) }
+    val authManager = remember(context) { VkAuthManager(context) }
     var status by remember { mutableStateOf("Вход через VK ID с проверкой PKCE.") }
     var busy by remember { mutableStateOf(false) }
     var signedIn by remember { mutableStateOf(sessionStore.getAccessToken() != null) }
@@ -83,7 +85,8 @@ fun VkIdLoginScreen(
                             tokens.accessToken,
                             tokens.refreshToken,
                             parsed.callback.deviceId,
-                            userId.toString()
+                            userId.toString(),
+                            tokens.expiresIn
                         )
                         UserConfig.accessToken = tokens.accessToken
                         UserConfig.userId = userId
@@ -118,7 +121,7 @@ fun VkIdLoginScreen(
             if (signedIn) {
                 Text("Токен сохранён в Android Keystore.")
                 Button(onClick = {
-                    sessionStore.clear()
+                    authManager.clearSession()
                     UserConfig.clear()
                     signedIn = false
                     status = "Сессия на этом устройстве очищена."
