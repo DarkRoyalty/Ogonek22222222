@@ -211,14 +211,14 @@ fun RootScreen(
     ) {
         derivedStateOf {
             ThemeConfig(
-                darkMode = setDarkMode,
-                dynamicColors = dynamicColors,
-                selectedColorScheme = 0,
-                amoledDark = amoledDark,
-                enableBlur = enableBlur,
-                enableMultiline = enableMultiline,
-                useSystemFont = useSystemFont,
-                enableAnimations = enableAnimations
+                setDarkMode,
+                dynamicColors,
+                0,
+                amoledDark,
+                enableBlur,
+                enableMultiline,
+                useSystemFont,
+                enableAnimations
             )
         }
     }
