@@ -3,7 +3,6 @@ package dev.meloda.fast.common.di
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
 import dev.meloda.fast.MainViewModel
-import dev.meloda.fast.auth.authModule
 import dev.meloda.fast.chatmaterials.di.chatMaterialsModule
 import dev.meloda.fast.common.LongPollController
 import dev.meloda.fast.common.LongPollControllerImpl
@@ -35,7 +34,8 @@ import org.koin.dsl.module
 val applicationModule = module {
     includes(domainModule)
     includes(
-        authModule,
+        // Legacy Fast Messenger password/OAuth login is intentionally not installed.
+        // Messaging data, history, and Long Poll repositories remain available.
         convosModule,
         settingsModule,
         messagesHistoryModule,
