@@ -182,6 +182,25 @@ for token in (
     if token not in archive_handler:
         raise SystemExit(f"Archive Long Poll synchronization is incomplete: {token}")
 
+for token in (
+    "newConvos[existingIndex].copy(isArchived = true)",
+    "newConvos[existingIndex].copy(isArchived = false)",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()"
+):
+    if token not in archive_handler:
+        raise SystemExit(f"Archive event overwrites live conversation data or misses UI sync: {token}")
+
+major_start = viewmodel.find("private fun handleChatMajorChanged(")
+major_end = viewmodel.find("\\n    private fun ", major_start + 1)
+major_handler = viewmodel[major_start:major_end if major_end >= 0 else len(viewmodel)]
+if "if (convo.majorId == event.majorId) return" not in major_handler:
+    raise SystemExit("Duplicate pin-order Long Poll events are not idempotent.")
+if "newConvos[convoIndex] = convo.copy(majorId = event.majorId)" not in major_handler:
+    raise SystemExit("Pin-order update must preserve the rest of the live conversation state.")
+if "replaceConvos(newConvos.sorted())" not in major_handler or "syncUiConvos()" not in major_handler:
+    raise SystemExit("Pin-order changes must reorder and synchronize the conversation list.")
+
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
     end = viewmodel.find("\n    private fun ", start + 1)
