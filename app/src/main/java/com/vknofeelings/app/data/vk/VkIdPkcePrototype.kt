@@ -13,8 +13,8 @@ import java.util.Base64
  * The parameter layout follows VKCOM/vkid-web-sdk.
  */
 object VkIdPkcePrototype {
-    const val CLIENT_ID = "54943948"
-    const val REDIRECT_URI = "vk54943948://vk.ru/blank.html"
+    const val CLIENT_ID = "54994063"
+    const val REDIRECT_URI = "vk54994063://vk.ru/blank.html"
     const val AUTHORIZATION_ENDPOINT = "https://id.vk.ru/authorize"
     const val TOKEN_ENDPOINT = "https://id.vk.ru/oauth2/auth"
 
@@ -65,7 +65,7 @@ object VkIdPkcePrototype {
         val uri = runCatching { URI(rawUri) }.getOrNull()
             ?: return CallbackResult.Failure("invalid_uri")
 
-        if (uri.scheme != "vk54943948" || uri.host != "vk.ru" || uri.path != "/blank.html") {
+        if (uri.scheme != "vk54994063" || uri.host != "vk.ru" || uri.path != "/blank.html") {
             return CallbackResult.Failure("redirect_uri_mismatch")
         }
 
