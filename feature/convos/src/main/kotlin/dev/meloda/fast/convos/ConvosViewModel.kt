@@ -27,6 +27,7 @@ import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.VkUtils
 import dev.meloda.fast.data.processState
 import dev.meloda.fast.datastore.UserSettings
+import dev.meloda.fast.domain.AccountUseCase
 import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.LoadConvosByIdUseCase
 import dev.meloda.fast.domain.LongPollEventsHandler
@@ -52,6 +53,7 @@ class ConvosViewModel(
     eventsHandler: LongPollEventsHandler,
     val filter: ConvosFilter,
     private val convoUseCase: ConvoUseCase,
+    private val accountUseCase: AccountUseCase,
     private val messagesUseCase: MessagesUseCase,
     private val resources: Resources,
     private val userSettings: UserSettings,
@@ -251,8 +253,38 @@ class ConvosViewModel(
 
             ConvoOption.Pin -> setDialog(ConvoDialog.Pin)
             ConvoOption.Unpin -> setDialog(ConvoDialog.Unpin)
+            ConvoOption.MuteNotifications -> setConvoNotifications(peerId = convo.id, enabled = false)
+            ConvoOption.UnmuteNotifications -> setConvoNotifications(peerId = convo.id, enabled = true)
             ConvoOption.Archive -> setDialog(ConvoDialog.Archive)
             ConvoOption.Unarchive -> setDialog(ConvoDialog.Unarchive)
+        }
+    }
+
+    private fun setConvoNotifications(peerId: Long, enabled: Boolean) {
+        accountUseCase.setSilenceMode(
+            peerId = peerId,
+            timeSeconds = if (enabled) 0 else -1
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = { error ->
+                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                },
+                success = {
+                    val updatedConvos = convos.map { convo ->
+                        if (convo.id == peerId) {
+                            convo.copy(
+                                notificationsDisabledForever = !enabled,
+                                notificationsDisabledUntil = null
+                            )
+                        } else {
+                            convo
+                        }
+                    }
+                    replaceConvos(updatedConvos)
+                    collapseConvos()
+                    syncUiConvos()
+                }
+            )
         }
     }
 
@@ -734,6 +766,12 @@ class ConvosViewModel(
 
                 if (convos.size > 4 && pinnedConvosCount < 5 && !convo.isPinned()) {
                     add(ConvoOption.Pin)
+                }
+
+                if (convo.isNotificationsDisabled()) {
+                    add(ConvoOption.UnmuteNotifications)
+                } else {
+                    add(ConvoOption.MuteNotifications)
                 }
 
                 when (filter) {
