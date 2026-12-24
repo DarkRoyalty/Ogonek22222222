@@ -36,6 +36,17 @@ if "LaunchedEffect(paginationConditionMet, screenState.isLoading, screenState.is
     raise SystemExit("Near-end pagination must wait for refresh, pagination, and error state transitions.")
 if "LaunchedEffect(paginationConditionMet)" in screen:
     raise SystemExit("Pagination effect still ignores the isPaginating completion transition.")
+for token in (
+    "val lifecycleOwner = LocalLifecycleOwner.current",
+    "LifecycleEventObserver",
+    "Lifecycle.Event.ON_RESUME",
+    "hasObservedFirstResume && !isArchive",
+    "handleIntent(ConvoIntent.Refresh)",
+    "lifecycleOwner.lifecycle.addObserver(observer)",
+    "lifecycleOwner.lifecycle.removeObserver(observer)"
+):
+    if token not in screen:
+        raise SystemExit(f"Returning from chat must refresh the visible conversation list: {token}")
 if screen.find("var searchQuery by remember") < 0 or screen.find("val filteredConvos = remember") < 0:
     raise SystemExit("Conversation search state and filtered rows must both be generated.")
 if screen.find("var searchQuery by remember") > screen.find("val filteredConvos = remember"):
