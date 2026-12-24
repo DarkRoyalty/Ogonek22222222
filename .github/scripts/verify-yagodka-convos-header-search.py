@@ -271,13 +271,13 @@ refresh_handler = viewmodel[refresh_start:refresh_end if refresh_end >= 0 else l
 if "clearError()" not in refresh_handler or "loadConvos(offset = 0)" not in refresh_handler:
     raise SystemExit("Retry must clear the previous load error and restart from the first page.")
 read_start = viewmodel.find("private fun readConvo(")
-read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+read_end = viewmodel.find("\n    private fun ", read_start + 1)
 read_handler = viewmodel[read_start:read_end if read_end >= 0 else len(viewmodel)]
 if "screenState.updateValue { copy(error = null) }" not in read_handler:
     raise SystemExit("A successful mark-as-read action must clear the stale error.")
 for operation in ("deleteConvo", "pinConvo", "archiveConvo"):
     start = viewmodel.find(f"private fun {operation}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     handler = viewmodel[start:end if end >= 0 else len(viewmodel)]
     if "screenState.updateValue { copy(error = null) }" not in handler:
         raise SystemExit(f"A successful {operation} action must clear the stale error.")
@@ -385,7 +385,7 @@ for function_name, signature in (
         raise SystemExit(f"{function_name} must release its peer lock on failure.")
 
 pin_start = viewmodel.find("private fun pinConvo(")
-pin_end = viewmodel.find("\\n    private fun ", pin_start + 1)
+pin_end = viewmodel.find("\n    private fun ", pin_start + 1)
 pin_handler = viewmodel[pin_start:pin_end if pin_end >= 0 else len(viewmodel)]
 for token in (
     "val currentConvo = convos.firstOrNull { it.id == peerId }",
