@@ -82,11 +82,12 @@ fun VkIdLoginScreen(
 
                     if (apiCheck.errorCategory == null && userId != null) {
                         sessionStore.saveOAuthSession(
-                            tokens.accessToken,
-                            tokens.refreshToken,
-                            parsed.callback.deviceId,
-                            userId.toString(),
-                            tokens.expiresIn
+                            accessToken = tokens.accessToken,
+                            refreshToken = tokens.refreshToken,
+                            deviceId = parsed.callback.deviceId,
+                            userId = userId.toString(),
+                            expiresInSeconds = tokens.expiresIn,
+                            grantedScopes = tokens.scope
                         )
                         UserConfig.accessToken = tokens.accessToken
                         UserConfig.userId = userId
