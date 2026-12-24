@@ -106,3 +106,23 @@ Legacy Room-колонки до миграции содержат credentials о
 5. Отдельно изучить не подключённый `:feature:auth` на остаточные debug token/client identity и решить его судьбу после аудита.
 
 Ветка `architecture/akane-inspired-yagodka` уже содержит первый этап: encrypted per-account vault и очистку plaintext legacy-полей после успешного переноса; также Long Poll больше не повторяет запуск бесконечно при отсутствии native credentials. Следующие обязательные этапы: заменить глобальный `UserConfig` на account-scoped session context в interceptor/repositories/Long Poll, реализовать официальный поддерживаемый native sign-in flow, связать вход/выход/переключение аккаунтов с session lifecycle и завершить трассировку send/history/attachments/events. WebView cookies не переносятся в native runtime; текущий рабочий путь сообщений не заменяется до завершения интеграции и проверок.
+
+
+## Этап 2 — единый жизненный цикл native account
+
+В ветке `architecture/akane-inspired-yagodka` добавлен `NativeAccountSessionManager`:
+- восстановление активной сессии при старте;
+- переключение на выбранный account ID;
+- остановка Long Poll до смены активного аккаунта и повторный запуск после успешного восстановления;
+- безопасный откат к предыдущему аккаунту, если выбранный аккаунт не удалось восстановить;
+- logout с отдельным выбором: оставить зашифрованные credentials для последующего входа или удалить их из vault;
+- очистка общих кэшей диалогов, сообщений, пользователей и групп на границе аккаунтов.
+
+`LongPollingService` теперь проверяет наличие сессии через `FastMessengerSessionProvider`, который читает токен из vault активного account ID. При этом сетевые запросы уже используют тот же provider через `AccessTokenInterceptor`; проверка Long Poll и реальная авторизация API больше не читают токен из разных источников.
+
+### Ограничения этапа 2
+
+- `UserConfig` ещё остаётся compatibility-слоем для user ID и части старых presentation/domain call sites. Полное удаление глобального состояния требует дальнейшего перевода этих call sites на account-scoped контекст.
+- Room-кэши пока физически общие, а не partitioned по account ID. Поэтому они очищаются при переключении и logout, чтобы не показывать сообщения одного аккаунта в другом. Следующий этап — добавить account ID в ключи/запросы кэшей и миграцию БД, сохранив раздельные данные.
+- Вход через VK WebView остаётся отдельной web-сессией. Native sign-in не активирован: VK ID credentials не подменяют Fast Messenger token. Следующий auth-этап должен использовать поддерживаемый VK OAuth/API flow и соответствующие scopes, без password-grant и извлечения WebView cookies.
+- Текущие методы MessagesRepository/ConvosRepository и их API-контракты сохранены; этот этап меняет session lifecycle и изоляцию локального кэша, а не добавляет новые VK API методы.
