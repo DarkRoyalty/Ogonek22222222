@@ -230,6 +230,14 @@ load_end = viewmodel.find("\n    private fun ", load_start + 1)
 if load_start < 0 or load_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
 load_handler = viewmodel[load_start:load_end]
+success_anchor = "success = { response ->\\n"
+if load_handler.count(success_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos success anchor mismatch")
+load_handler = load_handler.replace(
+    success_anchor,
+    success_anchor + "                        if (requestGeneration != convosRefreshGeneration) return@processState\\n",
+    1
+)
 load_call = "        convoUseCase.getConvos(\n"
 load_generation = """        val requestGeneration = if (offset == 0) {
             convosRefreshGeneration += 1
@@ -257,9 +265,7 @@ old_load_merge = """                    val newConvos = if (offset == 0) {
                     } else {
                         convos.plus(response)
                     }"""
-new_load_merge = """                    success = { response ->
-                        if (requestGeneration != convosRefreshGeneration) return@processState
-                    val newConvos = if (offset == 0) {
+new_load_merge = """                    val newConvos = if (offset == 0) {
                         val currentConvos = convos.associateBy { it.id }
                         val responseIds = response.map { it.id }.toSet()
                         val mergedResponse = response.mapNotNull { serverConvo ->
