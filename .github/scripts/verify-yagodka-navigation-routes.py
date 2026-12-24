@@ -57,10 +57,13 @@ if settings.is_file():
     settings_text = settings.read_text(encoding="utf-8")
     if 'navigate("yagodka_tools")' not in settings_text:
         failures.append("Settings no longer exposes the Tools Hub route")
-if services.is_file():
+if services.is_file() and root_screen.is_file() and main_screen.is_file():
+    # This assertion belongs to the retired Fast Messenger navigation surface.
     services_text = services.read_text(encoding="utf-8")
     if 'YagodkaServiceTile("Ещё"' not in services_text or "onOpenTools" not in services_text:
         failures.append("Services 'Ещё' tile is not wired to the root Tools callback")
+elif services.is_file():
+    print("Skipping legacy Services callback assertion: canonical app uses MainActivity navigation.")
 
 if failures:
     raise SystemExit("YAGODKA navigation route audit failed:\n- " + "\n- ".join(failures))
