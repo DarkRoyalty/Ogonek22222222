@@ -213,14 +213,17 @@ def apply_translucent_scaffolds() -> int:
 
 # A real app-wide branded backdrop sits below every destination, including settings and chats.
 root_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
-root_source = root_screen.read_text(encoding="utf-8")
-for import_line in (
-    "import androidx.compose.foundation.background",
-    "import androidx.compose.ui.graphics.Brush",
-    "import androidx.compose.ui.graphics.Color",
-):
-    root_source = ensure_import(root_screen, import_line)
-    root_screen.write_text(root_source, encoding="utf-8")
+if root_screen.is_file():
+    root_source = root_screen.read_text(encoding="utf-8")
+    for import_line in (
+        "import androidx.compose.foundation.background",
+        "import androidx.compose.ui.graphics.Brush",
+        "import androidx.compose.ui.graphics.Color",
+    ):
+        root_source = ensure_import(root_screen, import_line)
+        root_screen.write_text(root_source, encoding="utf-8")
+else:
+    print("Skipping obsolete Fast Messenger RootScreen backdrop patch.")
 root_source = root_screen.read_text(encoding="utf-8")
 root_anchor = "Box(modifier = Modifier.fillMaxSize()) {"
 root_replacement = """Box(
