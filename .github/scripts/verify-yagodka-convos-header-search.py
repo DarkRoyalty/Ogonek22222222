@@ -247,7 +247,7 @@ if load_handler.index(listener_guard) > load_handler.index(process_state_anchor)
 load_error = "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } }"
 if load_handler.count(load_error) != 1:
     raise SystemExit("Conversation and archive load failures must be surfaced to the screen.")
-if \"success = { response ->\\n                    screenState.updateValue { copy(error = null) }\" not in load_handler:
+if "success = { response ->\n                    screenState.updateValue { copy(error = null) }" not in load_handler:
     raise SystemExit("Successful conversation loads must clear stale errors.")
 if "isLoading = offset == 0 && state.isLoading()" not in load_handler:
     raise SystemExit("First-page loading state must settle on both success and failure.")
