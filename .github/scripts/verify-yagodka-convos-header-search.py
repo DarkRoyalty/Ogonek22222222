@@ -171,7 +171,7 @@ for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "h
         raise SystemExit(f"Conversation action does not report failures: {function_name}")
 
 new_message_start = viewmodel.find("private fun handleNewMessage(")
-new_message_end = viewmodel.find("\\n    private fun handleEditedMessage(", new_message_start + 1)
+new_message_end = viewmodel.find("\n    private fun handleEditedMessage(", new_message_start + 1)
 new_message_handler = viewmodel[new_message_start:new_message_end if new_message_end >= 0 else len(viewmodel)]
 for token in (
     "message.cmId <= convo.lastCmId",
