@@ -13,6 +13,10 @@ def read(relative: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+gradle = (root.parent / "app/build.gradle.kts").read_text(encoding="utf-8")
+if 'implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")' not in gradle:
+    raise SystemExit("LocalLifecycleOwner requires lifecycle-runtime-compose in app dependencies.")
+
 screen = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt")
 module = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/di/ConvosModule.kt")
 navigation = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/navigation/ConvosNavigation.kt")
