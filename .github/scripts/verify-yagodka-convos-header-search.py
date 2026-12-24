@@ -99,17 +99,29 @@ for token in (
     if token not in viewmodel:
         raise SystemExit(f"Conversation list action is not connected: {token}")
 
+if "private val convoPreviewEventGenerations = mutableMapOf<Long, Long>()" not in viewmodel:
+    raise SystemExit("Per-conversation Long Poll preview generation map is missing.")
+if "private fun nextConvoPreviewGeneration(peerId: Long): Long" not in viewmodel:
+    raise SystemExit("Per-conversation Long Poll preview generation helper is missing.")
+
 edited_handler = viewmodel[viewmodel.find("private fun handleEditedMessage("):viewmodel.find("\n    private fun handleDeletedMessage(")]
 if "convo.lastMessageId == message.id || convo.lastCmId == message.cmId" not in edited_handler:
     raise SystemExit("Editing an older message can still replace the latest conversation preview.")
+if "nextConvoPreviewGeneration(message.peerId)" not in edited_handler:
+    raise SystemExit("Accepted latest-message edits must invalidate pending stale preview lookups.")
 
 if "eventsHandler.onMessageDelete(::handleDeletedMessage)" not in viewmodel:
     raise SystemExit("Conversation list is not subscribed to Long Poll message deletion.")
+if "nextConvoPreviewGeneration(message.peerId)" not in restore_handler:
+    raise SystemExit("Accepted restored messages must invalidate pending stale preview lookups.")
 delete_start = viewmodel.find("private fun handleDeletedMessage(")
 delete_end = viewmodel.find("\n    private fun ", delete_start + 1)
 delete_handler = viewmodel[delete_start:delete_end if delete_end >= 0 else len(viewmodel)]
 for token in (
     "convo.lastCmId != event.cmId",
+    "val refreshGeneration = nextConvoPreviewGeneration(event.peerId)",
+    "convoPreviewEventGenerations[event.peerId] != refreshGeneration",
+    "convoPreviewEventGenerations[event.peerId] == refreshGeneration",
     "loadConvosByIdUseCase(",
     "peerIds = listOf(event.peerId)",
     "replaceConvos(newConvos.sorted())",
@@ -175,8 +187,8 @@ for function_name, cursor_field in (
     for token in (
         f"event.cmId <= convo.{cursor_field}",
         f"{cursor_field} = event.cmId",
-        "event.cmId >= convo.lastCmId",
-        "unreadCount = if (event.cmId >= convo.lastCmId)",
+        "maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId)",
+        "unreadCount = if (event.cmId >= maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId))",
         "else convo.unreadCount",
         "replaceConvos(newConvos)",
         "syncUiConvos()"
@@ -190,6 +202,9 @@ clear_handler = viewmodel[clear_start:clear_end if clear_end >= 0 else len(viewm
 for token in (
     "LongPollParsedEvent.ChatCleared",
     "event.toCmId < convo.lastCmId",
+    "val refreshGeneration = nextConvoPreviewGeneration(event.peerId)",
+    "convoPreviewEventGenerations[event.peerId] != refreshGeneration",
+    "convoPreviewEventGenerations[event.peerId] == refreshGeneration",
     "loadConvosByIdUseCase(",
     "peerIds = listOf(event.peerId)",
     "currentConvo.lastCmId > event.toCmId",
@@ -354,7 +369,7 @@ if "paginationRequestInFlight = false" not in load_handler or pagination_release
 refresh_reset = load_handler.find("paginationRequestInFlight = false")
 if refresh_reset < pagination_start or pagination_release < pagination_lock:
     raise SystemExit("Refresh reset and pagination completion release are misplaced.")
-drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys != convos.map { it.id }.toSet()")
+drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys.toList() != convos.map { it.id }")
 recovery = load_handler.find("if (restartFromFirstPage)")
 loading_update = load_handler.find("screenState.setValue { old ->")
 if drift_check < 0 or recovery < loading_update or recovery < pagination_release:
@@ -421,6 +436,9 @@ new_message_end = viewmodel.find("\n    private fun handleEditedMessage(", new_m
 new_message_handler = viewmodel[new_message_start:new_message_end if new_message_end >= 0 else len(viewmodel)]
 for token in (
     "message.cmId <= convo.lastCmId",
+    "nextConvoPreviewGeneration(message.peerId)",
+    "val previewGeneration = nextConvoPreviewGeneration(message.peerId)",
+    "convoPreviewEventGenerations[message.peerId] != previewGeneration",
     "lastMessageId = message.id",
     "lastCmId = message.cmId",
     "val currentConvo = convos.firstOrNull { it.id == message.peerId }",
