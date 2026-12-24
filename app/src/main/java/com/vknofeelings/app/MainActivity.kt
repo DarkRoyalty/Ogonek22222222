@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.vknofeelings.app.data.NativeAccountSessionManager
 import dev.meloda.fast.data.UserConfig
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import com.vknofeelings.app.ui.*
 
 private data class YagodkaNavItem(
