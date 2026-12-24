@@ -198,7 +198,7 @@ replace_once(
                             onButtonClick = { handleIntent(ConvoIntent.Refresh) }
                         )
                     }""",
-    """                    if (filteredConvos.isEmpty()) {
+    """                    if (filteredConvos.isEmpty() && screenState.error == null) {
                         NoItemsView(
                             customText = if (searchQuery.isNotBlank()) "Ничего не найдено среди загруженных диалогов" else null,
                             buttonText = when {
