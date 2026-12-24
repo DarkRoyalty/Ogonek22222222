@@ -210,11 +210,27 @@ replace_once(
     "messages list title"
 )
 
-replace_once(
-    "                        convos = screenState.convos,",
-    "                        convos = filteredConvos,",
-    "show only matching conversations"
-)
+# The local organizer stage may already have rewritten the list source.
+# Patch only the ConvosList argument and remain safe when it is already applied.
+import re
+convos_list_start = source.find("                    ConvosList(")
+if convos_list_start < 0:
+    raise RuntimeError(f"{relative}: ConvosList invocation not found")
+convos_list_end = source.find("\n                    )", convos_list_start)
+if convos_list_end < 0:
+    raise RuntimeError(f"{relative}: ConvosList invocation end not found")
+convos_list_block = source[convos_list_start:convos_list_end]
+if "convos = filteredConvos," not in convos_list_block:
+    updated_block, replacements = re.subn(
+        r"(?m)^(\\s*convos\\s*=\\s*)[^,\\n]+,",
+        r"\\1filteredConvos,",
+        convos_list_block
+    )
+    if replacements != 1:
+        raise RuntimeError(
+            f"{relative}: expected one ConvosList convos argument, found {replacements}"
+        )
+    source = source[:convos_list_start] + updated_block + source[convos_list_end:]
 
 replace_once(
     """                    if (screenState.convos.isEmpty()) {
