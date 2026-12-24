@@ -211,7 +211,7 @@ for function_name, signature in (
     ("archiveConvo", "private fun archiveConvo(peerId: Long, archive: Boolean)")
 ):
     start = viewmodel.find(signature)
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     block = viewmodel[start:end if end >= 0 else len(viewmodel)]
     if "if (!pendingConvoOperations.add(peerId)) return" not in block:
         raise SystemExit(f"{function_name} does not reject a duplicate in-flight action.")
