@@ -801,8 +801,8 @@ edit(top,
                         "toggle_pin" to "Закрепить / открепить беседу"
 """)
 edit(historyInterface,
-     "    fun onArchiveConversationClicked()\\n",
-     "    fun onArchiveConversationClicked()\\n    fun onToggleConversationPinClicked()\\n")
+     "    fun onArchiveConversationClicked()\n",
+     "    fun onArchiveConversationClicked()\n    fun onToggleConversationPinClicked()\n")
 edit(historyImpl,
      """    override fun onArchiveConversationClicked() {
 """,
@@ -824,8 +824,8 @@ edit(historyImpl,
     override fun onArchiveConversationClicked() {
 """)
 edit(historyRoute,
-     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n",
-     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\\n")
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n",
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\n")
 
 # Label export accurately: it copies the currently loaded text history, not attachments or the full server archive.
 edit(top,
