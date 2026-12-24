@@ -827,7 +827,6 @@ edit(screen,
 """,
      """                        "archive_conversation" -> onArchiveConversationClicked()
                         "toggle_pin" -> onToggleConversationPinClicked()
-                        "mute" -> onToggleConversationNotificationsClicked()
 """)
 edit(historyInterface,
      "    fun onArchiveConversationClicked()\n",
