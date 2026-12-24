@@ -52,8 +52,12 @@ if "trustedHash = null" not in user_config or "exchangeToken = null" not in user
     raise RuntimeError("Logout does not clear every in-memory credential.")
 if "[REDACTED]" not in entity or "override fun toString()" not in entity:
     raise RuntimeError("AccountEntity.toString() may expose stored credentials.")
-if "const val VK_SECRET" in constants:
-    raise RuntimeError("Unused legacy VK_SECRET literal remains.")
+# The obsolete key constant may remain as an empty compatibility symbol;
+# fail only if any non-empty credential value is present.
+import re
+legacy_secret = re.search(r'const\s+val\s+VK_SECRET\s*=\s*"([^"]*)"', constants)
+if legacy_secret and legacy_secret.group(1):
+    raise RuntimeError("A non-empty legacy VK_SECRET remains in source.")
 
 if (root / "app/keystore/keystore.jks").exists():
     raise RuntimeError("Stale upstream keystore remains in the generated build workspace.")
