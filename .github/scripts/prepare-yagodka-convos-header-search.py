@@ -183,10 +183,13 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 # the same conversation. Release the lock on both success and failure.
 convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\n"
 convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\n"
+convo_refresh_property = "    private var convosRefreshGeneration = 0L\\n"
 if viewmodel.count(convo_lock_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: conversation list property anchor missing or ambiguous")
 if convo_lock_property.strip() not in viewmodel:
     viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_lock_property, 1)
+if convo_refresh_property.strip() not in viewmodel:
+    viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_refresh_property, 1)
 
 
 def guard_convo_operation(function_name: str, signature: str) -> None:
@@ -228,6 +231,19 @@ if load_start < 0 or load_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
 load_handler = viewmodel[load_start:load_end]
 load_call = "        convoUseCase.getConvos(\n"
+load_generation = """        val requestGeneration = if (offset == 0) {
+            convosRefreshGeneration += 1
+            convosRefreshGeneration
+        } else {
+            convosRefreshGeneration
+        }
+"""
+if "val requestGeneration = if (offset == 0)" not in load_handler:
+    load_handler = load_handler.replace(
+        load_call,
+        load_generation + load_call,
+        1
+    )
 if load_handler.count(load_call) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos request anchor mismatch")
 if "val convosAtRequest = convos.associateBy { it.id }" not in load_handler:
@@ -241,7 +257,9 @@ old_load_merge = """                    val newConvos = if (offset == 0) {
                     } else {
                         convos.plus(response)
                     }"""
-new_load_merge = """                    val newConvos = if (offset == 0) {
+new_load_merge = """                    success = { response ->
+                        if (requestGeneration != convosRefreshGeneration) return@processState
+                    val newConvos = if (offset == 0) {
                         val currentConvos = convos.associateBy { it.id }
                         val responseIds = response.map { it.id }.toSet()
                         val mergedResponse = response.mapNotNull { serverConvo ->
