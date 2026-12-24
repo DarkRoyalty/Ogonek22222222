@@ -8,8 +8,6 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 login.write_text(r'''package dev.meloda.fast.auth.login.presentation
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -301,31 +299,6 @@ fun LoginScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Зарегистрироваться", color = Color(0xFFFF5BBE)) }
-                        if (screenState.authStage.isNotBlank() && screenState.isLoading) {
-                            Text(
-                                text = when (screenState.authStage) {
-                                    "silent_token_request" -> "Связываемся с VK…"
-                                    "anonymous_token_request", "silent_token_exchange" -> "Защищённая авторизация…"
-                                    "exchange_token_request" -> "Получаем доступ к аккаунту…"
-                                    "profile_request" -> "Загружаем профиль…"
-                                    else -> "Подготавливаем вход…"
-                                },
-                                color = mutedText,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        if (screenState.authStageError != null) {
-                            Text("Не удалось завершить вход: \${screenState.authStageError}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (screenState.authDiagnosticsReport.isNotBlank()) {
-                            TextButton(
-                                onClick = {
-                                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                                    clipboard?.setPrimaryClip(ClipData.newPlainText("YAGODKA auth diagnostics", screenState.authDiagnosticsReport))
-                                },
-                                modifier = Modifier.align(Alignment.CenterHorizontally)
-                            ) { Text("Скопировать диагностику входа", color = Color(0xFFFF5BBE)) }
-                        }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
