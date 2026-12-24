@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
 import dev.meloda.fast.service.longpolling.LongPollingService
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import com.vknofeelings.app.data.vk.VkAuthManager
 import com.vknofeelings.app.ui.*
 
@@ -63,7 +63,8 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     var authRevision by remember { mutableIntStateOf(0) }
     val hasApiSession = remember(authRevision) { !sessionStore.getAccessToken().isNullOrBlank() }
 
-    val hasWebSession = remember(authRevision) { VkWebSessionManager.hasSessionCookies() }
+    // Do not inspect the WebView cookie jar. Web cookies remain owned by Android WebView.
+    val hasWebSession = false
 
     LaunchedEffect(sessionRestorer) {
         if (sessionRestorer.restore()) {
@@ -124,7 +125,10 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                     rootTabs.forEach { item ->
                         NavigationBarItem(
                             selected = page == item.page,
-                            onClick = { navigate(item.page) },
+                            onClick = {
+                                if (item.page == YagodkaPage.MESSAGES) selectedPeerId = 0L
+                                navigate(item.page)
+                            },
                             icon = { Icon(item.icon, contentDescription = item.page.title) },
                             label = { Text(item.page.title) }
                         )
@@ -152,8 +156,9 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                 YagodkaPage.MESSAGES -> VkWebLoginScreen(
                     onBack = ::goBack,
                     onSessionChanged = { authRevision++ },
-                    initialUrl = "https://vk.com/im",
-                    pageTitle = "Сообщения VK"
+                    initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
+                    pageTitle = "Сообщения",
+                    embedded = true
                 )
                 YagodkaPage.CHAT -> if (selectedPeerId != 0L) {
                     YagodkaNativeChatScreen(
@@ -161,12 +166,12 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                         title = selectedPeerTitle,
                         authRevision = authRevision,
                         onBack = ::goBack,
-                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES) }
                     )
                 } else {
                     YagodkaNativeMessagesScreen(
                         authRevision = authRevision,
-                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES) },
                         onSignIn = { navigate(YagodkaPage.AUTH) },
                         onOpenConversation = { peerId, title ->
                             selectedPeerId = peerId

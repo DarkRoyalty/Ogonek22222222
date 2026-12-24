@@ -116,7 +116,8 @@ fun MainScreen(
     onNavigateToMessagesHistory: (convoId: Long, voiceFilePath: String?) -> Unit = { _, _ -> },
     onPhotoClicked: (url: String) -> Unit = {},
     onMessageClicked: (userid: Long) -> Unit = {},
-    onNavigateToCreateChat: () -> Unit = {}
+    onNavigateToCreateChat: () -> Unit = {},
+    onOpenTools: () -> Unit = {}
 ) {
     val activity = LocalActivity.current as? AppCompatActivity ?: return
     val theme = LocalThemeConfig.current

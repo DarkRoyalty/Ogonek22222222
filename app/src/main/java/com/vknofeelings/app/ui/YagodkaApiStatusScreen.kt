@@ -60,7 +60,7 @@ fun YagodkaApiStatusScreen() {
     val context = LocalContext.current
     val authManager = remember(context) { VkAuthManager(context) }
     val sessionStore = authManager.sessionStore
-    val hasWebSessionCookies = remember(context) { VkWebSessionManager.hasSessionCookies() }
+    // WebView cookies are intentionally never inspected or exposed to app/API code.
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
@@ -120,7 +120,7 @@ fun YagodkaApiStatusScreen() {
                 tokenExpiresAt <= now -> "expired"
                 else -> "valid for ${(tokenExpiresAt - now) / 1000L} seconds"
             }).append('\n')
-            append("WEB SESSION COOKIES PRESENT: ").append(if (hasWebSessionCookies) "yes (values hidden)" else "no").append('\n')
+            append("WEB SESSION: not inspected; cookies remain managed by Android WebView").append('\n')
             append("STORED OAUTH SCOPES: ").append(sessionStore.getGrantedScopes()?.takeIf { it.isNotBlank() } ?: "not returned by VK ID").append("\n\n")
         }
 
@@ -190,10 +190,8 @@ fun YagodkaApiStatusScreen() {
                     ).forEach { method ->
                         skipped(method, method, if (refreshError != null) {
                             "VK ID не удалось обновить токен: $refreshError"
-                        } else if (hasWebSessionCookies) {
-                            "Веб-cookie VK найдены, но это не OAuth access_token. Подключите VK ID для нативных API-запросов."
                         } else {
-                            "OAuth access_token и cookie веб-сессии не найдены. Подключите VK ID."
+                            "OAuth access_token не найден. Веб-сессия не проверяется: cookies остаются внутри WebView. Подключите VK ID для нативных API-запросов."
                         })
                     }
                 } else {
@@ -288,8 +286,7 @@ fun YagodkaApiStatusScreen() {
                 val failed = collected.count { it.result != null && !it.passed }
                 connected = collected.any { it.method == "utils.getServerTime" && it.passed }
                 status = when {
-                    token == null && hasWebSessionCookies -> "Веб-сессия VK найдена; OAuth для API не подключён"
-                    token == null -> "VK доступен; авторизация не найдена"
+                    token == null -> "VK доступен; OAuth для нативного API не подключён"
                     failed == 0 && executed == collected.size -> "Все выполненные проверки пройдены"
                     passed > 0 -> "Есть успешные запросы и ошибки API"
                     else -> "Авторизованные запросы не прошли"
@@ -385,7 +382,7 @@ fun YagodkaApiStatusScreen() {
                 Text("OAuth scopes: ${sessionStore.getGrantedScopes() ?: "не возвращены"}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
                 Text("OAuth access_token сохранён: ${if (sessionStore.getAccessToken().isNullOrBlank()) "нет" else "да"}", color = ApiMuted, fontSize = 12.sp)
-                Text("Cookie веб-сессии VK: ${if (hasWebSessionCookies) "найдены" else "не найдены"}", color = ApiMuted, fontSize = 12.sp)
+                Text("Веб-сессия: управляется WebView; cookie не читаются", color = ApiMuted, fontSize = 12.sp)
                 Text("Веб-сессия и OAuth access_token — разные механизмы. Cookie не извлекаются и не используются как API-токен.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }

@@ -228,8 +228,8 @@ replace_once(
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt"
 replace_once(
     main,
-    "    onNavigateToCreateChat: () -> Unit = {}\n",
-    "    onNavigateToCreateChat: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {}\n",
+    "    onOpenTools: () -> Unit = {}\n",
+    "    onOpenTools: () -> Unit = {},\n    onOpenProfile: (Long) -> Unit = {}\n",
     "MainScreen root profile callback parameter"
 )
 replace_once(

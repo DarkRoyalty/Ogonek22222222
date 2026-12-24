@@ -3,6 +3,13 @@ from pathlib import Path
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This verifier checks the retired Fast Messenger Application/RootScreen startup path.
+# Canonical YAGODKA has its own MainActivity and startup lifecycle.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger cold-start verifier for canonical YAGODKA.")
+    raise SystemExit(0)
+
 def read(path):
     target = root / path
     if not target.is_file():

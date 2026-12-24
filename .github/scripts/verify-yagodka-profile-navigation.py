@@ -4,6 +4,13 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+# This verifier inspects the retired Fast Messenger RootScreen/MainScreen routes.
+# Canonical YAGODKA uses app-level page state and a separate profile implementation.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger profile-route verifier for canonical YAGODKA.")
+    raise SystemExit(0)
 checks = {
     "feature/profile/src/main/kotlin/dev/meloda/fast/profile/model/ProfileScreenState.kt": (
         "friendsCount: Int?", "mutualFriendsCount: Int?", "followersCount: Int?",

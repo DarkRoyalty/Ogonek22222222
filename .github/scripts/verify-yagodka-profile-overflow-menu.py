@@ -5,6 +5,13 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This verifier is tied to the retired Fast Messenger RootScreen/MainScreen profile routes.
+# Canonical YAGODKA keeps profile navigation in its own MainActivity shell.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger profile overflow verifier for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def read(relative: str) -> str:
     path = root / relative

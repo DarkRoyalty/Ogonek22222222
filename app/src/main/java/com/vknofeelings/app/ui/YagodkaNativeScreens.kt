@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.VkApiClient
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.MessagesUseCase
 import dev.meloda.fast.model.ConvosFilter
@@ -137,7 +137,7 @@ fun YagodkaNativeMessagesScreen(
     val authManager = remember(context) { VkAuthManager(context) }
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
     val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
-    val convoUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.ConvoUseCase>()
+    val convoUseCase = koinInject<dev.meloda.fast.domain.ConvoUseCase>()
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -271,7 +271,7 @@ fun YagodkaNativeChatScreen(
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
     val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
     val ownUserId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
-    val messagesUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
+    val messagesUseCase = koinInject<MessagesUseCase>()
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }

@@ -5,6 +5,14 @@ import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+# This verifier audits the retired Fast Messenger nested NavHost, not the
+# canonical YAGODKA MainActivity page-state navigation.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger string-route audit for canonical YAGODKA.")
+    raise SystemExit(0)
+
 source_roots = [root / "app/src/main", root / "feature"]
 route_decl = re.compile(r'\b(?:composable|navigation|dialog)\s*\(\s*"([^"]+)"')
 navigate_call = re.compile(r'\b(?:[A-Za-z_][A-Za-z0-9_]*\.)*navigate\s*\(\s*"([^"]+)"')
