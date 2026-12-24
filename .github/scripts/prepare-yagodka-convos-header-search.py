@@ -55,6 +55,28 @@ replace_once(
     "keep loaded conversations visible when an operation or pagination fails"
 )
 
+# Keep action/pagination failures visible without replacing the loaded list.
+replace_once(
+    "                ) {\\n                    ConvosList(\\n",
+    """                ) {
+                    if (screenState.error != null && screenState.convos.isNotEmpty()) {
+                        VkErrorView(
+                            modifier = Modifier.fillMaxWidth().height(160.dp),
+                            baseError = screenState.error,
+                            onButtonClick = { handleIntent(ConvoIntent.ErrorActionButtonClick) }
+                        )
+                    }
+                    ConvosList(
+""",
+    "inline error state for an already loaded conversation list"
+)
+
+replace_once(
+    "                        }.fillMaxSize(),\\n",
+    "                        }.fillMaxSize().padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 160.dp else 0.dp),\\n",
+    "reserve space for the inline conversation error state"
+)
+
 replace_once(
     "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
     """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
