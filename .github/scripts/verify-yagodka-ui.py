@@ -5,6 +5,29 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This strict verifier targets the retired Fast Messenger multi-module UI.
+# The canonical YAGODKA app uses com.vknofeelings.app/MainActivity instead.
+canonical_main = Path("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
+legacy_main = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
+if canonical_main.is_file() and not legacy_main.is_file():
+    canonical_source = canonical_main.read_text(encoding="utf-8")
+    required_webview_contract = (
+        "YagodkaPage.MESSAGES -> VkWebLoginScreen(",
+        'initialUrl = "https://vk.com/im"',
+        "VkWebSessionManager.hasSessionCookies()",
+    )
+    missing_contract = [item for item in required_webview_contract if item not in canonical_source]
+    if missing_contract:
+        raise RuntimeError(
+            "Canonical YAGODKA WebView messages route is incomplete: "
+            + ", ".join(missing_contract)
+        )
+    print(
+        "Skipping retired Fast Messenger strict UI inventory: canonical "
+        "com.vknofeelings.app MainActivity and primary VK WebView messages route verified."
+    )
+    sys.exit(0)
+
 def read(relative: str) -> str:
     # Repository-level CI scripts live beside the submodule, not inside it.
     candidate = Path(relative) if relative.startswith((".github/", "features/")) else root / relative
