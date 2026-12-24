@@ -206,6 +206,8 @@ load_end = viewmodel.find("\n    private fun ", load_start + 1)
 load_handler = viewmodel[load_start:load_end if load_end >= 0 else len(viewmodel)]
 for token in (
     "val convosAtRequest = convos.associateBy { it.id }",
+    "val requestGeneration = if (offset == 0)",
+    "if (requestGeneration != convosRefreshGeneration) return@processState",
     "val currentConvos = convos.associateBy { it.id }",
     "previous != null && current == null",
     "previous == null && current != null -> current",
@@ -222,6 +224,9 @@ for token in (
 ):
     if token not in load_handler:
         raise SystemExit(f"Conversation refresh can overwrite concurrent Long Poll state: {token}")
+
+if "private var convosRefreshGeneration = 0L" not in viewmodel:
+    raise SystemExit("Conversation list refresh generation guard is missing.")
 
 operation_lock_anchor = "private val pendingConvoOperations = mutableSetOf<Long>()"
 if operation_lock_anchor not in viewmodel:
