@@ -236,9 +236,9 @@ fun YagodkaApiStatusScreen() {
                     null
                 }
 
-                logText += "SAVED LEGACY ACCOUNT RECORD: ${if (legacyAccount == null) "not found/not selected" else "found (credentials hidden)"}\\n"
+                logText += "SAVED LEGACY ACCOUNT RECORD: ${if (legacyAccount == null) "not found/not selected" else "found (credentials hidden)"}\n"
                 if (legacyLookupError != null) {
-                    logText += "LEGACY ACCOUNT LOOKUP ERROR: $legacyLookupError\\n"
+                    logText += "LEGACY ACCOUNT LOOKUP ERROR: $legacyLookupError\n"
                 }
 
                 val legacyToken = legacyAccount?.accessToken?.takeIf { it.isNotBlank() }
@@ -262,7 +262,7 @@ fun YagodkaApiStatusScreen() {
                             safeResult.vkErrorCode?.let { append(" | VK ").append(it) }
                             safeResult.vkErrorSubcode?.let { append(" | VK_SUBCODE=").append(it) }
                             safeResult.errorMessage?.takeIf { it.isNotBlank() }?.let { append(" | ").append(it) }
-                            append('\\n')
+                            append('\n')
                         }
                         return safeResult
                     }
@@ -275,12 +275,12 @@ fun YagodkaApiStatusScreen() {
                             mapOf("count" to "1", "filter" to "all", "extended" to "1")
                         )
                     } else {
-                        logText += "LEGACY MESSAGES CHECK: skipped because the saved account token was rejected by users.get\\n"
+                        logText += "LEGACY MESSAGES CHECK: skipped because the saved account token was rejected by users.get\n"
                     }
                 } else if (legacyAccount != null) {
-                    logText += "LEGACY MESSAGES CHECK: skipped because the saved account has no access token\\n"
+                    logText += "LEGACY MESSAGES CHECK: skipped because the saved account has no access token\n"
                 } else {
-                    logText += "LEGACY MESSAGES CHECK: no previously saved account was available\\n"
+                    logText += "LEGACY MESSAGES CHECK: no previously saved account was available\n"
                 }
 
                 val passed = collected.count { it.passed }
