@@ -1,30 +1,21 @@
 package com.vknofeelings.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,8 +23,9 @@ import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.VkApiCallResult
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
+import com.vknofeelings.app.data.vk.VkSessionStore
 import kotlinx.coroutines.launch
-import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,197 +34,200 @@ private val ApiPink = Color(0xFFE84AAE)
 private val ApiWhite = Color(0xFFFFF4FB)
 private val ApiMuted = Color(0xFFB49AAF)
 private val ApiCard = Color(0xFF1B101D)
-
-private data class ApiProbe(
-    val title: String,
-    val method: String,
-    val parameters: Map<String, String> = emptyMap()
-)
+private val ApiGreen = Color(0xFF65D6A3)
+private val ApiRed = Color(0xFFFFA0AC)
 
 private data class ApiProbeResult(
-    val probe: ApiProbe,
-    val result: VkApiCallResult
-)
+    val title: String,
+    val method: String,
+    val result: VkApiCallResult? = null,
+    val note: String? = null
+) {
+    val passed: Boolean get() = result != null && result.errorCategory == null
+}
 
 @Composable
 fun YagodkaApiStatusScreen() {
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val sessionStore = remember(context) { VkSessionStore(context) }
     val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf<Boolean?>(null) }
     var status by remember { mutableStateOf("Проверка ещё не запускалась") }
     var results by remember { mutableStateOf<List<ApiProbeResult>>(emptyList()) }
-    var logText by remember { mutableStateOf("Лог ещё не сформирован. Нажмите «Запустить проверку».") }
+    var logText by remember { mutableStateOf("Лог ещё не сформирован. Нажмите «Запустить полную проверку».") }
     var copied by remember { mutableStateOf(false) }
-
-    val probes = remember {
-        listOf(
-            ApiProbe("Время сервера", "utils.getServerTime"),
-            ApiProbe("Публичный профиль", "users.get", mapOf("user_ids" to "1", "fields" to "screen_name")),
-            ApiProbe("Список стран", "database.getCountries", mapOf("count" to "1"))
-        )
-    }
 
     fun checkApi() {
         if (loading) return
         loading = true
         connected = null
         copied = false
-        status = "Проверяем публичные методы VK…"
         results = emptyList()
-        logText = "YAGODKA NEXT — VK API DIAGNOSTICS\nНачало: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}\nAPI: v${VkApiConfig.API_VERSION}\nРежим: без access_token\n\n"
+        status = "Проверяем авторизацию и методы VK…"
+        val token = sessionStore.getAccessToken()?.takeIf { it.isNotBlank() }
+        logText = buildString {
+            append("YAGODKA NEXT — FULL VK API DIAGNOSTICS\n")
+            append("Начало: ").append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())).append('\n')
+            append("API: v").append(VkApiConfig.API_VERSION).append('\n')
+            append("Режим: ").append(if (token == null) "без OAuth access_token" else "авторизованные запросы (токен скрыт)").append('\n')
+            append("Токен сохранён: ").append(if (token == null) "нет" else "да").append("\n\n")
+        }
 
         scope.launch {
-            val client = VkApiClient()
+            val client = VkApiClient(accessTokenProvider = { sessionStore.getAccessToken() })
             val collected = mutableListOf<ApiProbeResult>()
-            for (probe in probes) {
-                val result = client.callWithDiagnostics(probe.method, probe.parameters)
-                collected += ApiProbeResult(probe, result)
+
+            suspend fun probe(title: String, method: String, parameters: Map<String, String> = emptyMap()): VkApiCallResult {
+                val raw = client.callWithDiagnostics(method, parameters)
+                val safeMessage = raw.errorMessage
+                    ?.replace(token.orEmpty(), "[REDACTED]")
+                    ?.replace(Regex("(?i)(access_token|refresh_token|cookie)=?[^\\s&]+"), "credential=[REDACTED]")
+                val result = if (safeMessage == raw.errorMessage) raw else raw.copy(errorMessage = safeMessage)
+                collected += ApiProbeResult(title, method, result)
                 results = collected.toList()
-                val line = buildString {
-                    append(probe.method)
-                    append(" | HTTP ")
-                    append(result.httpStatus?.toString() ?: "—")
-                    append(" | ")
-                    append(result.elapsedMs)
-                    append(" ms | ")
-                    append(result.errorCategory ?: "OK")
-                    if (result.vkErrorCode != null) append(" | VK ${result.vkErrorCode}")
-                    if (!result.errorMessage.isNullOrBlank()) append(" | ${result.errorMessage}")
+                logText += buildString {
+                    append(method).append(" | HTTP ").append(result.httpStatus?.toString() ?: "—")
+                    append(" | ").append(result.elapsedMs).append(" ms | ").append(result.errorCategory ?: "OK")
+                    result.vkErrorCode?.let { append(" | VK ").append(it) }
+                    result.errorMessage?.takeIf { it.isNotBlank() }?.let { append(" | ").append(it) }
+                    append('\n')
                 }
-                logText += line + "\n"
+                return result
             }
 
-            val successCount = collected.count { it.result.errorCategory == null }
-            connected = successCount > 0
-            status = when {
-                successCount == collected.size -> "Все проверки пройдены"
-                successCount > 0 -> "VK доступен, часть методов ограничена"
-                else -> "Проверки не пройдены"
+            fun skipped(title: String, method: String, reason: String) {
+                collected += ApiProbeResult(title, method, note = reason)
+                results = collected.toList()
+                logText += "$method | SKIPPED | $reason\n"
             }
-            logText += "\nИТОГ: успешно ${successCount} из ${collected.size}\n"
-            logText += "Примечание: результат не означает вход в аккаунт. Секреты и токены в лог не записываются.\n"
-            loading = false
+
+            try {
+                probe("Доступность VK API", "utils.getServerTime")
+                if (token == null) {
+                    listOf(
+                        "users.get", "messages.getConversations", "messages.getHistory",
+                        "friends.get", "groups.get", "newsfeed.get", "photos.getAlbums",
+                        "video.get", "messages.getLongPollServer"
+                    ).forEach { method ->
+                        skipped(method, method, "OAuth access_token не найден. Веб-вход через WebView не создаёт API-токен; войдите через VK ID.")
+                    }
+                } else {
+                    probe("Мой профиль", "users.get", mapOf("fields" to "photo_200,online,verified,screen_name,status,counters"))
+
+                    val conversations = probe(
+                        "Список диалогов", "messages.getConversations",
+                        mapOf("count" to "1", "filter" to "all", "extended" to "1")
+                    )
+                    val items = (conversations.response as? JSONObject)?.optJSONArray("items")
+                    val peerId = items?.optJSONObject(0)?.optJSONObject("conversation")
+                        ?.optJSONObject("peer")?.optLong("id")?.takeIf { it != 0L }
+                    if (peerId != null) {
+                        probe("История первого диалога", "messages.getHistory", mapOf("peer_id" to peerId.toString(), "count" to "1", "rev" to "0"))
+                    } else {
+                        skipped("История первого диалога", "messages.getHistory", "Нет доступного peer_id: проверьте список диалогов или наличие переписок.")
+                    }
+
+                    probe("Список друзей", "friends.get", mapOf("count" to "1", "fields" to "photo_100,online,screen_name"))
+                    probe("Мои сообщества", "groups.get", mapOf("extended" to "1", "count" to "1", "fields" to "description,members_count,activity"))
+                    probe("Лента новостей", "newsfeed.get", mapOf("filters" to "post,photo", "count" to "1"))
+                    probe("Альбомы фотографий", "photos.getAlbums", mapOf("need_covers" to "1", "photo_sizes" to "1", "count" to "1"))
+                    probe("Видеозаписи", "video.get", mapOf("count" to "1"))
+                    probe("Сервер сообщений Long Poll", "messages.getLongPollServer", mapOf("lp_version" to "3", "need_pts" to "1"))
+                }
+
+                val passed = collected.count { it.passed }
+                val executed = collected.count { it.result != null }
+                val failed = collected.count { it.result != null && !it.passed }
+                connected = collected.any { it.method == "utils.getServerTime" && it.passed }
+                status = when {
+                    token == null -> "VK доступен; OAuth access_token не найден"
+                    failed == 0 && executed == collected.size -> "Все выполненные проверки пройдены"
+                    passed > 0 -> "Есть успешные запросы и ошибки API"
+                    else -> "Авторизованные запросы не прошли"
+                }
+                logText += "\nИТОГ: успешно $passed; ошибок $failed; выполнено $executed; пропущено ${collected.size - executed}\n"
+                logText += "Безопасность: токены и cookies не записываются. Запросы, меняющие данные (отправка, удаление, редактирование и т. п.), не выполняются.\n"
+                logText += "Проверяются безопасные read-only методы основных разделов; это не проверка абсолютно всех методов VK API.\n"
+            } catch (error: Exception) {
+                logText += "\nDIAGNOSTICS ERROR: ${error.javaClass.simpleName}\n"
+                status = "Диагностика прервана: ${error.javaClass.simpleName}"
+            } finally {
+                loading = false
+            }
         }
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(18.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Проверка VK API", color = ApiWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Несколько публичных методов · без авторизации", color = ApiMuted, fontSize = 12.sp)
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = ApiCard,
-            shape = RoundedCornerShape(20.dp)
-        ) {
+        Text("Авторизованные запросы и основные разделы", color = ApiMuted, fontSize = 12.sp)
+        Surface(modifier = Modifier.fillMaxWidth(), color = ApiCard, shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = when (connected) {
-                            true -> Icons.Default.CloudDone
-                            false -> Icons.Default.CloudOff
-                            null -> Icons.Default.Refresh
-                        },
+                        imageVector = when (connected) { true -> Icons.Default.CloudDone; false -> Icons.Default.CloudOff; null -> Icons.Default.Refresh },
                         contentDescription = null,
-                        tint = when (connected) {
-                            true -> Color(0xFF65D6A3)
-                            false -> Color(0xFFFF7B91)
-                            null -> ApiPink
-                        }
+                        tint = when (connected) { true -> ApiGreen; false -> ApiRed; null -> ApiPink }
                     )
                     Text(status, modifier = Modifier.padding(start = 10.dp), color = ApiWhite, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Проверяются utils.getServerTime, users.get и database.getCountries. Отдельный отказ метода не обязательно означает отсутствие соединения с VK.",
-                    color = ApiMuted,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp
+                    "Проверяются соединение, профиль, диалоги, история сообщений, друзья, сообщества, лента, фотоальбомы, видео и Long Poll. Для авторизованной проверки нужен вход через VK ID.",
+                    color = ApiMuted, fontSize = 12.sp, lineHeight = 18.sp
                 )
-                Button(
-                    onClick = { checkApi() },
-                    enabled = !loading,
-                    colors = ButtonDefaults.buttonColors(containerColor = ApiPink)
-                ) {
-                    if (loading) CircularProgressIndicator(color = ApiWhite, strokeWidth = 2.dp)
-                    else Icon(Icons.Default.Refresh, contentDescription = null)
-                    Text(if (loading) " Проверяем…" else " Запустить проверку", modifier = Modifier.padding(start = 7.dp))
+                Button(onClick = { checkApi() }, enabled = !loading, colors = ButtonDefaults.buttonColors(containerColor = ApiPink)) {
+                    if (loading) CircularProgressIndicator(color = ApiWhite, strokeWidth = 2.dp) else Icon(Icons.Default.Refresh, contentDescription = null)
+                    Text(if (loading) " Проверяем…" else " Запустить полную проверку", modifier = Modifier.padding(start = 7.dp))
                 }
             }
         }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = ApiCard,
-            shape = RoundedCornerShape(18.dp)
-        ) {
+        Surface(modifier = Modifier.fillMaxWidth(), color = ApiCard, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("Результаты методов", color = ApiWhite, fontWeight = FontWeight.Bold)
-                if (results.isEmpty()) {
-                    Text("Результатов пока нет", color = ApiMuted, fontSize = 12.sp)
-                } else {
-                    results.forEach { item ->
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(item.probe.title, color = ApiWhite, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                            Text(
-                                "${item.probe.method} · HTTP ${item.result.httpStatus ?: "—"} · ${item.result.elapsedMs} мс · ${item.result.errorCategory ?: "OK"}",
-                                color = if (item.result.errorCategory == null) Color(0xFF65D6A3) else Color(0xFFFFA0AC),
-                                fontSize = 11.sp
-                            )
-                            if (!item.result.errorMessage.isNullOrBlank()) {
-                                Text(item.result.errorMessage!!, color = ApiMuted, fontSize = 11.sp)
-                            }
+                Text("Результаты запросов", color = ApiWhite, fontWeight = FontWeight.Bold)
+                if (results.isEmpty()) Text("Результатов пока нет", color = ApiMuted, fontSize = 12.sp)
+                results.forEach { item ->
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(item.title, modifier = Modifier.weight(1f), color = ApiWhite, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                            Text(when { item.passed -> "OK"; item.result == null -> "SKIP"; else -> "ERROR" },
+                                color = when { item.passed -> ApiGreen; item.result == null -> ApiMuted; else -> ApiRed },
+                                fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        val result = item.result
+                        Text(
+                            if (result == null) "${item.method} · пропущено"
+                            else "${item.method} · HTTP ${result.httpStatus ?: "—"} · ${result.elapsedMs} мс · ${result.errorCategory ?: "OK"}",
+                            color = if (item.passed) ApiGreen else ApiMuted, fontSize = 11.sp
+                        )
+                        (result?.errorMessage ?: item.note)?.takeIf { it.isNotBlank() }?.let {
+                            Text(it, color = ApiMuted, fontSize = 11.sp)
                         }
                     }
                 }
             }
         }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = ApiCard,
-            shape = RoundedCornerShape(18.dp)
-        ) {
+        Surface(modifier = Modifier.fillMaxWidth(), color = ApiCard, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("Лог диагностики", color = ApiWhite, fontWeight = FontWeight.Bold)
-                Text(
-                    "Лог не содержит access_token или cookies. Скопируйте его и отправьте в чат для разбора.",
-                    color = ApiMuted,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
-                Button(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(logText))
-                        copied = true
-                    },
-                    enabled = !loading && results.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(containerColor = ApiPink)
-                ) {
+                Text("Лог можно скопировать и отправить для разбора. Секреты и токены не включаются.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                Button(onClick = { clipboard.setText(AnnotatedString(logText)); copied = true },
+                    enabled = !loading && results.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = ApiPink)) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null)
                     Text(if (copied) " Лог скопирован" else " Скопировать лог", modifier = Modifier.padding(start = 7.dp))
                 }
             }
         }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = ApiCard,
-            shape = RoundedCornerShape(18.dp)
-        ) {
+        Surface(modifier = Modifier.fillMaxWidth(), color = ApiCard, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("Параметры", color = ApiWhite, fontWeight = FontWeight.Bold)
                 Text("App ID: ${VkApiConfig.APP_ID}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
-                Text("Режим: анонимные запросы", color = ApiMuted, fontSize = 12.sp)
-                Text(
-                    "Успешный ответ подтверждает доступность конкретного публичного метода, но не авторизацию в аккаунте.",
-                    color = ApiMuted,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
+                Text("OAuth access_token сохранён: ${if (sessionStore.getAccessToken().isNullOrBlank()) "нет" else "да"}", color = ApiMuted, fontSize = 12.sp)
+                Text("Веб-сессия VK и OAuth access_token — разные механизмы авторизации.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
         Spacer(Modifier.height(2.dp))
