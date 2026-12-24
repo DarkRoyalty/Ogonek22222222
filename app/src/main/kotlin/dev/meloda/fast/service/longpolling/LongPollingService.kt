@@ -263,9 +263,17 @@ class LongPollingService : Service() {
     private fun handleError(throwable: Throwable) {
         logger.error(this::class, "CoroutineException", throwable)
 
-        if (throwable !is NoAccessTokenException) {
-            throwable.printStackTrace()
+        if (throwable is NoAccessTokenException) {
+            // Missing credentials are a terminal state, not a transient network
+            // failure. Do not schedule an endless retry loop without a session.
+            currentJob?.cancel()
+            currentJob = null
+            longPollController.updateCurrentState(LongPollState.Stopped)
+            stopSelf()
+            return
         }
+
+        throwable.printStackTrace()
 
         coroutineScope.launch {
             delay(5.seconds)
