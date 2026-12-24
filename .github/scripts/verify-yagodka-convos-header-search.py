@@ -170,6 +170,26 @@ for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "h
     if "error = {}" in block or "VkUtils.parseError(error)" not in block:
         raise SystemExit(f"Conversation action does not report failures: {function_name}")
 
+new_message_start = viewmodel.find("private fun handleNewMessage(")
+new_message_end = viewmodel.find("\\n    private fun handleEditedMessage(", new_message_start + 1)
+new_message_handler = viewmodel[new_message_start:new_message_end if new_message_end >= 0 else len(viewmodel)]
+for token in (
+    "message.cmId <= convo.lastCmId",
+    "lastMessageId = message.id",
+    "lastCmId = message.cmId",
+    "val currentConvo = convos.firstOrNull { it.id == message.peerId }",
+    "currentConvo.lastCmId >= message.cmId",
+    "val current = convos.toMutableList()",
+    "replaceConvos(current.sorted())",
+    "syncUiConvos()"
+):
+    if token not in new_message_handler:
+        raise SystemExit(f"Out-of-order Long Poll message protection is incomplete: {token}")
+if new_message_handler.count("message.cmId <= convo.lastCmId") != 1:
+    raise SystemExit("Existing conversation preview must reject stale or duplicate messages.")
+if "currentConvo.lastCmId >= message.cmId" not in new_message_handler:
+    raise SystemExit("Async conversation lookup can overwrite a newer preview.")
+
 dialogs = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoDialogs.kt")
 for token in (
     "ConvoDialog.Delete", "ConvoDialog.Pin", "ConvoDialog.Unpin",
