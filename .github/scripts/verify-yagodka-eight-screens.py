@@ -40,7 +40,7 @@ screens = {
     ),
     "07 Settings": (
         "app/src/main/java/com/vknofeelings/app/ui/YagodkaScreens.kt",
-        ("fun YagodkaSettingsScreen(", "Voice Studio", "Настройки"),
+        ("fun YagodkaSettingsScreen(", "Голосовые сообщения", "Настройки"),
     ),
     "08 Friends and VK website login": (
         "app/src/main/java/com/vknofeelings/app/MainActivity.kt",
