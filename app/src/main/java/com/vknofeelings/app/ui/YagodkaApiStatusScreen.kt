@@ -25,6 +25,7 @@ import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
 import com.vknofeelings.app.VkWebSessionManager
 import com.vknofeelings.app.data.vk.VkSessionStore
+import com.vknofeelings.app.data.vk.VkAuthManager
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -50,7 +51,8 @@ private data class ApiProbeResult(
 @Composable
 fun YagodkaApiStatusScreen() {
     val context = LocalContext.current
-    val sessionStore = remember(context) { VkSessionStore(context) }
+    val authManager = remember(context) { VkAuthManager(context) }
+    val sessionStore = authManager.sessionStore
     val hasWebSessionCookies = remember(context) { VkWebSessionManager.hasSessionCookies() }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -68,21 +70,29 @@ fun YagodkaApiStatusScreen() {
         copied = false
         results = emptyList()
         status = "Проверяем авторизацию и методы VK…"
-        val token = sessionStore.getAccessToken()?.takeIf { it.isNotBlank() }
+        val storedToken = sessionStore.getAccessToken()?.takeIf { it.isNotBlank() }
         logText = buildString {
             append("YAGODKA NEXT — FULL VK API DIAGNOSTICS\n")
             append("Начало: ").append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())).append('\n')
             append("API: v").append(VkApiConfig.API_VERSION).append('\n')
             append("Режим: ").append(when {
-                token != null -> "OAuth access_token найден (значение скрыто)"
+                storedToken != null -> "OAuth access_token найден (значение скрыто)"
                 hasWebSessionCookies -> "найдены cookie веб-сессии VK, OAuth access_token отсутствует"
                 else -> "нет OAuth access_token и cookie веб-сессии не найдены"
             }).append('\n')
-            append("Токен сохранён: ").append(if (token == null) "нет" else "да").append("\n\n")
+            append("Токен сохранён: ").append(if (storedToken == null) "нет" else "да").append("\n\n")
         }
 
         scope.launch {
-            val client = VkApiClient(accessTokenProvider = { sessionStore.getAccessToken() })
+            var refreshError: String? = null
+            val token = if (storedToken == null) null else runCatching {
+                authManager.getValidAccessToken()
+            }.getOrElse {
+                refreshError = it.message ?: "Не удалось обновить сессию VK ID."
+                null
+            }
+            if (refreshError != null) logText += "TOKEN REFRESH ERROR: $refreshError\\n"
+            val client = VkApiClient(accessTokenProvider = { token })
             val collected = mutableListOf<ApiProbeResult>()
 
             suspend fun probe(title: String, method: String, parameters: Map<String, String> = emptyMap()): VkApiCallResult {
@@ -118,7 +128,7 @@ fun YagodkaApiStatusScreen() {
                         "friends.get", "groups.get", "newsfeed.get", "photos.getAlbums",
                         "messages.getLongPollServer"
                     ).forEach { method ->
-                        skipped(method, method, if (hasWebSessionCookies) {
+                        skipped(method, method, if (refreshError != null) {\n                            "VK ID не удалось обновить токен: $refreshError"\n                        } else if (hasWebSessionCookies) {
                             "Веб-cookie VK найдены, но это не OAuth access_token. Подключите VK ID для нативных API-запросов."
                         } else {
                             "OAuth access_token и cookie веб-сессии не найдены. Подключите VK ID."
