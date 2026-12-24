@@ -47,6 +47,7 @@ data class VkConvoData(
         @Json(name = "no_sound") val noSound: Boolean,
         @Json(name = "disabled_mentions") val disabledMentions: Boolean,
         @Json(name = "disabled_mass_mentions") val disabledMassMentions: Boolean,
+        @Json(name = "disabled_until") val disabledUntil: Long? = null,
     )
 
     @JsonClass(generateAdapter = true)
