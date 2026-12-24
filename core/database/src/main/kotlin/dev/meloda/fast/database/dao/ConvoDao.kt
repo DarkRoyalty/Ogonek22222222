@@ -9,6 +9,9 @@ import dev.meloda.fast.model.database.VkConvoEntity
 @Dao
 abstract class ConvoDao : EntityDao<VkConvoEntity> {
 
+    @Query("DELETE FROM convos")
+    abstract suspend fun clearAll()
+
     @Query("SELECT * FROM convos")
     abstract suspend fun getAll(): List<VkConvoEntity>
 
