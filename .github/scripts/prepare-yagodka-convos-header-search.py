@@ -567,6 +567,15 @@ if new_message_handler.count(old_existing_message) != 1:
     raise RuntimeError(f"{viewmodel_relative}: existing conversation message update anchor mismatch")
 new_message_handler = new_message_handler.replace(old_existing_message, new_existing_message, 1)
 new_message_handler = new_message_handler.replace(
+    "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } },",
+    """error = { error ->
+                        if (convoPreviewEventGenerations[message.peerId] == previewGeneration) {
+                            screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                        }
+                    },""",
+    1
+)
+new_message_handler = new_message_handler.replace(
     "            if (message.cmId <= convo.lastCmId) return\n",
     "            if (message.cmId <= convo.lastCmId) return\n            nextConvoPreviewGeneration(message.peerId)\n",
     1
@@ -696,7 +705,16 @@ delete_handler = """
                     if (currentConvo.lastCmId > event.cmId) return@processState
 
                     val refreshedConvo = response.firstOrNull()
-                    val updatedConvo = refreshedConvo ?: currentConvo.copy(
+                    val updatedConvo = refreshedConvo?.copy(
+                        inRead = currentConvo.inRead,
+                        inReadCmId = currentConvo.inReadCmId,
+                        outReadCmId = currentConvo.outReadCmId,
+                        unreadCount = currentConvo.unreadCount,
+                        majorId = currentConvo.majorId,
+                        isArchived = currentConvo.isArchived,
+                        interactionType = currentConvo.interactionType,
+                        interactionIds = currentConvo.interactionIds
+                    ) ?: currentConvo.copy(
                         lastMessage = null,
                         lastMessageId = null,
                         lastCmId = 0
@@ -746,7 +764,16 @@ clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent
                     if (currentConvo.lastCmId > event.toCmId) return@processState
 
                     val refreshedConvo = response.firstOrNull()
-                    val updatedConvo = refreshedConvo ?: currentConvo.copy(
+                    val updatedConvo = refreshedConvo?.copy(
+                        inRead = currentConvo.inRead,
+                        inReadCmId = currentConvo.inReadCmId,
+                        outReadCmId = currentConvo.outReadCmId,
+                        unreadCount = currentConvo.unreadCount,
+                        majorId = currentConvo.majorId,
+                        isArchived = currentConvo.isArchived,
+                        interactionType = currentConvo.interactionType,
+                        interactionIds = currentConvo.interactionIds
+                    ) ?: currentConvo.copy(
                         lastMessage = null,
                         lastMessageId = null,
                         lastCmId = event.toCmId
