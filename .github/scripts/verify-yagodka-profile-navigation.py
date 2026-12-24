@@ -77,9 +77,6 @@ checks = {
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt": (
         "onOpenProfile: (Long) -> Unit = {}", "canOpenProfile = screenState.convo.peerType == PeerType.USER"
     ),
-    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt": (
-        "profileScreen(", 'navController.navigate("profile/$userId")'
-    ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))",
         "onOpenProfile: (Long) -> Unit = {}", "row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)"
@@ -95,6 +92,14 @@ for relative, required in checks.items():
     for token in required:
         if token not in source:
             failures.append(f"{relative}: missing {token!r}")
+# RootScreen belonged to the retired Fast Messenger navigation tree. The canonical
+# app routes its own profile through MainActivity/YagodkaNativeProfileScreen instead.
+legacy_root = root / "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+if not legacy_root.is_file():
+    canonical_main = root.parent.parent / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+    if not canonical_main.is_file() or "YagodkaNativeProfileScreen(" not in canonical_main.read_text(encoding="utf-8"):
+        failures.append("profile navigation: neither legacy RootScreen nor canonical MainActivity profile route exists")
+
 profile = root / "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt"
 if profile.is_file():
     source = profile.read_text(encoding="utf-8")
