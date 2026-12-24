@@ -250,6 +250,8 @@ new_load_merge = """                    val newConvos = if (offset == 0) {
                             when {
                                 // A conversation removed while loading must not reappear.
                                 previous != null && current == null -> null
+                                // A Long Poll lookup may have inserted this peer after refresh began.
+                                previous == null && current != null -> current
                                 previous == null || current == null || current == previous -> serverConvo
                                 else -> serverConvo.copy(
                                     lastMessage = if (current.lastCmId > previous.lastCmId) current.lastMessage else serverConvo.lastMessage,
