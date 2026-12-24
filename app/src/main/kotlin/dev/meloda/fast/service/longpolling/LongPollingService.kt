@@ -33,6 +33,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
 import kotlin.coroutines.CoroutineContext
@@ -68,6 +71,7 @@ class LongPollingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        _runningState.value = true
         logger.debug(this::class, "STATE: onCreate()")
     }
 
@@ -293,6 +297,7 @@ class LongPollingService : Service() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        _runningState.value = false
         super.onDestroy()
     }
 
@@ -302,6 +307,9 @@ class LongPollingService : Service() {
     }
 
     companion object {
+        private val _runningState = MutableStateFlow(false)
+        val runningState: StateFlow<Boolean> = _runningState.asStateFlow()
+
         const val TAG = "LongPollTask"
 
         private const val STATE_TAG = "LongPollServiceState"
