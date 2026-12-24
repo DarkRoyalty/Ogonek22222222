@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +29,7 @@ import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.MessagesUseCase
 import dev.meloda.fast.model.ConvosFilter
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 private val NativePink = Color(0xFFE84AAE)
 private val NativeWhite = Color(0xFFFFF4FB)
@@ -212,6 +214,39 @@ fun YagodkaNativeChatScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var draft by remember(peerId) { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var sendError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun sendDraft() {
+        val text = draft.trim()
+        if (legacyToken == null || text.isEmpty() || sending) return
+        scope.launch {
+            messagesUseCase.sendMessage(
+                peerId = peerId,
+                randomId = Random.nextLong(1L, Long.MAX_VALUE),
+                message = text,
+                forward = null,
+                attachments = null,
+                formatData = null
+            ).collect { state ->
+                state.processState(
+                    loading = { sending = true },
+                    error = { failure ->
+                        sendError = "Не удалось отправить сообщение: $failure"
+                        sending = false
+                    },
+                    success = {
+                        draft = ""
+                        sendError = null
+                        sending = false
+                        reload++
+                    }
+                )
+            }
+        }
+    }
 
     LaunchedEffect(legacyToken, peerId, authRevision, reload) {
         messages = emptyList()
@@ -289,11 +324,37 @@ fun YagodkaNativeChatScreen(
                 }
             }
         }
+        sendError?.let { errorText ->
+            Text(errorText, Modifier.fillMaxWidth().padding(horizontal = 14.dp), color = Color(0xFFFF8A9B), fontSize = 11.sp)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                modifier = Modifier.weight(1f),
+                enabled = legacyToken != null && !sending,
+                placeholder = { Text("Сообщение") },
+                shape = RoundedCornerShape(22.dp),
+                singleLine = true
+            )
+            Spacer(Modifier.width(8.dp))
+            FilledIconButton(
+                onClick = ::sendDraft,
+                enabled = legacyToken != null && draft.isNotBlank() && !sending,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = NativePink)
+            ) {
+                if (sending) CircularProgressIndicator(Modifier.size(18.dp), color = NativeWhite, strokeWidth = 2.dp)
+                else Icon(Icons.Default.Send, "Отправить", tint = NativeWhite)
+            }
+        }
         Text(
-            "История загружается через сохранённую сессию с правом messages. Отправка сообщений пока не подключена.",
-            Modifier.fillMaxWidth().padding(12.dp),
+            "Отправка использует текущую native-сессию VK.",
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             color = NativeMuted,
-            fontSize = 11.sp
+            fontSize = 10.sp
         )
     }
 }
