@@ -7,6 +7,9 @@ import dev.meloda.fast.model.database.VkGroupEntity
 @Dao
 abstract class GroupDao : EntityDao<VkGroupEntity> {
 
+    @Query("DELETE FROM groups")
+    abstract suspend fun clearAll()
+
     @Query("SELECT * FROM groups")
     abstract suspend fun getAll(): List<VkGroupEntity>
 
