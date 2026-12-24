@@ -213,7 +213,7 @@ jobs:
       - name: Apply YAGODKA NEXT Neon Glass design system (compact + smooth)
         run: python3 .github/scripts/prepare-yagodka-glass-design-system.py .
 
-      - name: Install YAGODKA NEXT Onest variable typography
+      - name: Verify bundled YAGODKA NEXT typography assets
         run: python3 .github/scripts/prepare-yagodka-onest-font.py .
 
       - name: Replace remaining stock conversation surfaces with YAGODKA NEXT 2.0
