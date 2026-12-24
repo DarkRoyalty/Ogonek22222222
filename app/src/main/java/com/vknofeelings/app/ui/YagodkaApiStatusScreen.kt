@@ -93,6 +93,8 @@ fun YagodkaApiStatusScreen() {
                 null
             }
             if (refreshError != null) logText += "TOKEN REFRESH ERROR: $refreshError\n"
+            val grantedScopes = sessionStore.getGrantedScopes()
+            logText += "VK ID OAuth scopes: ${grantedScopes?.takeIf { it.isNotBlank() } ?: "не возвращены VK ID"}\n"
             val client = VkApiClient(accessTokenProvider = { token })
             val collected = mutableListOf<ApiProbeResult>()
 
@@ -249,6 +251,7 @@ fun YagodkaApiStatusScreen() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("Параметры", color = ApiWhite, fontWeight = FontWeight.Bold)
                 Text("VK ID Client ID: ${VkIdPkcePrototype.CLIENT_ID}", color = ApiMuted, fontSize = 12.sp)
+                Text("OAuth scopes: ${sessionStore.getGrantedScopes() ?: "не возвращены"}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
                 Text("OAuth access_token сохранён: ${if (sessionStore.getAccessToken().isNullOrBlank()) "нет" else "да"}", color = ApiMuted, fontSize = 12.sp)
                 Text("Cookie веб-сессии VK: ${if (hasWebSessionCookies) "найдены" else "не найдены"}", color = ApiMuted, fontSize = 12.sp)
