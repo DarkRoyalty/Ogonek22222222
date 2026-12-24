@@ -526,11 +526,21 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
             if (showDeleteConversationInfo) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { showDeleteConversationInfo = false },
-                    title = { Text("Удаление переписки", color = Color(0xFFF7EEF7)) },
-                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
+                    title = { Text("Удалить переписку?", color = Color(0xFFF7EEF7)) },
+                    text = { Text("Переписка будет удалена из списка диалогов.", color = Color(0xFFE6DCE8)) },
                     confirmButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                showDeleteConversationInfo = false
+                                onDeleteConversationClicked()
+                            }
+                        ) {
+                            Text("Удалить", color = Color(0xFFFF6B8A))
+                        }
+                    },
+                    dismissButton = {
                         androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
-                            Text("Понятно", color = Color(0xFFFF8CDC))
+                            Text("Отмена", color = Color(0xFFFF8CDC))
                         }
                     }
                 )
@@ -891,6 +901,10 @@ for callback in (
         raise RuntimeError(f"{callback}: ViewModel contract or implementation is missing")
 if "MessageNavigation.Back ->" not in route_output or "object Back : MessageNavigation()" not in navigation_output:
     raise RuntimeError("Conversation back navigation is not exhaustive")
+if "onDeleteConversationClicked()" not in screen_output or "Text(\"Удалить\"" not in screen_output:
+    raise RuntimeError(f"{screen}: delete confirmation must invoke the real conversation deletion action.")
+if "В существующем MessagesUseCase нет операции удаления" in screen_output:
+    raise RuntimeError(f"{screen}: stale informational-only delete dialog is still present.")
 if "Закрыть поиск" not in screen_output or "Показано результатов:" not in screen_output:
     raise RuntimeError(f"{screen}: search overlay must expose close and result-count controls")
 if "messagesUseCase.markAsRead(" not in impl_output or "inReadCmId = maxOf(old.convo.inReadCmId, convo.lastCmId)" not in impl_output:
