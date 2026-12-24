@@ -34,6 +34,10 @@ for line in (
     "import androidx.compose.ui.graphics.Color\n",
     "import androidx.compose.ui.text.font.FontWeight\n",
     "import androidx.compose.ui.unit.sp\n",
+    "import androidx.compose.runtime.DisposableEffect\\n",
+    "import androidx.lifecycle.Lifecycle\\n",
+    "import androidx.lifecycle.LifecycleEventObserver\\n",
+    "import androidx.lifecycle.compose.LocalLifecycleOwner\\n",
 ):
     add_import(line)
 
@@ -87,22 +91,28 @@ replace_once(
 )
 
 replace_once(
-    "    val networkState = LocalNetworkState.current\n\n    Scaffold(",
+    "    val networkState = LocalNetworkState.current\\n\\n    Scaffold(",
     """    val networkState = LocalNetworkState.current
-    val filteredConvos = remember(screenState.convos, searchQuery) {
-        buildImmutableList {
-            screenState.convos.values
-                .filter { convo ->
-                    searchQuery.isBlank() ||
-                        convo.title.contains(searchQuery, ignoreCase = true) ||
-                        convo.message.text.contains(searchQuery, ignoreCase = true)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasObservedFirstResume by remember { mutableStateOf(false) }
+
+    // Refresh after returning from MessagesHistory so chat mutations reach the list.
+    DisposableEffect(lifecycleOwner, isArchive) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (hasObservedFirstResume && !isArchive) {
+                    handleIntent(ConvoIntent.Refresh)
+                } else {
+                    hasObservedFirstResume = true
                 }
-                .forEach { add(it) }
+            }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Scaffold(""",
-    "filter loaded conversations by title and message"
+    "refresh conversations when the chat destination returns to the foreground"
 )
 
 
