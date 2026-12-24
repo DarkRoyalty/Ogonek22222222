@@ -34,10 +34,10 @@ for line in (
     "import androidx.compose.ui.graphics.Color\n",
     "import androidx.compose.ui.text.font.FontWeight\n",
     "import androidx.compose.ui.unit.sp\n",
-    "import androidx.compose.runtime.DisposableEffect\\n",
-    "import androidx.lifecycle.Lifecycle\\n",
-    "import androidx.lifecycle.LifecycleEventObserver\\n",
-    "import androidx.lifecycle.compose.LocalLifecycleOwner\\n",
+    "import androidx.compose.runtime.DisposableEffect\n",
+    "import androidx.lifecycle.Lifecycle\n",
+    "import androidx.lifecycle.LifecycleEventObserver\n",
+    "import androidx.lifecycle.compose.LocalLifecycleOwner\n",
 ):
     add_import(line)
 
@@ -91,7 +91,7 @@ replace_once(
 )
 
 replace_once(
-    "    val networkState = LocalNetworkState.current\\n\\n    Scaffold(",
+    "    val networkState = LocalNetworkState.current\n\n    Scaffold(",
     """    val networkState = LocalNetworkState.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasObservedFirstResume by remember { mutableStateOf(false) }
