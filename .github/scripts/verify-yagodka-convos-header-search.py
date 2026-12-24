@@ -63,14 +63,14 @@ for token in (
     if token not in viewmodel:
         raise SystemExit(f"Conversation list action is not connected: {token}")
 
-edited_handler = viewmodel[viewmodel.find("private fun handleEditedMessage("):viewmodel.find("\\n    private fun handleDeletedMessage(")]
+edited_handler = viewmodel[viewmodel.find("private fun handleEditedMessage("):viewmodel.find("\n    private fun handleDeletedMessage(")]
 if "convo.lastMessageId == message.id || convo.lastCmId == message.cmId" not in edited_handler:
     raise SystemExit("Editing an older message can still replace the latest conversation preview.")
 
 if "eventsHandler.onMessageDelete(::handleDeletedMessage)" not in viewmodel:
     raise SystemExit("Conversation list is not subscribed to Long Poll message deletion.")
 delete_start = viewmodel.find("private fun handleDeletedMessage(")
-delete_end = viewmodel.find("\\n    private fun ", delete_start + 1)
+delete_end = viewmodel.find("\n    private fun ", delete_start + 1)
 delete_handler = viewmodel[delete_start:delete_end if delete_end >= 0 else len(viewmodel)]
 for token in (
     "convo.lastCmId != event.cmId",
