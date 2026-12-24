@@ -271,38 +271,16 @@ source = source.replace(
 )
 path.write_text(source, encoding="utf-8")
 
-# Instrument the interceptor without logging URL query values or credentials.
+# Validate the hardened interceptor in place. Do not instrument it or rewrite
+# token parameters: query strings can contain credentials and must stay out of logs.
 interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
 interceptor = interceptor_path.read_text(encoding="utf-8")
-if 'YAGODKA_AUTH_INTERCEPTOR' not in interceptor:
-    interceptor = interceptor.replace(
-        'import okhttp3.Interceptor\n',
-        'import android.util.Log\nimport okhttp3.Interceptor\n',
-        1
-    )
-    interceptor = interceptor.replace(
-        '        val builder = chain.request().url.newBuilder()',
-        '        val originalRequest = chain.request()\n        val tokenPresent = UserConfig.accessToken.isNotBlank()\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "host=" + originalRequest.url.host + " path=" + originalRequest.url.encodedPath + " stored_token_present=" + tokenPresent)\n        val builder = originalRequest.url.newBuilder()',
-        1
-    )
-    interceptor = interceptor.replace(
-        '        return chain.proceed(chain.request().newBuilder().apply { url(builder.build()) }.build())',
-        '        val finalRequest = originalRequest.newBuilder().apply { url(builder.build()) }.build()\n        Log.i("YAGODKA_AUTH_INTERCEPTOR", "request_token_parameter_present=" + (finalRequest.url.queryParameter("access_token")?.isNotBlank() == true))\n        return chain.proceed(finalRequest)',
-        1
-    )
-    interceptor_path.write_text(interceptor, encoding="utf-8")
-
-# Fix VK access-token query encoding. OkHttp addQueryParameter() performs
-# percent-encoding itself; URLEncoder here double-encodes the token and VK
-# rejects the resulting credential with ACCESS_DENIED.
-interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
-interceptor = interceptor_path.read_text(encoding="utf-8")
-encoded_token = 'URLEncoder.encode(UserConfig.accessToken, "utf-8")'
-if interceptor.count(encoded_token) != 1:
-    raise RuntimeError("AccessTokenInterceptor.kt: expected one encoded access-token expression")
-interceptor = interceptor.replace(encoded_token, "UserConfig.accessToken", 1)
-interceptor = interceptor.replace("import java.net.URLEncoder\\n", "")
-interceptor_path.write_text(interceptor, encoding="utf-8")
+if 'request.url.host != "api.vk.com"' not in interceptor:
+    raise RuntimeError("AccessTokenInterceptor.kt: token injection must be limited to api.vk.com")
+if "token.isNotBlank()" not in interceptor:
+    raise RuntimeError("AccessTokenInterceptor.kt: empty legacy tokens must not be attached")
+if "addQueryParameter(\"access_token\", token)" not in interceptor:
+    raise RuntimeError("AccessTokenInterceptor.kt: use OkHttp query encoding without manual URL encoding")
 
 # Add a one-tap copy action beside the visible failure details.
 screen = screen_path.read_text(encoding="utf-8")
