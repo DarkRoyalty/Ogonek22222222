@@ -79,7 +79,7 @@ fun YagodkaNativeProfileScreen(
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Default.Person, null, tint = NativePink, modifier = Modifier.size(48.dp)) }
             Text(
-                listOf(user.optString("first_name"), user.optString("last_name)).filter(String::isNotBlank).joinToString(" "),
+                listOf(user.optString("first_name"), user.optString("last_name").filter(String::isNotBlank).joinToString(" "),
                 color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold
             )
             user.optString("status").takeIf(String::isNotBlank)?.let {
@@ -146,7 +146,7 @@ fun YagodkaNativeMessagesScreen(
                 for (i in 0 until profiles.length()) {
                     val user = profiles.optJSONObject(i) ?: continue
                     val id = user.optLong("id")
-                    put(id, listOf(user.optString("first_name"), user.optString("last_name)).filter(String::isNotBlank).joinToString(" "))
+                    put(id, listOf(user.optString("first_name"), user.optString("last_name").filter(String::isNotBlank).joinToString(" "))
                 }
                 for (i in 0 until groups.length()) {
                     val group = groups.optJSONObject(i) ?: continue
