@@ -20,6 +20,8 @@
     <string name="action_mark_as_read">Прочитать</string>
     <string name="action_delete">Удалить</string>
     <string name="convo_context_action_unarchive">Из архива</string>
+    <string name="convo_context_action_mute_notifications">Отключить уведомления</string>
+    <string name="convo_context_action_unmute_notifications">Включить уведомления</string>
     <string name="confirm_delete_convo">Удалить чат?</string>
     <string name="action_sign_out">Выйти</string>
     <string name="sign_out_confirm_title">Выйти?</string>
