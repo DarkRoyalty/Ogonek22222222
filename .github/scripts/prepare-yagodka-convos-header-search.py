@@ -406,7 +406,10 @@ new_archive_handler = """    private fun handleChatArchived(event: LongPollParse
             ConvosFilter.ARCHIVE -> {
                 if (event.archived) {
                     if (existingIndex == null) newConvos.add(0, convo)
-                    else newConvos[existingIndex] = convo
+                    else {
+                        // Preserve the live preview, read counters and interactions.
+                        newConvos[existingIndex] = newConvos[existingIndex].copy(isArchived = true)
+                    }
                 } else {
                     if (existingIndex == null) return
                     newConvos.removeAt(existingIndex)
@@ -419,7 +422,9 @@ new_archive_handler = """    private fun handleChatArchived(event: LongPollParse
                     newConvos.removeAt(existingIndex)
                 } else {
                     if (existingIndex == null) newConvos.add(convo)
-                    else newConvos[existingIndex] = convo
+                    else {
+                        newConvos[existingIndex] = newConvos[existingIndex].copy(isArchived = false)
+                    }
                 }
             }
         }
