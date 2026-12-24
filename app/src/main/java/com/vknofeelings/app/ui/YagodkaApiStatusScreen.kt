@@ -128,7 +128,9 @@ fun YagodkaApiStatusScreen() {
                         "friends.get", "groups.get", "newsfeed.get", "photos.getAlbums",
                         "messages.getLongPollServer"
                     ).forEach { method ->
-                        skipped(method, method, if (refreshError != null) {\n                            "VK ID не удалось обновить токен: $refreshError"\n                        } else if (hasWebSessionCookies) {
+                        skipped(method, method, if (refreshError != null) {
+                            "VK ID не удалось обновить токен: $refreshError"
+                        } else if (hasWebSessionCookies) {
                             "Веб-cookie VK найдены, но это не OAuth access_token. Подключите VK ID для нативных API-запросов."
                         } else {
                             "OAuth access_token и cookie веб-сессии не найдены. Подключите VK ID."
