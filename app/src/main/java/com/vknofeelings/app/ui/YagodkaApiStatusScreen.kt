@@ -81,9 +81,10 @@ fun YagodkaApiStatusScreen() {
 
             suspend fun probe(title: String, method: String, parameters: Map<String, String> = emptyMap()): VkApiCallResult {
                 val raw = client.callWithDiagnostics(method, parameters)
-                val safeMessage = raw.errorMessage
-                    ?.replace(token.orEmpty(), "[REDACTED]")
-                    ?.replace(Regex("(?i)(access_token|refresh_token|cookie)=?[^\\s&]+"), "credential=[REDACTED]")
+                val safeMessage = raw.errorMessage?.let { message ->
+                    val withoutToken = if (token.isNullOrBlank()) message else message.replace(token, "[REDACTED]")
+                    withoutToken.replace(Regex("(?i)(access_token|refresh_token|cookie)=?[^\\s&]+"), "credential=[REDACTED]")
+                }
                 val result = if (safeMessage == raw.errorMessage) raw else raw.copy(errorMessage = safeMessage)
                 collected += ApiProbeResult(title, method, result)
                 results = collected.toList()
