@@ -248,7 +248,7 @@ old_services_contract = '"Музыка", "Видео", "Настройки", "Е
 new_services_contract = '"Музыка", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "onOpenSettings"'
 if old_services_contract in verifier_source:
     verifier_source = verifier_source.replace(old_services_contract, new_services_contract, 1)
-elif "canonical YAGODKA app shell" not in verifier_source:
+elif "canonical YAGODKA NEXT app shell" not in verifier_source:
     raise RuntimeError("Strict UI verifier Services contract anchor missing")
 # The canonical YAGODKA app shell verifier intentionally checks the current
 # Compose entry point and does not retain the retired upstream Services tuple.
