@@ -575,4 +575,33 @@ if "if (activeInteraction !== interactionJob) return" not in stop_handler:
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
 if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
+account_urls = read("core/network/src/main/kotlin/dev/meloda/fast/network/service/account/AccountUrls.kt")
+account_service = read("core/network/src/main/kotlin/dev/meloda/fast/network/service/account/AccountService.kt")
+account_repository = read("core/data/src/main/kotlin/dev/meloda/fast/data/api/account/AccountRepository.kt")
+account_repository_impl = read("core/data/src/main/kotlin/dev/meloda/fast/data/api/account/AccountRepositoryImpl.kt")
+account_use_case = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/AccountUseCase.kt")
+account_use_case_impl = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/AccountUseCaseImpl.kt")
+convo_data = read("core/model/src/main/kotlin/dev/meloda/fast/model/api/data/VkConvoData.kt")
+convo_domain = read("core/model/src/main/kotlin/dev/meloda/fast/model/api/domain/VkConvo.kt")
+convo_option = read("core/ui/src/main/kotlin/dev/meloda/fast/ui/model/vk/ConvoOption.kt")
+for source, token in (
+    (account_urls, "account.setSilenceMode"),
+    (account_service, "setSilenceMode"),
+    (account_repository, "setSilenceMode"),
+    (account_repository_impl, '"peer_id" to peerId.toString()'),
+    (account_repository_impl, '"time" to timeSeconds.toString()'),
+    (account_use_case, "setSilenceMode"),
+    (account_use_case_impl, "repository.setSilenceMode"),
+    (convo_data, '@Json(name = "disabled_until")'),
+    (convo_data, "notificationsDisabledForever = pushSettings?.disabledForever == true"),
+    (convo_domain, "fun isNotificationsDisabled("),
+    (convo_option, "MuteNotifications"),
+    (convo_option, "UnmuteNotifications"),
+    (viewmodel, "accountUseCase.setSilenceMode("),
+    (viewmodel, "ConvoOption.MuteNotifications ->"),
+    (viewmodel, "ConvoOption.UnmuteNotifications ->"),
+):
+    if token not in source:
+        raise SystemExit(f"Per-conversation notification settings integration is incomplete: {token}")
+
 print("YAGODKA conversations verified: list actions, Long Poll conversation sync errors, compact rows, stable keys and search.")
