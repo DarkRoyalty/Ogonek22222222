@@ -456,6 +456,19 @@ jobs:
       - name: Verify unified Debug and Release signing configuration
         run: python3 .github/scripts/verify-yagodka-signing.py .
 
+      - name: Diagnose generated ConvosViewModel before Kotlin compilation
+        if: always()
+        run: |
+          FILE=feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt
+          if [ -f "$FILE" ]; then
+            echo "===== GENERATED ConvosViewModel.kt (lines 380-480) ====="
+            nl -ba "$FILE" | sed -n '380,480p'
+            echo "===== END GENERATED ConvosViewModel.kt ====="
+          else
+            echo "Generated ConvosViewModel.kt not found: $FILE"
+            exit 1
+          fi
+
       - name: Compile YAGODKA app Kotlin sources
         working-directory: .
         timeout-minutes: 60
