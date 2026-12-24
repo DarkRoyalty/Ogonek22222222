@@ -361,7 +361,7 @@ if "currentConvo.lastCmId >= message.cmId" not in new_message_handler:
     raise SystemExit("Async conversation lookup can overwrite a newer preview.")
 
 read_start = viewmodel.find("private fun readConvo(")
-read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+read_end = viewmodel.find("\n    private fun ", read_start + 1)
 read_handler = viewmodel[read_start:read_end if read_end >= 0 else len(viewmodel)]
 if "maxOf(currentConvo.inRead, startMessageId)" not in read_handler:
     raise SystemExit("A delayed mark-as-read response can roll the local read position backwards.")
@@ -373,7 +373,7 @@ for function_name, cursor_field in (
     ("handleReadOutgoingMessage", "outReadCmId")
 ):
     start = viewmodel.find(f"private fun {function_name}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     block = viewmodel[start:end if end >= 0 else len(viewmodel)]
     if f"event.cmId <= convo.{cursor_field}" not in block:
         raise SystemExit(f"{function_name} can move its read cursor backwards.")
