@@ -183,7 +183,7 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 # update and the async lookup path so an older event cannot roll the preview
 # backwards or overwrite changes received while the lookup was running.
 new_message_start = viewmodel.find("    private fun handleNewMessage(")
-new_message_end = viewmodel.find("\\n    private fun handleEditedMessage(", new_message_start + 1)
+new_message_end = viewmodel.find("\n    private fun handleEditedMessage(", new_message_start + 1)
 if new_message_start < 0 or new_message_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: new-message handler boundaries not found")
 new_message_handler = viewmodel[new_message_start:new_message_end]
