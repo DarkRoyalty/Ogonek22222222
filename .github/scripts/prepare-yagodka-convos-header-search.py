@@ -150,6 +150,34 @@ replace_once(
 
 
 replace_once(
+    "                val showHorizontalProgressBar by remember(screenState) {",
+    """                AnimatedVisibility(conversationSearchVisible && !isArchive) {
+                    OutlinedTextField(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        singleLine = true,
+                        placeholder = { Text("Поиск по диалогам") },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                TextButton(onClick = { searchQuery = "" }) { Text("Очистить") }
+                            }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color(0x08FFFFFF),
+                            unfocusedContainerColor = Color(0x08FFFFFF),
+                            focusedBorderColor = Color(0xFFFF8CDC),
+                            unfocusedBorderColor = Color(0x29FF8CDC),
+                            cursorColor = Color(0xFFFF8CDC)
+                        )
+                    )
+                }
+
+                val showHorizontalProgressBar by remember(screenState) {""",
+    "visible local conversation search field"
+)
+
+replace_once(
     "                            text = stringResource(\n",
     "                            text = if (networkState != NetworkState.DISCONNECTED && !screenState.isLoading && !isArchive) \"Сообщения\" else stringResource(\n",
     "messages list title"
