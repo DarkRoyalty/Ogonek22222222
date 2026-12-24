@@ -78,6 +78,25 @@ replace_once(
 )
 
 replace_once(
+    "    val networkState = LocalNetworkState.current\\n\\n    Scaffold(",
+    """    val networkState = LocalNetworkState.current
+    val filteredConvos = remember(screenState.convos, searchQuery) {
+        buildImmutableList {
+            screenState.convos.values
+                .filter { convo ->
+                    searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true)
+                }
+                .forEach { add(it) }
+        }
+    }
+
+    Scaffold(""",
+    "filter loaded conversations by title and message"
+)
+
+replace_once(
     "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
     """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
     var conversationSearchVisible by remember { mutableStateOf(true) }
