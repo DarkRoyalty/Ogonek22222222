@@ -68,7 +68,7 @@ class LoginViewModel(
     private var validationSid: String? = null
 
     fun onValidationCodeReceived(code: String?) {
-        logger.debug(this::class, "VALIDATION CODE: $code")
+        logger.debug(this::class, "Validation code received: " + (code != null))
         if (code != null) {
             login(code = code)
         }
@@ -190,7 +190,8 @@ class LoginViewModel(
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = { error ->
-                    logger.error(this::class, "getSilentToken(): ERROR: $error")
+                    // Do not log OAuth error payloads: they may contain sensitive response data.
+                    logger.error(this::class, "getSilentToken(): request failed")
 
                     screenState.updateValue { copy(isLoading = false) }
 
