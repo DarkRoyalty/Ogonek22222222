@@ -5,6 +5,14 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This marker suite validates the retired Fast Messenger MainScreen/NavHost
+# implementation. Canonical YAGODKA now owns a separate app-level navigation shell;
+# Kotlin compilation and dedicated canonical-app checks validate that implementation.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger reference-screen marker suite for canonical YAGODKA.")
+    raise SystemExit(0)
+
 screens = {
     "01 Home": (
         "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
