@@ -126,7 +126,10 @@ def patch_root(s):
         1
     )
     return s
-edit(root_screen, patch_root, "RootScreen")
+if (root / root_screen).is_file():
+    edit(root_screen, patch_root, "RootScreen")
+else:
+    print("Skipping legacy RootScreen theme wiring; current YAGODKA navigation owns theme state.")
 
 def patch_theme_screen(s):
     imports = [
