@@ -51,7 +51,7 @@ for token in (
     "handleIntent(ConvoIntent.Refresh)",
     "lifecycleOwner.lifecycle.addObserver(observer)",
     "lifecycleOwner.lifecycle.removeObserver(observer)",
-    "val filteredConvos = remember(screenState.convos, searchQuery)"
+    "val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter, localContext)"
 ):
     if token not in screen:
         raise SystemExit(f"Returning from chat must refresh the visible conversation list: {token}")
@@ -68,7 +68,7 @@ if "conversationSearchVisible = !conversationSearchVisible" not in screen:
 
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
-    "val filteredConvos = remember(screenState.convos, searchQuery)",
+    "val filteredConvos = remember(screenState.convos, searchQuery, selectedFilter, localContext)",
     "searchQuery.isBlank()", "searchQuery.isNotBlank()",
     "convos = filteredConvos", "customText = if (searchQuery.isNotBlank())",
     "buttonText = when {",
