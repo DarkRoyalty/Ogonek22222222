@@ -154,7 +154,7 @@ for token in (
 for token in (
     "val currentConvo = convos.firstOrNull { it.id == event.peerId }",
     "if (currentConvo.lastCmId > event.cmId) return@processState",
-    "val refreshedConvo = response.firstOrNull()",
+    "val refreshedConvo = response.firstOrNull()?.takeUnless { it.lastCmId == event.cmId }",
     "refreshedConvo?.copy(",
     "inRead = currentConvo.inRead",
     "outRead = currentConvo.outRead",
@@ -220,6 +220,7 @@ for token in (
     "loadConvosByIdUseCase(",
     "peerIds = listOf(event.peerId)",
     "currentConvo.lastCmId > event.toCmId",
+    "val refreshedConvo = response.firstOrNull()?.takeIf { it.lastCmId > event.toCmId }",
     "refreshedConvo?.copy(",
     "inRead = currentConvo.inRead",
     "inReadCmId = currentConvo.inReadCmId",
