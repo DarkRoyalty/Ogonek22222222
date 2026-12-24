@@ -202,9 +202,6 @@ if "var messageSearchQuery by remember(screenState.convoId)" not in screen_sourc
     query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
     if screen_source.count(query_anchor) != 1:
         raise RuntimeError(f"{screen}: cannot attach conversation search state")
-    search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
-    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
-""" + search_state
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
 p.write_text(screen_source, encoding="utf-8")
 
