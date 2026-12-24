@@ -181,8 +181,8 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 
 # Prevent rapid repeated actions from launching concurrent mutations for
 # the same conversation. Release the lock on both success and failure.
-convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\\n"
-convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\\n"
+convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\n"
+convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\n"
 if viewmodel.count(convo_lock_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: conversation list property anchor missing or ambiguous")
 if convo_lock_property.strip() not in viewmodel:
@@ -192,11 +192,11 @@ if convo_lock_property.strip() not in viewmodel:
 def guard_convo_operation(function_name: str, signature: str) -> None:
     global viewmodel
     start = viewmodel.find(f"    private fun {function_name}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     if start < 0 or end < 0:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} boundaries not found")
     block = viewmodel[start:end]
-    guard = signature + "    \\n        if (!pendingConvoOperations.add(peerId)) return"
+    guard = signature + "    \n        if (!pendingConvoOperations.add(peerId)) return"
     if block.count(signature) != 1:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} signature mismatch")
     if "pendingConvoOperations.add(peerId)" not in block:
@@ -209,16 +209,16 @@ def guard_convo_operation(function_name: str, signature: str) -> None:
         "error = { error -> pendingConvoOperations.remove(peerId); screenState.updateValue { copy(error = VkUtils.parseError(error)) } },",
         1
     )
-    success_anchor = "success = {\\n"
+    success_anchor = "success = {\n"
     if block.count(success_anchor) != 1:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} success callback mismatch")
-    block = block.replace(success_anchor, success_anchor + "                    pendingConvoOperations.remove(peerId)\\n", 1)
+    block = block.replace(success_anchor, success_anchor + "                    pendingConvoOperations.remove(peerId)\n", 1)
     viewmodel = viewmodel[:start] + block + viewmodel[end:]
 
 
-guard_convo_operation("deleteConvo", "    private fun deleteConvo(peerId: Long) {\\n")
-guard_convo_operation("pinConvo", "    private fun pinConvo(peerId: Long, pin: Boolean) {\\n")
-guard_convo_operation("archiveConvo", "    private fun archiveConvo(peerId: Long, archive: Boolean) {\\n")
+guard_convo_operation("deleteConvo", "    private fun deleteConvo(peerId: Long) {\n")
+guard_convo_operation("pinConvo", "    private fun pinConvo(peerId: Long, pin: Boolean) {\n")
+guard_convo_operation("archiveConvo", "    private fun archiveConvo(peerId: Long, archive: Boolean) {\n")
 
 # Long Poll can deliver events out of order. Guard both the existing-dialog
 # update and the async lookup path so an older event cannot roll the preview
