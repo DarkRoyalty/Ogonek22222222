@@ -83,6 +83,28 @@ for token in (
     if token not in delete_handler:
         raise SystemExit(f"Last-message deletion refresh is incomplete: {token}")
 
+incoming_read_start = viewmodel.find("private fun handleReadIncomingMessage(")
+incoming_read_end = viewmodel.find("\\n    private fun ", incoming_read_start + 1)
+incoming_read_handler = viewmodel[incoming_read_start:incoming_read_end if incoming_read_end >= 0 else len(viewmodel)]
+outgoing_read_start = viewmodel.find("private fun handleReadOutgoingMessage(")
+outgoing_read_end = viewmodel.find("\\n    private fun ", outgoing_read_start + 1)
+outgoing_read_handler = viewmodel[outgoing_read_start:outgoing_read_end if outgoing_read_end >= 0 else len(viewmodel)]
+for name, handler in (("incoming", incoming_read_handler), ("outgoing", outgoing_read_handler)):
+    for token in ("event.cmId", "event.unreadCount", "replaceConvos(newConvos)", "syncUiConvos()"):
+        if token not in handler:
+            raise SystemExit(f"{name.title()} read event does not synchronize conversation state: {token}")
+
+archive_start = viewmodel.find("private fun handleChatArchived(")
+archive_end = viewmodel.find("\\n    private fun readConvo(", archive_start + 1)
+archive_handler = viewmodel[archive_start:archive_end if archive_end >= 0 else len(viewmodel)]
+for token in (
+    "ConvosFilter.ARCHIVE", "ConvosFilter.BUSINESS_NOTIFY",
+    "existingIndex == null", "newConvos.removeAt(existingIndex)",
+    "replaceConvos(newConvos.sorted())", "syncUiConvos()"
+):
+    if token not in archive_handler:
+        raise SystemExit(f"Archive Long Poll synchronization is incomplete: {token}")
+
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
     end = viewmodel.find("\n    private fun ", start + 1)
