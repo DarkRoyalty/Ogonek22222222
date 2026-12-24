@@ -246,15 +246,22 @@ delete_handler = """
                     screenState.updateValue { copy(error = VkUtils.parseError(error)) }
                 },
                 success = { response ->
+                    val currentConvo = convos.firstOrNull { it.id == event.peerId } ?: return@processState
+                    // A newer Long Poll message may arrive while the refresh is in flight.
+                    if (currentConvo.lastCmId > event.cmId) return@processState
+
                     val refreshedConvo = response.firstOrNull()
-                    if (refreshedConvo != null) {
-                        val newConvos = convos.toMutableList()
-                        val index = newConvos.indexOfFirstOrNull { it.id == event.peerId }
-                        if (index != null) {
-                            newConvos[index] = refreshedConvo
-                            replaceConvos(newConvos.sorted())
-                            syncUiConvos()
-                        }
+                    val updatedConvo = refreshedConvo ?: currentConvo.copy(
+                        lastMessage = null,
+                        lastMessageId = null,
+                        lastCmId = 0
+                    )
+                    val newConvos = convos.toMutableList()
+                    val index = newConvos.indexOfFirstOrNull { it.id == event.peerId }
+                    if (index != null) {
+                        newConvos[index] = updatedConvo
+                        replaceConvos(newConvos.sorted())
+                        syncUiConvos()
                     }
                 }
             )
