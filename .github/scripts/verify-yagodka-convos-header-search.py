@@ -360,6 +360,26 @@ if new_message_handler.count("message.cmId <= convo.lastCmId") != 1:
 if "currentConvo.lastCmId >= message.cmId" not in new_message_handler:
     raise SystemExit("Async conversation lookup can overwrite a newer preview.")
 
+read_start = viewmodel.find("private fun readConvo(")
+read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+read_handler = viewmodel[read_start:read_end if read_end >= 0 else len(viewmodel)]
+if "maxOf(currentConvo.inRead, startMessageId)" not in read_handler:
+    raise SystemExit("A delayed mark-as-read response can roll the local read position backwards.")
+if "VkUtils.parseError(error)" not in read_handler:
+    raise SystemExit("markAsRead failures are still silently discarded.")
+
+for function_name, cursor_field in (
+    ("handleReadIncomingMessage", "inReadCmId"),
+    ("handleReadOutgoingMessage", "outReadCmId")
+):
+    start = viewmodel.find(f"private fun {function_name}(")
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    block = viewmodel[start:end if end >= 0 else len(viewmodel)]
+    if f"event.cmId <= convo.{cursor_field}" not in block:
+        raise SystemExit(f"{function_name} can move its read cursor backwards.")
+    if "maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId)" not in block:
+        raise SystemExit(f"{function_name} can overwrite unreadCount with an older cross-direction receipt.")
+
 dialogs = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoDialogs.kt")
 for token in (
     "ConvoDialog.Delete", "ConvoDialog.Pin", "ConvoDialog.Unpin",
