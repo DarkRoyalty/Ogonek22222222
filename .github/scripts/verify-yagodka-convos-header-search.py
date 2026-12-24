@@ -433,6 +433,17 @@ for function_name, signature in (
     if error_at < 0 or error_release_at < error_at:
         raise SystemExit(f"{function_name} must release its peer lock on failure.")
 
+delete_start = viewmodel.find("private fun deleteConvo(")
+delete_end = viewmodel.find("\n    private fun ", delete_start + 1)
+delete_handler = viewmodel[delete_start:delete_end if delete_end >= 0 else len(viewmodel)]
+for token in (
+    "newConvos.removeAt(convoIndex)",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()"
+):
+    if token not in delete_handler:
+        raise SystemExit(f"Successful conversation deletion must remove the row and publish the updated list: {token}")
+
 pin_start = viewmodel.find("private fun pinConvo(")
 pin_end = viewmodel.find("\n    private fun ", pin_start + 1)
 pin_handler = viewmodel[pin_start:pin_end if pin_end >= 0 else len(viewmodel)]
@@ -455,6 +466,25 @@ for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "h
     block = viewmodel[start:end if end >= 0 else len(viewmodel)]
     if "error = {}" in block or "VkUtils.parseError(error)" not in block:
         raise SystemExit(f"Conversation action does not report failures: {function_name}")
+
+archive_start = viewmodel.find("private fun archiveConvo(")
+archive_end = viewmodel.find("\n    private fun ", archive_start + 1)
+archive_handler = viewmodel[archive_start:archive_end if archive_end >= 0 else len(viewmodel)]
+if "handleChatArchived(" not in archive_handler:
+    raise SystemExit("Successful archive/unarchive must update the visible conversation list.")
+archive_event_start = viewmodel.find("private fun handleChatArchived(")
+archive_event_end = viewmodel.find("\n    private fun ", archive_event_start + 1)
+archive_event = viewmodel[archive_event_start:archive_event_end if archive_event_end >= 0 else len(viewmodel)]
+for token in (
+    "if (existingIndex == null) newConvos.add(0, convo)",
+    "newConvos[existingIndex] = newConvos[existingIndex].copy(isArchived = true)",
+    "newConvos.removeAt(existingIndex)",
+    "newConvos[existingIndex] = newConvos[existingIndex].copy(isArchived = false)",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()"
+):
+    if token not in archive_event:
+        raise SystemExit(f"Archive Long Poll handling is not idempotent or does not publish list state: {token}")
 
 new_message_start = viewmodel.find("private fun handleNewMessage(")
 new_message_end = viewmodel.find("\n    private fun handleEditedMessage(", new_message_start + 1)
