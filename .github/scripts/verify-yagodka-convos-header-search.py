@@ -38,6 +38,11 @@ if "LaunchedEffect(paginationConditionMet)" in screen:
     raise SystemExit("Pagination effect still ignores the isPaginating completion transition.")
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
+    "val filteredConvos = remember(screenState.convos, searchQuery)",
+    "searchQuery.isBlank()", "searchQuery.isNotBlank()",
+    "convos = filteredConvos", "customText = if (searchQuery.isNotBlank())",
+    "buttonText = if (searchQuery.isNotBlank()) \"Сбросить фильтры\"",
+    "if (searchQuery.isNotBlank()) searchQuery = \"\"",
     "convo.title.contains(searchQuery, ignoreCase = true)",
     "convo.message.text.contains(searchQuery, ignoreCase = true)",
     "convos = filteredConvos", "filteredConvos.isEmpty()", "Сбросить фильтры",
@@ -242,6 +247,8 @@ if load_handler.index(listener_guard) > load_handler.index(process_state_anchor)
 load_error = "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } }"
 if load_handler.count(load_error) != 1:
     raise SystemExit("Conversation and archive load failures must be surfaced to the screen.")
+if \"success = { response ->\\n                    screenState.updateValue { copy(error = null) }\" not in load_handler:
+    raise SystemExit("Successful conversation loads must clear stale errors.")
 if "isLoading = offset == 0 && state.isLoading()" not in load_handler:
     raise SystemExit("First-page loading state must settle on both success and failure.")
 if "isPaginating = offset > 0 && state.isLoading()" not in load_handler:
@@ -254,6 +261,17 @@ refresh_end = viewmodel.find("\n    private fun ", refresh_start + 1)
 refresh_handler = viewmodel[refresh_start:refresh_end if refresh_end >= 0 else len(viewmodel)]
 if "clearError()" not in refresh_handler or "loadConvos(offset = 0)" not in refresh_handler:
     raise SystemExit("Retry must clear the previous load error and restart from the first page.")
+read_start = viewmodel.find("private fun readConvo(")
+read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+read_handler = viewmodel[read_start:read_end if read_end >= 0 else len(viewmodel)]
+if "screenState.updateValue { copy(error = null) }" not in read_handler:
+    raise SystemExit("A successful mark-as-read action must clear the stale error.")
+for operation in ("deleteConvo", "pinConvo", "archiveConvo"):
+    start = viewmodel.find(f"private fun {operation}(")
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    handler = viewmodel[start:end if end >= 0 else len(viewmodel)]
+    if "screenState.updateValue { copy(error = null) }" not in handler:
+        raise SystemExit(f"A successful {operation} action must clear the stale error.")
 intent_start = viewmodel.find("fun handleIntent(intent: ConvoIntent)")
 intent_end = viewmodel.find("\n    fun onNavigationConsumed()", intent_start + 1)
 intent_handler = viewmodel[intent_start:intent_end if intent_end >= 0 else len(viewmodel)]
