@@ -32,8 +32,8 @@ for token in (
     if token not in navigation:
         raise SystemExit(f"Navigation does not select the correct isolated conversation state: {token}")
 
-if "LaunchedEffect(paginationConditionMet, screenState.isPaginating)" not in screen:
-    raise SystemExit("Near-end pagination must be reevaluated when the current page finishes loading.")
+if "LaunchedEffect(paginationConditionMet, screenState.isLoading, screenState.isPaginating, screenState.error)" not in screen:
+    raise SystemExit("Near-end pagination must wait for refresh, pagination, and error state transitions.")
 if "LaunchedEffect(paginationConditionMet)" in screen:
     raise SystemExit("Pagination effect still ignores the isPaginating completion transition.")
 for token in (
