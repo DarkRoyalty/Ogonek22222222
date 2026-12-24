@@ -338,7 +338,10 @@ class ConvosViewModel(
     private fun deleteConvo(peerId: Long) {
         convoUseCase.delete(peerId).listenValue(viewModelScope) { state ->
             state.processState(
-                error = {},
+                error = { error ->
+                    // Keep the conversation visible and expose the VK/API failure.
+                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                },
                 success = {
                     val newConvos = convos.toMutableList()
                     val convoIndex =
@@ -350,7 +353,7 @@ class ConvosViewModel(
                     syncUiConvos()
                 }
             )
-            screenState.emit(screenStateFlow.value.copy(isLoading = state.isLoading()))
+            screenState.updateValue { copy(isLoading = state.isLoading()) }
         }
     }
 
