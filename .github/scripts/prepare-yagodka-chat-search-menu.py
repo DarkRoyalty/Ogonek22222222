@@ -157,6 +157,8 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import android.provider.Settings",
     "import android.graphics.Bitmap",
     "import android.graphics.Canvas",
+    "import androidx.activity.compose.rememberLauncherForActivityResult",
+    "import androidx.activity.result.contract.ActivityResultContracts",
     "import android.widget.Toast",
     "import androidx.compose.foundation.rememberScrollState",
     "import androidx.compose.ui.Alignment",
@@ -322,11 +324,14 @@ menu_callback = """                onChatMenuAction = { action ->
                                 check(rootView.width > 0 && rootView.height > 0) { "Экран ещё не готов к снимку" }
                                 val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
                                 rootView.draw(Canvas(bitmap))
-                                val file = File(context.filesDir, "yagodka_chat_" + System.currentTimeMillis() + ".png")
-                                FileOutputStream(file).use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
-                                bitmap.recycle()
-                                Toast.makeText(context, "Скриншот сохранён в локальное хранилище приложения.", Toast.LENGTH_LONG).show()
-                            }.onFailure { error -> Toast.makeText(context, "Не удалось сделать скриншот: " + error.message, Toast.LENGTH_LONG).show() }
+                                pendingScreenshot?.recycle()
+                                pendingScreenshot = bitmap
+                                screenshotLauncher.launch("YAGODKA_chat_" + System.currentTimeMillis() + ".png")
+                            }.onFailure { error ->
+                                pendingScreenshot?.recycle()
+                                pendingScreenshot = null
+                                Toast.makeText(context, "Не удалось подготовить скриншот: " + error.message, Toast.LENGTH_LONG).show()
+                            }
                         }
                         "wallpaper" -> {
                             chatWallpaperIndex = (chatWallpaperIndex + 1) % chatWallpaperColors.size
@@ -398,6 +403,38 @@ screen_path.write_text(screen_source, encoding="utf-8")
 
 
 
+# Save screenshots through the Android document picker, so users choose a public or cloud destination.
+edit(screen,
+     "    val coroutineScope = rememberCoroutineScope()\\n",
+     """    val coroutineScope = rememberCoroutineScope()
+    var pendingScreenshot by remember { mutableStateOf<Bitmap?>(null) }
+    val screenshotLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("image/png")
+    ) { uri ->
+        val bitmap = pendingScreenshot
+        pendingScreenshot = null
+        if (uri == null) {
+            bitmap?.recycle()
+            Toast.makeText(context, "Сохранение скриншота отменено.", Toast.LENGTH_SHORT).show()
+        } else {
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Не удалось открыть выбранный файл")
+                output.use {
+                    check(bitmap != null) { "Изображение скриншота недоступно" }
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) {
+                        "Не удалось записать PNG"
+                    }
+                }
+            }.onSuccess {
+                Toast.makeText(context, "Скриншот сохранён.", Toast.LENGTH_LONG).show()
+            }.onFailure { error ->
+                Toast.makeText(context, "Не удалось сохранить скриншот: " + error.message, Toast.LENGTH_LONG).show()
+            }
+            bitmap?.recycle()
+        }
+    }
+""")
 # The complete timeline and reply navigation are preserved by the base message pipeline.
 # Search results are rendered separately and must not rewrite uiMessages or scroll indices.
 edit(screen, "                .fillMaxSize()\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))",
