@@ -369,6 +369,14 @@ for token in (
     if token not in dialogs:
         raise SystemExit(f"Conversation action confirmation is missing: {token}")
 
+stop_start = viewmodel.find("private fun stopInteraction(")
+stop_end = viewmodel.find("\\n    private fun ", stop_start + 1)
+stop_handler = viewmodel[stop_start:stop_end if stop_end >= 0 else len(viewmodel)]
+if "val activeInteraction = interactionsTimers[peerId] ?: return" not in stop_handler:
+    raise SystemExit("Interaction timeout must confirm that its timer is still active.")
+if "if (activeInteraction !== interactionJob) return" not in stop_handler:
+    raise SystemExit("A stale interaction timer can still clear a newer Long Poll state.")
+
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
 if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
