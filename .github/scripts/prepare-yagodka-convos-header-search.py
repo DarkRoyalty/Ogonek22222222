@@ -325,6 +325,7 @@ convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListO
 convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\n"
 convo_refresh_property = "    private var convosRefreshGeneration = 0L\n"
 convo_pagination_property = "    private var paginationRequestInFlight = false\n"
+convo_preview_property = "    private val convoPreviewEventGenerations = mutableMapOf<Long, Long>()\n"
 if viewmodel.count(convo_lock_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: conversation list property anchor missing or ambiguous")
 if convo_lock_property.strip() not in viewmodel:
@@ -333,6 +334,8 @@ if convo_refresh_property.strip() not in viewmodel:
     viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_refresh_property, 1)
 if convo_pagination_property.strip() not in viewmodel:
     viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_pagination_property, 1)
+if convo_preview_property.strip() not in viewmodel:
+    viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_preview_property, 1)
 
 
 def guard_convo_operation(function_name: str, signature: str) -> None:
@@ -520,6 +523,21 @@ viewmodel = viewmodel[:load_start] + load_handler + viewmodel[load_end:]
 # Long Poll can deliver events out of order. Guard both the existing-dialog
 # update and the async lookup path so an older event cannot roll the preview
 # backwards or overwrite changes received while the lookup was running.
+preview_generation_helper = """    private fun nextConvoPreviewGeneration(peerId: Long): Long {
+        val nextGeneration = (convoPreviewEventGenerations[peerId] ?: 0L) + 1L
+        convoPreviewEventGenerations[peerId] = nextGeneration
+        return nextGeneration
+    }
+
+"""
+if viewmodel.count("    private fun handleNewMessage(") != 1:
+    raise RuntimeError(f"{viewmodel_relative}: preview generation helper anchor mismatch")
+viewmodel = viewmodel.replace(
+    "    private fun handleNewMessage(",
+    preview_generation_helper + "    private fun handleNewMessage(",
+    1
+)
+
 new_message_start = viewmodel.find("    private fun handleNewMessage(")
 new_message_end = viewmodel.find("\n    private fun handleEditedMessage(", new_message_start + 1)
 if new_message_start < 0 or new_message_end < 0:
@@ -548,6 +566,21 @@ new_existing_message = """        } else {
 if new_message_handler.count(old_existing_message) != 1:
     raise RuntimeError(f"{viewmodel_relative}: existing conversation message update anchor mismatch")
 new_message_handler = new_message_handler.replace(old_existing_message, new_existing_message, 1)
+new_message_handler = new_message_handler.replace(
+    "            if (message.cmId <= convo.lastCmId) return\n",
+    "            if (message.cmId <= convo.lastCmId) return\n            nextConvoPreviewGeneration(message.peerId)\n",
+    1
+)
+new_message_handler = new_message_handler.replace(
+    "            if (event.inArchive != (filter == ConvosFilter.ARCHIVE)) return\n",
+    "            if (event.inArchive != (filter == ConvosFilter.ARCHIVE)) return\n            val previewGeneration = nextConvoPreviewGeneration(message.peerId)\n",
+    1
+)
+new_message_handler = new_message_handler.replace(
+    "                    success = { response ->\n",
+    "                    success = { response ->\n                        if (convoPreviewEventGenerations[message.peerId] != previewGeneration) return@processState\n",
+    1
+)
 old_async_success = """                    success = { response ->
                         val convo = (response.firstOrNull() ?: return@listenValue)
                             .copy(lastMessage = message)
@@ -625,6 +658,7 @@ new_edited_body = """        val convoIndex = newConvos.indexOfFirstOrNull { it.
             val convo = newConvos[convoIndex]
             // Editing an older message must never replace the conversation preview.
             if (convo.lastMessageId == message.id || convo.lastCmId == message.cmId) {
+                nextConvoPreviewGeneration(message.peerId)
                 newConvos[convoIndex] = convo.copy(
                     lastMessage = message,
                     lastMessageId = message.id,
@@ -646,6 +680,7 @@ delete_handler = """
         val convo = convos.firstOrNull { it.id == event.peerId } ?: return
         // A deletion of an older message does not affect the list preview.
         if (convo.lastCmId != event.cmId) return
+        val refreshGeneration = nextConvoPreviewGeneration(event.peerId)
 
         loadConvosByIdUseCase(
             peerIds = listOf(event.peerId),
@@ -654,9 +689,12 @@ delete_handler = """
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = { error ->
-                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    if (convoPreviewEventGenerations[event.peerId] == refreshGeneration) {
+                        screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    }
                 },
                 success = { response ->
+                    if (convoPreviewEventGenerations[event.peerId] != refreshGeneration) return@processState
                     val currentConvo = convos.firstOrNull { it.id == event.peerId } ?: return@processState
                     // A newer Long Poll message may arrive while the refresh is in flight.
                     if (currentConvo.lastCmId > event.cmId) return@processState
@@ -693,6 +731,7 @@ clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent
         val convo = convos.firstOrNull { it.id == event.peerId } ?: return
         // Clearing an older range must not erase a newer message preview.
         if (event.toCmId < convo.lastCmId) return
+        val refreshGeneration = nextConvoPreviewGeneration(event.peerId)
 
         loadConvosByIdUseCase(
             peerIds = listOf(event.peerId),
@@ -701,9 +740,12 @@ clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = { error ->
-                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    if (convoPreviewEventGenerations[event.peerId] == refreshGeneration) {
+                        screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    }
                 },
                 success = { response ->
+                    if (convoPreviewEventGenerations[event.peerId] != refreshGeneration) return@processState
                     val currentConvo = convos.firstOrNull { it.id == event.peerId } ?: return@processState
                     if (currentConvo.lastCmId > event.toCmId) return@processState
 
@@ -836,6 +878,7 @@ restore_handler = """
 
         // Restoring an older item must not replace a newer conversation preview.
         if (message.cmId < convo.lastCmId) return
+        nextConvoPreviewGeneration(message.peerId)
 
         newConvos[convoIndex] = convo.copy(
             lastMessage = message,
