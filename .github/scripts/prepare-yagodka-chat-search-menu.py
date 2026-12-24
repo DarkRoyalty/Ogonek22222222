@@ -87,7 +87,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                     offset = DpOffset(x = (-8).dp, y = 0.dp)
                 ) {
                     listOf(
-                        "new_message" to "К списку диалогов",
+                        "toggle_pin" to "Закрепить / открепить беседу",
                         "delete_conversation" to "Удалить переписку",
                         "save" to "Сохранить",
                         "search" to "Поиск",
@@ -776,8 +776,7 @@ edit(screen,
 edit(top,
      """                        "mark_read" to "Отметить прочитанным"
 """,
-     """                        "mark_read" to "Отметить прочитанным",
-                        "toggle_pin" to "Закрепить / открепить беседу"
+     """                        "mark_read" to "Отметить прочитанным"
 """)
 edit(historyInterface,
      "    fun onArchiveConversationClicked()\n",
