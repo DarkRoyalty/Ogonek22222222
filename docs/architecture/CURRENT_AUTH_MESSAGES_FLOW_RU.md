@@ -1,0 +1,108 @@
+# Текущие потоки авторизации и сообщений YAGODKA — аудит main
+
+Дата проверки: 2026-12-25.  
+Проверяемая база: `main` (PR #59 содержит только архитектурный план и этот документ не меняет runtime).
+
+## 1. Краткий вывод
+
+В текущем `main` существуют два независимых контура:
+
+1. Официальный сайт VK внутри Android WebView — используется для входа и полноценных веб-страниц VK, включая сообщения.
+2. Legacy Fast Messenger native runtime — умеет восстановить ранее сохранённую локальную запись аккаунта и затем использует `UserConfig` и существующие репозитории/UseCase для нативной истории диалогов и сообщений.
+
+Эти контуры не объединены. WebView cookies не используются как токен нативного API. Текущий код не содержит активного получения нового native access token через VK ID в основном приложении.
+
+## 2. Запуск и восстановление legacy аккаунта
+
+Файл: `app/src/main/java/com/vknofeelings/app/MainActivity.kt`
+
+- Корневой Compose-контейнер создаёт `FastMessengerSessionRestorer`.
+- При старте вызывает `sessionRestorer.restore()`.
+- При успешном восстановлении увеличивает `authRevision` и запускает `LongPollingService`.
+- Признак legacy-сессии строится по непустому `UserConfig.accessToken`.
+
+Файл: `app/src/main/java/com/vknofeelings/app/data/FastMessengerSessionRestorer.kt`
+
+- Берёт `UserConfig.currentUserId`.
+- Загружает соответствующую запись через `AccountsRepository.getAccountById()`.
+- Копирует `accessToken`, `fastToken`, `trustedHash` и `exchangeToken` из записи в глобальный `UserConfig`.
+- Не получает новый токен, не обновляет токен и не создаёт credentials.
+
+Следствие: это восстановление ранее сохранённого legacy аккаунта, а не работающий самостоятельный OAuth login. По текущему потоку активируется одна запись, выбранная через `currentUserId`; полноценное переключение нескольких изолированных аккаунтов не подтверждено.
+
+Неизвестно на этом этапе: точная реализация шифрования/хранения полей в БД, жизненный цикл их создания и очистки, а также все call sites записи аккаунта. Нельзя считать хранилище безопасным или небезопасным без отдельной проверки entity/DAO/repository.
+
+## 3. Официальный WebView-вход
+
+Файлы:
+
+- `app/src/main/java/com/vknofeelings/app/VkWebLoginScreen.kt`
+- `app/src/main/java/com/vknofeelings/app/VkWebSessionManager.kt`
+
+Подтверждённое поведение:
+
+- Экран загружает `https://vk.com/login` или переданный URL VK.
+- Разрешены только HTTPS-хосты `vk.com` / `*.vk.com` и `vk.ru` / `*.vk.ru`.
+- JavaScript и DOM storage включены; доступ к file/content отключён, mixed content запрещён, Safe Browsing включён.
+- `VkWebSessionManager` настраивает CookieManager, выполняет flush и при явном выходе удаляет cookies и WebStorage.
+- Код не читает значения cookies и не передаёт их в native API.
+- Текст интерфейса прямо предупреждает, что веб-сессия не является OAuth-токеном и не даёт нативный доступ к VK API.
+
+Замечание для отдельного security review: `setAcceptThirdPartyCookies(webView, true)` включён. Это не означает утечку сессии, но настройку следует отдельно оценить по необходимости и совместимости.
+
+## 4. Сообщения: два разных сценария
+
+### 4.1 Встроенные веб-сообщения
+
+Файл: `app/src/main/java/com/vknofeelings/app/MainActivity.kt`
+
+- `YagodkaPage.MESSAGES` открывает `VkWebLoginScreen` с `https://vk.com/im`.
+- Ветка `MESSAGES_WEB` открывает тот же официальный сайт с параметром выбранного peer.
+- Экран размещён внутри Compose-контента общего `Scaffold`; нижняя навигация показывается для корневой вкладки `MESSAGES`.
+- WebView живёт в собственном контуре cookies и не выдаёт токены для native runtime.
+
+### 4.2 Нативная история диалогов и чата
+
+Файл: `app/src/main/java/com/vknofeelings/app/ui/YagodkaNativeScreens.kt`
+
+- Список диалогов получает `ConvoUseCase` через Koin и вызывает `getConvos(count=50, offset=0, filter=ALL)`.
+- Экран требует непустой `UserConfig.accessToken`.
+- Нативный чат получает `MessagesUseCase` и загружает историю выбранного peer.
+- При ошибке предусмотрен переход к официальным сообщениям WebView.
+- Нативный профиль также проверяет legacy access token, но полноценный профиль открывает через официальный сайт.
+
+Извлечённый фрагмент экрана чата в этой проверке не использовался для подтверждения отправки сообщений. Отправка, вложения, редактирование, удаление, реакции, поиск и обновление непрочитанного требуют отдельной трассировки конкретных use-case и repository call sites.
+
+## 5. Модуль авторизации
+
+Файлы:
+
+- `settings.gradle.kts` — `:feature:auth` включён как Gradle-модуль.
+- `app/build.gradle.kts` — прямой `implementation(projects.feature.auth)` отсутствует.
+- `app/src/main/kotlin/dev/meloda/fast/common/di/ApplicationModule.kt` — в список подключаемых Koin-модулей auth-модуль не включён; присутствует комментарий, что legacy Fast Messenger password/OAuth login намеренно не устанавливается.
+- `feature/auth/build.gradle.kts` — модуль всё ещё содержит поля локальной конфигурации `sdkPackage`, `sdkFingerprint` и `debugToken`.
+
+Вывод: наличие `:feature:auth` в settings не доказывает, что его экран/логика входит в приложение. На текущем уровне подтверждено отсутствие прямой зависимости app и включения auth Koin module. Сам модуль нужно отдельно проверить на остаточный код и секреты, прежде чем решать, удалять его, изолировать или перепроектировать.
+
+## 6. Предварительная карта владельцев
+
+| Зона | Текущий владелец | Статус |
+|---|---|---|
+| Web login | `VkWebLoginScreen` | Активен как официальный сайт в WebView |
+| Web session | Android WebView + `VkWebSessionManager` | Отдельная сессия; cookie values не читаются |
+| Legacy account restore | `FastMessengerSessionRestorer` | Только восстановление локально сохранённой записи |
+| Legacy account persistence | `AccountsRepository` / Fast Messenger DB | Требуется трассировка реализации |
+| Native conversation list | `ConvoUseCase` | Вызывает существующий native data path |
+| Native message history | `MessagesUseCase` | Вызывает существующий native data path |
+| Long Poll startup | `LongPollingService` | Запускается после успешного legacy restore |
+| Native auth UI module | `:feature:auth` | Не подключён напрямую к app и Koin по проверенным файлам |
+
+## 7. Что проверять следующим
+
+1. Найти все места записи и удаления аккаунтов: `AccountsRepository`, DAO, Room entity, account manager, logout.
+2. Проследить от `ConvoUseCase` и `MessagesUseCase` до Retrofit/service и зафиксировать реальные методы/параметры, не добавляя новых VK API методов.
+3. Проверить отправку сообщения и вложений, чтобы понять, что действительно работает с текущим legacy token.
+4. Проследить `LongPollingService`: запуск, остановку, повторное подключение и привязку к текущему аккаунту.
+5. Отдельно изучить не подключённый `:feature:auth` на остаточные debug token/client identity и решить его судьбу после аудита.
+
+До завершения этих проверок не менять глобальный `UserConfig`, не переносить WebView cookies в native runtime и не заменять действующий путь сообщений.
