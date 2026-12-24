@@ -5,6 +5,13 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# Canonical YAGODKA uses the official VK WebView session; do not overwrite
+# the retired Fast Messenger password-auth screens or inject legacy state fields.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger password-auth UI for canonical YAGODKA.")
+    raise SystemExit(0)
+
 login = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 login.write_text(r'''package dev.meloda.fast.auth.login.presentation
 
