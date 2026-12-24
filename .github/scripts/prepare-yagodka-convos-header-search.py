@@ -183,6 +183,32 @@ replace_once(
     "messages list title"
 )
 
+replace_once(
+    "                        convos = screenState.convos,",
+    "                        convos = filteredConvos,",
+    "show only matching conversations"
+)
+
+replace_once(
+    """                    if (screenState.convos.isEmpty()) {
+                        NoItemsView(
+                            buttonText = stringResource(R.string.action_refresh),
+                            onButtonClick = { handleIntent(ConvoIntent.Refresh) }
+                        )
+                    }""",
+    """                    if (filteredConvos.isEmpty()) {
+                        NoItemsView(
+                            customText = if (searchQuery.isNotBlank()) "Ничего не найдено" else null,
+                            buttonText = if (searchQuery.isNotBlank()) "Сбросить фильтры" else stringResource(R.string.action_refresh),
+                            onButtonClick = {
+                                if (searchQuery.isNotBlank()) searchQuery = ""
+                                else handleIntent(ConvoIntent.Refresh)
+                            }
+                        )
+                    }""",
+    "show a reset action for empty search results"
+)
+
 fab_start = source.find("        floatingActionButton = {")
 if fab_start < 0:
     raise RuntimeError("Conversation floating compose action not found")
