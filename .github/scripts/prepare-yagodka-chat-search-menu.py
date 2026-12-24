@@ -201,7 +201,7 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         }
     }
 """
-    query_anchor = "    val hazeState = remember { HazeState(true) }" + chr(10)
+    query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
     if screen_source.count(query_anchor) != 1:
         raise RuntimeError(f"{screen}: cannot attach conversation search state")
     search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
