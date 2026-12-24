@@ -91,7 +91,7 @@ fun YagodkaApiStatusScreen() {
                 refreshError = it.message ?: "Не удалось обновить сессию VK ID."
                 null
             }
-            if (refreshError != null) logText += "TOKEN REFRESH ERROR: $refreshError\\n"
+            if (refreshError != null) logText += "TOKEN REFRESH ERROR: $refreshError\n"
             val client = VkApiClient(accessTokenProvider = { token })
             val collected = mutableListOf<ApiProbeResult>()
 
