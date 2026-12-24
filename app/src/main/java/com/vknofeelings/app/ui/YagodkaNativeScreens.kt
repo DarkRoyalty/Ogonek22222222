@@ -271,7 +271,7 @@ fun YagodkaNativeChatScreen(
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
     val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
     val ownUserId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
-    val messagesUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
+    val messagesUseCase = koinInject<MessagesUseCase>()
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
