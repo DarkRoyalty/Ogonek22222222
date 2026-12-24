@@ -1160,14 +1160,26 @@ replace_once("feature/messageshistory/build.gradle.kts",
     "    implementation(projects.core.domain)\n"
     "    implementation(project(\":core:data\"))\n"
 )
-replace_once("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt",
-    "    override fun intercept(chain: Interceptor.Chain): Response {\n        val builder = chain.request().url.newBuilder()\n",
-    "    override fun intercept(chain: Interceptor.Chain): Response {\n"
-    "        val originalRequest = chain.request()\n"
-    "        // Never attach the VK account token to the external file-upload host.\n"
-    "        if (originalRequest.url.host != \"api.vk.com\") return chain.proceed(originalRequest)\n"
-    "        val builder = originalRequest.url.newBuilder()\n"
+# The checked-in interceptor is already hardened. Keep this compatibility
+# patch for older source snapshots, but do not require its pre-hardened text.
+_interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
+_interceptor_text = _interceptor_path.read_text(encoding="utf-8")
+_legacy_interceptor_header = (
+    "    override fun intercept(chain: Interceptor.Chain): Response {\\n"
+    "        val builder = chain.request().url.newBuilder()\\n"
 )
+if _legacy_interceptor_header in _interceptor_text:
+    replace_once(
+        "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt",
+        _legacy_interceptor_header,
+        "    override fun intercept(chain: Interceptor.Chain): Response {\\n"
+        "        val originalRequest = chain.request()\\n"
+        "        // Never attach the VK account token to the external file-upload host.\\n"
+        "        if (originalRequest.url.host != \\"api.vk.com\\") return chain.proceed(originalRequest)\\n"
+        "        val builder = originalRequest.url.newBuilder()\\n"
+    )
+elif "request.url.host != \"api.vk.com\"" not in _interceptor_text:
+    raise RuntimeError("AccessTokenInterceptor is neither the known baseline nor the hardened VK-only implementation.")
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n"
