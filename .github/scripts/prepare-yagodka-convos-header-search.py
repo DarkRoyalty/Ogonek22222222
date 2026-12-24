@@ -1058,18 +1058,26 @@ guard_read_receipt("handleReadOutgoingMessage", "OutgoingMessageRead", "outReadC
 
 # A timer created for an older typing/presence event must not clear a newer
 # interaction after its own timeout fires.
-stop_interaction_anchor = """    private fun stopInteraction(peerId: Long, interactionJob: InteractionJob) {
-        interactionsTimers[peerId] ?: return
-
-        val newConvos = convos.toMutableList()"""
-stop_interaction_replacement = """    private fun stopInteraction(peerId: Long, interactionJob: InteractionJob) {
-        val activeInteraction = interactionsTimers[peerId] ?: return
-        if (activeInteraction !== interactionJob) return
-
-        val newConvos = convos.toMutableList()"""
-if viewmodel.count(stop_interaction_anchor) != 1:
-    raise RuntimeError(f"{viewmodel_relative}: interaction timeout handler anchor mismatch")
-viewmodel = viewmodel.replace(stop_interaction_anchor, stop_interaction_replacement, 1)
+stop_interaction_pattern = re.compile(
+    r"(?m)(^    private fun stopInteraction\\(peerId: Long, interactionJob: InteractionJob\\) \\{\\n)([ \\t]*)interactionsTimers\\[peerId\\] \\?: return[ \\t]*$"
+)
+stop_interaction_matches = list(stop_interaction_pattern.finditer(viewmodel))
+if len(stop_interaction_matches) != 1:
+    raise RuntimeError(
+        f"{viewmodel_relative}: expected one interaction timeout guard, found {len(stop_interaction_matches)}"
+    )
+if "activeInteraction !== interactionJob" not in viewmodel:
+    viewmodel = stop_interaction_pattern.sub(
+        lambda match: (
+            match.group(1)
+            + match.group(2)
+            + "val activeInteraction = interactionsTimers[peerId] ?: return\\n"
+            + match.group(2)
+            + "if (activeInteraction !== interactionJob) return"
+        ),
+        viewmodel,
+        count=1
+    )
 
 # A delayed mark-as-read response must not roll the local read position backwards.
 read_position_anchor = """                    newConvos[convoIndex] =
