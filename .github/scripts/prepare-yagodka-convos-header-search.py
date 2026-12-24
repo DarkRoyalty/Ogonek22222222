@@ -123,7 +123,7 @@ replace_once(
         }
     }
 
-    Scaffold(""",
+""",
     "refresh conversations when the chat destination returns to the foreground"
 )
 if "val filteredConvos = remember(screenState.convos, searchQuery)" not in source:
