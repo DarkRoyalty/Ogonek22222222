@@ -1,0 +1,70 @@
+package com.vknofeelings.app.data
+
+import android.content.Context
+import android.content.Intent
+import dev.meloda.fast.data.SessionVault
+import dev.meloda.fast.data.UserConfig
+import dev.meloda.fast.data.db.AccountsRepository
+import dev.meloda.fast.service.longpolling.LongPollingService
+
+/**
+ * Coordinates the native account lifecycle.
+ *
+ * Website login in WebView is intentionally outside this manager: website cookies
+ * are not native API credentials and are never imported into the session vault.
+ */
+class NativeAccountSessionManager(
+    context: Context,
+    private val sessionRestorer: FastMessengerSessionRestorer,
+    private val accountsRepository: AccountsRepository,
+    private val sessionVault: SessionVault
+) {
+    private val appContext = context.applicationContext
+
+    suspend fun restoreActive(): Boolean {
+        val restored = sessionRestorer.restore()
+        if (restored) startLongPoll()
+        return restored
+    }
+
+    suspend fun switchTo(accountId: Long): Boolean {
+        require(accountId > 0L) { "accountId must be positive" }
+        val previousAccountId = UserConfig.currentUserId
+        stopLongPoll()
+
+        val restored = sessionRestorer.restore(accountId)
+        if (restored) {
+            startLongPoll()
+            return true
+        }
+
+        // If the requested account could not be restored, recover the previous
+        // active account rather than leaving the app in a half-switched state.
+        if (previousAccountId > 0L && sessionRestorer.restore(previousAccountId)) {
+            startLongPoll()
+        }
+        return false
+    }
+
+    suspend fun logout(removeSavedCredentials: Boolean = false) {
+        val accountId = UserConfig.currentUserId
+        stopLongPoll()
+
+        if (removeSavedCredentials && accountId > 0L) {
+            sessionVault.remove(accountId)
+            accountsRepository.clearLegacyCredentials(accountId)
+        }
+
+        UserConfig.clear()
+    }
+
+    suspend fun getSavedAccounts() = accountsRepository.getAccounts()
+
+    private fun startLongPoll() {
+        appContext.startService(Intent(appContext, LongPollingService::class.java))
+    }
+
+    private fun stopLongPoll() {
+        appContext.stopService(Intent(appContext, LongPollingService::class.java))
+    }
+}
