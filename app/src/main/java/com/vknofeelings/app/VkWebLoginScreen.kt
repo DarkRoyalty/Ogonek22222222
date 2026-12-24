@@ -148,8 +148,8 @@ fun VkWebLoginScreen(
     DisposableEffect(webView) {
         onDispose {
             webView.stopLoading()
-            webView.webChromeClient = null
-            webView.webViewClient = null
+            webView.webChromeClient = WebChromeClient()
+            webView.webViewClient = WebViewClient()
             webView.destroy()
         }
     }
