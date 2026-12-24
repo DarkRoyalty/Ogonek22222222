@@ -232,14 +232,13 @@ if "convos = filteredConvos," not in convos_list_block:
         )
     source = source[:convos_list_start] + updated_block + source[convos_list_end:]
 
-replace_once(
-    """                    if (screenState.convos.isEmpty()) {
+empty_state_old = """                    if (screenState.convos.isEmpty()) {
                         NoItemsView(
                             buttonText = stringResource(R.string.action_refresh),
                             onButtonClick = { handleIntent(ConvoIntent.Refresh) }
                         )
-                    }""",
-    """                    if (filteredConvos.isEmpty() && screenState.error == null) {
+                    }"""
+empty_state_new = """                    if (filteredConvos.isEmpty() && screenState.error == null) {
                         NoItemsView(
                             customText = if (searchQuery.isNotBlank()) "Ничего не найдено среди загруженных диалогов" else null,
                             buttonText = when {
@@ -257,9 +256,65 @@ replace_once(
                                 }
                             }
                         )
-                    }""",
-    "load another page before declaring that local conversation search has no matches"
-)
+                    }"""
+if source.count(empty_state_old) == 1:
+    source = source.replace(empty_state_old, empty_state_new, 1)
+elif "filteredConvos.isEmpty() && screenState.error == null" not in source:
+    # Some earlier UI stages may have reshaped the original empty-state block.
+    # Attach the filtered-empty state to the actual ConvosList invocation instead
+    # of depending on the exact NoItemsView formatting.
+    call_start = source.find("                    ConvosList(")
+    if call_start < 0:
+        raise RuntimeError(f"{relative}: ConvosList invocation missing for filtered-empty state")
+    open_paren = source.find("(", call_start)
+    depth = 0
+    in_string = False
+    escaped = False
+    call_end = -1
+    for index in range(open_paren, len(source)):
+        ch = source[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                call_end = index
+                break
+    if call_end < 0:
+        raise RuntimeError(f"{relative}: could not match ConvosList invocation")
+    filtered_empty_ui = """
+                    
+                    if (filteredConvos.isEmpty() && screenState.error == null && screenState.convos.isNotEmpty()) {
+                        NoItemsView(
+                            customText = if (searchQuery.isNotBlank()) "Ничего не найдено среди загруженных диалогов" else null,
+                            buttonText = when {
+                                searchQuery.isNotBlank() && screenState.canPaginate && screenState.isPaginating -> "Загружаем…"
+                                searchQuery.isNotBlank() && screenState.canPaginate -> "Загрузить ещё"
+                                searchQuery.isNotBlank() -> "Сбросить фильтры"
+                                else -> stringResource(R.string.action_refresh)
+                            },
+                            onButtonClick = {
+                                when {
+                                    searchQuery.isNotBlank() && screenState.canPaginate && !screenState.isPaginating ->
+                                        handleIntent(ConvoIntent.PaginationConditionsMet)
+                                    searchQuery.isNotBlank() && !screenState.canPaginate -> searchQuery = ""
+                                    searchQuery.isBlank() -> handleIntent(ConvoIntent.Refresh)
+                                }
+                            }
+                        )
+                    }"""
+    source = source[:call_end + 1] + filtered_empty_ui + source[call_end + 1:]
+
 
 fab_start = source.find("        floatingActionButton = {")
 if fab_start < 0:
