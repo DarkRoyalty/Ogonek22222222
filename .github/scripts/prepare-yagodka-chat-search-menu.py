@@ -51,6 +51,20 @@ add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.foundation.verticalScroll",
 ])
+
+# The upstream UI module has no search glyph; provide a small vector resource for the toolbar.
+search_icon_path = root / "core/ui/src/main/res/drawable/ic_search_round_24.xml"
+search_icon_path.parent.mkdir(parents=True, exist_ok=True)
+search_icon_path.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,20.29L15.71,15C16.79,13.69 17.5,11.96 17.5,10C17.5,5.86 14.14,2.5 10,2.5C5.86,2.5 2.5,5.86 2.5,10C2.5,14.14 5.86,17.5 10,17.5C11.96,17.5 13.69,16.79 15,15.71L20.29,21L21,20.29ZM4.5,10C4.5,6.96 6.96,4.5 10,4.5C13.04,4.5 15.5,6.96 15.5,10C15.5,13.04 13.04,15.5 10,15.5C6.96,15.5 4.5,13.04 4.5,10Z" />
+</vector>
+""", encoding="utf-8")
 ensure_param(top, "    onSearchClicked: () -> Unit = {},")
 ensure_param(top, "    onChatMenuAction: (String) -> Unit = {},")
 p = root / top
@@ -285,7 +299,11 @@ edit(
     anchor + extra
 )
 # Wire actions into the existing chat toolbar.
-menu_callback = """                onChatMenuAction = { action ->
+menu_callback = """                onSearchClicked = {
+                    searchVisible = true
+                    selectedSearchDateMillis = null
+                },
+                onChatMenuAction = { action ->
                     when (action) {
                         "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
@@ -703,7 +721,14 @@ edit(screen,
 edit(top,
      """                IconButton(onClick = { dropDownMenuExpanded = true }) {
 """,
-     """                IconButton(onClick = { onChatMenuAction("archive_conversation") }) {
+     """                IconButton(onClick = onSearchClicked) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search_round_24),
+                        contentDescription = "Поиск по сообщениям",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                IconButton(onClick = { onChatMenuAction("archive_conversation") }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_archive_round_24),
                         contentDescription = "Переместить беседу в архив или вернуть из архива",
@@ -859,6 +884,12 @@ if missing_handlers:
     raise RuntimeError(f"{screen}: menu actions have no real handler: {missing_handlers}")
 if "onChatMenuAction = onChatMenuAction," not in container_output:
     raise RuntimeError(f"{container}: menu callback is not forwarded to the top bar")
+if "onSearchClicked = onSearchClicked," not in container_output or "onSearchClicked" not in top_output:
+    raise RuntimeError(f"{container}: search callback is not forwarded to the top bar")
+if "onSearchClicked = {" not in screen_output or "onClick = onSearchClicked" not in top_output:
+    raise RuntimeError(f"{screen}: the toolbar search icon is not connected to search state")
+if not search_icon_path.is_file():
+    raise RuntimeError("The chat search toolbar vector resource was not generated")
 if "onChatMenuAction = { action ->" not in screen_output:
     raise RuntimeError(f"{screen}: menu callback is not connected to screen actions")
 for callback in (
