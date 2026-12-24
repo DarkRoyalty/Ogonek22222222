@@ -96,11 +96,11 @@ replace_once(
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasObservedFirstResume by remember { mutableStateOf(false) }
 
-    // Refresh after returning from MessagesHistory so chat mutations reach the list.
+    // Refresh both active and archived lists after returning from MessagesHistory.
     DisposableEffect(lifecycleOwner, isArchive) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                if (hasObservedFirstResume && !isArchive) {
+                if (hasObservedFirstResume) {
                     handleIntent(ConvoIntent.Refresh)
                 } else {
                     hasObservedFirstResume = true
