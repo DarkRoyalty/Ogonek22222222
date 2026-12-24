@@ -131,7 +131,12 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                     hasWebSession = hasWebSession
                 )
                 YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
-                YagodkaPage.MESSAGES_WEB -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/im", pageTitle = "Сообщения VK")
+                YagodkaPage.MESSAGES_WEB -> VkWebLoginScreen(
+                    onBack = ::goBack,
+                    onSessionChanged = { authRevision++ },
+                    initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
+                    pageTitle = "Сообщения VK"
+                )
                 YagodkaPage.MESSAGES -> YagodkaNativeMessagesScreen(
                     authRevision = authRevision,
                     onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
@@ -147,7 +152,8 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                         peerId = selectedPeerId,
                         title = selectedPeerTitle,
                         authRevision = authRevision,
-                        onBack = ::goBack
+                        onBack = ::goBack,
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
                     )
                 } else {
                     YagodkaNativeMessagesScreen(
