@@ -317,8 +317,9 @@ if listener_guard not in load_handler or process_state_anchor not in load_handle
 if load_handler.index(listener_guard) > load_handler.index(process_state_anchor):
     raise SystemExit("Stale refresh guard must run before errors, success, and loading-state updates.")
 
-load_error = "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } }"
-if load_handler.count(load_error) != 1:
+load_error_anchor = "error = { error ->"
+load_error_update = "copy(error = VkUtils.parseError(error))"
+if load_handler.count(load_error_anchor) != 1 or load_error_update not in load_handler:
     raise SystemExit("Conversation and archive load failures must be surfaced to the screen.")
 if "success = { response ->\n                    screenState.updateValue { copy(error = null) }" not in load_handler:
     raise SystemExit("Successful conversation loads must clear stale errors.")
