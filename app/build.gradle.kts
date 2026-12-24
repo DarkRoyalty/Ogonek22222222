@@ -20,6 +20,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Stable insertion points consumed by the ordered YAGODKA identity/signing generator.
