@@ -36,12 +36,21 @@ if "LaunchedEffect(paginationConditionMet, screenState.isLoading, screenState.is
     raise SystemExit("Near-end pagination must wait for refresh, pagination, and error state transitions.")
 if "LaunchedEffect(paginationConditionMet)" in screen:
     raise SystemExit("Pagination effect still ignores the isPaginating completion transition.")
+if screen.find("var searchQuery by remember") < 0 or screen.find("val filteredConvos = remember") < 0:
+    raise SystemExit("Conversation search state and filtered rows must both be generated.")
+if screen.find("var searchQuery by remember") > screen.find("val filteredConvos = remember"):
+    raise SystemExit("Conversation search query must be declared before its filtered-list calculation.")
+
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
     "val filteredConvos = remember(screenState.convos, searchQuery)",
     "searchQuery.isBlank()", "searchQuery.isNotBlank()",
     "convos = filteredConvos", "customText = if (searchQuery.isNotBlank())",
-    "buttonText = if (searchQuery.isNotBlank()) \"Сбросить фильтры\"",
+    "buttonText = when {",
+    "screenState.canPaginate && screenState.isPaginating",
+    "handleIntent(ConvoIntent.PaginationConditionsMet)",
+    "Ничего не найдено среди загруженных диалогов",
+    "Загрузить ещё",
     "if (searchQuery.isNotBlank()) searchQuery = \"\"",
     "convo.title.contains(searchQuery, ignoreCase = true)",
     "convo.message.text.contains(searchQuery, ignoreCase = true)",
