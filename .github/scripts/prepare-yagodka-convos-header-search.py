@@ -57,7 +57,7 @@ replace_once(
 
 # Keep action/pagination failures visible without replacing the loaded list.
 replace_once(
-    "                ) {\\n                    ConvosList(\\n",
+    "                ) {\n                    ConvosList(\n",
     """                ) {
                     if (screenState.error != null && screenState.convos.isNotEmpty()) {
                         VkErrorView(
@@ -72,7 +72,7 @@ replace_once(
 )
 
 replace_once(
-    "                        }.fillMaxSize(),\\n",
+    "                        }.fillMaxSize(),\n",
     "                        }.fillMaxSize().padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 160.dp else 0.dp),\\n",
     "reserve space for the inline conversation error state"
 )
