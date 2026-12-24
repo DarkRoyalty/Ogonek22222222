@@ -23,15 +23,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter android:label="VK ID OAuth callback">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="vk54994063"
-                    android:host="vk.ru"
-                    android:path="/blank.html" />
-            </intent-filter>
         </activity>
         <service
             android:name="dev.meloda.fast.service.longpolling.LongPollingService"

@@ -21,19 +21,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import com.vknofeelings.app.data.VkApiClient
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
 import org.koin.androidx.compose.koinInject
 import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.MessagesUseCase
 import dev.meloda.fast.model.ConvosFilter
-import com.vknofeelings.app.data.vk.VkSessionStore
-import com.vknofeelings.app.data.vk.VkAuthManager
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 
 private val NativePink = Color(0xFFE84AAE)
 private val NativeWhite = Color(0xFFFFF4FB)
@@ -47,74 +41,27 @@ fun YagodkaNativeProfileScreen(
     onSignIn: () -> Unit,
     onOpen: (YagodkaPage) -> Unit
 ) {
-    val context = LocalContext.current
-    val authManager = remember(context) { VkAuthManager(context) }
-    val token = remember(authRevision) { authManager.getAccessToken() }
-    var profile by remember { mutableStateOf<JSONObject?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var reload by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(token, authRevision, reload) {
-        profile = null
-        error = null
-        if (token == null) return@LaunchedEffect
-        loading = true
-        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
-            error = it.message ?: "Не удалось обновить сессию VK ID."
-            loading = false
-            return@LaunchedEffect
-        } ?: run { loading = false; return@LaunchedEffect }
-        val result = VkApiClient(accessTokenProvider = { validToken }).callWithDiagnostics(
-            "users.get",
-            mapOf("fields" to "photo_200,online,verified,screen_name,status,counters")
-        )
-        val users = result.response as? JSONArray
-        profile = if (result.errorCategory == null) users?.optJSONObject(0) else null
-        error = result.errorMessage ?: if (profile == null) "VK API не вернул данные профиля." else null
-        loading = false
-    }
-
+    val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     Column(
         Modifier.fillMaxSize().background(NativeBackground).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("Профиль", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        if (token == null) {
+        if (!hasLegacySession) {
             NativeAuthRequired(onSignIn)
-        } else if (loading) {
-            CircularProgressIndicator(color = NativePink)
-        } else if (profile != null) {
-            val user = requireNotNull(profile)
+        } else {
             Box(
                 Modifier.size(92.dp).clip(CircleShape).background(NativeCard),
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Default.Person, null, tint = NativePink, modifier = Modifier.size(48.dp)) }
-            Text(
-                listOf(user.optString("first_name"), user.optString("last_name")).filter { it.isNotBlank() }.joinToString(" "),
-                color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold
-            )
-            user.optString("status").takeIf(String::isNotBlank)?.let {
-                Text(it, color = NativeMuted, fontSize = 13.sp)
-            }
-            val counters = user.optJSONObject("counters")
-            Surface(Modifier.fillMaxWidth(), color = NativeCard, shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Данные VK", color = NativePink, fontWeight = FontWeight.Bold)
-                    NativeInfoRow("ID", user.optString("id"))
-                    NativeInfoRow("Друзья", counters?.optInt("friends")?.takeIf { it > 0 }?.toString() ?: "—")
-                    NativeInfoRow("Фотографии", counters?.optInt("photos")?.takeIf { it > 0 }?.toString() ?: "—")
-                    NativeInfoRow("Подписчики", counters?.optInt("followers")?.takeIf { it > 0 }?.toString() ?: "—")
-                    NativeInfoRow("Онлайн", if (user.optInt("online") == 1) "Да" else "Нет")
-                }
+            Text("Профиль VK", color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("ID: \${UserConfig.userId.takeIf { it > 0L }?.toString() ?: "—"}", color = NativeMuted, fontSize = 13.sp)
+            Text("Данные профиля открываются на официальном сайте VK.", color = NativeMuted, fontSize = 12.sp)
+            Button(onClick = { onOpen(YagodkaPage.FULL_PROFILE) }, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) {
+                Text("Открыть профиль VK")
             }
             OutlinedButton(onClick = { onOpen(YagodkaPage.FRIENDS) }) { Text("Друзья") }
-        } else {
-            NativeError(error ?: "Не удалось загрузить профиль.") { reload++ }
-        }
-        if (token != null) {
-            OutlinedButton(onClick = { onOpen(YagodkaPage.API_STATUS) }) { Text("Проверка VK API") }
         }
     }
 }
@@ -133,10 +80,7 @@ fun YagodkaNativeMessagesScreen(
     onOpenWebMessages: () -> Unit,
     onOpenConversation: (Long, String) -> Unit
 ) {
-    val context = LocalContext.current
-    val authManager = remember(context) { VkAuthManager(context) }
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
-    val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
     val convoUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.ConvoUseCase>()
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -146,12 +90,7 @@ fun YagodkaNativeMessagesScreen(
     LaunchedEffect(legacyToken, authRevision, reload) {
         conversations = emptyList()
         error = null
-        if (legacyToken == null) {
-            if (hasVkIdSession) {
-                error = "Текущая сессия VK ID не предоставляет доступ к нативным сообщениям. Нужна сохранённая сессия Fast Messenger с правом messages."
-            }
-            return@LaunchedEffect
-        }
+        if (legacyToken == null) return@LaunchedEffect
 
         loading = true
         convoUseCase.getConvos(
@@ -202,7 +141,7 @@ fun YagodkaNativeMessagesScreen(
             }
         }
         when {
-            legacyToken == null && !hasVkIdSession -> Column(
+            legacyToken == null -> Column(
                 Modifier.fillMaxWidth().padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -266,10 +205,7 @@ fun YagodkaNativeChatScreen(
     onBack: () -> Unit,
     onOpenWebMessages: () -> Unit
 ) {
-    val context = LocalContext.current
-    val authManager = remember(context) { VkAuthManager(context) }
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
-    val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
     val ownUserId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
     val messagesUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
@@ -280,12 +216,7 @@ fun YagodkaNativeChatScreen(
     LaunchedEffect(legacyToken, peerId, authRevision, reload) {
         messages = emptyList()
         error = null
-        if (legacyToken == null) {
-            if (hasVkIdSession) {
-                error = "VK ID авторизован, но этот токен не имеет доступа к messages.getHistory."
-            }
-            return@LaunchedEffect
-        }
+        if (legacyToken == null) return@LaunchedEffect
 
         loading = true
         messagesUseCase.getMessagesHistory(
@@ -323,7 +254,7 @@ fun YagodkaNativeChatScreen(
             Text(title, color = NativeWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         when {
-            legacyToken == null && !hasVkIdSession -> NativeAuthRequired {}
+            legacyToken == null -> NativeAuthRequired(onOpenWebMessages)
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
@@ -372,8 +303,8 @@ private fun NativeAuthRequired(onSignIn: () -> Unit) {
     Surface(Modifier.fillMaxWidth(), color = NativeCard, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Нужна авторизация VK", color = NativeWhite, fontWeight = FontWeight.Bold)
-            Text("Вход VK ID подключает профиль. Для нативных сообщений нужна отдельная сохранённая сессия с разрешением messages.", color = NativeMuted, fontSize = 12.sp)
-            Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Подключить VK ID") }
+            Text("Официальный вход открывает страницы VK. Для нативных сообщений нужна ранее сохранённая сессия Fast Messenger.", color = NativeMuted, fontSize = 12.sp)
+            Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Открыть VK") }
         }
     }
 }

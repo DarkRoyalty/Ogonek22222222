@@ -33,7 +33,7 @@ private val White = Color(0xFFFFF4FB)
 fun YagodkaHomeScreen(
     onOpen: (YagodkaPage) -> Unit,
     onSignIn: () -> Unit,
-    hasApiSession: Boolean = false,
+    hasLegacySession: Boolean = false,
     hasWebSession: Boolean = false
 ) {
     LazyColumn(
@@ -63,7 +63,7 @@ fun YagodkaHomeScreen(
                 ) {
                     Text(
                         when {
-                            hasApiSession -> "VK API подключён"
+                            hasLegacySession -> "Сессия восстановлена"
                             hasWebSession -> "Вход на сайте VK найден"
                             else -> "Добро пожаловать"
                         },
@@ -72,9 +72,9 @@ fun YagodkaHomeScreen(
                     Text("Твоя новая VK. Твой стиль. ♡", color = PinkSoft, fontSize = 14.sp)
                     Text(
                         when {
-                            hasApiSession -> "OAuth-сессия сохранена. Доступность отдельных методов проверяется отдельно."
-                            hasWebSession -> "Cookie веб-сессии найдены, но они не являются OAuth-токеном для нативных запросов. Подключи VK ID."
-                            else -> "Подключи VK ID, чтобы приложение могло безопасно обращаться к VK API."
+                            hasLegacySession -> "Сохранённая сессия Fast Messenger доступна для нативных функций."
+                            hasWebSession -> "Вход на официальном сайте VK доступен внутри приложения."
+                            else -> "Открой официальный сайт VK или восстанови сохранённую сессию."
                         },
                         color = Muted, fontSize = 12.sp, lineHeight = 18.sp
                     )
@@ -82,9 +82,9 @@ fun YagodkaHomeScreen(
                         Icon(Icons.Default.AccountCircle, null)
                         Spacer(Modifier.width(8.dp))
                         Text(when {
-                            hasApiSession -> "Управление VK"
-                            hasWebSession -> "Подключить VK ID"
-                            else -> "Подключить VK"
+                            hasLegacySession -> "Аккаунт VK"
+                            hasWebSession -> "Открыть VK"
+                            else -> "Открыть VK"
                         })
                     }
                 }
@@ -251,7 +251,7 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ServiceTile("Голосовые", Icons.Default.Mic, Modifier.weight(1f)) { onOpen(YagodkaPage.VOICE) }
-                    ServiceTile("Проверка VK API", Icons.Default.Cloud, Modifier.weight(1f)) { onOpen(YagodkaPage.API_STATUS) }
+                    ServiceTile("Настройки", Icons.Default.Settings, Modifier.weight(1f)) { onOpen(YagodkaPage.SETTINGS) }
                 }
             }
         }
@@ -284,7 +284,7 @@ fun YagodkaGenericScreen(page: YagodkaPage) {
         YagodkaPage.MUSIC -> listOf("Музыкальная библиотека", Icons.Default.MusicNote, "Музыка пока недоступна", "Раздел подключим после реализации соответствующего API.")
         YagodkaPage.MEDIA -> listOf("Фото, видео и файлы", Icons.Default.PermMedia, "Медиа пока нет", "Материалы будут загружаться из подключённого аккаунта.")
         YagodkaPage.NOTIFICATIONS -> listOf("Уведомления VK", Icons.Default.NotificationsNone, "Новых уведомлений нет", "После подключения появятся уведомления аккаунта.")
-        YagodkaPage.SEARCH -> listOf("Поиск VK", Icons.Default.Search, "Поиск не подключён", "Глобальный поиск подключим через VK API.")
+        YagodkaPage.SEARCH -> listOf("Поиск VK", Icons.Default.Search, "Поиск не подключён", "Глобальный поиск доступен на официальном сайте VK.")
         else -> listOf("Раздел VK", Icons.Default.Apps, "Пока пусто", "Содержимое появится после подключения VK.")
     }
     Column(Modifier.fillMaxSize()) {
@@ -445,6 +445,6 @@ enum class YagodkaPage(val title: String) {
     SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
-    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"), API_STATUS("Проверка VK API"),
+    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
     WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль")
 }
