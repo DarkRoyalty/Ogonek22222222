@@ -423,55 +423,58 @@ patch(nav_history,
       "            onNavigateToPhotoViewer = onNavigateToPhotoViewer\n",
       "            onNavigateToPhotoViewer = onNavigateToPhotoViewer,\n            onOpenProfile = onOpenProfile\n",
       "messages history navigation forwarding")
-# Register the same ProfileScreen route in the root NavHost so chat headers can use it.
+# Register the same ProfileScreen route only for source variants that still own RootScreen.
+# The current YAGODKA app uses MainActivity navigation; RootScreen was retired.
 root_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
-ensure_import(root_screen, "import androidx.appcompat.app.AppCompatActivity\n", "import androidx.activity.compose.LocalActivity\n")
-ensure_import(root_screen, "import dev.meloda.fast.profile.navigation.profileScreen\n", "import dev.meloda.fast.navigation.mainScreen\n")
-patch(root_screen,
-      """                            messagesHistoryScreen(
-                                onError = viewModel::onError,""",
-      """                            (activity as? AppCompatActivity)?.let { profileActivity ->
-                                profileScreen(
-                                    activity = profileActivity,
-                                    onSettingsButtonClicked = navController::navigateToSettings,
-                                    onPhotoClicked = { url ->
+if (root / root_screen).exists():
+    root_screen = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+    ensure_import(root_screen, "import androidx.appcompat.app.AppCompatActivity\n", "import androidx.activity.compose.LocalActivity\n")
+    ensure_import(root_screen, "import dev.meloda.fast.profile.navigation.profileScreen\n", "import dev.meloda.fast.navigation.mainScreen\n")
+    patch(root_screen,
+          """                            messagesHistoryScreen(
+                                    onError = viewModel::onError,""",
+          """                            (activity as? AppCompatActivity)?.let { profileActivity ->
+                                    profileScreen(
+                                        activity = profileActivity,
+                                        onSettingsButtonClicked = navController::navigateToSettings,
+                                        onPhotoClicked = { url ->
+                                            photoViewerInfo = PhotoViewArguments(
+                                                imageUrls = listOf(url),
+                                                selectedIndex = null,
+                                                cacheDirPath = context.applicationContext.cacheDir.path
+                                            )
+                                        },
+                                        onMessageClicked = navController::navigateToMessagesHistory,
+                                        onBack = navController::navigateUp,
+                                        onOpenFriends = { navController.navigate(Main) },
+                                        onOpenPhotos = {},
+                                        onOpenMusic = {},
+                                        onOpenSubscriptions = {}
+                                    )
+                                }
+    
+                                messagesHistoryScreen(
+                                    onError = viewModel::onError,""",
+          "root profile destination")
+    patch(root_screen,
+          """                                onNavigateToPhotoViewer = { photos, index ->
                                         photoViewerInfo = PhotoViewArguments(
-                                            imageUrls = listOf(url),
-                                            selectedIndex = null,
+                                            imageUrls = photos,
+                                            selectedIndex = index,
+                                            cacheDirPath = context.applicationContext.cacheDir.path
+                                        )
+                                    }
+    """,
+          """                                onNavigateToPhotoViewer = { photos, index ->
+                                        photoViewerInfo = PhotoViewArguments(
+                                            imageUrls = photos,
+                                            selectedIndex = index,
                                             cacheDirPath = context.applicationContext.cacheDir.path
                                         )
                                     },
-                                    onMessageClicked = navController::navigateToMessagesHistory,
-                                    onBack = navController::navigateUp,
-                                    onOpenFriends = { navController.navigate(Main) },
-                                    onOpenPhotos = {},
-                                    onOpenMusic = {},
-                                    onOpenSubscriptions = {}
-                                )
-                            }
-
-                            messagesHistoryScreen(
-                                onError = viewModel::onError,""",
-      "root profile destination")
-patch(root_screen,
-      """                                onNavigateToPhotoViewer = { photos, index ->
-                                    photoViewerInfo = PhotoViewArguments(
-                                        imageUrls = photos,
-                                        selectedIndex = index,
-                                        cacheDirPath = context.applicationContext.cacheDir.path
-                                    )
-                                }
-""",
-      """                                onNavigateToPhotoViewer = { photos, index ->
-                                    photoViewerInfo = PhotoViewArguments(
-                                        imageUrls = photos,
-                                        selectedIndex = index,
-                                        cacheDirPath = context.applicationContext.cacheDir.path
-                                    )
-                                },
-                                onOpenProfile = { userId -> navController.navigate("profile/$userId") }
-""",
-      "root chat-to-profile navigation")
+                                    onOpenProfile = { userId -> navController.navigate("profile/$userId") }
+    """,
+          "root chat-to-profile navigation")
 
 # Conversation list identity: the row still opens the chat; only the avatar/name
 # opens a one-to-one user's profile. VK group peer IDs (>= 2,000,000,000) are excluded.
