@@ -677,7 +677,7 @@ viewmodel = viewmodel.replace(restore_anchor, restore_handler + restore_anchor, 
 def guard_read_receipt(function_name: str, event_type: str, cursor_field: str) -> None:
     global viewmodel
     start = viewmodel.find(f"    private fun {function_name}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     if start < 0 or end < 0:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} boundaries not found")
     block = viewmodel[start:end]
@@ -701,8 +701,9 @@ def guard_read_receipt(function_name: str, event_type: str, cursor_field: str) -
                 {cursor_field} = event.cmId,
                 // If a newer message is already known, this receipt's unread
                 // snapshot predates it and must not overwrite the current count.
-                unreadCount = if (event.cmId >= convo.lastCmId) event.unreadCount
-                    else convo.unreadCount
+                unreadCount = if (
+                    event.cmId >= maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId)
+                ) event.unreadCount else convo.unreadCount
             )
 
             replaceConvos(newConvos)
@@ -731,6 +732,18 @@ stop_interaction_replacement = """    private fun stopInteraction(peerId: Long, 
 if viewmodel.count(stop_interaction_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: interaction timeout handler anchor mismatch")
 viewmodel = viewmodel.replace(stop_interaction_anchor, stop_interaction_replacement, 1)
+
+# A delayed mark-as-read response must not roll the local read position backwards.
+read_position_anchor = """                    newConvos[convoIndex] =
+                        newConvos[convoIndex].copy(inRead = startMessageId)"""
+read_position_replacement = """                    val currentConvo = newConvos[convoIndex]
+                    val nextReadPosition = maxOf(currentConvo.inRead, startMessageId)
+                    if (nextReadPosition == currentConvo.inRead) return@listenValue
+
+                    newConvos[convoIndex] = currentConvo.copy(inRead = nextReadPosition)"""
+if viewmodel.count(read_position_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: mark-as-read response anchor mismatch")
+viewmodel = viewmodel.replace(read_position_anchor, read_position_replacement, 1)
 
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
 print("YAGODKA conversations installed: Long Poll edit/delete/restore, ordering and stale interaction timeout guards.")
