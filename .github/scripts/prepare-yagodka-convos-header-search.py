@@ -765,7 +765,7 @@ viewmodel = viewmodel[:new_message_start] + new_message_handler + viewmodel[new_
 
 # Keep the preview bound to the actual last message and refresh it when that
 # message is deleted. Both events are already delivered by the existing Long Poll.
-edited_listener = "        eventsHandler.onMessageEdit(::handleEditedMessage)\n"
+edited_listener = "        eventsHandler.onMessageEdit { event -> handleEditedMessage(event); Unit }\n"
 if viewmodel.count(edited_listener) != 1:
     raise RuntimeError(f"{viewmodel_relative}: message edit listener anchor missing or ambiguous")
 viewmodel = viewmodel.replace(
