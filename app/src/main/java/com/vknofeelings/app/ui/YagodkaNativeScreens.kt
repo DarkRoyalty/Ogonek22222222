@@ -47,8 +47,9 @@ fun YagodkaNativeProfileScreen(
     var profile by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, authRevision) {
+    LaunchedEffect(token, authRevision, reload) {
         profile = null
         error = null
         if (token == null) return@LaunchedEffect
@@ -104,7 +105,7 @@ fun YagodkaNativeProfileScreen(
             }
             OutlinedButton(onClick = { onOpen(YagodkaPage.FRIENDS) }) { Text("Друзья") }
         } else {
-            NativeError(error ?: "Не удалось загрузить профиль.") { error = null }
+            NativeError(error ?: "Не удалось загрузить профиль.") { reload++ }
         }
         if (token != null) {
             OutlinedButton(onClick = { onOpen(YagodkaPage.API_STATUS) }) { Text("Проверка VK API") }
@@ -131,8 +132,9 @@ fun YagodkaNativeMessagesScreen(
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, authRevision) {
+    LaunchedEffect(token, authRevision, reload) {
         conversations = emptyList()
         error = null
         if (token == null) return@LaunchedEffect
@@ -188,7 +190,7 @@ fun YagodkaNativeMessagesScreen(
                 Text("Сообщения", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text("Ваши диалоги VK", color = NativeMuted, fontSize = 12.sp)
             }
-            IconButton(onClick = { /* screen refreshes when revisited or auth changes */ }) {
+            IconButton(onClick = { reload++ }) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
             }
         }
@@ -197,7 +199,7 @@ fun YagodkaNativeMessagesScreen(
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
-            error != null -> NativeError(error!!) {}
+            error != null -> NativeError(error!!) { reload++ }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -246,8 +248,9 @@ fun YagodkaNativeChatScreen(
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, peerId, authRevision) {
+    LaunchedEffect(token, peerId, authRevision, reload) {
         messages = emptyList()
         error = null
         if (token == null) return@LaunchedEffect
@@ -286,7 +289,7 @@ fun YagodkaNativeChatScreen(
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
-            error != null -> NativeError(error!!) {}
+            error != null -> NativeError(error!!) { reload++ }
             messages.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("Сообщений пока нет", color = NativeMuted)
             }
