@@ -299,13 +299,17 @@ menu_callback = """                onChatMenuAction = { action ->
                         "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
                         "save" -> {
-                            val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
-                                val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
-                                "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                            if (messages.isEmpty()) {
+                                Toast.makeText(context, "Нет загруженных сообщений для копирования.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                                    val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
+                                    "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                                }
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Загруженная переписка", exportText))
+                                Toast.makeText(context, "Скопирована загруженная часть переписки (" + messages.size + " сообщений).", Toast.LENGTH_LONG).show()
                             }
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Переписка", exportText))
-                            Toast.makeText(context, "Загруженная часть переписки скопирована в буфер обмена.", Toast.LENGTH_LONG).show()
                         }
                         "search" -> { searchVisible = true; selectedSearchDateMillis = null }
                         "date_search" -> {
@@ -334,7 +338,7 @@ menu_callback = """                onChatMenuAction = { action ->
                             }
                         }
                         "wallpaper" -> {
-                            chatWallpaperIndex = (chatWallpaperIndex + 1) % chatWallpaperColors.size
+                            chatWallpaperIndex = ((chatWallpaperIndex % chatWallpaperColors.size) + 1) % chatWallpaperColors.size
                             AppSettings.put("yagodka_chat_wallpaper_" + screenState.convoId, chatWallpaperIndex)
                             Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
                         }
