@@ -1,6 +1,8 @@
 package dev.meloda.fast.data.di
 
 import dev.meloda.fast.data.AccessTokenInterceptor
+import dev.meloda.fast.data.FastMessengerSessionProvider
+import dev.meloda.fast.data.UserConfigFastMessengerSessionProvider
 import dev.meloda.fast.data.api.account.AccountRepository
 import dev.meloda.fast.data.api.account.AccountRepositoryImpl
 import dev.meloda.fast.data.api.audios.AudiosRepository
@@ -59,7 +61,9 @@ val dataModule = module {
 
     singleOf(::FriendsRepositoryImpl) bind FriendsRepository::class
 
+    singleOf(::UserConfigFastMessengerSessionProvider) bind FastMessengerSessionProvider::class
+
     single<Interceptor>(named("token_interceptor")) {
-        AccessTokenInterceptor()
+        AccessTokenInterceptor(get())
     }
 }
