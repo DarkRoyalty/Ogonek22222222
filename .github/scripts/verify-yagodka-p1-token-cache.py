@@ -1,65 +1,74 @@
 #!/usr/bin/env python3
-"""Verify P1 account-token encryption and account-cache separation safeguards."""
+"""Verify encrypted native sessions and account-boundary cache protections."""
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+
 def source(path: str) -> str:
     return (root / path).read_text(encoding="utf-8")
 
-cipher = source("core/data/src/main/kotlin/dev/meloda/fast/data/db/AccountTokenCipher.kt")
-repo = source("core/data/src/main/kotlin/dev/meloda/fast/data/db/AccountsRepositoryImpl.kt")
-contract = source("core/data/src/main/kotlin/dev/meloda/fast/data/db/AccountsRepository.kt")
+
+vault = source("core/data/src/main/kotlin/dev/meloda/fast/data/EncryptedSessionVault.kt")
+provider = source("core/data/src/main/kotlin/dev/meloda/fast/data/FastMessengerSessionProvider.kt")
+restorer = source("app/src/main/java/com/vknofeelings/app/data/FastMessengerSessionRestorer.kt")
+manager = source("app/src/main/java/com/vknofeelings/app/data/NativeAccountSessionManager.kt")
+cleaner = source("core/data/src/main/kotlin/dev/meloda/fast/data/AccountCacheCleaner.kt")
 memory = source("core/data/src/main/kotlin/dev/meloda/fast/data/VkMemoryCache.kt")
-login = source("feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/LoginViewModel.kt")
-settings = source("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
+interceptor = source("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt")
+long_poll = source("app/src/main/kotlin/dev/meloda/fast/service/longpolling/LongPollingService.kt")
 user_config = source("core/data/src/main/kotlin/dev/meloda/fast/data/UserConfig.kt")
 entity = source("core/model/src/main/kotlin/dev/meloda/fast/model/database/AccountEntity.kt")
 constants = source("core/common/src/main/kotlin/dev/meloda/fast/common/VkConstants.kt")
-data_gradle = source("core/data/build.gradle.kts")
 
-required_cipher = (
-    'KEYSTORE = "AndroidKeyStore"',
+required_vault = (
+    'ANDROID_KEY_STORE = "AndroidKeyStore"',
     'TRANSFORMATION = "AES/GCM/NoPadding"',
-    "KeyStore.getInstance(KEYSTORE)",
+    "KeyStore.getInstance(ANDROID_KEY_STORE)",
     "Cipher.getInstance(TRANSFORMATION)",
-    'KeyGenParameterSpec.Builder',
-    'GCMParameterSpec',
-    'Base64.encodeToString',
-    'Base64.decode',
-    "fun needsEncryption(value: String?): Boolean",
-    'PREFIX = "enc:v1:"',
+    "KeyGenParameterSpec.Builder",
+    "GCMParameterSpec",
+    "cipher.updateAAD(accountId.toString()",
+    "fun read(accountId: Long)",
+    "fun write(accountId: Long",
+    "fun remove(accountId: Long)",
 )
-missing = [item for item in required_cipher if item not in cipher]
+missing = [item for item in required_vault if item not in vault]
 if missing:
-    raise RuntimeError("Account token encryption is incomplete: " + ", ".join(missing))
+    raise RuntimeError("EncryptedSessionVault is incomplete: " + ", ".join(missing))
 
-for item in ("AccountTokenCipher.encrypt", "AccountTokenCipher.decrypt", "cacheDatabase.clearAllTables()", "VkMemoryCache.clear()"):
-    if item not in repo:
-        raise RuntimeError(f"AccountsRepositoryImpl missing required protection: {item}")
-if "clearAccountScopedCache()" not in contract:
-    raise RuntimeError("Account cache clearing is not exposed through AccountsRepository.")
-if "implementation(libs.room.runtime)" not in data_gradle:
-    raise RuntimeError("core:data must compile against the Room runtime supertype.")
+for item in ("sessionVault.read(accountId)", "sessionVault.write(accountId, migrated)", "clearLegacyCredentials(accountId)"):
+    if item not in restorer:
+        raise RuntimeError(f"Session migration missing: {item}")
+if restorer.index("sessionVault.write(accountId, migrated)") > restorer.index("clearLegacyCredentials(accountId)"):
+    raise RuntimeError("Legacy Room credentials are cleared before encrypted vault persistence.")
+
+for item in ("suspend fun restoreActive()", "suspend fun switchTo(accountId: Long)", "suspend fun logout(", "sessionRestorer.restore(accountId)", "cacheCleaner.clearAll()"):
+    if item not in manager:
+        raise RuntimeError(f"Native account lifecycle missing: {item}")
+
+for item in ("convoDao.clearAll()", "messageDao.clearAll()", "userDao.clearAll()", "groupDao.clearAll()", "VkMemoryCache.clear()"):
+    if item not in cleaner:
+        raise RuntimeError(f"Account cache isolation missing: {item}")
 if "fun clear()" not in memory or "messages.clear()" not in memory or "convos.clear()" not in memory:
     raise RuntimeError("In-memory private message/conversation cache cannot be cleared.")
-if "accountsRepository.clearAccountScopedCache()" not in login:
-    raise RuntimeError("Login account switch does not clear the previous account cache.")
-if settings.count("accountsRepository.clearAccountScopedCache()") < 2:
-    raise RuntimeError("Settings account import and logout must clear account cache.")
+
+if "sessionProvider.getAccessToken()" not in interceptor:
+    raise RuntimeError("API interceptor is not using the native session provider.")
+if "sessionProvider.getAccessToken()" not in long_poll:
+    raise RuntimeError("Long Poll is not using the same native session provider.")
 if "trustedHash = null" not in user_config or "exchangeToken = null" not in user_config:
-    raise RuntimeError("Logout does not clear every in-memory credential.")
-if "[REDACTED]" not in entity or "override fun toString()" not in entity:
-    raise RuntimeError("AccountEntity.toString() may expose stored credentials.")
-# The obsolete key constant may remain as an empty compatibility symbol;
-# fail only if any non-empty credential value is present.
+    raise RuntimeError("Logout does not clear all in-memory credential fields.")
+if "override fun toString()" not in entity or "[REDACTED]" not in entity:
+    raise RuntimeError("AccountEntity.toString() may expose credentials.")
+
 import re
 legacy_secret = re.search(r'const\s+val\s+VK_SECRET\s*=\s*"([^"]*)"', constants)
 if legacy_secret and legacy_secret.group(1):
     raise RuntimeError("A non-empty legacy VK_SECRET remains in source.")
 
 if (root / "app/keystore/keystore.jks").exists():
-    raise RuntimeError("Stale upstream keystore remains in the generated build workspace.")
+    raise RuntimeError("A stale vendor signing keystore remains in the build workspace.")
 
-print("P1 safeguards verified: Room account tokens use Android Keystore AES-GCM with legacy plaintext migration; account switch/logout clear shared cache and in-memory credentials; AccountEntity logging is redacted; stale local signing key is removed.")
+print("P1 verified: AES-GCM/Android Keystore vault, safe legacy migration, account lifecycle, Long Poll/API shared provider, account-boundary cache clearing, and redacted credentials.")
