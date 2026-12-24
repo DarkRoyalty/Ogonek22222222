@@ -326,7 +326,11 @@ for token in (
     "val existingIds = convos.map { it.id }.toSet()",
     "val currentIds = existingIds",
     "pageConvo.id in convosAtRequest && pageConvo.id !in currentIds",
-    "(convos + pageConvos).sorted()"
+    "(convos + pageConvos).sorted()",
+    "var refreshAfterPagination = false",
+    "refreshAfterPagination = offset > 0 && convosAtRequest.keys != convos.map { it.id }.toSet()",
+    "if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)",
+    "loadConvos(offset = 0)"
 ):
     if token not in load_handler:
         raise SystemExit(f"Conversation refresh can overwrite concurrent Long Poll state: {token}")
@@ -350,6 +354,10 @@ if "paginationRequestInFlight = false" not in load_handler or pagination_release
 refresh_reset = load_handler.find("paginationRequestInFlight = false")
 if refresh_reset < pagination_start or pagination_release < pagination_lock:
     raise SystemExit("Refresh reset and pagination completion release are misplaced.")
+drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys != convos.map { it.id }.toSet()")
+recovery = load_handler.find("if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)")
+if drift_check < 0 or recovery < pagination_release:
+    raise SystemExit("Offset pagination must refresh the first page after concurrent list membership changes.")
 
 operation_lock_anchor = "private val pendingConvoOperations = mutableSetOf<Long>()"
 if operation_lock_anchor not in viewmodel:
