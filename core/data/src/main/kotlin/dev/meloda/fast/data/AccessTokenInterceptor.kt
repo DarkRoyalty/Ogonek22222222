@@ -1,24 +1,25 @@
 package dev.meloda.fast.data
 
-import androidx.core.net.toUri
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.net.URLEncoder
 
 class AccessTokenInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val builder = chain.request().url.newBuilder()
+        val request = chain.request()
+        val url = request.url
 
-        val uri = builder.build().toUri().toString().toUri()
-
-        if (uri.getQueryParameter("access_token") == null) {
-            builder.addQueryParameter(
-                "access_token",
-                URLEncoder.encode(UserConfig.accessToken, "utf-8")
-            )
+        val requestWithToken = if (
+            url.queryParameter("access_token") == null &&
+            UserConfig.accessToken.isNotBlank()
+        ) {
+            request.newBuilder()
+                .url(url.newBuilder().addQueryParameter("access_token", UserConfig.accessToken).build())
+                .build()
+        } else {
+            request
         }
 
-        return chain.proceed(chain.request().newBuilder().apply { url(builder.build()) }.build())
+        return chain.proceed(requestWithToken)
     }
 }
