@@ -481,5 +481,51 @@ if viewmodel.count(restore_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: restore handler insertion anchor mismatch")
 viewmodel = viewmodel.replace(restore_anchor, restore_handler + restore_anchor, 1)
 
+
+# Ignore stale read receipts. A receipt behind the latest known message may
+# advance its directional cursor, but must not overwrite a newer unread count.
+def guard_read_receipt(function_name: str, event_type: str, cursor_field: str) -> None:
+    global viewmodel
+    start = viewmodel.find(f"    private fun {function_name}(")
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    if start < 0 or end < 0:
+        raise RuntimeError(f"{viewmodel_relative}: {function_name} boundaries not found")
+    block = viewmodel[start:end]
+    old = """        } else {
+            newConvos[convoIndex] =
+                newConvos[convoIndex].copy(
+                    CURSOR = event.cmId,
+                    unreadCount = event.unreadCount
+                )
+
+            replaceConvos(newConvos)
+            syncUiConvos()
+        }"""
+    expected = old.replace("CURSOR", cursor_field)
+    new = f"""        }} else {{
+            val convo = newConvos[convoIndex]
+            // Duplicate or out-of-order receipts cannot roll the read cursor back.
+            if (event.cmId <= convo.{cursor_field}) return
+
+            newConvos[convoIndex] = convo.copy(
+                {cursor_field} = event.cmId,
+                // If a newer message is already known, this receipt's unread
+                // snapshot predates it and must not overwrite the current count.
+                unreadCount = if (event.cmId >= convo.lastCmId) event.unreadCount
+                    else convo.unreadCount
+            )
+
+            replaceConvos(newConvos)
+            syncUiConvos()
+        }}"""
+    if block.count(expected) != 1:
+        raise RuntimeError(f"{viewmodel_relative}: {function_name} receipt body anchor mismatch")
+    block = block.replace(expected, new, 1)
+    viewmodel = viewmodel[:start] + block + viewmodel[end:]
+
+
+guard_read_receipt("handleReadIncomingMessage", "IncomingMessageRead", "inReadCmId")
+guard_read_receipt("handleReadOutgoingMessage", "OutgoingMessageRead", "outReadCmId")
+
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
 print("YAGODKA conversations installed: Long Poll edit/delete/restore preview synchronization and sorted list updates.")
