@@ -14,13 +14,6 @@ def read(relative: str) -> str:
 
 
 screen = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt")
-listener_guard = "if (requestGeneration != convosRefreshGeneration) return@listenValue"
-process_state_anchor = "state.processState("
-if listener_guard not in load_handler or process_state_anchor not in load_handler:
-    raise SystemExit("Stale refresh guard must be present before State processing.")
-if load_handler.index(listener_guard) > load_handler.index(process_state_anchor):
-    raise SystemExit("Stale refresh guard must run before errors, success, and loading-state updates.")
-
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
     "convo.title.contains(searchQuery, ignoreCase = true)",
@@ -211,6 +204,13 @@ if "replaceConvos(newConvos.sorted())" not in major_handler or "syncUiConvos()" 
 load_start = viewmodel.find("private fun loadConvos(")
 load_end = viewmodel.find("\n    private fun ", load_start + 1)
 load_handler = viewmodel[load_start:load_end if load_end >= 0 else len(viewmodel)]
+listener_guard = "if (requestGeneration != convosRefreshGeneration) return@listenValue"
+process_state_anchor = "state.processState("
+if listener_guard not in load_handler or process_state_anchor not in load_handler:
+    raise SystemExit("Stale refresh guard must be present before State processing.")
+if load_handler.index(listener_guard) > load_handler.index(process_state_anchor):
+    raise SystemExit("Stale refresh guard must run before errors, success, and loading-state updates.")
+
 for token in (
     "val convosAtRequest = convos.associateBy { it.id }",
     "convoUseCase.storeConvos(newConvos)",
