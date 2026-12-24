@@ -233,9 +233,13 @@ required = {
     home: ("fun YagodkaHomeScreen(",),
     bubble: ("messageBubbleColors", "Brush.linearGradient", "0xFFFF4DB8", "0xFFB03AE0", "0xFF7A2BD9"),
     main_screen: ("Brush.radialGradient", "0x59BE288C", "0x26FF3CB4"),
-    login: ("YagodkaBerryMark(",),
-    validation: ("Подтверждение",),
 }
+# Login and validation belong to the retired Fast Messenger authentication flow.
+# The canonical YAGODKA entry flow is validated by its own app-level checks.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if not canonical_entry.is_file():
+    required[login] = ("YagodkaBerryMark(",)
+    required[validation] = ("Подтверждение",)
 missing = []
 for path, markers in required.items():
     if not path.is_file():
