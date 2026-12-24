@@ -187,7 +187,7 @@ fun VkWebLoginScreen(
             )
             if (isLoading) {
                 LinearProgressIndicator(
-                    progress = { loadProgress.coerceIn(0, 100) / 100f },
+                    progress = loadProgress.coerceIn(0, 100) / 100f,
                     modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
                 )
             }
