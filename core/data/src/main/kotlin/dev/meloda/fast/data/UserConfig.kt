@@ -19,11 +19,17 @@ object UserConfig {
     var trustedHash: String? = null
     var exchangeToken: String? = null
 
+    /**
+     * Clears all in-memory legacy credentials and the persisted active account id.
+     * This does not delete the account row from the local accounts database.
+     */
     fun clear() {
         currentUserId = -1
-        accessToken = ""
-        fastToken = ""
         userId = -1
+        accessToken = ""
+        fastToken = null
+        trustedHash = null
+        exchangeToken = null
     }
 
     fun isLoggedIn(): Boolean {
