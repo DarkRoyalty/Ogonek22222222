@@ -53,7 +53,6 @@ dependencies {
     implementation(projects.core.presentation)
     implementation(projects.core.ui)
 
-    implementation(projects.feature.auth)
     implementation(projects.feature.chatmaterials)
     implementation(projects.feature.convos)
     implementation(projects.feature.createchat)
