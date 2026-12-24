@@ -84,9 +84,9 @@ main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 if "navController.navigate(YagodkaSystems)" not in main_screen:
     raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
-root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
-if 'composable("yagodka_tools")' not in root_screen:
-    raise SystemExit("YAGODKA Tools Hub root destination is missing.")
+main_activity = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
+if "YagodkaPage.SERVICES ->" not in main_activity or "YagodkaPage.SETTINGS ->" not in main_activity:
+    raise SystemExit("Canonical YAGODKA app shell is missing Services or Settings destinations.")
 
 settings = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
 if "SettingsDialog.LogOut" not in settings or "accountsRepository.storeAccounts" not in settings:
