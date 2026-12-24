@@ -24,6 +24,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.VkApiClient
 import dev.meloda.fast.data.UserConfig
+import dev.meloda.fast.data.processState
+import org.koin.androidx.compose.koinInject
+import dev.meloda.fast.domain.ConvoUseCase
+import dev.meloda.fast.domain.MessagesUseCase
+import dev.meloda.fast.model.ConvosFilter
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
 import kotlinx.coroutines.launch
@@ -131,64 +136,53 @@ fun YagodkaNativeMessagesScreen(
     val context = LocalContext.current
     val authManager = remember(context) { VkAuthManager(context) }
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
-    val token = remember(authRevision) { legacyToken ?: authManager.getAccessToken() }
+    val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
+    val convoUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.ConvoUseCase>()
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
-    var permissionDenied by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, legacyToken, authRevision, reload) {
+    LaunchedEffect(legacyToken, authRevision, reload) {
         conversations = emptyList()
         error = null
-        permissionDenied = false
-        if (token == null) return@LaunchedEffect
-        loading = true
-        val validToken = legacyToken ?: runCatching { authManager.getValidAccessToken() }.getOrElse {
-            error = it.message ?: "Не удалось обновить сессию VK ID."
-            loading = false
+        if (legacyToken == null) {
+            if (hasVkIdSession) {
+                error = "Текущая сессия VK ID не предоставляет доступ к нативным сообщениям. Нужна сохранённая сессия Fast Messenger с правом messages."
+            }
             return@LaunchedEffect
-        } ?: run { loading = false; return@LaunchedEffect }
-        val result = VkApiClient(accessTokenProvider = { validToken }).callWithDiagnostics(
-            "messages.getConversations",
-            mapOf("count" to "50", "filter" to "all", "extended" to "1")
-        )
-        if (result.errorCategory != null) {
-            permissionDenied = result.errorCategory == "vk_api" && result.vkErrorCode == 15
-            error = if (permissionDenied) {
-                "VK не разрешил доступ к сообщениям для текущего VK ID токена (ошибка 15). Откройте официальный раздел сообщений VK во встроенном окне."
-            } else {
-                result.errorMessage ?: "Не удалось загрузить диалоги."
-            }
-        } else {
-            val response = result.response as? JSONObject
-            val items = response?.optJSONArray("items") ?: JSONArray()
-            val profiles = response?.optJSONArray("profiles") ?: JSONArray()
-            val groups = response?.optJSONArray("groups") ?: JSONArray()
-            val profileNames = buildMap<Long, String> {
-                for (i in 0 until profiles.length()) {
-                    val user = profiles.optJSONObject(i) ?: continue
-                    val id = user.optLong("id")
-                    put(id, listOf(user.optString("first_name"), user.optString("last_name")).filter { it.isNotBlank() }.joinToString(" "))
-                }
-                for (i in 0 until groups.length()) {
-                    val group = groups.optJSONObject(i) ?: continue
-                    put(-group.optLong("id"), group.optString("name"))
-                }
-            }
-            conversations = (0 until items.length()).mapNotNull { index ->
-                val item = items.optJSONObject(index) ?: return@mapNotNull null
-                val conversation = item.optJSONObject("conversation") ?: return@mapNotNull null
-                val peer = conversation.optJSONObject("peer") ?: return@mapNotNull null
-                val peerId = peer.optLong("id").takeIf { it != 0L } ?: return@mapNotNull null
-                val chatTitle = conversation.optJSONObject("chat_settings")?.optString("title").orEmpty()
-                val title = chatTitle.ifBlank { profileNames[peerId] ?: "VK · $peerId" }
-                val lastMessage = item.optJSONObject("last_message")?.optString("text").orEmpty()
-                NativeConversation(peerId, title, lastMessage.ifBlank { " " }, conversation.optInt("unread_count"))
-            }
-            if (conversations.isEmpty()) error = "VK вернул пустой список диалогов."
         }
-        loading = false
+
+        loading = true
+        convoUseCase.getConvos(
+            count = 50,
+            offset = 0,
+            filter = dev.meloda.fast.model.ConvosFilter.ALL
+        ).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    error = "Не удалось загрузить диалоги: $failure"
+                    loading = false
+                },
+                success = { items ->
+                    conversations = items.map { convo ->
+                        val title = convo.title?.takeIf(String::isNotBlank)
+                            ?: convo.user?.fullName?.takeIf(String::isNotBlank)
+                            ?: convo.group?.name?.takeIf(String::isNotBlank)
+                            ?: "VK · ${convo.id}"
+                        NativeConversation(
+                            peerId = convo.id,
+                            title = title,
+                            preview = convo.lastMessage?.text.orEmpty().ifBlank { " " },
+                            unread = convo.unreadCount
+                        )
+                    }
+                    if (conversations.isEmpty()) error = "VK вернул пустой список диалогов."
+                    loading = false
+                }
+            )
+        }
     }
 
     Column(Modifier.fillMaxSize().background(NativeBackground)) {
@@ -198,17 +192,17 @@ fun YagodkaNativeMessagesScreen(
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Сообщения", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("Ваши диалоги VK", color = NativeMuted, fontSize = 12.sp)
+                Text("Нативная история Fast Messenger", color = NativeMuted, fontSize = 12.sp)
             }
             TextButton(onClick = onOpenWebMessages) {
-                Text("Сообщения VK", color = NativePink)
+                Text("Открыть VK", color = NativePink)
             }
             IconButton(onClick = { reload++ }) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
             }
         }
         when {
-            token == null -> Column(
+            legacyToken == null && !hasVkIdSession -> Column(
                 Modifier.fillMaxWidth().padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -225,17 +219,10 @@ fun YagodkaNativeMessagesScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 NativeError(error!!) { reload++ }
-                if (permissionDenied) {
-                    Button(
-                        onClick = onOpenWebMessages,
-                        colors = ButtonDefaults.buttonColors(containerColor = NativePink)
-                    ) { Text("Открыть сообщения VK") }
-                    Text(
-                        "Веб-вход работает отдельно от VK ID. Приложение не читает cookies и не использует их для API.",
-                        color = NativeMuted,
-                        fontSize = 11.sp
-                    )
-                }
+                Button(
+                    onClick = onOpenWebMessages,
+                    colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                ) { Text("Открыть сообщения VK") }
             }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
@@ -377,6 +364,115 @@ fun YagodkaNativeChatScreen(
         }
         Text(
             "Просмотр истории. Отправка сообщений пока не подключена.",
+            Modifier.fillMaxWidth().padding(12.dp),
+            color = NativeMuted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+@Composable
+fun YagodkaNativeChatScreen(
+    peerId: Long,
+    title: String,
+    authRevision: Int,
+    onBack: () -> Unit,
+    onOpenWebMessages: () -> Unit
+) {
+    val context = LocalContext.current
+    val authManager = remember(context) { VkAuthManager(context) }
+    val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
+    val hasVkIdSession = remember(authRevision) { !authManager.getAccessToken().isNullOrBlank() }
+    val ownUserId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
+    val messagesUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
+    var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(legacyToken, peerId, authRevision, reload) {
+        messages = emptyList()
+        error = null
+        if (legacyToken == null) {
+            if (hasVkIdSession) {
+                error = "VK ID авторизован, но этот токен не имеет доступа к messages.getHistory."
+            }
+            return@LaunchedEffect
+        }
+
+        loading = true
+        messagesUseCase.getMessagesHistory(
+            convoId = peerId,
+            count = 50,
+            offset = 0
+        ).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    error = "Не удалось загрузить историю: $failure"
+                    loading = false
+                },
+                success = { history ->
+                    messages = history.messages.asReversed().map { message ->
+                        NativeMessage(
+                            id = message.id,
+                            text = message.text.orEmpty(),
+                            fromMe = message.isOut || (ownUserId != null && message.fromId == ownUserId),
+                            timestamp = message.date.toLong()
+                        )
+                    }
+                    loading = false
+                }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = NativeWhite) }
+            Text(title, color = NativeWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        when {
+            legacyToken == null && !hasVkIdSession -> NativeAuthRequired {}
+            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = NativePink)
+            }
+            error != null -> Column(
+                Modifier.weight(1f).fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                NativeError(error!!) { reload++ }
+                Button(
+                    onClick = onOpenWebMessages,
+                    colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                ) { Text("Открыть этот чат в VK") }
+            }
+            messages.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("Сообщений пока нет", color = NativeMuted)
+            }
+            else -> LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(messages, key = { it.id }) { message ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromMe) Arrangement.End else Arrangement.Start) {
+                        Surface(
+                            color = if (message.fromMe) Color(0xFF55204C) else NativeCard,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(message.text.ifBlank { " " }, Modifier.widthIn(max = 300.dp).padding(12.dp), color = NativeWhite, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            "История загружается через сохранённую сессию Fast Messenger. Отправка сообщений пока не подключена.",
             Modifier.fillMaxWidth().padding(12.dp),
             color = NativeMuted,
             fontSize = 11.sp
