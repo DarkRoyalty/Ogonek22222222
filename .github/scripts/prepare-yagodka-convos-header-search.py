@@ -147,4 +147,37 @@ for line_number, line in enumerate(lines, 1):
         print("\n".join(f"{n}: {lines[n - 1]}" for n in range(start, end + 1)))
 
 path.write_text(source, encoding="utf-8")
-print("YAGODKA conversation header/search installed: local search, real compose route, loaded-data filtering and existing LazyColumn keys.")
+
+# Keep the existing Kate-style long-press action sheet, but surface failures from
+# real VK operations instead of silently swallowing them.
+viewmodel_relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt"
+viewmodel_path = root / viewmodel_relative
+viewmodel = viewmodel_path.read_text(encoding="utf-8")
+
+
+def replace_function_error(function_name: str) -> None:
+    global viewmodel
+    start = viewmodel.find(f"    private fun {function_name}(")
+    if start < 0:
+        raise RuntimeError(f"{viewmodel_relative}: missing {function_name}")
+    next_function = viewmodel.find("\\n    private fun ", start + 1)
+    end = next_function if next_function >= 0 else len(viewmodel)
+    block = viewmodel[start:end]
+    old = "error = {},"
+    if block.count(old) != 1:
+        raise RuntimeError(
+            f"{viewmodel_relative}: expected one swallowed error in {function_name}, found {block.count(old)}"
+        )
+    block = block.replace(
+        old,
+        "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } },",
+        1
+    )
+    viewmodel = viewmodel[:start] + block + viewmodel[end:]
+
+
+for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo"):
+    replace_function_error(operation)
+
+viewmodel_path.write_text(viewmodel, encoding="utf-8")
+print("YAGODKA conversations installed: local search, real compose route, loaded-data filtering and visible errors for list actions.")
