@@ -266,7 +266,7 @@ for token in (
     if token not in clear_handler:
         raise SystemExit(f"Chat-clearing list synchronization is incomplete: {token}")
 
-if "eventsHandler.onChatClear(::handleChatClearing)" not in viewmodel:
+if "eventsHandler.onChatClear { event -> handleChatClearing(event); Unit }" not in viewmodel:
     raise SystemExit("Conversation list is not subscribed to ChatCleared Long Poll events.")
 
 archive_start = viewmodel.find("private fun handleChatArchived(")
