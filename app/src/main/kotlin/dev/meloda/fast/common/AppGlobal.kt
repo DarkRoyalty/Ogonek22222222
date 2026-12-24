@@ -6,7 +6,7 @@ import android.net.Uri
 import androidx.preference.PreferenceManager
 import coil.ImageLoader
 import coil.ImageLoaderFactory
-import dev.meloda.fast.auth.BuildConfig
+import com.vknofeelings.app.BuildConfig
 import dev.meloda.fast.common.di.applicationModule
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.logger.FastLogLevel
