@@ -138,10 +138,11 @@ checks = {
     # The canonical profile currently displays the authenticated VK identity.
     # Wall, comments, likes and people lists remain deferred until their API contracts
     # are implemented and compile-tested; do not require experimental generator code.
-    "Onest variable font installer and license": (".github/scripts/prepare-yagodka-onest-font.py", ["Onest%5Bwght%5D.ttf", "OFL.txt", "yagodka_onest_variable.ttf", "YagodkaOnestFamily", "FontWeight.Black"]),
-    "Onest installed in the core UI font resources": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/Type.kt", ["YagodkaOnestFamily", "R.font.yagodka_onest_variable", "FontWeight.ExtraBold", "val GoogleSansFamily = YagodkaOnestFamily", "val RobotoFamily = YagodkaOnestFamily"]),
-    "Onest applied across Material 3 typography": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["fontFamily = YagodkaOnestFamily", "displayLarge", "headlineLarge", "bodyLarge", "labelSmall", "useSystemFont"]),
-    "Onest SIL Open Font License is retained": ("core/ui/src/main/assets/fonts/OFL-Onest.txt", ["SIL OPEN FONT LICENSE", "Copyright 2021 The Onest Project Authors"]),
+    # Keep the existing, bundled upstream font families. The CI typography
+    # check validates their binary assets separately and this verifier checks
+    # that Compose actually wires those families into Material 3 typography.
+    "Bundled Google Sans and Roboto font families": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/Type.kt", ["val GoogleSansFamily = FontFamily(", "R.font.google_sans_regular", "R.font.google_sans_medium", "R.font.google_sans_bold", "val RobotoFamily = FontFamily(", "R.font.roboto_regular", "R.font.roboto_medium", "R.font.roboto_bold"]),
+    "Bundled font families applied across Material 3 typography": ("core/ui/src/main/kotlin/dev/meloda/fast/ui/theme/AppTheme.kt", ["fontFamily = GoogleSansFamily", "fontFamily = RobotoFamily", "displayLarge", "headlineLarge", "bodyLarge", "labelSmall", "useSystemFont"]),
 }
 missing = []
 for label, (relative, anchors) in checks.items():
