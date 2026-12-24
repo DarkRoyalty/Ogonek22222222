@@ -102,6 +102,8 @@ fun MessagesHistoryScreen(
     val context = LocalContext.current
     val view = LocalView.current
     val coroutineScope = rememberCoroutineScope()
+    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
     val theme = LocalThemeConfig.current
     val listState = rememberLazyListState()
     val hazeState = remember { HazeState(true) }
