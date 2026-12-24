@@ -908,7 +908,7 @@ if not search_icon_path.is_file():
 if "onChatMenuAction = { action ->" not in screen_output:
     raise RuntimeError(f"{screen}: menu callback is not connected to screen actions")
 menu_callback_start = screen_output.find("onChatMenuAction = { action ->")
-menu_callback_end = screen_output.find("\\n                },", menu_callback_start)
+menu_callback_end = screen_output.find("\n                },", menu_callback_start)
 if menu_callback_end < 0:
     raise RuntimeError(f"{screen}: cannot isolate the actual chat menu callback")
 menu_callback_output = screen_output[menu_callback_start:menu_callback_end]

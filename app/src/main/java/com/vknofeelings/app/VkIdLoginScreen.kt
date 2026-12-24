@@ -101,9 +101,9 @@ fun VkIdLoginScreen(
                     status = "VK ID не принял обмен кода. ${it.message ?: "Проверьте настройки приложения."}"
                 }
                 busy = false
-                onCallbackHandled()
             }
         }
+        onCallbackHandled()
     }
 
     Scaffold(
