@@ -129,6 +129,29 @@ for name, handler in (("incoming", incoming_read_handler), ("outgoing", outgoing
         if token not in handler:
             raise SystemExit(f"{name.title()} read event does not synchronize conversation state: {token}")
 
+clear_start = viewmodel.find("private fun handleChatClearing(")
+clear_end = viewmodel.find("\\n    private fun handleChatArchived(", clear_start + 1)
+clear_handler = viewmodel[clear_start:clear_end if clear_end >= 0 else len(viewmodel)]
+for token in (
+    "LongPollParsedEvent.ChatCleared",
+    "event.toCmId < convo.lastCmId",
+    "loadConvosByIdUseCase(",
+    "peerIds = listOf(event.peerId)",
+    "currentConvo.lastCmId > event.toCmId",
+    "refreshedConvo ?: currentConvo.copy(",
+    "lastMessage = null",
+    "lastMessageId = null",
+    "lastCmId = event.toCmId",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()",
+    "VkUtils.parseError(error)"
+):
+    if token not in clear_handler:
+        raise SystemExit(f"Chat-clearing list synchronization is incomplete: {token}")
+
+if "eventsHandler.onChatClear(::handleChatClearing)" not in viewmodel:
+    raise SystemExit("Conversation list is not subscribed to ChatCleared Long Poll events.")
+
 archive_start = viewmodel.find("private fun handleChatArchived(")
 archive_end = viewmodel.find("\n    private fun readConvo(", archive_start + 1)
 archive_handler = viewmodel[archive_start:archive_end if archive_end >= 0 else len(viewmodel)]
