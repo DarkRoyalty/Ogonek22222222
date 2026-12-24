@@ -48,7 +48,8 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         refreshToken: String,
         deviceId: String,
         userId: String? = null,
-        expiresInSeconds: Long = 0L
+        expiresInSeconds: Long = 0L,
+        grantedScopes: String? = null
     ) {
         require(accessToken.isNotBlank() && refreshToken.isNotBlank() && deviceId.isNotBlank()) {
             "OAuth session fields must not be blank"
@@ -61,8 +62,14 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
             KEY_EXPIRES_AT,
             if (expiresInSeconds > 0L) System.currentTimeMillis() + expiresInSeconds * 1_000L else 0L
         ).apply()
+        grantedScopes?.takeIf { it.isNotBlank() }?.let { scopes ->
+            preferences.edit().putString(KEY_GRANTED_SCOPES, scopes).apply()
+        }
         clearPendingAttempt()
     }
+
+    fun getGrantedScopes(): String? =
+        preferences.getString(KEY_GRANTED_SCOPES, null)?.takeIf { it.isNotBlank() }
 
     fun clear() {
         preferences.edit().clear().apply()
@@ -121,6 +128,7 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         const val KEY_USER_ID_IV = "user_id_iv"
         const val KEY_USER_ID = "user_id_ciphertext"
         const val KEY_EXPIRES_AT = "access_token_expires_at"
+        const val KEY_GRANTED_SCOPES = "granted_oauth_scopes"
         const val KEY_PENDING_VERIFIER_IV = "pending_verifier_iv"
         const val KEY_PENDING_VERIFIER = "pending_verifier_ciphertext"
         const val KEY_PENDING_STATE_IV = "pending_state_iv"
