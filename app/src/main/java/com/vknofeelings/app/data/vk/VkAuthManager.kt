@@ -41,7 +41,8 @@ class VkAuthManager(context: Context) : VkAccessTokenProvider {
             refreshToken = refreshed.refreshToken.ifBlank { refreshToken },
             deviceId = deviceId,
             userId = sessionStore.getUserId(),
-            expiresInSeconds = refreshed.expiresIn
+            expiresInSeconds = refreshed.expiresIn,
+            grantedScopes = refreshed.scope
         )
         syncLegacySession()
         refreshed.accessToken
