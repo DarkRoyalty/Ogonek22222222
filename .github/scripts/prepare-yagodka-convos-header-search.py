@@ -73,7 +73,7 @@ replace_once(
 
 replace_once(
     "                        }.fillMaxSize(),\n",
-    "                        }.fillMaxSize().padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 160.dp else 0.dp),\\n",
+    "                        }.fillMaxSize().padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 160.dp else 0.dp),\n",
     "reserve space for the inline conversation error state"
 )
 
