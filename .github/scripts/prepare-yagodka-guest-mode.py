@@ -4,6 +4,13 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+# Guest preview below belongs to the retired Fast Messenger Compose login.
+# Canonical YAGODKA has its own entry flow and must not patch this screen.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger guest preview for canonical YAGODKA.")
+    raise SystemExit(0)
 path = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt"
 source = path.read_text(encoding="utf-8")
 
