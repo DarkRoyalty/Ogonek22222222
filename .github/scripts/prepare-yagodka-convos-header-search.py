@@ -272,6 +272,49 @@ if viewmodel.count(delete_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: deletion handler insertion anchor mismatch")
 viewmodel = viewmodel.replace(delete_anchor, delete_handler + delete_anchor, 1)
 
+# ChatCleared carries the highest cleared cmId. Refresh the conversation
+# instead of removing the entire dialog from the list.
+clear_start = viewmodel.find("    private fun handleChatClearing(")
+clear_end = viewmodel.find("\\n    private fun handleChatArchived(", clear_start + 1)
+if clear_start < 0 or clear_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: chat-clearing handler boundaries not found")
+clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent.ChatCleared) {
+        val convo = convos.firstOrNull { it.id == event.peerId } ?: return
+        // Clearing an older range must not erase a newer message preview.
+        if (event.toCmId < convo.lastCmId) return
+
+        loadConvosByIdUseCase(
+            peerIds = listOf(event.peerId),
+            extended = true,
+            fields = VkConstants.ALL_FIELDS
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = { error ->
+                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                },
+                success = { response ->
+                    val currentConvo = convos.firstOrNull { it.id == event.peerId } ?: return@processState
+                    if (currentConvo.lastCmId > event.toCmId) return@processState
+
+                    val refreshedConvo = response.firstOrNull()
+                    val updatedConvo = refreshedConvo ?: currentConvo.copy(
+                        lastMessage = null,
+                        lastMessageId = null,
+                        lastCmId = event.toCmId
+                    )
+                    val newConvos = convos.toMutableList()
+                    val index = newConvos.indexOfFirstOrNull { it.id == event.peerId }
+                    if (index != null) {
+                        newConvos[index] = updatedConvo
+                        replaceConvos(newConvos.sorted())
+                        syncUiConvos()
+                    }
+                }
+            )
+        }
+    }
+"""
+viewmodel=viewmodel[:clear_start]+clear_handler+viewmodel[clear_end:]
 # Long Poll archive events can be repeated or arrive after a local action.
 # Make list membership idempotent so a conversation is never duplicated.
 archive_start = viewmodel.find("    private fun handleChatArchived(")
