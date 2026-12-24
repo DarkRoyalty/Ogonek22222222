@@ -37,9 +37,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
-    }
 }
 
 dependencies {
