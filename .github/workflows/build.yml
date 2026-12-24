@@ -435,6 +435,9 @@ jobs:
       # Full unit tests run on every push and manual workflow dispatch.
       # Use the task selector without a project prefix so matching test tasks
       # in all modules are included, not only the app module.
+      - name: Normalize generated YAGODKA Kotlin import separators
+        run: python3 .github/scripts/normalize-generated-yagodka-kotlin.py .
+
       - name: Verify generated YAGODKA Kotlin source contracts
         run: python3 .github/scripts/verify-generated-yagodka-kotlin.py .
 
