@@ -40,6 +40,10 @@ if screen.find("var searchQuery by remember") < 0 or screen.find("val filteredCo
     raise SystemExit("Conversation search state and filtered rows must both be generated.")
 if screen.find("var searchQuery by remember") > screen.find("val filteredConvos = remember"):
     raise SystemExit("Conversation search query must be declared before its filtered-list calculation.")
+if "var conversationSearchVisible by remember { mutableStateOf(false) }" not in screen:
+    raise SystemExit("Conversation search must start collapsed to preserve the compact dialog list.")
+if "conversationSearchVisible = !conversationSearchVisible" not in screen:
+    raise SystemExit("Conversation search icon must toggle the search field.")
 
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
