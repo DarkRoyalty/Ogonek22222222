@@ -22,13 +22,16 @@ fun interface FastMessengerSessionProvider {
 }
 
 /**
- * Adapter for the existing legacy session holder.
- *
- * It does not create, refresh, or obtain credentials. With legacy auth disabled,
- * this returns null unless a separately approved authentication flow populates
- * UserConfig.accessToken.
+ * Resolves the active account's credential from the encrypted per-account vault.
+ * The legacy UserConfig token remains only as a temporary compatibility value
+ * for code paths that have not yet been moved to account-scoped session context.
  */
-class UserConfigFastMessengerSessionProvider : FastMessengerSessionProvider {
-    override fun getAccessToken(): FastMessengerAccessToken? =
-        FastMessengerAccessToken.from(UserConfig.accessToken)
+class VaultFastMessengerSessionProvider(
+    private val sessionVault: SessionVault
+) : FastMessengerSessionProvider {
+    override fun getAccessToken(): FastMessengerAccessToken? {
+        val accountId = UserConfig.currentUserId
+        if (accountId <= 0L) return null
+        return FastMessengerAccessToken.from(sessionVault.read(accountId)?.accessToken)
+    }
 }
