@@ -109,7 +109,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                         "materials" to "Материалы из беседы",
                         "screenshot" to "Сделать скриншот",
                         "wallpaper" to "Фон сообщений",
-                        "mute" to "Настройки уведомлений приложения",
+                        "mute" to "Уведомления приложения",
                         "beginning" to "Начало переписки",
                         "mark_read" to "Отметить прочитанным"
                     ).forEach { (key, title) ->
@@ -153,8 +153,6 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import android.content.ClipData",
     "import android.content.ClipboardManager",
     "import android.content.Context",
-    "import android.content.Intent",
-    "import android.provider.Settings",
     "import android.graphics.Bitmap",
     "import android.graphics.Canvas",
     "import androidx.activity.compose.rememberLauncherForActivityResult",
@@ -352,13 +350,11 @@ menu_callback = """                onSearchClicked = {
                             Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
                         }
                         "mute" -> {
-                            runCatching {
-                                val settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                                context.startActivity(settingsIntent)
-                            }.onFailure { error ->
-                                Toast.makeText(context, "Не удалось открыть настройки уведомлений: " + error.message, Toast.LENGTH_LONG).show()
-                            }
+                            Toast.makeText(
+                                context,
+                                "Отдельное отключение уведомлений для беседы пока не поддерживается. Настройте уведомления YAGODKA в системных настройках Android.",
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                         "beginning" -> {
                             beginningPagesRequested = 0
