@@ -1,6 +1,7 @@
 package dev.meloda.fast.data.di
 
 import dev.meloda.fast.data.AccessTokenInterceptor
+import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.EncryptedSessionVault
 import dev.meloda.fast.data.SessionVault
@@ -41,6 +42,7 @@ val dataModule = module {
     )
 
     singleOf(::AccountRepositoryImpl) bind AccountRepository::class
+    singleOf(::AccountCacheCleaner)
 
     singleOf(::AudiosRepository)
 
