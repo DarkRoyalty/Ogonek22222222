@@ -863,6 +863,12 @@ edit(top,
 """)
 
 # Validate the final generated menu and the complete screen -> route -> ViewModel wiring.
+top_output = (root / top).read_text(encoding="utf-8")
+container_output = (root / container).read_text(encoding="utf-8")
+screen_output = (root / screen).read_text(encoding="utf-8")
+route_output = (root / historyRoute).read_text(encoding="utf-8")
+interface_output = (root / historyInterface).read_text(encoding="utf-8")
+impl_output = (root / historyImpl).read_text(encoding="utf-8")
 for relative, source in ((historyInterface, interface_output), (historyImpl, impl_output), (historyRoute, route_output), (screen, screen_output)):
     if "onToggleConversationNotificationsClicked" not in source:
         raise RuntimeError(f"{relative}: conversation notification action is not fully wired")
@@ -870,12 +876,6 @@ if "accountUseCase.setSilenceMode(" not in impl_output:
     raise RuntimeError(f"{historyImpl}: conversation notification action must use the existing AccountUseCase")
 if "timeSeconds = if (notificationsDisabled) 0 else -1" not in impl_output:
     raise RuntimeError(f"{historyImpl}: mute/unmute must use the supported silence-mode values")
-top_output = (root / top).read_text(encoding="utf-8")
-container_output = (root / container).read_text(encoding="utf-8")
-screen_output = (root / screen).read_text(encoding="utf-8")
-route_output = (root / historyRoute).read_text(encoding="utf-8")
-interface_output = (root / historyInterface).read_text(encoding="utf-8")
-impl_output = (root / historyImpl).read_text(encoding="utf-8")
 navigation_output = (root / historyNavigation).read_text(encoding="utf-8")
 menu_start = top_output.find("                    listOf(")
 menu_end = top_output.find("                    ).forEach", menu_start)
