@@ -230,12 +230,12 @@ load_end = viewmodel.find("\n    private fun ", load_start + 1)
 if load_start < 0 or load_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
 load_handler = viewmodel[load_start:load_end]
-success_anchor = "success = { response ->\n"
-if load_handler.count(success_anchor) != 1:
-    raise RuntimeError(f"{viewmodel_relative}: loadConvos success anchor mismatch")
+listener_anchor = ").listenValue(viewModelScope) { state ->\n"
+if load_handler.count(listener_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos listener anchor mismatch")
 load_handler = load_handler.replace(
-    success_anchor,
-    success_anchor + "                        if (requestGeneration != convosRefreshGeneration) return@processState\n",
+    listener_anchor,
+    listener_anchor + "            if (requestGeneration != convosRefreshGeneration) return@listenValue\n",
     1
 )
 load_call = "        convoUseCase.getConvos(\n"
