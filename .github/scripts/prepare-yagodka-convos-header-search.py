@@ -179,5 +179,91 @@ def replace_function_error(function_name: str) -> None:
 for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     replace_function_error(operation)
 
+# Keep the preview bound to the actual last message and refresh it when that
+# message is deleted. Both events are already delivered by the existing Long Poll.
+edited_listener = "        eventsHandler.onMessageEdit(::handleEditedMessage)\\n"
+if viewmodel.count(edited_listener) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: message edit listener anchor missing or ambiguous")
+viewmodel = viewmodel.replace(
+    edited_listener,
+    edited_listener + "        eventsHandler.onMessageDelete(::handleDeletedMessage)\\n",
+    1
+)
+
+edited_start = viewmodel.find("    private fun handleEditedMessage(")
+edited_end = viewmodel.find("\\n    private fun handleReadIncomingMessage(", edited_start + 1)
+if edited_start < 0 or edited_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: edited-message handler boundaries not found")
+edited_handler = viewmodel[edited_start:edited_end]
+old_edited_body = """        val convoIndex = newConvos.indexOfFirstOrNull { it.id == message.peerId }
+        if (convoIndex == null) { // диалога нет в списке
+            //  pizdets
+        } else {
+            val convo = newConvos[convoIndex]
+            newConvos[convoIndex] = convo.copy(
+                lastMessage = message,
+                lastMessageId = message.id,
+                lastCmId = message.cmId
+            )
+
+            replaceConvos(newConvos)
+            syncUiConvos()
+        }"""
+new_edited_body = """        val convoIndex = newConvos.indexOfFirstOrNull { it.id == message.peerId }
+        if (convoIndex != null) {
+            val convo = newConvos[convoIndex]
+            // Editing an older message must never replace the conversation preview.
+            if (convo.lastMessageId == message.id || convo.lastCmId == message.cmId) {
+                newConvos[convoIndex] = convo.copy(
+                    lastMessage = message,
+                    lastMessageId = message.id,
+                    lastCmId = message.cmId
+                )
+
+                replaceConvos(newConvos)
+                syncUiConvos()
+            }
+        }"""
+if edited_handler.count(old_edited_body) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: edited-message body anchor mismatch")
+edited_handler = edited_handler.replace(old_edited_body, new_edited_body, 1)
+viewmodel = viewmodel[:edited_start] + edited_handler + viewmodel[edited_end:]
+
+delete_anchor = "\\n    private fun handleReadIncomingMessage("
+delete_handler = """
+    private fun handleDeletedMessage(event: LongPollParsedEvent.MessageDeleted) {
+        val convo = convos.firstOrNull { it.id == event.peerId } ?: return
+        // A deletion of an older message does not affect the list preview.
+        if (convo.lastCmId != event.cmId) return
+
+        loadConvosByIdUseCase(
+            peerIds = listOf(event.peerId),
+            extended = true,
+            fields = VkConstants.ALL_FIELDS
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = { error ->
+                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                },
+                success = { response ->
+                    val refreshedConvo = response.firstOrNull()
+                    if (refreshedConvo != null) {
+                        val newConvos = convos.toMutableList()
+                        val index = newConvos.indexOfFirstOrNull { it.id == event.peerId }
+                        if (index != null) {
+                            newConvos[index] = refreshedConvo
+                            replaceConvos(newConvos.sorted())
+                            syncUiConvos()
+                        }
+                    }
+                }
+            )
+        }
+    }
+"""
+if viewmodel.count(delete_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: deletion handler insertion anchor mismatch")
+viewmodel = viewmodel.replace(delete_anchor, delete_handler + delete_anchor, 1)
+
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
 print("YAGODKA conversations installed: local search, real compose route, loaded-data filtering and visible errors for list actions.")
