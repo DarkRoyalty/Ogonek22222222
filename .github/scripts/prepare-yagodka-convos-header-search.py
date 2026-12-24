@@ -38,6 +38,12 @@ for line in (
     add_import(line)
 
 replace_once(
+    "    LaunchedEffect(paginationConditionMet) {\n",
+    "    LaunchedEffect(paginationConditionMet, screenState.isPaginating) {\n",
+    "pagination completion re-triggers near-end loading"
+)
+
+replace_once(
     "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
     """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
     var conversationSearchVisible by remember { mutableStateOf(true) }
