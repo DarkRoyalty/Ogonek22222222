@@ -200,7 +200,7 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         if (messageSearchQuery.isBlank()) uiMessages else {
             val query = messageSearchQuery.trim()
             buildImmutableList {
-                uiMessages.filter { item ->
+                uiMessages.values.filter { item ->
                     when (item) {
                         is MessageUiItem.Message ->
                             item.name.contains(query, ignoreCase = true) ||
@@ -576,7 +576,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
                                     .fillMaxWidth()
                                     .heightIn(min = 58.dp)
                                     .clickable {
-                                        val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
+                                        val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
                                         if (index >= 0) {
                                             showConversationMaterials = false
                                             coroutineScope.launch { listState.animateScrollToItem(index + 1) }
