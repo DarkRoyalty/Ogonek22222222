@@ -77,6 +77,7 @@ for token in (
     "Ничего не найдено среди загруженных диалогов",
     "Загрузить ещё",
     "if (!conversationSearchVisible) searchQuery = \\"\\"",
+    "TextButton(onClick = { searchQuery = \\"\\" })",
     "convo.title.contains(searchQuery, ignoreCase = true)",
     "convo.message.text.contains(searchQuery, ignoreCase = true)",
     "convos = filteredConvos", "filteredConvos.isEmpty() && screenState.error == null", "Сбросить фильтры",
