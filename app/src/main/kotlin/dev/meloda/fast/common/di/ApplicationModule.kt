@@ -2,6 +2,7 @@ package dev.meloda.fast.common.di
 
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
+import com.vknofeelings.app.data.FastMessengerSessionRestorer
 import dev.meloda.fast.chatmaterials.di.chatMaterialsModule
 import dev.meloda.fast.common.LongPollController
 import dev.meloda.fast.common.LongPollControllerImpl
@@ -62,6 +63,7 @@ val applicationModule = module {
             }
     }
 
+    singleOf(::FastMessengerSessionRestorer)
     singleOf(::LongPollControllerImpl) bind LongPollController::class
     singleOf(::ResourceProviderImpl) bind ResourceProvider::class
 

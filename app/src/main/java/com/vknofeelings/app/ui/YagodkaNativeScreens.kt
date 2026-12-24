@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.VkApiClient
+import dev.meloda.fast.data.UserConfig
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
 import kotlinx.coroutines.launch
@@ -49,12 +50,12 @@ fun YagodkaNativeProfileScreen(
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, authRevision, reload) {
+    LaunchedEffect(token, legacyToken, authRevision, reload) {
         profile = null
         error = null
         if (token == null) return@LaunchedEffect
         loading = true
-        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+        val validToken = legacyToken ?: runCatching { authManager.getValidAccessToken() }.getOrElse {
             error = it.message ?: "Не удалось обновить сессию VK ID."
             loading = false
             return@LaunchedEffect
@@ -129,7 +130,8 @@ fun YagodkaNativeMessagesScreen(
 ) {
     val context = LocalContext.current
     val authManager = remember(context) { VkAuthManager(context) }
-    val token = remember(authRevision) { authManager.getAccessToken() }
+    val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
+    val token = remember(authRevision) { legacyToken ?: authManager.getAccessToken() }
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
@@ -142,7 +144,7 @@ fun YagodkaNativeMessagesScreen(
         permissionDenied = false
         if (token == null) return@LaunchedEffect
         loading = true
-        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+        val validToken = legacyToken ?: runCatching { authManager.getValidAccessToken() }.getOrElse {
             error = it.message ?: "Не удалось обновить сессию VK ID."
             loading = false
             return@LaunchedEffect
@@ -279,15 +281,18 @@ fun YagodkaNativeChatScreen(
 ) {
     val context = LocalContext.current
     val authManager = remember(context) { VkAuthManager(context) }
-    val token = remember(authRevision) { authManager.getAccessToken() }
-    val ownUserId = remember(authRevision) { authManager.sessionStore.getUserId()?.toLongOrNull() }
+    val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
+    val token = remember(authRevision) { legacyToken ?: authManager.getAccessToken() }
+    val ownUserId = remember(authRevision) {
+        UserConfig.userId.takeIf { it > 0L } ?: authManager.sessionStore.getUserId()?.toLongOrNull()
+    }
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, peerId, authRevision, reload) {
+    LaunchedEffect(token, legacyToken, peerId, authRevision, reload) {
         messages = emptyList()
         error = null
         permissionDenied = false

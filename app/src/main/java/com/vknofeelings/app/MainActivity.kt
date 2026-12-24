@@ -22,7 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import com.vknofeelings.app.data.vk.VkSessionStore
+import com.vknofeelings.app.data.FastMessengerSessionRestorer
+import org.koin.androidx.compose.koinInject
 import com.vknofeelings.app.data.vk.VkAuthManager
 import com.vknofeelings.app.ui.*
 
@@ -55,12 +56,17 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     var selectedPeerId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
     val context = LocalContext.current
+    val sessionRestorer = koinInject<FastMessengerSessionRestorer>()
     val authManager = remember(context) { VkAuthManager(context) }
     val sessionStore = authManager.sessionStore
     var authRevision by remember { mutableIntStateOf(0) }
     val hasApiSession = remember(authRevision) { !sessionStore.getAccessToken().isNullOrBlank() }
 
     val hasWebSession = remember(authRevision) { VkWebSessionManager.hasSessionCookies() }
+
+    LaunchedEffect(sessionRestorer) {
+        if (sessionRestorer.restore()) authRevision++
+    }
 
     LaunchedEffect(oauthCallback) {
         if (oauthCallback != null) page = YagodkaPage.AUTH
