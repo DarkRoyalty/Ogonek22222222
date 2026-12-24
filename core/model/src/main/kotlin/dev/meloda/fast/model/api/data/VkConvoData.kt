@@ -142,6 +142,8 @@ data class VkConvoData(
         pinnedMessage = chatSettings?.pinnedMessage?.mapToDomain(),
         user = null,
         group = null,
-        isArchived = isArchived == true
+        isArchived = isArchived == true,
+        notificationsDisabledForever = pushSettings?.disabledForever == true,
+        notificationsDisabledUntil = pushSettings?.disabledUntil
     )
 }
