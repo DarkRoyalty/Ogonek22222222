@@ -216,7 +216,9 @@ for token in (
     "majorId = if (current.majorId != previous.majorId)",
     "isArchived = if (current.isArchived != previous.isArchived)",
     "val arrivedDuringLoad = currentConvos.values.filter",
-    "mergedResponse + arrivedDuringLoad"
+    "mergedResponse + arrivedDuringLoad",
+    "val existingIds = convos.map { it.id }.toSet()",
+    "convos + response.filterNot { it.id in existingIds }"
 ):
     if token not in load_handler:
         raise SystemExit(f"Conversation refresh can overwrite concurrent Long Poll state: {token}")
