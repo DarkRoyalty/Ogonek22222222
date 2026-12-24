@@ -576,11 +576,6 @@ new_message_handler = new_message_handler.replace(
     "            if (event.inArchive != (filter == ConvosFilter.ARCHIVE)) return\n            val previewGeneration = nextConvoPreviewGeneration(message.peerId)\n",
     1
 )
-new_message_handler = new_message_handler.replace(
-    "                    success = { response ->\n",
-    "                    success = { response ->\n                        if (convoPreviewEventGenerations[message.peerId] != previewGeneration) return@processState\n",
-    1
-)
 old_async_success = """                    success = { response ->
                         val convo = (response.firstOrNull() ?: return@listenValue)
                             .copy(lastMessage = message)
@@ -590,6 +585,7 @@ old_async_success = """                    success = { response ->
                         syncUiConvos()
                     }"""
 new_async_success = """                    success = { response ->
+                        if (convoPreviewEventGenerations[message.peerId] != previewGeneration) return@processState
                         // Re-read the live list: another Long Poll event may have arrived
                         // while this network request was in flight.
                         val currentConvo = convos.firstOrNull { it.id == message.peerId }
