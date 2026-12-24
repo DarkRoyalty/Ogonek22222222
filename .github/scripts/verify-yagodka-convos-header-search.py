@@ -201,6 +201,25 @@ if "newConvos[convoIndex] = convo.copy(majorId = event.majorId)" not in major_ha
 if "replaceConvos(newConvos.sorted())" not in major_handler or "syncUiConvos()" not in major_handler:
     raise SystemExit("Pin-order changes must reorder and synchronize the conversation list.")
 
+operation_lock_anchor = "private val pendingConvoOperations = mutableSetOf<Long>()"
+if operation_lock_anchor not in viewmodel:
+    raise SystemExit("Conversation mutations are missing the per-peer in-flight guard.")
+
+for function_name, signature in (
+    ("deleteConvo", "private fun deleteConvo(peerId: Long)"),
+    ("pinConvo", "private fun pinConvo(peerId: Long, pin: Boolean)"),
+    ("archiveConvo", "private fun archiveConvo(peerId: Long, archive: Boolean)")
+):
+    start = viewmodel.find(signature)
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    block = viewmodel[start:end if end >= 0 else len(viewmodel)]
+    if "if (!pendingConvoOperations.add(peerId)) return" not in block:
+        raise SystemExit(f"{function_name} does not reject a duplicate in-flight action.")
+    if "pendingConvoOperations.remove(peerId)" not in block:
+        raise SystemExit(f"{function_name} does not release its in-flight lock.")
+    if "VkUtils.parseError(error)" not in block:
+        raise SystemExit(f"{function_name} does not report operation failures.")
+
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
     end = viewmodel.find("\n    private fun ", start + 1)
