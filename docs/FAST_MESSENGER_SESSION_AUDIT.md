@@ -76,3 +76,34 @@ Copying a VK ID token into `UserConfig` or the legacy Room table does not grant 
 ## Scope and limitations
 
 This is a source-level audit of the repository at the stated HEAD. It does not inspect the user's device database, prove whether Android backup restored app data, or validate a locally built APK. No authentication or session code was changed by this audit.
+
+## Follow-up: legacy root detachment (2026-12-24)
+
+Follow-up audited HEAD: `cd5b16dc1e9e4c645e3291e18ab9c85758ee83ef`.
+
+The manifest confirms that the launcher is `com.vknofeelings.app.MainActivity`; the old `dev.meloda.fast.presentation.MainActivity` was not registered as an activity. Its `RootScreen` was the only old root that instantiated the legacy `MainViewModel` and wired `authNavGraph`.
+
+The following unreachable legacy root files were removed from the app source:
+
+- `app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt`
+- `app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt`
+- `app/src/main/kotlin/dev/meloda/fast/MainViewModel.kt`
+
+The Koin registration for `MainViewModel` had already been removed in the preceding commit. The current YAGODKA launcher and its `MainActivity` were not changed.
+
+The app module no longer has `implementation(projects.feature.auth)`. `AppGlobal` now reads the generated `com.vknofeelings.app.BuildConfig` instead of importing BuildConfig from the auth feature. The `:feature:auth` project remains included in `settings.gradle.kts` for now; it is not a dependency of the app module. This avoids deleting or restructuring the feature project before checking whether other modules or tooling still reference it.
+
+Preserved:
+
+- `core:data` account/session storage and repositories;
+- conversations, message-history, chat-materials and Long Poll feature modules;
+- current YAGODKA launcher, VK ID session flow and screens;
+- crash handling and network observer.
+
+Not changed:
+
+- no VK API methods, OAuth scopes, token values, or VK ID behavior;
+- no legacy password-authentication flow was re-enabled;
+- no WebView cookies were exposed or copied into API credentials.
+
+Verification status: source references in the inspected app entry files no longer point to `feature.auth`, `MainViewModel`, or the removed legacy root. A GitHub Actions build has not yet been confirmed for this follow-up; treat compilation as unverified until CI reports a result.
