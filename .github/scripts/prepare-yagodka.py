@@ -1179,9 +1179,11 @@ replace_once("feature/messageshistory/build.gradle.kts",
 # Do not rewrite it: the repository version also skips empty legacy tokens.
 _interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
 _interceptor_text = _interceptor_path.read_text(encoding="utf-8")
-if 'request.url.host != "api.vk.com"' not in _interceptor_text:
-    raise RuntimeError("AccessTokenInterceptor must restrict account-token injection to api.vk.com.")
-if "token.isNotBlank()" not in _interceptor_text:
+if "VK_API_HOSTS" not in _interceptor_text or not all(
+    host in _interceptor_text for host in ('"api.vk.ru"', '"api.vk.com"')
+):
+    raise RuntimeError("AccessTokenInterceptor must restrict account-token injection to VK API hosts.")
+if "!token.isNullOrBlank()" not in _interceptor_text:
     raise RuntimeError("AccessTokenInterceptor must not attach an empty legacy account token.")
 
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
