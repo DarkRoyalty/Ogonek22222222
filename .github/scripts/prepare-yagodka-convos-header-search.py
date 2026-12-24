@@ -81,6 +81,7 @@ replace_once(
     "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
     """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
     var conversationSearchVisible by remember { mutableStateOf(true) }
+    var searchQuery by remember { mutableStateOf("") }
 """,
     "conversation search state"
 )
