@@ -58,145 +58,151 @@ write(application_module_path, application_module)
 
 # Draw the actual UI before creating notification channels or showing the
 # Android 13+ permission dialog. The latter must not cover/delay initial UI.
-activity_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
-activity = read(activity_path)
-# Remove the old fixed 1.4-second decorative hold. The brand mark may render
-# for the first composition only; the real account-loading surface is in RootScreen.
-activity = replace_once(
-    activity,
-    "delay(1400)",
-    "delay(0)",
-    "Remove fixed 1.4-second startup delay"
-)
-
-activity = replace_once(
-    activity,
-    """        createNotificationChannels()
-        requestNotificationPermissions()
-
-        setContent {""",
-    """        setContent {""",
-    "Move notification setup out of pre-content startup"
-)
-activity = replace_once(
-    activity,
-    """            }
-        }
-    }
-
-    private fun createNotificationChannels()""",
-    """            }
-        }
-
-        val decorView = window.decorView
-        val processStartedAtMs = android.os.Process.getStartElapsedRealtime()
-        decorView.viewTreeObserver.addOnPreDrawListener(
-            object : android.view.ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    if (decorView.viewTreeObserver.isAlive) {
-                        decorView.viewTreeObserver.removeOnPreDrawListener(this)
-                    }
-                    decorView.post {
-                        val firstFrameMs = android.os.SystemClock.elapsedRealtime() - processStartedAtMs
-                        android.util.Log.i(
-                            "YAGODKA_STARTUP",
-                            "process_to_first_frame_ms=$firstFrameMs"
-                        )
-                        createNotificationChannels()
-                        requestNotificationPermissions()
-                    }
-                    return true
-                }
+if (root / activity_path).is_file():
+    activity_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
+    activity = read(activity_path)
+    # Remove the old fixed 1.4-second decorative hold. The brand mark may render
+    # for the first composition only; the real account-loading surface is in RootScreen.
+    activity = replace_once(
+        activity,
+        "delay(1400)",
+        "delay(0)",
+        "Remove fixed 1.4-second startup delay"
+    )
+    
+    activity = replace_once(
+        activity,
+        """        createNotificationChannels()
+            requestNotificationPermissions()
+    
+            setContent {""",
+        """        setContent {""",
+        "Move notification setup out of pre-content startup"
+    )
+    activity = replace_once(
+        activity,
+        """            }
             }
-        )
-    }
-
-    private fun createNotificationChannels()""",
-    "Record first frame and defer notification setup"
-)
-write(activity_path, activity)
+        }
+    
+        private fun createNotificationChannels()""",
+        """            }
+            }
+    
+            val decorView = window.decorView
+            val processStartedAtMs = android.os.Process.getStartElapsedRealtime()
+            decorView.viewTreeObserver.addOnPreDrawListener(
+                object : android.view.ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        if (decorView.viewTreeObserver.isAlive) {
+                            decorView.viewTreeObserver.removeOnPreDrawListener(this)
+                        }
+                        decorView.post {
+                            val firstFrameMs = android.os.SystemClock.elapsedRealtime() - processStartedAtMs
+                            android.util.Log.i(
+                                "YAGODKA_STARTUP",
+                                "process_to_first_frame_ms=$firstFrameMs"
+                            )
+                            createNotificationChannels()
+                            requestNotificationPermissions()
+                        }
+                        return true
+                    }
+                }
+            )
+        }
+    
+        private fun createNotificationChannels()""",
+        "Record first frame and defer notification setup"
+    )
+    write(activity_path, activity)
+else:
+    print("Skipping retired Fast Messenger MainActivity cold-start patch")
 
 # MainViewModel resolves the persisted account on Dispatchers.IO. Previously
 # RootScreen rendered nothing while that query completed; show a tiny native
 # branded loading surface so the app responds immediately without guessing auth state.
-root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
-root_screen = read(root_path)
-for line in (
-    "import androidx.compose.ui.Alignment",
-    "import androidx.compose.foundation.layout.Arrangement",
-    "import androidx.compose.foundation.layout.Column",
-    "import androidx.compose.material3.CircularProgressIndicator",
-    "import androidx.compose.material3.MaterialTheme",
-    "import androidx.compose.material3.Surface",
-    "import androidx.compose.ui.unit.dp",
-    "import androidx.compose.runtime.withFrameNanos",
-):
-    if line not in root_screen:
-        package_end = root_screen.find("\n")
-        root_screen = root_screen[:package_end + 1] + "\n" + line + root_screen[package_end + 1:]
-
-root_screen = replace_once(
-    root_screen,
-    """            if (startDestination != null) {""",
-    """            if (startDestination != null) {""",
-    "Keep existing account-based start destination"
-)
-root_screen = replace_once(
-    root_screen,
-    """            }
+if (root / root_path).is_file():
+    root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+    root_screen = read(root_path)
+    for line in (
+        "import androidx.compose.ui.Alignment",
+        "import androidx.compose.foundation.layout.Arrangement",
+        "import androidx.compose.foundation.layout.Column",
+        "import androidx.compose.material3.CircularProgressIndicator",
+        "import androidx.compose.material3.MaterialTheme",
+        "import androidx.compose.material3.Surface",
+        "import androidx.compose.ui.unit.dp",
+        "import androidx.compose.runtime.withFrameNanos",
+    ):
+        if line not in root_screen:
+            package_end = root_screen.find("\n")
+            root_screen = root_screen[:package_end + 1] + "\n" + line + root_screen[package_end + 1:]
+    
+    root_screen = replace_once(
+        root_screen,
+        """            if (startDestination != null) {""",
+        """            if (startDestination != null) {""",
+        "Keep existing account-based start destination"
+    )
+    root_screen = replace_once(
+        root_screen,
+        """            }
+            }
         }
     }
-}
-
-fun NavController.navigateToMain()""",
-    """            } else {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    Box(
+    
+    fun NavController.navigateToMain()""",
+        """            } else {
+                    Surface(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        color = MaterialTheme.colorScheme.background
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(18.dp)
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "YAGODKA NEXT",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            CircularProgressIndicator(
-                                color = MaterialTheme.colorScheme.primary,
-                                strokeWidth = 2.dp
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(18.dp)
+                            ) {
+                                Text(
+                                    text = "YAGODKA NEXT",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    strokeWidth = 2.dp
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
-}
-
-fun NavController.navigateToMain()""",
-    "Render immediate startup surface while account state loads"
-)
-# Report fully drawn only after the real authenticated/guest navigation destination is composed.
-root_screen = replace_once(
-    root_screen,
-    """            val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
-            val isNeedToOpenAuth""",
-    """            val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
-            LaunchedEffect(startDestination) {
-                if (startDestination != null) {
-                    withFrameNanos { }
-                    activity?.reportFullyDrawn()
+    
+    fun NavController.navigateToMain()""",
+        "Render immediate startup surface while account state loads"
+    )
+    # Report fully drawn only after the real authenticated/guest navigation destination is composed.
+    root_screen = replace_once(
+        root_screen,
+        """            val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+                val isNeedToOpenAuth""",
+        """            val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+                LaunchedEffect(startDestination) {
+                    if (startDestination != null) {
+                        withFrameNanos { }
+                        activity?.reportFullyDrawn()
+                    }
                 }
-            }
-            val isNeedToOpenAuth""",
-    "Report fully drawn after the real start destination"
-)
-write(root_path, root_screen)
+                val isNeedToOpenAuth""",
+        "Report fully drawn after the real start destination"
+    )
+    write(root_path, root_screen)
+else:
+    print("Skipping retired Fast Messenger RootScreen cold-start patch")
 
 print("Cold-start pass applied: remove synchronous Coil cache scan, defer non-critical setup, draw startup surface immediately, and log process-to-first-frame.")
