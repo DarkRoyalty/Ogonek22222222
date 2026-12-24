@@ -1160,26 +1160,15 @@ replace_once("feature/messageshistory/build.gradle.kts",
     "    implementation(projects.core.domain)\n"
     "    implementation(project(\":core:data\"))\n"
 )
-# The checked-in interceptor is already hardened. Keep this compatibility
-# patch for older source snapshots, but do not require its pre-hardened text.
+# The checked-in interceptor must remain restricted to the VK API host.
+# Do not rewrite it: the repository version also skips empty legacy tokens.
 _interceptor_path = root / "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt"
 _interceptor_text = _interceptor_path.read_text(encoding="utf-8")
-_legacy_interceptor_header = (
-    "    override fun intercept(chain: Interceptor.Chain): Response {\\n"
-    "        val builder = chain.request().url.newBuilder()\\n"
-)
-if _legacy_interceptor_header in _interceptor_text:
-    replace_once(
-        "core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt",
-        _legacy_interceptor_header,
-        "    override fun intercept(chain: Interceptor.Chain): Response {\\n"
-        "        val originalRequest = chain.request()\\n"
-        "        // Never attach the VK account token to the external file-upload host.\\n"
-        "        if (originalRequest.url.host != \\"api.vk.com\\") return chain.proceed(originalRequest)\\n"
-        "        val builder = originalRequest.url.newBuilder()\\n"
-    )
-elif "request.url.host != \"api.vk.com\"" not in _interceptor_text:
-    raise RuntimeError("AccessTokenInterceptor is neither the known baseline nor the hardened VK-only implementation.")
+if 'request.url.host != "api.vk.com"' not in _interceptor_text:
+    raise RuntimeError("AccessTokenInterceptor must restrict account-token injection to api.vk.com.")
+if "token.isNotBlank()" not in _interceptor_text:
+    raise RuntimeError("AccessTokenInterceptor must not attach an empty legacy account token.")
+
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n"
