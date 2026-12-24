@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "YAGODKA NEXT"
+rootProject.name = "YagodkaNext"
 
 include(":app")
 include(":core:network")
