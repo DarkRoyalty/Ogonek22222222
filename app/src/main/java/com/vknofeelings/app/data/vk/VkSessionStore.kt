@@ -20,6 +20,7 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
     override fun getAccessToken(): String? = decrypt(KEY_IV, KEY_TOKEN)
     fun getRefreshToken(): String? = decrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN)
     fun getDeviceId(): String? = decrypt(KEY_DEVICE_IV, KEY_DEVICE_ID)
+    fun getUserId(): String? = decrypt(KEY_USER_ID_IV, KEY_USER_ID)
     fun getPendingVerifier(): String? = decrypt(KEY_PENDING_VERIFIER_IV, KEY_PENDING_VERIFIER)
     fun getPendingState(): String? = decrypt(KEY_PENDING_STATE_IV, KEY_PENDING_STATE)
 
@@ -41,13 +42,14 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
             .apply()
     }
 
-    fun saveOAuthSession(accessToken: String, refreshToken: String, deviceId: String) {
+    fun saveOAuthSession(accessToken: String, refreshToken: String, deviceId: String, userId: String? = null) {
         require(accessToken.isNotBlank() && refreshToken.isNotBlank() && deviceId.isNotBlank()) {
             "OAuth session fields must not be blank"
         }
         encrypt(KEY_IV, KEY_TOKEN, accessToken)
         encrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN, refreshToken)
         encrypt(KEY_DEVICE_IV, KEY_DEVICE_ID, deviceId)
+        if (!userId.isNullOrBlank()) encrypt(KEY_USER_ID_IV, KEY_USER_ID, userId)
         clearPendingAttempt()
     }
 
@@ -105,6 +107,8 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         const val KEY_REFRESH_TOKEN = "refresh_token_ciphertext"
         const val KEY_DEVICE_IV = "device_id_iv"
         const val KEY_DEVICE_ID = "device_id_ciphertext"
+        const val KEY_USER_ID_IV = "user_id_iv"
+        const val KEY_USER_ID = "user_id_ciphertext"
         const val KEY_PENDING_VERIFIER_IV = "pending_verifier_iv"
         const val KEY_PENDING_VERIFIER = "pending_verifier_ciphertext"
         const val KEY_PENDING_STATE_IV = "pending_state_iv"

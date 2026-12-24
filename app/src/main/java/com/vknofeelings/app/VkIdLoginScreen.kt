@@ -25,9 +25,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.vknofeelings.app.data.vk.VkIdPkcePrototype
 import com.vknofeelings.app.data.vk.VkIdTokenExchangeClient
+import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.vk.VkSessionStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import dev.meloda.fast.data.UserConfig
+import org.json.JSONArray
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +36,8 @@ fun VkIdLoginScreen(
     callbackUri: Uri?,
     onCallbackHandled: () -> Unit,
     onBack: () -> Unit,
-    onUseWebLogin: () -> Unit
+    onUseWebLogin: () -> Unit,
+    onAuthStateChanged: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val sessionStore = remember(context) { VkSessionStore(context) }
@@ -66,14 +68,40 @@ fun VkIdLoginScreen(
                 status = "Получен код. Проверяем обмен токена…"
                 val result = VkIdTokenExchangeClient().exchange(parsed.callback, verifier)
                 result.onSuccess { tokens ->
-                    sessionStore.saveOAuthSession(tokens.accessToken, tokens.refreshToken, parsed.callback.deviceId)
-                    signedIn = true
-                    status = "VK ID подтвердил вход. Сессия сохранена на устройстве."
+                    status = "Проверяем доступ VK API…"
+                    val apiCheck = VkApiClient(
+                        accessTokenProvider = { tokens.accessToken }
+                    ).callWithDiagnostics("users.get")
+                    val apiUserId = (apiCheck.response as? JSONArray)
+                        ?.optJSONObject(0)
+                        ?.optLong("id")
+                        ?.takeIf { it > 0L }
+                    val userId = apiUserId ?: tokens.userId.toLongOrNull()?.takeIf { it > 0L }
+
+                    if (apiCheck.errorCategory == null && userId != null) {
+                        sessionStore.saveOAuthSession(
+                            tokens.accessToken,
+                            tokens.refreshToken,
+                            parsed.callback.deviceId,
+                            userId.toString()
+                        )
+                        UserConfig.accessToken = tokens.accessToken
+                        UserConfig.userId = userId
+                        UserConfig.currentUserId = userId
+                        signedIn = true
+                        status = "VK ID и VK API подтверждены. Нативная API-сессия сохранена."
+                        onAuthStateChanged()
+                    } else {
+                        sessionStore.clearPendingAttempt()
+                        val reason = apiCheck.errorMessage ?: "VK API не вернул идентификатор пользователя."
+                        status = "VK ID завершил вход, но VK API не подтвердил токен: $reason"
+                    }
                 }.onFailure {
                     sessionStore.clearPendingAttempt()
                     status = "VK ID не принял обмен кода. ${it.message ?: "Проверьте настройки приложения."}"
                 }
                 busy = false
+                onCallbackHandled()
             }
         }
     }
@@ -91,8 +119,10 @@ fun VkIdLoginScreen(
                 Text("Токен сохранён в Android Keystore.")
                 Button(onClick = {
                     sessionStore.clear()
+                    UserConfig.clear()
                     signedIn = false
                     status = "Сессия на этом устройстве очищена."
+                    onAuthStateChanged()
                 }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                     Text("Выйти из VK ID")
                 }

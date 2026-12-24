@@ -17,6 +17,17 @@ internal object VkWebSessionManager {
         CookieManager.getInstance().flush()
     }
 
+    /** Detects VK website session-cookie names without exposing or storing cookie values. */
+    fun hasSessionCookies(): Boolean {
+        val manager = CookieManager.getInstance()
+        return listOf("https://vk.com", "https://vk.ru").any { url ->
+            manager.getCookie(url).orEmpty().split(';').any { cookie ->
+                val name = cookie.substringBefore('=').trim().lowercase()
+                name == "remixsid" || name == "remixsid6"
+            }
+        }
+    }
+
     fun clear(onCleared: () -> Unit) {
         CookieManager.getInstance().removeAllCookies {
             CookieManager.getInstance().flush()

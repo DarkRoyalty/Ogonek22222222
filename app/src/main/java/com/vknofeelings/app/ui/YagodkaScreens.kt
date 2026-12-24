@@ -32,7 +32,9 @@ private val White = Color(0xFFFFF4FB)
 @Composable
 fun YagodkaHomeScreen(
     onOpen: (YagodkaPage) -> Unit,
-    onSignIn: () -> Unit
+    onSignIn: () -> Unit,
+    hasApiSession: Boolean = false,
+    hasWebSession: Boolean = false
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -59,13 +61,31 @@ fun YagodkaHomeScreen(
                     Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF35152E), Card))).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text("Добро пожаловать", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        when {
+                            hasApiSession -> "VK API подключён"
+                            hasWebSession -> "Вход на сайте VK найден"
+                            else -> "Добро пожаловать"
+                        },
+                        color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold
+                    )
                     Text("Твоя новая VK. Твой стиль. ♡", color = PinkSoft, fontSize = 14.sp)
-                    Text("Подключи аккаунт, чтобы загрузить свои сообщения, ленту, друзей и профиль.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    Text(
+                        when {
+                            hasApiSession -> "OAuth-сессия сохранена. Доступность отдельных методов проверяется отдельно."
+                            hasWebSession -> "Cookie веб-сессии найдены, но они не являются OAuth-токеном для нативных запросов. Подключи VK ID."
+                            else -> "Подключи VK ID, чтобы приложение могло безопасно обращаться к VK API."
+                        },
+                        color = Muted, fontSize = 12.sp, lineHeight = 18.sp
+                    )
                     Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = Pink)) {
                         Icon(Icons.Default.AccountCircle, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Подключить VK")
+                        Text(when {
+                            hasApiSession -> "Управление VK"
+                            hasWebSession -> "Подключить VK ID"
+                            else -> "Подключить VK"
+                        })
                     }
                 }
             }

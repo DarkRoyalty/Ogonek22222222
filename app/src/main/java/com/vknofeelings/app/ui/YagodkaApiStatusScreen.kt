@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.VkApiCallResult
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
+import com.vknofeelings.app.VkWebSessionManager
 import com.vknofeelings.app.data.vk.VkSessionStore
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -50,6 +51,7 @@ private data class ApiProbeResult(
 fun YagodkaApiStatusScreen() {
     val context = LocalContext.current
     val sessionStore = remember(context) { VkSessionStore(context) }
+    val hasWebSessionCookies = remember(context) { VkWebSessionManager.hasSessionCookies() }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
@@ -71,7 +73,11 @@ fun YagodkaApiStatusScreen() {
             append("YAGODKA NEXT — FULL VK API DIAGNOSTICS\n")
             append("Начало: ").append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())).append('\n')
             append("API: v").append(VkApiConfig.API_VERSION).append('\n')
-            append("Режим: ").append(if (token == null) "без OAuth access_token" else "авторизованные запросы (токен скрыт)").append('\n')
+            append("Режим: ").append(when {
+                token != null -> "OAuth access_token найден (значение скрыто)"
+                hasWebSessionCookies -> "найдены cookie веб-сессии VK, OAuth access_token отсутствует"
+                else -> "нет OAuth access_token и cookie веб-сессии не найдены"
+            }).append('\n')
             append("Токен сохранён: ").append(if (token == null) "нет" else "да").append("\n\n")
         }
 
@@ -112,7 +118,11 @@ fun YagodkaApiStatusScreen() {
                         "friends.get", "groups.get", "newsfeed.get", "photos.getAlbums",
                         "video.get", "messages.getLongPollServer"
                     ).forEach { method ->
-                        skipped(method, method, "OAuth access_token не найден. Веб-вход через WebView не создаёт API-токен; войдите через VK ID.")
+                        skipped(method, method, if (hasWebSessionCookies) {
+                            "Веб-cookie VK найдены, но это не OAuth access_token. Подключите VK ID для нативных API-запросов."
+                        } else {
+                            "OAuth access_token и cookie веб-сессии не найдены. Подключите VK ID."
+                        })
                     }
                 } else {
                     probe("Мой профиль", "users.get", mapOf("fields" to "photo_200,online,verified,screen_name,status,counters"))
@@ -143,7 +153,8 @@ fun YagodkaApiStatusScreen() {
                 val failed = collected.count { it.result != null && !it.passed }
                 connected = collected.any { it.method == "utils.getServerTime" && it.passed }
                 status = when {
-                    token == null -> "VK доступен; OAuth access_token не найден"
+                    token == null && hasWebSessionCookies -> "Веб-сессия VK найдена; OAuth для API не подключён"
+                    token == null -> "VK доступен; авторизация не найдена"
                     failed == 0 && executed == collected.size -> "Все выполненные проверки пройдены"
                     passed > 0 -> "Есть успешные запросы и ошибки API"
                     else -> "Авторизованные запросы не прошли"
@@ -228,7 +239,8 @@ fun YagodkaApiStatusScreen() {
                 Text("App ID: ${VkApiConfig.APP_ID}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
                 Text("OAuth access_token сохранён: ${if (sessionStore.getAccessToken().isNullOrBlank()) "нет" else "да"}", color = ApiMuted, fontSize = 12.sp)
-                Text("Веб-сессия VK и OAuth access_token — разные механизмы авторизации.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                Text("Cookie веб-сессии VK: ${if (hasWebSessionCookies) "найдены" else "не найдены"}", color = ApiMuted, fontSize = 12.sp)
+                Text("Веб-сессия и OAuth access_token — разные механизмы. Cookie не извлекаются и не используются как API-токен.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
         Spacer(Modifier.height(2.dp))

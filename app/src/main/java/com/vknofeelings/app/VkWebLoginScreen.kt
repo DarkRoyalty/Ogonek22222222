@@ -35,7 +35,8 @@ private fun isAllowedVkUrl(url: String): Boolean {
 fun VkWebLoginScreen(
     onBack: () -> Unit,
     initialUrl: String = "https://vk.com/login",
-    pageTitle: String = "VK"
+    pageTitle: String = "VK",
+    onSessionChanged: () -> Unit = {}
 ) {
     var showLogoutConfirmation by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -57,6 +58,7 @@ fun VkWebLoginScreen(
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     VkWebSessionManager.persist()
+                    onSessionChanged()
                 }
             }
             loadUrl(if (isAllowedVkUrl(initialUrl)) initialUrl else "https://vk.com/login")
