@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.MessagesUseCase
 import dev.meloda.fast.model.ConvosFilter
@@ -83,7 +83,7 @@ fun YagodkaNativeMessagesScreen(
     onOpenConversation: (Long, String) -> Unit
 ) {
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
-    val convoUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.ConvoUseCase>()
+    val convoUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.ConvoUseCase>()
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -209,7 +209,7 @@ fun YagodkaNativeChatScreen(
 ) {
     val legacyToken = remember(authRevision) { UserConfig.accessToken.takeIf(String::isNotBlank) }
     val ownUserId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
-    val messagesUseCase = org.koin.androidx.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
+    val messagesUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.MessagesUseCase>()
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
