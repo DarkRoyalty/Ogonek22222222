@@ -21,6 +21,17 @@ android {
         compose = true
     }
 
+    // Stable insertion points consumed by the ordered YAGODKA identity/signing generator.
+    signingConfigs {
+    }
+
+    buildTypes {
+        debug {
+        }
+        release {
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
