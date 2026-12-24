@@ -183,7 +183,7 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 # the same conversation. Release the lock on both success and failure.
 convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\n"
 convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\n"
-convo_refresh_property = "    private var convosRefreshGeneration = 0L\\n"
+convo_refresh_property = "    private var convosRefreshGeneration = 0L\n"
 if viewmodel.count(convo_lock_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: conversation list property anchor missing or ambiguous")
 if convo_lock_property.strip() not in viewmodel:
@@ -230,12 +230,12 @@ load_end = viewmodel.find("\n    private fun ", load_start + 1)
 if load_start < 0 or load_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
 load_handler = viewmodel[load_start:load_end]
-success_anchor = "success = { response ->\\n"
+success_anchor = "success = { response ->\n"
 if load_handler.count(success_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos success anchor mismatch")
 load_handler = load_handler.replace(
     success_anchor,
-    success_anchor + "                        if (requestGeneration != convosRefreshGeneration) return@processState\\n",
+    success_anchor + "                        if (requestGeneration != convosRefreshGeneration) return@processState\n",
     1
 )
 load_call = "        convoUseCase.getConvos(\n"
