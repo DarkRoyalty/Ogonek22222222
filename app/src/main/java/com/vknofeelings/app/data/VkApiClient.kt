@@ -54,8 +54,12 @@ class VkApiClient(
         val startedAt = System.nanoTime()
         var httpStatus: Int? = null
 
-        fun failure(category: String, message: String, code: Int? = null) =
-            VkApiCallResult(null, httpStatus, elapsedMs(startedAt), category, message, code)
+        fun failure(
+            category: String,
+            message: String,
+            code: Int? = null,
+            subcode: Int? = null
+        ) = VkApiCallResult(null, httpStatus, elapsedMs(startedAt), category, message, code, subcode)
 
         try {
             val body = FormBody.Builder().apply {
@@ -89,9 +93,10 @@ class VkApiClient(
                 if (json.has("error")) {
                     val error = json.optJSONObject("error")
                     val code = error?.optInt("error_code", -1)?.takeIf { it >= 0 }
+                    val subcode = error?.optInt("error_subcode", -1)?.takeIf { it >= 0 }
                     val message = error?.optString("error_msg").orEmpty()
                         .ifBlank { "Unknown VK API error" }
-                    return@withContext failure("vk_api", message, code)
+                    return@withContext failure("vk_api", message, code, subcode)
                 }
 
                 if (!json.has("response") || json.isNull("response")) {
@@ -104,7 +109,8 @@ class VkApiClient(
                     elapsedMs = elapsedMs(startedAt),
                     errorCategory = null,
                     errorMessage = null,
-                    vkErrorCode = null
+                    vkErrorCode = null,
+                    vkErrorSubcode = null
                 )
             }
         } catch (error: Exception) {
@@ -134,7 +140,8 @@ data class VkApiCallResult(
     /** One of: network, http, parse, vk_api; null means success. */
     val errorCategory: String?,
     val errorMessage: String?,
-    val vkErrorCode: Int?
+    val vkErrorCode: Int?,
+    val vkErrorSubcode: Int? = null
 )
 
 object VkApiConfig {
