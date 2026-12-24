@@ -104,6 +104,10 @@ for line in (
 ):
     ensure_import(friends_path, line)
 
+# Reload after import insertion so the transformed in-memory source does not
+# overwrite the imports that ensure_import just added to disk.
+friends = friends_path.read_text(encoding="utf-8")
+
 # Replace the oversized "ТВОЁ ОКРУЖЕНИЕ" block with a single compact heading.
 header = find_item(friends, '"ТВОЁ ОКРУЖЕНИЕ"')
 if header is None:
