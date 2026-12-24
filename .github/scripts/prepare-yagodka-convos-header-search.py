@@ -439,7 +439,7 @@ viewmodel = viewmodel[:archive_start] + new_archive_handler.rstrip() + viewmodel
 
 # Duplicate pin-order events should not trigger redundant list emissions.
 major_start = viewmodel.find("    private fun handleChatMajorChanged(")
-major_end = viewmodel.find("\\n    private fun ", major_start + 1)
+major_end = viewmodel.find("\n    private fun ", major_start + 1)
 if major_start < 0 or major_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: major-change handler boundaries not found")
 major_handler = viewmodel[major_start:major_end]
