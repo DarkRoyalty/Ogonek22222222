@@ -4655,8 +4655,8 @@ replace_once(
 )
 replace_once(
     "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
-    "                selectedColorScheme = 0,\n",
-    "                selectedColorScheme = selectedColorScheme,\n"
+    "                0,\n",
+    "                selectedColorScheme,\n"
 )
 
 replace_once(
