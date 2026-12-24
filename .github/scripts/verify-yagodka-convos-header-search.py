@@ -129,6 +129,25 @@ for name, handler in (("incoming", incoming_read_handler), ("outgoing", outgoing
         if token not in handler:
             raise SystemExit(f"{name.title()} read event does not synchronize conversation state: {token}")
 
+for function_name, cursor_field in (
+    ("handleReadIncomingMessage", "inReadCmId"),
+    ("handleReadOutgoingMessage", "outReadCmId")
+):
+    start = viewmodel.find(f"private fun {function_name}(")
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    handler = viewmodel[start:end if end >= 0 else len(viewmodel)]
+    for token in (
+        f"event.cmId <= convo.{cursor_field}",
+        f"{cursor_field} = event.cmId",
+        "event.cmId >= convo.lastCmId",
+        "unreadCount = if (event.cmId >= convo.lastCmId)",
+        "else convo.unreadCount",
+        "replaceConvos(newConvos)",
+        "syncUiConvos()"
+    ):
+        if token not in handler:
+            raise SystemExit(f"{function_name} stale-receipt protection is incomplete: {token}")
+
 clear_start = viewmodel.find("private fun handleChatClearing(")
 clear_end = viewmodel.find("\n    private fun handleChatArchived(", clear_start + 1)
 clear_handler = viewmodel[clear_start:clear_end if clear_end >= 0 else len(viewmodel)]
