@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
+import dev.meloda.fast.service.longpolling.LongPollingService
 import org.koin.androidx.compose.koinInject
 import com.vknofeelings.app.data.vk.VkAuthManager
 import com.vknofeelings.app.ui.*
@@ -65,7 +66,12 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     val hasWebSession = remember(authRevision) { VkWebSessionManager.hasSessionCookies() }
 
     LaunchedEffect(sessionRestorer) {
-        if (sessionRestorer.restore()) authRevision++
+        if (sessionRestorer.restore()) {
+            authRevision++
+            // Resume the original Fast Messenger Long Poll runtime after restoring
+            // a previously persisted account; no new credential is created here.
+            context.startService(Intent(context, LongPollingService::class.java))
+        }
     }
 
     LaunchedEffect(oauthCallback) {
