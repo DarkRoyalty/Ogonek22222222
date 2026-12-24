@@ -820,10 +820,10 @@ menu_end = top_output.find("                    ).forEach", menu_start)
 if menu_start < 0 or menu_end < 0:
     raise RuntimeError(f"{top}: final conversation menu block is missing")
 menu_block = top_output[menu_start:menu_end]
-menu_keys = re.findall(r'"([a-z_]+)"\\s+to\\s+"', menu_block)
+menu_keys = re.findall(r'"([a-z_]+)"\s+to\s+"', menu_block)
 if len(menu_keys) != 11 or len(set(menu_keys)) != 11:
     raise RuntimeError(f"{top}: expected exactly 11 unique menu actions, got {menu_keys}")
-handler_keys = set(re.findall(r'^\\s*"([a-z_]+)"\\s*->', screen_output, re.MULTILINE))
+handler_keys = set(re.findall(r'^\s*"([a-z_]+)"\s*->', screen_output, re.MULTILINE))
 missing_handlers = sorted(set(menu_keys) - handler_keys)
 if missing_handlers:
     raise RuntimeError(f"{screen}: menu actions have no real handler: {missing_handlers}")
