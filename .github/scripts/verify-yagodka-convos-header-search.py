@@ -14,6 +14,10 @@ def read(relative: str) -> str:
 
 
 screen = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt")
+if "LaunchedEffect(paginationConditionMet, screenState.isPaginating)" not in screen:
+    raise SystemExit("Near-end pagination must be reevaluated when the current page finishes loading.")
+if "LaunchedEffect(paginationConditionMet)" in screen:
+    raise SystemExit("Pagination effect still ignores the isPaginating completion transition.")
 for token in (
     "conversationSearchVisible", "searchQuery", "OutlinedTextField",
     "convo.title.contains(searchQuery, ignoreCase = true)",
