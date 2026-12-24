@@ -7,7 +7,9 @@ import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.service.longpolling.LongPollingService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -65,6 +67,20 @@ class NativeAccountSessionManager(
     }
 
     suspend fun getSavedAccounts() = accountsRepository.getAccounts()
+
+    /**
+     * Returns only account identifiers that have a restorable native session.
+     * Credential material is never exposed to the UI layer.
+     */
+    suspend fun getAvailableAccountIds(): List<Long> = withContext(Dispatchers.IO) {
+        accountsRepository.getAccounts()
+            .asSequence()
+            .filter { account ->
+                account.accessToken.isNotBlank() || sessionVault.read(account.userId) != null
+            }
+            .map { it.userId }
+            .toList()
+    }
 
     private fun startLongPoll() {
         appContext.startService(Intent(appContext, LongPollingService::class.java))
