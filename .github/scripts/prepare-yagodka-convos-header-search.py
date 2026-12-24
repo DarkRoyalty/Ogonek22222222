@@ -91,7 +91,7 @@ replace_once(
 )
 
 replace_once(
-    "    val networkState = LocalNetworkState.current\n",,
+    "    val networkState = LocalNetworkState.current\n",
     """    val networkState = LocalNetworkState.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasObservedFirstResume by remember { mutableStateOf(false) }
