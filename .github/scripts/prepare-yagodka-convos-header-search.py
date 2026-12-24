@@ -223,17 +223,17 @@ guard_convo_operation("archiveConvo", "    private fun archiveConvo(peerId: Long
 # A first-page refresh may finish after Long Poll has changed or removed
 # conversations. Merge only fields changed since the request began.
 load_start = viewmodel.find("    private fun loadConvos(")
-load_end = viewmodel.find("\\n    private fun ", load_start + 1)
+load_end = viewmodel.find("\n    private fun ", load_start + 1)
 if load_start < 0 or load_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
 load_handler = viewmodel[load_start:load_end]
-load_call = "        convoUseCase.getConvos(\\n"
+load_call = "        convoUseCase.getConvos(\n"
 if load_handler.count(load_call) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos request anchor mismatch")
 if "val convosAtRequest = convos.associateBy { it.id }" not in load_handler:
     load_handler = load_handler.replace(
         load_call,
-        "        val convosAtRequest = convos.associateBy { it.id }\\n" + load_call,
+        "        val convosAtRequest = convos.associateBy { it.id }\n" + load_call,
         1
     )
 old_load_merge = """                    val newConvos = if (offset == 0) {
