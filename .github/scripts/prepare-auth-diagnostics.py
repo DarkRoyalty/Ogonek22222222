@@ -4,12 +4,12 @@ from pathlib import Path
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
-# The current YAGODKA app no longer launches the legacy password-based auth
-# feature. Do not run its historical diagnostics patch: it rewrites the shared
-# token interceptor and is not compatible with the current VK ID/session split.
-legacy_entry = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
-if not legacy_entry.is_file():
-    print("Skipping obsolete Fast Messenger password-auth diagnostics.")
+# The canonical YAGODKA app uses its own entry point and does not launch
+# the retired Fast Messenger password-auth flow. Never patch the legacy auth
+# feature while building the canonical application.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger password-auth diagnostics for canonical YAGODKA.")
     raise SystemExit(0)
 path = root / "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/LoginViewModel.kt"
 source = path.read_text(encoding="utf-8")
