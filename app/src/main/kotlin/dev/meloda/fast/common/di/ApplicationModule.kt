@@ -2,7 +2,6 @@ package dev.meloda.fast.common.di
 
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
-import dev.meloda.fast.MainViewModel
 import dev.meloda.fast.chatmaterials.di.chatMaterialsModule
 import dev.meloda.fast.common.LongPollController
 import dev.meloda.fast.common.LongPollControllerImpl
@@ -25,7 +24,6 @@ import dev.meloda.fast.service.longpolling.di.longPollModule
 import dev.meloda.fast.settings.di.settingsModule
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.qualifier
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -54,8 +52,6 @@ val applicationModule = module {
     includes(platformModule)
 
     factoryOf(::ApiLanguageProvider) bind Provider::class
-
-    viewModelOf(::MainViewModel) { qualifier = qualifier("main") }
 
     single<ImageLoader> {
         ImageLoader.Builder(get())
