@@ -65,7 +65,7 @@ for token in (
 
 for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo"):
     start = viewmodel.find(f"private fun {function_name}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     block = viewmodel[start:end if end >= 0 else len(viewmodel)]
     if "error = {}" in block or "VkUtils.parseError(error)" not in block:
         raise SystemExit(f"Conversation action does not report failures: {function_name}")
