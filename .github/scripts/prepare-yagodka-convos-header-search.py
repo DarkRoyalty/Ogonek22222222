@@ -512,7 +512,7 @@ if load_handler.count(pagination_release_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: pagination completion anchor mismatch")
 load_handler = load_handler.replace(
     pagination_release_anchor,
-    """            if (offset > 0 && !state.isLoading()) {\n                paginationRequestInFlight = false\n                if (refreshAfterPagination && requestGeneration == convosRefreshGeneration) {\n                    refreshAfterPagination = false\n                    loadConvos(offset = 0)\n                }\n            }\n""" + pagination_release_anchor,
+    """            val restartFromFirstPage = offset > 0 && !state.isLoading() && refreshAfterPagination && requestGeneration == convosRefreshGeneration\n            if (offset > 0 && !state.isLoading()) paginationRequestInFlight = false\n""" + pagination_release_anchor + """            if (restartFromFirstPage) {\n                refreshAfterPagination = false\n                loadConvos(offset = 0)\n            }\n""",
     1
 )
 viewmodel = viewmodel[:load_start] + load_handler + viewmodel[load_end:]
