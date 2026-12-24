@@ -76,7 +76,7 @@ for token in (
     "handleIntent(ConvoIntent.PaginationConditionsMet)",
     "Ничего не найдено среди загруженных диалогов",
     "Загрузить ещё",
-    "if (searchQuery.isNotBlank()) searchQuery = \"\"",
+    "if (!conversationSearchVisible) searchQuery = \\"\\"",
     "convo.title.contains(searchQuery, ignoreCase = true)",
     "convo.message.text.contains(searchQuery, ignoreCase = true)",
     "convos = filteredConvos", "filteredConvos.isEmpty() && screenState.error == null", "Сбросить фильтры",
