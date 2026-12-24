@@ -28,4 +28,17 @@ class AccountUseCaseImpl(
         val newState = repository.setOffline().mapToState()
         emit(newState)
     }
+
+    override suspend fun setSilenceMode(
+        peerId: Long,
+        timeSeconds: Int
+    ): Flow<State<Int>> = flow {
+        emit(State.Loading)
+
+        val newState = repository.setSilenceMode(
+            peerId = peerId,
+            timeSeconds = timeSeconds
+        ).mapToState()
+        emit(newState)
+    }
 }
