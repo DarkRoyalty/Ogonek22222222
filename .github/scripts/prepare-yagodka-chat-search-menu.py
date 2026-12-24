@@ -811,3 +811,21 @@ edit(top,
 """,
      """                        "save" to "Скопировать загруженную переписку",
 """)
+
+# Validate the final generated menu after all key renames and action wiring.
+top_output = (root / top).read_text(encoding="utf-8")
+screen_output = (root / screen).read_text(encoding="utf-8")
+menu_start = top_output.find("                    listOf(")
+menu_end = top_output.find("                    ).forEach", menu_start)
+if menu_start < 0 or menu_end < 0:
+    raise RuntimeError(f"{top}: final conversation menu block is missing")
+menu_block = top_output[menu_start:menu_end]
+menu_keys = re.findall(r'"([a-z_]+)"\\s+to\\s+"', menu_block)
+if len(menu_keys) != 11 or len(set(menu_keys)) != 11:
+    raise RuntimeError(f"{top}: expected exactly 11 unique menu actions, got {menu_keys}")
+handler_keys = set(re.findall(r'^\\s*"([a-z_]+)"\\s*->', screen_output, re.MULTILINE))
+missing_handlers = sorted(set(menu_keys) - handler_keys)
+if missing_handlers:
+    raise RuntimeError(f"{screen}: menu actions have no real handler: {missing_handlers}")
+print("YAGODKA chat menu verified: exactly 11 unique actions, each wired to a screen handler.")
+
