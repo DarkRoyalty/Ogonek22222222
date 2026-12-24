@@ -138,7 +138,7 @@ fun YagodkaNativeMessagesScreen(
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, authRevision, reload) {
+    LaunchedEffect(token, legacyToken, authRevision, reload) {
         conversations = emptyList()
         error = null
         permissionDenied = false
@@ -298,7 +298,7 @@ fun YagodkaNativeChatScreen(
         permissionDenied = false
         if (token == null) return@LaunchedEffect
         loading = true
-        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+        val validToken = legacyToken ?: runCatching { authManager.getValidAccessToken() }.getOrElse {
             error = it.message ?: "Не удалось обновить сессию VK ID."
             loading = false
             return@LaunchedEffect
