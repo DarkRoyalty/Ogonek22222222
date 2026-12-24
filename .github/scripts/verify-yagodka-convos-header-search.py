@@ -54,7 +54,7 @@ for token in (
     "if (searchQuery.isNotBlank()) searchQuery = \"\"",
     "convo.title.contains(searchQuery, ignoreCase = true)",
     "convo.message.text.contains(searchQuery, ignoreCase = true)",
-    "convos = filteredConvos", "filteredConvos.isEmpty()", "Сбросить фильтры",
+    "convos = filteredConvos", "filteredConvos.isEmpty() && screenState.error == null", "Сбросить фильтры",
     'Text("⌕"', "ConvoIntent.CreateChatClick",
     "focusedContainerColor = Color(0x08FFFFFF)",
     "unfocusedBorderColor = Color(0x29FF8CDC)",
