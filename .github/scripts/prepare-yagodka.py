@@ -121,6 +121,17 @@ icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
 # --- Yagodka privacy and read-receipt controls ---
 def replace_once(path: str, old_text: str, new_text: str) -> None:
     file_path = root / path
+    # The current YAGODKA launcher replaced the legacy Fast Messenger activity
+    # and RootScreen. Generator stages may still carry historical patches for
+    # those files; skip only these retired entry points, never arbitrary files.
+    if not file_path.is_file():
+        if path in {
+            "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+            "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+        }:
+            print(f"Skipping obsolete Fast Messenger shell patch: {path}")
+            return
+        raise FileNotFoundError(file_path)
     content = file_path.read_text(encoding="utf-8")
     occurrences = content.count(old_text)
     if occurrences != 1:
