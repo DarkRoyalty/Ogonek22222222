@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.VkApiCallResult
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.VkApiConfig
+import com.vknofeelings.app.data.vk.VkIdPkcePrototype
 import com.vknofeelings.app.VkWebSessionManager
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
@@ -247,7 +248,7 @@ fun YagodkaApiStatusScreen() {
         Surface(modifier = Modifier.fillMaxWidth(), color = ApiCard, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("Параметры", color = ApiWhite, fontWeight = FontWeight.Bold)
-                Text("App ID: ${VkApiConfig.APP_ID}", color = ApiMuted, fontSize = 12.sp)
+                Text("VK ID Client ID: ${VkIdPkcePrototype.CLIENT_ID}", color = ApiMuted, fontSize = 12.sp)
                 Text("API: v${VkApiConfig.API_VERSION}", color = ApiMuted, fontSize = 12.sp)
                 Text("OAuth access_token сохранён: ${if (sessionStore.getAccessToken().isNullOrBlank()) "нет" else "да"}", color = ApiMuted, fontSize = 12.sp)
                 Text("Cookie веб-сессии VK: ${if (hasWebSessionCookies) "найдены" else "не найдены"}", color = ApiMuted, fontSize = 12.sp)
