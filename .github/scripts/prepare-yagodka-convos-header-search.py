@@ -78,7 +78,16 @@ replace_once(
 )
 
 replace_once(
-    "    val networkState = LocalNetworkState.current\\n\\n    Scaffold(",
+    "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
+    """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
+    var conversationSearchVisible by remember { mutableStateOf(true) }
+    var searchQuery by remember { mutableStateOf("") }
+""",
+    "conversation search state"
+)
+
+replace_once(
+    "    val networkState = LocalNetworkState.current\n\n    Scaffold(",
     """    val networkState = LocalNetworkState.current
     val filteredConvos = remember(screenState.convos, searchQuery) {
         buildImmutableList {
@@ -96,14 +105,7 @@ replace_once(
     "filter loaded conversations by title and message"
 )
 
-replace_once(
-    "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
-    """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
-    var conversationSearchVisible by remember { mutableStateOf(true) }
-    var searchQuery by remember { mutableStateOf("") }
-""",
-    "conversation search state"
-)
+
 
 replace_once(
     """                        if (dropDownItems.isNotEmpty()) {
@@ -294,16 +296,16 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
     replace_function_error(operation)
 
 read_start = viewmodel.find("    private fun readConvo(")
-read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+read_end = viewmodel.find("\n    private fun ", read_start + 1)
 if read_start < 0 or read_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: readConvo boundaries not found")
 read_handler = viewmodel[read_start:read_end]
-read_success = "                success = {\\n"
+read_success = "                success = {\n"
 if read_handler.count(read_success) != 1:
     raise RuntimeError(f"{viewmodel_relative}: readConvo success callback mismatch")
 read_handler = read_handler.replace(
     read_success,
-    read_success + "                    screenState.updateValue { copy(error = null) }\\n",
+    read_success + "                    screenState.updateValue { copy(error = null) }\n",
     1
 )
 viewmodel = viewmodel[:read_start] + read_handler + viewmodel[read_end:]
