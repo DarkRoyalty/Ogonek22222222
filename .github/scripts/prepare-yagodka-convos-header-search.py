@@ -81,14 +81,14 @@ replace_once(
     "reserve space for the inline conversation error state"
 )
 
-state_anchor = "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\\n"
+state_anchor = "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n"
 if source.count(state_anchor) != 1:
     raise RuntimeError(f"{relative}: conversation search state anchor missing or ambiguous")
 state_block = state_anchor
 if "var conversationSearchVisible by remember" not in source:
-    state_block += "    var conversationSearchVisible by remember { mutableStateOf(false) }\\n"
+    state_block += '    var conversationSearchVisible by remember { mutableStateOf(false) }\n'
 if "var searchQuery by remember" not in source:
-    state_block += "    var searchQuery by remember { mutableStateOf(\\\"\\") }\\n"
+    state_block += '    var searchQuery by remember { mutableStateOf("") }\n'
 source = source.replace(state_anchor, state_block, 1)
 
 replace_once(
@@ -379,9 +379,9 @@ for handler_name in (
     "handleChatArchived",
 ):
     handler_pattern = re.compile(
-        rf"(?m)^(    private fun {handler_name}\\([^\\n]*\\)) \\{{"
+        rf"(?m)^(    private fun {handler_name}\([^\n]*\)) \{{"
     )
-    viewmodel, replacements = handler_pattern.subn(r"\\1: Unit {", viewmodel, count=1)
+    viewmodel, replacements = handler_pattern.subn(r"\1: Unit {", viewmodel, count=1)
     if replacements != 1:
         raise RuntimeError(f"{viewmodel_relative}: expected one {handler_name} declaration, found {replacements}")
 
