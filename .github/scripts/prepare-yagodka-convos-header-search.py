@@ -365,6 +365,32 @@ viewmodel_relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/Conv
 viewmodel_path = root / viewmodel_relative
 viewmodel = viewmodel_path.read_text(encoding="utf-8")
 
+# EventListener is explicitly Unit-returning. Keep that contract at the
+# registration boundary and intentionally discard any Job returned by a
+# handler implementation; listenValue jobs continue running in viewModelScope.
+for event_method, handler_name in (
+    ("onMessageNew", "handleNewMessage"),
+    ("onMessageEdit", "handleEditedMessage"),
+    ("onMessageIncomingRead", "handleReadIncomingMessage"),
+    ("onMessageOutgoingRead", "handleReadOutgoingMessage"),
+    ("onInteraction", "handleInteraction"),
+    ("onChatMajorChange", "handleChatMajorChanged"),
+    ("onChatMinorChange", "handleChatMinorChanged"),
+    ("onChatClear", "handleChatClearing"),
+    ("onChatArchive", "handleChatArchived"),
+):
+    old_listener = f"eventsHandler.{event_method}(::{handler_name})"
+    new_listener = (
+        f"eventsHandler.{event_method} {{ event -> "
+        f"{handler_name}(event); Unit }}"
+    )
+    if old_listener in viewmodel:
+        viewmodel = viewmodel.replace(old_listener, new_listener, 1)
+    elif new_listener not in viewmodel:
+        raise RuntimeError(
+            f"{viewmodel_relative}: missing or duplicate {event_method} listener"
+        )
+
 # Long Poll callbacks are Unit-returning listeners. Several callbacks end in
 # listenValue(...), whose return value is a Job; make the contract explicit.
 for handler_name in (
