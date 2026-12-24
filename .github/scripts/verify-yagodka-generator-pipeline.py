@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preflight the ordered YAGODKA source generators before mutating the submodule."""
+"""Preflight ordered YAGODKA generators and the pinned in-tree Fast Messenger subtree."""
 from __future__ import annotations
 
 import ast
@@ -11,7 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/build.yml"
-SUBMODULE = ROOT / "vendor/fast-messenger"
+VENDOR_TREE = ROOT / "vendor/fast-messenger"
+PINNED_UPSTREAM_COMMIT = "f422b543f28ac8d11f693635dbd6545001eeb62e"
+UPSTREAM_TREE = "707d736239b62dd3a80f57d715209998de7575ac"
+# Approved YAGODKA vendor snapshot: upstream tree with the unverified bundled
+# signing keystore removed and local signing files excluded from Git.
+EXPECTED_VENDOR_TREE = "732b16355977c0411802cd442fb50b50b207c794"
 COMMAND = re.compile(
     r"^\s*run:\s*python3\s+(\.github/scripts/[A-Za-z0-9_.-]+\.py)\s+vendor/fast-messenger\s*$",
     re.MULTILINE,
@@ -30,8 +35,8 @@ def git(*args: str, cwd: Path = ROOT) -> str:
 def main() -> int:
     if not WORKFLOW.is_file():
         raise RuntimeError("Build workflow is missing.")
-    if not SUBMODULE.is_dir():
-        raise RuntimeError("Fast Messenger submodule is not initialized.")
+    if not VENDOR_TREE.is_dir():
+        raise RuntimeError("Vendored Fast Messenger source tree is missing.")
 
     workflow = WORKFLOW.read_text(encoding="utf-8")
     scripts = COMMAND.findall(workflow)
@@ -201,18 +206,30 @@ def main() -> int:
 
     tree_entry = git("ls-tree", "HEAD", "vendor/fast-messenger")
     parts = tree_entry.split()
-    if len(parts) < 3 or parts[1] != "commit":
-        raise RuntimeError("vendor/fast-messenger is not pinned as a Git submodule.")
-    pinned_sha = parts[2]
-    checked_out_sha = git("rev-parse", "HEAD", cwd=SUBMODULE)
-    if pinned_sha != checked_out_sha:
+    if len(parts) < 4 or parts[0] != "040000" or parts[1] != "tree":
+        raise RuntimeError("vendor/fast-messenger is not stored as an in-tree Git subtree.")
+    legacy_keystore = VENDOR_TREE / "app/keystore/keystore.jks"
+    if legacy_keystore.exists():
+        raise RuntimeError("Unverified upstream signing keystore must not be committed.")
+    vendor_gitignore = (VENDOR_TREE / ".gitignore").read_text(encoding="utf-8")
+    for signing_path in ("/app/keystore/keystore.jks", "/app/keystore/keystore.properties"):
+        if signing_path not in vendor_gitignore.splitlines():
+            raise RuntimeError(f"Vendor .gitignore must exclude local signing material: {signing_path}")
+
+    checked_out_tree = git("rev-parse", "HEAD:vendor/fast-messenger")
+    if checked_out_tree != EXPECTED_VENDOR_TREE:
         raise RuntimeError(
-            "Submodule checkout differs from the repository pin: "
-            f"expected {pinned_sha}, got {checked_out_sha}"
+            "Vendored Fast Messenger tree differs from the approved sanitized snapshot: "
+            f"expected tree {EXPECTED_VENDOR_TREE}, got {checked_out_tree}. "
+            f"Upstream provenance: commit {PINNED_UPSTREAM_COMMIT}, tree {UPSTREAM_TREE}."
         )
 
     print(f"Generator syntax checks passed: {len(scripts)} ordered stages.")
-    print(f"Submodule pin verified: {pinned_sha}")
+    print(
+        "Fast Messenger sanitized subtree verified: "
+        f"upstream {PINNED_UPSTREAM_COMMIT} (tree {UPSTREAM_TREE}); "
+        f"approved vendor tree {EXPECTED_VENDOR_TREE}; signing keystore absent"
+    )
     print(f"Pipeline fingerprint: {digest.hexdigest()}")
     print("Preflight passed. Runtime integration and Kotlin compilation remain separate checks.")
     return 0
