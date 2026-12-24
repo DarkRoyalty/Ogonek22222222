@@ -181,17 +181,17 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 
 # Keep the preview bound to the actual last message and refresh it when that
 # message is deleted. Both events are already delivered by the existing Long Poll.
-edited_listener = "        eventsHandler.onMessageEdit(::handleEditedMessage)\\n"
+edited_listener = "        eventsHandler.onMessageEdit(::handleEditedMessage)\n"
 if viewmodel.count(edited_listener) != 1:
     raise RuntimeError(f"{viewmodel_relative}: message edit listener anchor missing or ambiguous")
 viewmodel = viewmodel.replace(
     edited_listener,
-    edited_listener + "        eventsHandler.onMessageDelete(::handleDeletedMessage)\\n",
+    edited_listener + "        eventsHandler.onMessageDelete(::handleDeletedMessage)\n",
     1
 )
 
 edited_start = viewmodel.find("    private fun handleEditedMessage(")
-edited_end = viewmodel.find("\\n    private fun handleReadIncomingMessage(", edited_start + 1)
+edited_end = viewmodel.find("\n    private fun handleReadIncomingMessage(", edited_start + 1)
 if edited_start < 0 or edited_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: edited-message handler boundaries not found")
 edited_handler = viewmodel[edited_start:edited_end]
@@ -229,7 +229,7 @@ if edited_handler.count(old_edited_body) != 1:
 edited_handler = edited_handler.replace(old_edited_body, new_edited_body, 1)
 viewmodel = viewmodel[:edited_start] + edited_handler + viewmodel[edited_end:]
 
-delete_anchor = "\\n    private fun handleReadIncomingMessage("
+delete_anchor = "\n    private fun handleReadIncomingMessage("
 delete_handler = """
     private fun handleDeletedMessage(event: LongPollParsedEvent.MessageDeleted) {
         val convo = convos.firstOrNull { it.id == event.peerId } ?: return
