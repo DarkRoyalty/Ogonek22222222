@@ -1059,7 +1059,7 @@ guard_read_receipt("handleReadOutgoingMessage", "OutgoingMessageRead", "outReadC
 # A timer created for an older typing/presence event must not clear a newer
 # interaction after its own timeout fires.
 stop_interaction_pattern = re.compile(
-    r"(?m)(^    private fun stopInteraction\\(peerId: Long, interactionJob: InteractionJob\\) \\{\\n)([ \\t]*)interactionsTimers\\[peerId\\] \\?: return[ \\t]*$"
+    r"(?m)(^    private fun stopInteraction\(peerId: Long, interactionJob: InteractionJob\) \{\n)([ \t]*)interactionsTimers\[peerId\] \?: return[ \t]*$"
 )
 stop_interaction_matches = list(stop_interaction_pattern.finditer(viewmodel))
 if len(stop_interaction_matches) != 1:
@@ -1071,7 +1071,7 @@ if "activeInteraction !== interactionJob" not in viewmodel:
         lambda match: (
             match.group(1)
             + match.group(2)
-            + "val activeInteraction = interactionsTimers[peerId] ?: return\\n"
+            + "val activeInteraction = interactionsTimers[peerId] ?: return\n"
             + match.group(2)
             + "if (activeInteraction !== interactionJob) return"
         ),
