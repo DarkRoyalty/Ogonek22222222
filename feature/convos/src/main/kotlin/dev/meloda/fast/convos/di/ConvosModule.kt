@@ -27,6 +27,7 @@ private fun Scope.createConvosViewModel(filter: ConvosFilter): ConvosViewModel {
         filter = filter,
         eventsHandler = get(),
         convoUseCase = get(),
+        accountUseCase = get(),
         messagesUseCase = get(),
         resources = get(),
         userSettings = get(),
