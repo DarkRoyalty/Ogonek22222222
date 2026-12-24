@@ -43,7 +43,8 @@ for token in (
     "hasObservedFirstResume && !isArchive",
     "handleIntent(ConvoIntent.Refresh)",
     "lifecycleOwner.lifecycle.addObserver(observer)",
-    "lifecycleOwner.lifecycle.removeObserver(observer)"
+    "lifecycleOwner.lifecycle.removeObserver(observer)",
+    "val filteredConvos = remember(screenState.convos, searchQuery)"
 ):
     if token not in screen:
         raise SystemExit(f"Returning from chat must refresh the visible conversation list: {token}")
