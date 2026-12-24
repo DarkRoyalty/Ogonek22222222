@@ -111,7 +111,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                         "wallpaper" to "Фон сообщений",
                         "mute" to "Настройки уведомлений приложения",
                         "beginning" to "Начало переписки",
-                        "unread" to "Закрыть непрочитанным"
+                        "mark_read" to "Отметить прочитанным"
                     ).forEach { (key, title) ->
                         DropdownMenuItem(
                             modifier = Modifier.height(48.dp),
@@ -735,7 +735,7 @@ edit(top,
                 IconButton(onClick = { dropDownMenuExpanded = true }) {
 """)
 edit(top,
-     """                        "unread" to "Закрыть непрочитанным"
+     """                        "mark_read" to "Отметить прочитанным"
 """,
      """                        "mark_read" to "Отметить прочитанным"
 """)
