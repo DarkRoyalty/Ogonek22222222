@@ -209,6 +209,8 @@ for token in (
 for token in (
     "newConvos[existingIndex].copy(isArchived = true)",
     "newConvos[existingIndex].copy(isArchived = false)",
+    "newConvos[existingIndex].copy(isArchived = true)",
+    "unreadCount",
     "if (existingIndex == null) newConvos.add(0, convo)",
     "if (existingIndex == null) newConvos.add(convo)",
     "replaceConvos(newConvos.sorted())",
@@ -275,6 +277,7 @@ for token in (
     "val mergedResponse = response.mapNotNull",
     "lastMessage = if (current.lastCmId != previous.lastCmId || current.lastMessage != previous.lastMessage || current.lastMessageId != previous.lastMessageId) current.lastMessage else serverConvo.lastMessage",
     "lastMessageId = if (current.lastCmId != previous.lastCmId || current.lastMessage != previous.lastMessage || current.lastMessageId != previous.lastMessageId) current.lastMessageId else serverConvo.lastMessageId",
+    "unreadCount = if (current.lastCmId > previous.lastCmId || current.inReadCmId != previous.inReadCmId || current.outReadCmId != previous.outReadCmId || current.unreadCount != previous.unreadCount) current.unreadCount else serverConvo.unreadCount",
     "lastCmId = if (current.lastCmId != previous.lastCmId) current.lastCmId else serverConvo.lastCmId",
     "inReadCmId = if (current.inReadCmId != previous.inReadCmId)",
     "outReadCmId = if (current.outReadCmId != previous.outReadCmId)",
