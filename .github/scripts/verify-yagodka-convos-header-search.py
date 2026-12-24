@@ -370,7 +370,7 @@ for token in (
         raise SystemExit(f"Conversation action confirmation is missing: {token}")
 
 stop_start = viewmodel.find("private fun stopInteraction(")
-stop_end = viewmodel.find("\\n    private fun ", stop_start + 1)
+stop_end = viewmodel.find("\n    private fun ", stop_start + 1)
 stop_handler = viewmodel[stop_start:stop_end if stop_end >= 0 else len(viewmodel)]
 if "val activeInteraction = interactionsTimers[peerId] ?: return" not in stop_handler:
     raise SystemExit("Interaction timeout must confirm that its timer is still active.")
