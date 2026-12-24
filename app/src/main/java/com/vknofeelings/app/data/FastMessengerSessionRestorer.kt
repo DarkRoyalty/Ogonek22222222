@@ -4,6 +4,8 @@ import dev.meloda.fast.data.SessionCredentials
 import dev.meloda.fast.data.SessionVault
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Restores the selected native account from the encrypted per-account vault.
@@ -14,14 +16,15 @@ class FastMessengerSessionRestorer(
     private val accountsRepository: AccountsRepository,
     private val sessionVault: SessionVault
 ) {
-    suspend fun restore(): Boolean {
+    suspend fun restore(): Boolean = withContext(Dispatchers.IO) {
         val accountId = UserConfig.currentUserId
-        if (accountId <= 0L) return false
+        if (accountId <= 0L) return@withContext false
 
-        val account = accountsRepository.getAccountById(accountId) ?: return false
+        val account = accountsRepository.getAccountById(accountId)
+            ?: return@withContext false
         val credentials = sessionVault.read(accountId) ?: run {
             val legacyAccessToken = account.accessToken.takeIf(String::isNotBlank)
-                ?: return false
+                ?: return@withContext false
 
             SessionCredentials(
                 accessToken = legacyAccessToken,
@@ -41,6 +44,6 @@ class FastMessengerSessionRestorer(
         UserConfig.fastToken = credentials.fastToken
         UserConfig.trustedHash = credentials.trustedHash
         UserConfig.exchangeToken = credentials.exchangeToken
-        return true
+        true
     }
 }
