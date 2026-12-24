@@ -8,8 +8,6 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import dev.meloda.fast.auth.BuildConfig
 import dev.meloda.fast.common.di.applicationModule
-import com.vknofeelings.app.data.vk.VkSessionStore
-import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.logger.FastLogLevel
 import dev.meloda.fast.logger.FastLogger
@@ -30,7 +28,6 @@ class AppGlobal : Application(), ImageLoaderFactory {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(this)
         AppSettings.init(preferences)
-        restoreVkApiSession()
 
         initKoin()
         initCrashHandler()
@@ -47,15 +44,6 @@ class AppGlobal : Application(), ImageLoaderFactory {
     }
 
     override fun newImageLoader(): ImageLoader = get()
-
-    private fun restoreVkApiSession() {
-        val sessionStore = VkSessionStore(this)
-        val token = sessionStore.getAccessToken()?.takeIf { it.isNotBlank() } ?: return
-        val userId = sessionStore.getUserId()?.toLongOrNull()?.takeIf { it > 0L } ?: return
-        UserConfig.accessToken = token
-        UserConfig.userId = userId
-        UserConfig.currentUserId = userId
-    }
 
     private fun initKoin() {
         startKoin {
