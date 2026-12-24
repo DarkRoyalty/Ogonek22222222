@@ -249,6 +249,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
         }.take(100)
     }
+    val searchResultCount = visibleSearchResults.size
     LaunchedEffect(highlightedMessageCmId) {
         if (highlightedMessageCmId != null) {
             delay(2200)
