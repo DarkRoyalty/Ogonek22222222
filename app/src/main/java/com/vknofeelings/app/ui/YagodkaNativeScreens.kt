@@ -192,7 +192,7 @@ fun YagodkaNativeMessagesScreen(
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Сообщения", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("Нативная история Fast Messenger", color = NativeMuted, fontSize = 12.sp)
+                Text("Нативная история сообщений", color = NativeMuted, fontSize = 12.sp)
             }
             TextButton(onClick = onOpenWebMessages) {
                 Text("Открыть VK", color = NativePink)
@@ -359,7 +359,7 @@ fun YagodkaNativeChatScreen(
             }
         }
         Text(
-            "История загружается через сохранённую сессию Fast Messenger. Отправка сообщений пока не подключена.",
+            "История загружается через сохранённую сессию с правом messages. Отправка сообщений пока не подключена.",
             Modifier.fillMaxWidth().padding(12.dp),
             color = NativeMuted,
             fontSize = 11.sp
@@ -371,8 +371,8 @@ fun YagodkaNativeChatScreen(
 private fun NativeAuthRequired(onSignIn: () -> Unit) {
     Surface(Modifier.fillMaxWidth(), color = NativeCard, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Нужна авторизация VK ID", color = NativeWhite, fontWeight = FontWeight.Bold)
-            Text("Веб-вход не заменяет OAuth для нативных запросов.", color = NativeMuted, fontSize = 12.sp)
+            Text("Нужна авторизация VK", color = NativeWhite, fontWeight = FontWeight.Bold)
+            Text("Вход VK ID подключает профиль. Для нативных сообщений нужна отдельная сохранённая сессия с разрешением messages.", color = NativeMuted, fontSize = 12.sp)
             Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Подключить VK ID") }
         }
     }
