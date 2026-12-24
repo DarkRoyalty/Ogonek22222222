@@ -232,6 +232,39 @@ guard_convo_operation("deleteConvo", "    private fun deleteConvo(peerId: Long) 
 guard_convo_operation("pinConvo", "    private fun pinConvo(peerId: Long, pin: Boolean) {\n")
 guard_convo_operation("archiveConvo", "    private fun archiveConvo(peerId: Long, archive: Boolean) {\n")
 
+# Long Poll may apply a pin/unpin before the corresponding request returns.
+# Do not synthesize the same majorId transition twice.
+pin_anchor = """                        handleChatMajorChanged(
+                            LongPollParsedEvent.ChatMajorChanged(
+                                peerId = peerId,
+                                majorId = if (pin) {
+                                    pinnedConvosCount.plus(1) * 16
+                                } else {
+                                    0
+                                }
+                            )
+                        )"""
+pin_replacement = """                        val currentConvo = convos.firstOrNull { it.id == peerId }
+                        val alreadyAppliedByLongPoll = currentConvo?.let {
+                            (it.majorId > 0) == pin
+                        } ?: false
+                        if (!alreadyAppliedByLongPoll) {
+                            handleChatMajorChanged(
+                                LongPollParsedEvent.ChatMajorChanged(
+                                    peerId = peerId,
+                                    majorId = if (pin) {
+                                        pinnedConvosCount.plus(1) * 16
+                                    } else {
+                                        0
+                                    }
+                                )
+                            )
+                        }"""
+if viewmodel.count(pin_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: pin response/Long Poll race anchor mismatch")
+viewmodel = viewmodel.replace(pin_anchor, pin_replacement, 1)
+
+
 # A first-page refresh may finish after Long Poll has changed or removed
 # conversations. Merge only fields changed since the request began.
 load_start = viewmodel.find("    private fun loadConvos(")
