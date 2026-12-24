@@ -63,7 +63,7 @@ for token in (
     if token not in viewmodel:
         raise SystemExit(f"Conversation list action is not connected: {token}")
 
-for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo"):
+for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     start = viewmodel.find(f"private fun {function_name}(")
     end = viewmodel.find("\n    private fun ", start + 1)
     block = viewmodel[start:end if end >= 0 else len(viewmodel)]
@@ -82,4 +82,4 @@ for token in (
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
 if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
-print("YAGODKA conversations verified: 48dp avatars, ~64dp base rows, stable LazyColumn keys, search and header compose action.")
+print("YAGODKA conversations verified: list actions, Long Poll conversation sync errors, compact rows, stable keys and search.")
