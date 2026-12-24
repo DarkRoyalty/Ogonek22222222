@@ -25,6 +25,7 @@ internal fun Project.configureKotlinAndroid(
 
     commonExtension.apply {
         compileSdk = getVersionInt("compileSdk")
+        compileSdkMinor = 0
     }
 
     configureKotlin<KotlinAndroidProjectExtension>()
