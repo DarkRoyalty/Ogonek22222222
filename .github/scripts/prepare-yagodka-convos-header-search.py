@@ -81,14 +81,15 @@ replace_once(
     "reserve space for the inline conversation error state"
 )
 
-replace_once(
-    "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\n",
-    """    val maxLines = if (currentTheme.enableMultiline) 2 else 1
-    var conversationSearchVisible by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-""",
-    "conversation search state"
-)
+state_anchor = "    val maxLines = if (currentTheme.enableMultiline) 2 else 1\\n"
+if source.count(state_anchor) != 1:
+    raise RuntimeError(f"{relative}: conversation search state anchor missing or ambiguous")
+state_block = state_anchor
+if "var conversationSearchVisible by remember" not in source:
+    state_block += "    var conversationSearchVisible by remember { mutableStateOf(false) }\\n"
+if "var searchQuery by remember" not in source:
+    state_block += "    var searchQuery by remember { mutableStateOf(\\\"\\") }\\n"
+source = source.replace(state_anchor, state_block, 1)
 
 replace_once(
     "    val networkState = LocalNetworkState.current\n",
@@ -363,6 +364,26 @@ path.write_text(source, encoding="utf-8")
 viewmodel_relative = "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt"
 viewmodel_path = root / viewmodel_relative
 viewmodel = viewmodel_path.read_text(encoding="utf-8")
+
+# Long Poll callbacks are Unit-returning listeners. Several callbacks end in
+# listenValue(...), whose return value is a Job; make the contract explicit.
+for handler_name in (
+    "handleNewMessage",
+    "handleEditedMessage",
+    "handleReadIncomingMessage",
+    "handleReadOutgoingMessage",
+    "handleInteraction",
+    "handleChatMajorChanged",
+    "handleChatMinorChanged",
+    "handleChatClearing",
+    "handleChatArchived",
+):
+    handler_pattern = re.compile(
+        rf"(?m)^(    private fun {handler_name}\\([^\\n]*\\)) \\{{"
+    )
+    viewmodel, replacements = handler_pattern.subn(r"\\1: Unit {", viewmodel, count=1)
+    if replacements != 1:
+        raise RuntimeError(f"{viewmodel_relative}: expected one {handler_name} declaration, found {replacements}")
 
 
 def replace_function_error(function_name: str) -> None:

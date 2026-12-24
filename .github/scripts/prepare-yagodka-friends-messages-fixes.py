@@ -478,5 +478,8 @@ if convos.count(old_chip_row) != 1:
 convos = convos.replace(old_chip_row, new_chip_row, 1)
 convos = convos.replace('"people" to "Люди"', '"people" to "Личные"', 1)
 convos_path.write_text(convos, encoding="utf-8")
+# The earlier ensure_import() call updates the file on disk, but the local
+# in-memory source is written afterwards. Re-apply the import after that write.
+ensure_import(convos_path, "import androidx.compose.foundation.layout.heightIn\\n")
 
 print("Friends compacted; sticker-pack metadata defaults added; conversation search/chips no longer use a clipped 48dp field.")
