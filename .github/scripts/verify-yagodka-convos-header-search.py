@@ -83,6 +83,27 @@ for token in (
     if token not in delete_handler:
         raise SystemExit(f"Last-message deletion refresh is incomplete: {token}")
 
+if "eventsHandler.onMessageRestore(::handleRestoredMessage)" not in viewmodel:
+    raise SystemExit("Conversation list is not subscribed to Long Poll message restoration.")
+
+if "replaceConvos(newConvos.sorted())" not in edited_handler:
+    raise SystemExit("Edited latest message does not trigger conversation reordering.")
+
+restore_start = viewmodel.find("private fun handleRestoredMessage(")
+restore_end = viewmodel.find("\\n    private fun ", restore_start + 1)
+restore_handler = viewmodel[restore_start:restore_end if restore_end >= 0 else len(viewmodel)]
+for token in (
+    "LongPollParsedEvent.MessageRestored",
+    "message.cmId < convo.lastCmId",
+    "lastMessage = message",
+    "lastMessageId = message.id",
+    "lastCmId = message.cmId",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()"
+):
+    if token not in restore_handler:
+        raise SystemExit(f"Restored-message preview synchronization is incomplete: {token}")
+
 incoming_read_start = viewmodel.find("private fun handleReadIncomingMessage(")
 incoming_read_end = viewmodel.find("\n    private fun ", incoming_read_start + 1)
 incoming_read_handler = viewmodel[incoming_read_start:incoming_read_end if incoming_read_end >= 0 else len(viewmodel)]
