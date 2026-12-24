@@ -5,6 +5,13 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# These passes target the retired Fast Messenger navigation tree. The canonical
+# YAGODKA application has its own entry point and must not patch legacy sources.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger generator for canonical YAGODKA.")
+    raise SystemExit(0)
+
 def read(path):
     target = root / path
     if not target.is_file():
