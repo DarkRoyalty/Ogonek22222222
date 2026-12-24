@@ -111,9 +111,24 @@ replace_once(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val filteredConvos = remember(screenState.convos, searchQuery) {
+        buildImmutableList {
+            screenState.convos.values
+                .filter { convo ->
+                    searchQuery.isBlank() ||
+                        convo.title.contains(searchQuery, ignoreCase = true) ||
+                        convo.message.text.contains(searchQuery, ignoreCase = true)
+                }
+                .forEach { add(it) }
+        }
+    }
+
     Scaffold(""",
     "refresh conversations when the chat destination returns to the foreground"
 )
+if "val filteredConvos = remember(screenState.convos, searchQuery)" not in source:
+    raise RuntimeError("Conversation search filtering was lost while adding lifecycle refresh.")
+
 
 
 
