@@ -220,6 +220,63 @@ guard_convo_operation("deleteConvo", "    private fun deleteConvo(peerId: Long) 
 guard_convo_operation("pinConvo", "    private fun pinConvo(peerId: Long, pin: Boolean) {\n")
 guard_convo_operation("archiveConvo", "    private fun archiveConvo(peerId: Long, archive: Boolean) {\n")
 
+# A first-page refresh may finish after Long Poll has changed or removed
+# conversations. Merge only fields changed since the request began.
+load_start = viewmodel.find("    private fun loadConvos(")
+load_end = viewmodel.find("\\n    private fun ", load_start + 1)
+if load_start < 0 or load_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos boundaries not found")
+load_handler = viewmodel[load_start:load_end]
+load_call = "        convoUseCase.getConvos(\\n"
+if load_handler.count(load_call) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos request anchor mismatch")
+if "val convosAtRequest = convos.associateBy { it.id }" not in load_handler:
+    load_handler = load_handler.replace(
+        load_call,
+        "        val convosAtRequest = convos.associateBy { it.id }\\n" + load_call,
+        1
+    )
+old_load_merge = """                    val newConvos = if (offset == 0) {
+                        response
+                    } else {
+                        convos.plus(response)
+                    }"""
+new_load_merge = """                    val newConvos = if (offset == 0) {
+                        val currentConvos = convos.associateBy { it.id }
+                        val responseIds = response.map { it.id }.toSet()
+                        val mergedResponse = response.mapNotNull { serverConvo ->
+                            val previous = convosAtRequest[serverConvo.id]
+                            val current = currentConvos[serverConvo.id]
+                            when {
+                                // A conversation removed while loading must not reappear.
+                                previous != null && current == null -> null
+                                previous == null || current == null || current == previous -> serverConvo
+                                else -> serverConvo.copy(
+                                    lastMessage = if (current.lastCmId > previous.lastCmId) current.lastMessage else serverConvo.lastMessage,
+                                    lastMessageId = if (current.lastCmId > previous.lastCmId) current.lastMessageId else serverConvo.lastMessageId,
+                                    lastCmId = maxOf(serverConvo.lastCmId, current.lastCmId),
+                                    inReadCmId = if (current.inReadCmId != previous.inReadCmId) maxOf(serverConvo.inReadCmId, current.inReadCmId) else serverConvo.inReadCmId,
+                                    outReadCmId = if (current.outReadCmId != previous.outReadCmId) maxOf(serverConvo.outReadCmId, current.outReadCmId) else serverConvo.outReadCmId,
+                                    unreadCount = if (current.lastCmId > previous.lastCmId || current.unreadCount != previous.unreadCount) current.unreadCount else serverConvo.unreadCount,
+                                    majorId = if (current.majorId != previous.majorId) current.majorId else serverConvo.majorId,
+                                    isArchived = if (current.isArchived != previous.isArchived) current.isArchived else serverConvo.isArchived,
+                                    interactionType = if (current.interactionType != previous.interactionType) current.interactionType else serverConvo.interactionType,
+                                    interactionIds = if (current.interactionIds != previous.interactionIds) current.interactionIds else serverConvo.interactionIds
+                                )
+                            }
+                        }
+                        val arrivedDuringLoad = currentConvos.values.filter {
+                            it.id !in convosAtRequest && it.id !in responseIds
+                        }
+                        mergedResponse + arrivedDuringLoad
+                    } else {
+                        convos.plus(response)
+                    }"""
+if load_handler.count(old_load_merge) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos merge block mismatch")
+load_handler = load_handler.replace(old_load_merge, new_load_merge, 1)
+viewmodel = viewmodel[:load_start] + load_handler + viewmodel[load_end:]
+
 # Long Poll can deliver events out of order. Guard both the existing-dialog
 # update and the async lookup path so an older event cannot roll the preview
 # backwards or overwrite changes received while the lookup was running.
