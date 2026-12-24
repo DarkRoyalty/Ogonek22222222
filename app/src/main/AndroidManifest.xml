@@ -26,7 +26,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="vk54943948"
+                    android:scheme="vk54994063"
                     android:host="vk.ru"
                     android:path="/blank.html" />
             </intent-filter>
