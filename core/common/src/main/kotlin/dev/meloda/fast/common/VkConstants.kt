@@ -13,7 +13,7 @@ object VkConstants {
     const val LP_VERSION = 19
 
     const val VK_APP_ID = "2274003"
-    const val VK_SECRET = "hHbZxrka2uZ6jB1inYsH"
+    // Legacy confidential key removed from the Android source tree.\n    const val VK_SECRET = ""
 
     const val FAST_GROUP_ID = -119516304
     const val FAST_APP_ID = "6964679"
