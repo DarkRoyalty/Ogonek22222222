@@ -179,6 +179,79 @@ def replace_function_error(function_name: str) -> None:
 for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     replace_function_error(operation)
 
+# Long Poll can deliver events out of order. Guard both the existing-dialog
+# update and the async lookup path so an older event cannot roll the preview
+# backwards or overwrite changes received while the lookup was running.
+new_message_start = viewmodel.find("    private fun handleNewMessage(")
+new_message_end = viewmodel.find("\\n    private fun handleEditedMessage(", new_message_start + 1)
+if new_message_start < 0 or new_message_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: new-message handler boundaries not found")
+new_message_handler = viewmodel[new_message_start:new_message_end]
+old_existing_message = """        } else {
+            val convo = newConvos[convoIndex]
+            var newConvo = convo.copy(
+                lastMessage = message,
+                lastMessageId = message.id,
+                lastCmId = message.cmId,
+                unreadCount = if (message.isOut) convo.unreadCount
+                else convo.unreadCount + 1
+            )"""
+new_existing_message = """        } else {
+            val convo = newConvos[convoIndex]
+            // Out-of-order Long Poll delivery must not roll the preview backwards.
+            if (message.cmId <= convo.lastCmId) return
+            var newConvo = convo.copy(
+                lastMessage = message,
+                lastMessageId = message.id,
+                lastCmId = message.cmId,
+                unreadCount = if (message.isOut) convo.unreadCount
+                else convo.unreadCount + 1
+            )"""
+if new_message_handler.count(old_existing_message) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: existing conversation message update anchor mismatch")
+new_message_handler = new_message_handler.replace(old_existing_message, new_existing_message, 1)
+old_async_success = """                    success = { response ->
+                        val convo = (response.firstOrNull() ?: return@listenValue)
+                            .copy(lastMessage = message)
+
+                        newConvos.add(pinnedConvosCount, convo)
+                        replaceConvos(newConvos.sorted())
+                        syncUiConvos()
+                    }"""
+new_async_success = """                    success = { response ->
+                        // Re-read the live list: another Long Poll event may have arrived
+                        // while this network request was in flight.
+                        val currentConvo = convos.firstOrNull { it.id == message.peerId }
+                        if (currentConvo != null) {
+                            if (currentConvo.lastCmId >= message.cmId) return@processState
+                            val current = convos.toMutableList()
+                            val index = current.indexOfFirstOrNull { it.id == message.peerId }
+                                ?: return@processState
+                            current[index] = current[index].copy(
+                                lastMessage = message,
+                                lastMessageId = message.id,
+                                lastCmId = message.cmId
+                            )
+                            replaceConvos(current.sorted())
+                            syncUiConvos()
+                        } else {
+                            val loadedConvo = response.firstOrNull() ?: return@processState
+                            val convo = loadedConvo.copy(
+                                lastMessage = message,
+                                lastMessageId = message.id,
+                                lastCmId = message.cmId
+                            )
+                            val current = convos.toMutableList()
+                            current.add(pinnedConvosCount, convo)
+                            replaceConvos(current.sorted())
+                            syncUiConvos()
+                        }
+                    }"""
+if new_message_handler.count(old_async_success) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: async new-conversation success anchor mismatch")
+new_message_handler = new_message_handler.replace(old_async_success, new_async_success, 1)
+viewmodel = viewmodel[:new_message_start] + new_message_handler + viewmodel[new_message_end:]
+
 # Keep the preview bound to the actual last message and refresh it when that
 # message is deleted. Both events are already delivered by the existing Long Poll.
 edited_listener = "        eventsHandler.onMessageEdit(::handleEditedMessage)\n"
