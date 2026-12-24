@@ -78,7 +78,7 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -131,8 +131,10 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                     hasWebSession = hasWebSession
                 )
                 YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
+                YagodkaPage.MESSAGES_WEB -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/im", pageTitle = "Сообщения VK")
                 YagodkaPage.MESSAGES -> YagodkaNativeMessagesScreen(
                     authRevision = authRevision,
+                    onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
                     onSignIn = { navigate(YagodkaPage.AUTH) },
                     onOpenConversation = { peerId, title ->
                         selectedPeerId = peerId
@@ -150,6 +152,7 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                 } else {
                     YagodkaNativeMessagesScreen(
                         authRevision = authRevision,
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
                         onSignIn = { navigate(YagodkaPage.AUTH) },
                         onOpenConversation = { peerId, title ->
                             selectedPeerId = peerId
