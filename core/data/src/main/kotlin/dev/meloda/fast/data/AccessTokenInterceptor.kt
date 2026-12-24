@@ -7,14 +7,18 @@ class AccessTokenInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val url = request.url
+        // Never send the account token to upload/CDN/third-party hosts.
+        if (request.url.host != "api.vk.com") {
+            return chain.proceed(request)
+        }
 
+        val token = UserConfig.accessToken
         val requestWithToken = if (
-            url.queryParameter("access_token") == null &&
-            UserConfig.accessToken.isNotBlank()
+            request.url.queryParameter("access_token") == null &&
+            token.isNotBlank()
         ) {
             request.newBuilder()
-                .url(url.newBuilder().addQueryParameter("access_token", UserConfig.accessToken).build())
+                .url(request.url.newBuilder().addQueryParameter("access_token", token).build())
                 .build()
         } else {
             request
