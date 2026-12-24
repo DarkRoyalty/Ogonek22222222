@@ -435,6 +435,16 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
                             cursorColor = Color(0xFFFF8CDC)
                         )
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            searchVisible = false
+                            messageSearchQuery = ""
+                            selectedSearchDateMillis = null
+                        },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("Закрыть поиск", color = Color(0xFFFF8CDC))
+                    }
                     if (messageSearchQuery.isBlank() && selectedSearchDateMillis == null) {
                         Text("Введите текст для поиска или выберите дату через меню беседы.", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFE6DCE8))
                     } else if (visibleSearchResults.isEmpty()) {
@@ -715,12 +725,11 @@ edit(historyImpl,
             state.processState(
                 error = ::handleError,
                 success = {
-                    val lastMessage = convo.lastMessage
                     screenState.setValue { old ->
                         old.copy(
                             convo = old.convo.copy(
-                                inRead = if (lastMessage?.isOut == false) lastMessageId else old.convo.inRead,
-                                outRead = if (lastMessage?.isOut == true) lastMessageId else old.convo.outRead
+                                inRead = maxOf(old.convo.inRead, lastMessageId),
+                                inReadCmId = maxOf(old.convo.inReadCmId, convo.lastCmId)
                             )
                         )
                     }
@@ -812,20 +821,45 @@ edit(top,
      """                        "save" to "Скопировать загруженную переписку",
 """)
 
-# Validate the final generated menu after all key renames and action wiring.
+# Validate the final generated menu and the complete screen -> route -> ViewModel wiring.
 top_output = (root / top).read_text(encoding="utf-8")
+container_output = (root / container).read_text(encoding="utf-8")
 screen_output = (root / screen).read_text(encoding="utf-8")
+route_output = (root / historyRoute).read_text(encoding="utf-8")
+interface_output = (root / historyInterface).read_text(encoding="utf-8")
+impl_output = (root / historyImpl).read_text(encoding="utf-8")
+navigation_output = (root / historyNavigation).read_text(encoding="utf-8")
 menu_start = top_output.find("                    listOf(")
 menu_end = top_output.find("                    ).forEach", menu_start)
 if menu_start < 0 or menu_end < 0:
     raise RuntimeError(f"{top}: final conversation menu block is missing")
 menu_block = top_output[menu_start:menu_end]
-menu_keys = re.findall(r'"([a-z_]+)"\s+to\s+"', menu_block)
+menu_keys = re.findall(r'"([a-z_]+)"\\s+to\\s+"', menu_block)
 if len(menu_keys) != 11 or len(set(menu_keys)) != 11:
     raise RuntimeError(f"{top}: expected exactly 11 unique menu actions, got {menu_keys}")
-handler_keys = set(re.findall(r'^\s*"([a-z_]+)"\s*->', screen_output, re.MULTILINE))
+if "toggle_pin" not in menu_keys or "mark_read" not in menu_keys:
+    raise RuntimeError(f"{top}: pin and mark-read actions must be present in the 11-item menu")
+handler_keys = set(re.findall(r'^\\s*"([a-z_]+)"\\s*->', screen_output, re.MULTILINE))
 missing_handlers = sorted(set(menu_keys) - handler_keys)
 if missing_handlers:
     raise RuntimeError(f"{screen}: menu actions have no real handler: {missing_handlers}")
-print("YAGODKA chat menu verified: exactly 11 unique actions, each wired to a screen handler.")
+if "onChatMenuAction = onChatMenuAction," not in container_output:
+    raise RuntimeError(f"{container}: menu callback is not forwarded to the top bar")
+if "onChatMenuAction = { action ->" not in screen_output:
+    raise RuntimeError(f"{screen}: menu callback is not connected to screen actions")
+for callback in (
+    "onDeleteConversationClicked",
+    "onMarkConversationReadClicked",
+    "onArchiveConversationClicked",
+    "onToggleConversationPinClicked"
+):
+    if callback not in screen_output or f"{callback} = viewModel::{callback}" not in route_output:
+        raise RuntimeError(f"{callback}: screen/route callback wiring is incomplete")
+    if f"fun {callback}()" not in interface_output or f"override fun {callback}()" not in impl_output:
+        raise RuntimeError(f"{callback}: ViewModel contract or implementation is missing")
+if "MessageNavigation.Back ->" not in route_output or "object Back : MessageNavigation()" not in navigation_output:
+    raise RuntimeError("Conversation back navigation is not exhaustive")
+if re.search(r'(?:uiMessages|messages|filteredUiMessages)\\.values', screen_output):
+    raise RuntimeError(f"{screen}: ImmutableList must not be accessed through .values")
+print("YAGODKA chat menu verified: 11 unique actions and complete screen/route/ViewModel wiring.")
 
