@@ -274,7 +274,8 @@ fun YagodkaNativeChatScreen(
     peerId: Long,
     title: String,
     authRevision: Int,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenWebMessages: () -> Unit
 ) {
     val context = LocalContext.current
     val authManager = remember(context) { VkAuthManager(context) }
@@ -282,12 +283,14 @@ fun YagodkaNativeChatScreen(
     val ownUserId = remember(authRevision) { authManager.sessionStore.getUserId()?.toLongOrNull() }
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var permissionDenied by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(token, peerId, authRevision, reload) {
         messages = emptyList()
         error = null
+        permissionDenied = false
         if (token == null) return@LaunchedEffect
         loading = true
         val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
@@ -300,7 +303,12 @@ fun YagodkaNativeChatScreen(
             mapOf("peer_id" to peerId.toString(), "count" to "50", "rev" to "0")
         )
         if (result.errorCategory != null) {
-            error = result.errorMessage ?: "Не удалось загрузить историю."
+            permissionDenied = result.errorCategory == "vk_api" && result.vkErrorCode == 15
+            error = if (permissionDenied) {
+                "VK не разрешил нативный доступ к истории этого чата (ошибка 15). Откройте переписку на официальном сайте VK."
+            } else {
+                result.errorMessage ?: "Не удалось загрузить историю."
+            }
         } else {
             val items = (result.response as? JSONObject)?.optJSONArray("items") ?: JSONArray()
             messages = (0 until items.length()).mapNotNull { index ->
@@ -324,7 +332,24 @@ fun YagodkaNativeChatScreen(
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
-            error != null -> NativeError(error!!) { reload++ }
+            error != null -> Column(
+                Modifier.weight(1f).fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                NativeError(error!!) { reload++ }
+                if (permissionDenied) {
+                    Button(
+                        onClick = onOpenWebMessages,
+                        colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                    ) { Text("Открыть этот чат в VK") }
+                    Text(
+                        "Веб-сессия остаётся внутри WebView и не используется как API-токен.",
+                        color = NativeMuted,
+                        fontSize = 11.sp
+                    )
+                }
+            }
             messages.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("Сообщений пока нет", color = NativeMuted)
             }
