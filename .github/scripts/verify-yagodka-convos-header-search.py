@@ -237,6 +237,33 @@ if listener_guard not in load_handler or process_state_anchor not in load_handle
 if load_handler.index(listener_guard) > load_handler.index(process_state_anchor):
     raise SystemExit("Stale refresh guard must run before errors, success, and loading-state updates.")
 
+load_error = "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } }"
+if load_handler.count(load_error) != 1:
+    raise SystemExit("Conversation and archive load failures must be surfaced to the screen.")
+if "isLoading = offset == 0 && state.isLoading()" not in load_handler:
+    raise SystemExit("First-page loading state must settle on both success and failure.")
+if "isPaginating = offset > 0 && state.isLoading()" not in load_handler:
+    raise SystemExit("Pagination loading state must settle on both success and failure.")
+if "if (offset > 0 && !state.isLoading()) paginationRequestInFlight = false" not in load_handler:
+    raise SystemExit("Failed pagination must release its in-flight lock.")
+
+refresh_start = viewmodel.find("private fun onRefresh()")
+refresh_end = viewmodel.find("\n    private fun ", refresh_start + 1)
+refresh_handler = viewmodel[refresh_start:refresh_end if refresh_end >= 0 else len(viewmodel)]
+if "clearError()" not in refresh_handler or "loadConvos(offset = 0)" not in refresh_handler:
+    raise SystemExit("Retry must clear the previous load error and restart from the first page.")
+intent_start = viewmodel.find("fun handleIntent(intent: ConvoIntent)")
+intent_end = viewmodel.find("\n    fun onNavigationConsumed()", intent_start + 1)
+intent_handler = viewmodel[intent_start:intent_end if intent_end >= 0 else len(viewmodel)]
+if "ConvoIntent.ErrorActionButtonClick ->" not in intent_handler or "onRefresh()" not in intent_handler:
+    raise SystemExit("The error screen retry action must reach the conversation refresh.")
+
+screen_error = "screenState.error != null ->"
+if screen_error not in screen:
+    raise SystemExit("Conversation and archive screens must show a recoverable load error state.")
+if "onButtonClick = { handleIntent(ConvoIntent.ErrorActionButtonClick) }" not in screen:
+    raise SystemExit("Conversation and archive load error UI must expose its retry action.")
+
 for token in (
     "val convosAtRequest = convos.associateBy { it.id }",
     "convoUseCase.storeConvos(newConvos)",
