@@ -3,7 +3,6 @@ package com.vknofeelings.app.data.vk
 import android.content.Context
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import dev.meloda.fast.data.UserConfig
 import java.util.UUID
 
 /**
@@ -44,26 +43,12 @@ class VkAuthManager(context: Context) : VkAccessTokenProvider {
             expiresInSeconds = refreshed.expiresIn,
             grantedScopes = refreshed.scope
         )
-        syncLegacySession()
         refreshed.accessToken
     }
 
-    fun restoreLegacySession() {
-        syncLegacySession()
-    }
 
     fun clearSession() {
         sessionStore.clear()
-        UserConfig.clear()
-    }
-
-    private fun syncLegacySession() {
-        val token = getAccessToken() ?: return
-        UserConfig.accessToken = token
-        sessionStore.getUserId()?.toLongOrNull()?.let { userId ->
-            UserConfig.userId = userId
-            UserConfig.currentUserId = userId
-        }
     }
 
     private companion object {
