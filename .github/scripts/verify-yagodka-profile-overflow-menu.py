@@ -84,9 +84,20 @@ main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 if "navController.navigate(YagodkaSystems)" not in main_screen:
     raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
-root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
-if 'composable("yagodka_tools")' not in root_screen:
-    raise SystemExit("YAGODKA Tools Hub root destination is missing.")
+legacy_root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+canonical_activity_path = "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if (root / legacy_root_path).is_file():
+    root_screen = read(legacy_root_path)
+    if 'composable("yagodka_tools")' not in root_screen:
+        raise SystemExit("YAGODKA Tools Hub root destination is missing.")
+else:
+    # The canonical app has replaced the retired RootScreen navigation host.
+    # Keep verifying the existing profile callbacks above, and confirm the
+    # current activity still exposes the Services destination they target.
+    canonical_activity = read(canonical_activity_path)
+    if "YagodkaPage.SERVICES -> YagodkaServicesScreen(" not in canonical_activity:
+        raise SystemExit("Canonical YAGODKA Services destination is missing.")
+    print("Skipping retired RootScreen tools-route assertion: canonical MainActivity navigation is active.")
 
 settings = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
 if "SettingsDialog.LogOut" not in settings or "accountsRepository.storeAccounts" not in settings:
