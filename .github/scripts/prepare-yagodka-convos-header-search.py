@@ -437,6 +437,32 @@ if old_archive_handler.count("private fun handleChatArchived(") != 1:
     raise RuntimeError(f"{viewmodel_relative}: archive handler replacement target invalid")
 viewmodel = viewmodel[:archive_start] + new_archive_handler.rstrip() + viewmodel[archive_end:]
 
+# Duplicate pin-order events should not trigger redundant list emissions.
+major_start = viewmodel.find("    private fun handleChatMajorChanged(")
+major_end = viewmodel.find("\\n    private fun ", major_start + 1)
+if major_start < 0 or major_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: major-change handler boundaries not found")
+major_handler = viewmodel[major_start:major_end]
+old_major = """        } else {
+            newConvos[convoIndex] =
+                newConvos[convoIndex].copy(majorId = event.majorId)
+
+            replaceConvos(newConvos.sorted())
+            syncUiConvos()
+        }"""
+new_major = """        } else {
+            val convo = newConvos[convoIndex]
+            if (convo.majorId == event.majorId) return
+
+            newConvos[convoIndex] = convo.copy(majorId = event.majorId)
+            replaceConvos(newConvos.sorted())
+            syncUiConvos()
+        }"""
+if major_handler.count(old_major) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: major-change body anchor mismatch")
+major_handler = major_handler.replace(old_major, new_major, 1)
+viewmodel = viewmodel[:major_start] + major_handler + viewmodel[major_end:]
+
 # Restored messages can become the newest visible item. Subscribe to the
 # existing Long Poll event and update the preview only when its cmId is newest.
 restore_listener_anchor = "        eventsHandler.onMessageDelete(::handleDeletedMessage)\n"
