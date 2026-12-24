@@ -104,6 +104,20 @@ for token in (
     if token not in restore_handler:
         raise SystemExit(f"Restored-message preview synchronization is incomplete: {token}")
 
+for token in (
+    "val currentConvo = convos.firstOrNull { it.id == event.peerId }",
+    "if (currentConvo.lastCmId > event.cmId) return@processState",
+    "val refreshedConvo = response.firstOrNull()",
+    "refreshedConvo ?: currentConvo.copy(",
+    "lastMessage = null",
+    "lastMessageId = null",
+    "lastCmId = 0",
+    "replaceConvos(newConvos.sorted())",
+    "syncUiConvos()"
+):
+    if token not in delete_handler:
+        raise SystemExit(f"Deleted-last-message fallback or stale-response protection is missing: {token}")
+
 incoming_read_start = viewmodel.find("private fun handleReadIncomingMessage(")
 incoming_read_end = viewmodel.find("\n    private fun ", incoming_read_start + 1)
 incoming_read_handler = viewmodel[incoming_read_start:incoming_read_end if incoming_read_end >= 0 else len(viewmodel)]
