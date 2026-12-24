@@ -3,6 +3,7 @@ package com.vknofeelings.app.data
 import android.content.Context
 import android.content.Intent
 import dev.meloda.fast.data.SessionVault
+import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.service.longpolling.LongPollingService
@@ -17,7 +18,8 @@ class NativeAccountSessionManager(
     context: Context,
     private val sessionRestorer: FastMessengerSessionRestorer,
     private val accountsRepository: AccountsRepository,
-    private val sessionVault: SessionVault
+    private val sessionVault: SessionVault,
+    private val cacheCleaner: AccountCacheCleaner
 ) {
     private val appContext = context.applicationContext
 
@@ -31,6 +33,7 @@ class NativeAccountSessionManager(
         require(accountId > 0L) { "accountId must be positive" }
         val previousAccountId = UserConfig.currentUserId
         stopLongPoll()
+        if (previousAccountId != accountId) cacheCleaner.clearAll()
 
         val restored = sessionRestorer.restore(accountId)
         if (restored) {
@@ -49,6 +52,7 @@ class NativeAccountSessionManager(
     suspend fun logout(removeSavedCredentials: Boolean = false) {
         val accountId = UserConfig.currentUserId
         stopLongPoll()
+        cacheCleaner.clearAll()
 
         if (removeSavedCredentials && accountId > 0L) {
             sessionVault.remove(accountId)
