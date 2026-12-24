@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.NativeAccountSessionManager
 import dev.meloda.fast.data.UserConfig
 import org.koin.androidx.compose.koinInject
@@ -45,7 +44,6 @@ private fun YagodkaRoot() {
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var selectedPeerId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
-    val context = LocalContext.current
     val sessionManager = koinInject<NativeAccountSessionManager>()
     var authRevision by remember { mutableIntStateOf(0) }
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
