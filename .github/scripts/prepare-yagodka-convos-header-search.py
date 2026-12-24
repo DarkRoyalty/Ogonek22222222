@@ -283,9 +283,9 @@ new_load_merge = """                    val newConvos = if (offset == 0) {
                                 previous == null && current != null -> current
                                 previous == null || current == null || current == previous -> serverConvo
                                 else -> serverConvo.copy(
-                                    lastMessage = if (current.lastCmId > previous.lastCmId) current.lastMessage else serverConvo.lastMessage,
-                                    lastMessageId = if (current.lastCmId > previous.lastCmId) current.lastMessageId else serverConvo.lastMessageId,
-                                    lastCmId = maxOf(serverConvo.lastCmId, current.lastCmId),
+                                    lastMessage = if (current.lastCmId != previous.lastCmId || current.lastMessage != previous.lastMessage || current.lastMessageId != previous.lastMessageId) current.lastMessage else serverConvo.lastMessage,
+                                    lastMessageId = if (current.lastCmId != previous.lastCmId || current.lastMessage != previous.lastMessage || current.lastMessageId != previous.lastMessageId) current.lastMessageId else serverConvo.lastMessageId,
+                                    lastCmId = if (current.lastCmId != previous.lastCmId) current.lastCmId else serverConvo.lastCmId,
                                     inReadCmId = if (current.inReadCmId != previous.inReadCmId) maxOf(serverConvo.inReadCmId, current.inReadCmId) else serverConvo.inReadCmId,
                                     outReadCmId = if (current.outReadCmId != previous.outReadCmId) maxOf(serverConvo.outReadCmId, current.outReadCmId) else serverConvo.outReadCmId,
                                     unreadCount = if (current.lastCmId > previous.lastCmId || current.unreadCount != previous.unreadCount) current.unreadCount else serverConvo.unreadCount,
