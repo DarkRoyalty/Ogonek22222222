@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.VkApiClient
 import com.vknofeelings.app.data.vk.VkSessionStore
+import com.vknofeelings.app.data.vk.VkAuthManager
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,8 +42,8 @@ fun YagodkaNativeProfileScreen(
     onOpen: (YagodkaPage) -> Unit
 ) {
     val context = LocalContext.current
-    val store = remember(context) { VkSessionStore(context) }
-    val token = remember(authRevision) { store.getAccessToken()?.takeIf(String::isNotBlank) }
+    val authManager = remember(context) { VkAuthManager(context) }
+    val token = remember(authRevision) { authManager.getAccessToken() }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -52,7 +53,12 @@ fun YagodkaNativeProfileScreen(
         error = null
         if (token == null) return@LaunchedEffect
         loading = true
-        val result = VkApiClient(accessTokenProvider = { token }).callWithDiagnostics(
+        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+            error = it.message ?: "Не удалось обновить сессию VK ID."
+            loading = false
+            return@LaunchedEffect
+        } ?: run { loading = false; return@LaunchedEffect }
+        val result = VkApiClient(accessTokenProvider = { validToken }).callWithDiagnostics(
             "users.get",
             mapOf("fields" to "photo_200,online,verified,screen_name,status,counters")
         )
@@ -120,8 +126,8 @@ fun YagodkaNativeMessagesScreen(
     onOpenConversation: (Long, String) -> Unit
 ) {
     val context = LocalContext.current
-    val store = remember(context) { VkSessionStore(context) }
-    val token = remember(authRevision) { store.getAccessToken()?.takeIf(String::isNotBlank) }
+    val authManager = remember(context) { VkAuthManager(context) }
+    val token = remember(authRevision) { authManager.getAccessToken() }
     var conversations by remember { mutableStateOf<List<NativeConversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -131,7 +137,12 @@ fun YagodkaNativeMessagesScreen(
         error = null
         if (token == null) return@LaunchedEffect
         loading = true
-        val result = VkApiClient(accessTokenProvider = { token }).callWithDiagnostics(
+        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+            error = it.message ?: "Не удалось обновить сессию VK ID."
+            loading = false
+            return@LaunchedEffect
+        } ?: run { loading = false; return@LaunchedEffect }
+        val result = VkApiClient(accessTokenProvider = { validToken }).callWithDiagnostics(
             "messages.getConversations",
             mapOf("count" to "50", "filter" to "all", "extended" to "1")
         )
@@ -229,9 +240,9 @@ fun YagodkaNativeChatScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val store = remember(context) { VkSessionStore(context) }
-    val token = remember(authRevision) { store.getAccessToken()?.takeIf(String::isNotBlank) }
-    val ownUserId = remember(authRevision) { store.getUserId()?.toLongOrNull() }
+    val authManager = remember(context) { VkAuthManager(context) }
+    val token = remember(authRevision) { authManager.getAccessToken() }
+    val ownUserId = remember(authRevision) { authManager.sessionStore.getUserId()?.toLongOrNull() }
     var messages by remember { mutableStateOf<List<NativeMessage>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -241,7 +252,12 @@ fun YagodkaNativeChatScreen(
         error = null
         if (token == null) return@LaunchedEffect
         loading = true
-        val result = VkApiClient(accessTokenProvider = { token }).callWithDiagnostics(
+        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
+            error = it.message ?: "Не удалось обновить сессию VK ID."
+            loading = false
+            return@LaunchedEffect
+        } ?: run { loading = false; return@LaunchedEffect }
+        val result = VkApiClient(accessTokenProvider = { validToken }).callWithDiagnostics(
             "messages.getHistory",
             mapOf("peer_id" to peerId.toString(), "count" to "50", "rev" to "0")
         )
