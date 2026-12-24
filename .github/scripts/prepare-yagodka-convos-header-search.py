@@ -426,7 +426,7 @@ if load_handler.count(load_success_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos success callback mismatch")
 load_handler = load_handler.replace(
     load_success_anchor,
-    load_success_anchor + "                    screenState.updateValue { copy(error = null) }\n                    refreshAfterPagination = offset > 0 && convosAtRequest.keys.toList() != convos.map { it.id }.toSet()\n",
+    load_success_anchor + "                    screenState.updateValue { copy(error = null) }\n                    refreshAfterPagination = offset > 0 && convosAtRequest.keys.toSet() != convos.map { it.id }.toSet()\n",
     1
 )
 load_call = "        convoUseCase.getConvos(\n"
