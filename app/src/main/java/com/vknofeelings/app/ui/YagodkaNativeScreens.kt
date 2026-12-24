@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vknofeelings.app.data.NativeAccountSessionManager
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
 import org.koin.compose.koinInject
@@ -41,9 +42,20 @@ private val NativeBackground = Color(0xFF0E0810)
 fun YagodkaNativeProfileScreen(
     authRevision: Int,
     onSignIn: () -> Unit,
-    onOpen: (YagodkaPage) -> Unit
+    onOpen: (YagodkaPage) -> Unit,
+    onSessionChanged: () -> Unit
 ) {
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val sessionManager = koinInject<NativeAccountSessionManager>()
+    val scope = rememberCoroutineScope()
+    var savedAccountIds by remember { mutableStateOf<List<Long>>(emptyList()) }
+    var accountActionError by remember { mutableStateOf<String?>(null) }
+    var accountActionInProgress by remember { mutableStateOf(false) }
+
+    LaunchedEffect(authRevision) {
+        savedAccountIds = sessionManager.getAvailableAccountIds()
+    }
+
     Column(
         Modifier.fillMaxSize().background(NativeBackground).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -64,6 +76,63 @@ fun YagodkaNativeProfileScreen(
                 Text("Открыть профиль VK")
             }
             OutlinedButton(onClick = { onOpen(YagodkaPage.FRIENDS) }) { Text("Друзья") }
+        }
+
+        if (savedAccountIds.isNotEmpty()) {
+            Divider(color = Color(0x33FF8CDC))
+            Text("Нативные аккаунты", color = NativeWhite, fontWeight = FontWeight.SemiBold)
+            savedAccountIds.forEach { accountId ->
+                val isActive = accountId == UserConfig.currentUserId && hasLegacySession
+                OutlinedButton(
+                    onClick = {
+                        if (!accountActionInProgress && !isActive) {
+                            scope.launch {
+                                accountActionInProgress = true
+                                accountActionError = null
+                                try {
+                                    if (sessionManager.switchTo(accountId)) onSessionChanged()
+                                    else accountActionError = "Не удалось восстановить аккаунт $accountId."
+                                } catch (failure: Exception) {
+                                    accountActionError = "Ошибка переключения аккаунта: ${failure.message ?: "неизвестная ошибка"}"
+                                } finally {
+                                    accountActionInProgress = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !accountActionInProgress && !isActive,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isActive) "Активен · VK ID $accountId" else "Переключиться · VK ID $accountId")
+                }
+            }
+        }
+
+        accountActionError?.let {
+            Text(it, color = Color(0xFFFF8A9B), fontSize = 12.sp)
+        }
+
+        if (hasLegacySession) {
+            OutlinedButton(
+                enabled = !accountActionInProgress,
+                onClick = {
+                    scope.launch {
+                        accountActionInProgress = true
+                        accountActionError = null
+                        try {
+                            sessionManager.logout(removeSavedCredentials = false)
+                            onSessionChanged()
+                        } catch (failure: Exception) {
+                            accountActionError = "Не удалось завершить native-сессию: ${failure.message ?: "ошибка"}"
+                        } finally {
+                            accountActionInProgress = false
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Выйти из native-сессии")
+            }
         }
     }
 }
