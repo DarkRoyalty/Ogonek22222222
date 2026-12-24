@@ -423,7 +423,7 @@ if load_handler.count(load_success_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos success callback mismatch")
 load_handler = load_handler.replace(
     load_success_anchor,
-    load_success_anchor + "                    screenState.updateValue { copy(error = null) }\n",
+    load_success_anchor + "                    screenState.updateValue { copy(error = null) }\n                    refreshAfterPagination = offset > 0 && convosAtRequest.keys != convos.map { it.id }.toSet()\n",
     1
 )
 load_call = "        convoUseCase.getConvos(\n"
@@ -448,7 +448,7 @@ if load_handler.count(load_call) != 1:
 if "val convosAtRequest = convos.associateBy { it.id }" not in load_handler:
     load_handler = load_handler.replace(
         load_call,
-        "        val convosAtRequest = convos.associateBy { it.id }\n" + load_call,
+        "        var refreshAfterPagination = false\n        val convosAtRequest = convos.associateBy { it.id }\n" + load_call,
         1
     )
 old_store_convos = "convoUseCase.storeConvos(response)"
@@ -512,7 +512,7 @@ if load_handler.count(pagination_release_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: pagination completion anchor mismatch")
 load_handler = load_handler.replace(
     pagination_release_anchor,
-    "            if (offset > 0 && !state.isLoading()) paginationRequestInFlight = false\n" + pagination_release_anchor,
+    """            if (offset > 0 && !state.isLoading()) {\n                paginationRequestInFlight = false\n                if (refreshAfterPagination && requestGeneration == convosRefreshGeneration) {\n                    refreshAfterPagination = false\n                    loadConvos(offset = 0)\n                }\n            }\n""" + pagination_release_anchor,
     1
 )
 viewmodel = viewmodel[:load_start] + load_handler + viewmodel[load_end:]
