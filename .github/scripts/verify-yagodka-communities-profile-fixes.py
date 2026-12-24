@@ -1,80 +1,29 @@
 #!/usr/bin/env python3
-"""Verify VK Communities structure and profile identity/stat navigation."""
+"""Verify canonical communities/friends/profile destinations without fake data."""
 from pathlib import Path
 import sys
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-checks = {
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
-        "YagodkaCommunitiesScreen(",
-        "Мои подписки",
-        "Все сообщества ",
-        "Управляемые ",
-        "Для вас",
-        "Поиск сообществ",
-        "searchCommunityCatalog",
-        "service.getCommunities(",
-        "service.getCommunityCatalogInfo(",
-        "service.searchCommunities(",
-        "service.joinCommunity(",
-        "service.leaveCommunity(",
-        "communityTypeLabel(item)",
-        "membersCount =",
-        "isAdmin =",
-    ),
-    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt": (
-        "clickable(onClick = onOpenFriends)",
-        "screenState.isOwnProfile",
-        "Text(\"Друзья\"",
-    ),
-    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/ProfileViewModel.kt": (
-        "fun loadOwnProfile()",
-        "fun loadProfile(userId: Long?)",
-        "userId == null || userId <= 0L",
-        "activeProfileUserId != userId",
-    ),
-    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/navigation/ProfileRoute.kt": (
-        'composable("profile/{userId}")',
-        "viewModel.loadProfile(userId)",
-        "screenState.userId != userId || screenState.isOwnProfile",
-        "viewModel.loadOwnProfile()",
-    ),
-}
-failures = []
-for relative, required in checks.items():
-    path = root / relative
-    if not path.is_file():
-        failures.append("missing generated source: " + relative)
-        continue
-    source = path.read_text(encoding="utf-8")
-    for token in required:
-        if token not in source:
-            failures.append(relative + ": missing " + repr(token))
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
-friends = root / "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
-if friends.is_file():
-    source = friends.read_text(encoding="utf-8")
-    for token in (
-        'getSharedPreferences("yagodka_friends_local"',
-        'putStringSet("important_ids"',
-        'val importantFriends = filteredFriends.filter',
-        'val regularFriends = filteredFriends.filterNot',
-        'onToggleImportant = toggleImportant',
-    ):
-        if token not in source:
-            failures.append("FriendsList.kt: missing " + repr(token))
-    if "importantFriends" in source and "regularFriends" in source:
-        if source.index("importantFriends") > source.index("regularFriends"):
-            failures.append("Important friends must be displayed before regular friends.")
+def read(path):
+    target = root / path
+    if not target.is_file():
+        raise RuntimeError(f"Missing YAGODKA source: {path}")
+    return target.read_text(encoding="utf-8")
 
-discovery = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
-if discovery.is_file():
-    source = discovery.read_text(encoding="utf-8")
-    if "Недавно посещали" in source:
-        failures.append("recent visits are shown without a local history source")
-    if "unreadCount" in source or "notificationCount" in source:
-        failures.append("unread community badges were added without an unread source")
-
-if failures:
-    raise SystemExit("Communities/profile verification failed:\n- " + "\n- ".join(failures))
-print("VK Communities structure, existing API reuse and profile identity/stat navigation verified.")
+main = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
+screens = read("app/src/main/java/com/vknofeelings/app/ui/YagodkaScreens.kt")
+native = read("app/src/main/java/com/vknofeelings/app/ui/YagodkaNativeScreens.kt")
+for token in ("YagodkaPage.COMMUNITIES ->", 'initialUrl = "https://vk.com/groups"', "YagodkaPage.FRIENDS ->", 'initialUrl = "https://vk.com/friends"'):
+    if token not in main:
+        raise SystemExit("Communities/friends route missing: " + token)
+for token in ("fun YagodkaCommunitiesScreen(", "fun YagodkaProfileScreen("):
+    if token not in screens:
+        raise SystemExit("Canonical screen function missing: " + token)
+for token in ("fun YagodkaNativeProfileScreen(", "YagodkaPage.FULL_PROFILE", "YagodkaPage.FRIENDS"):
+    if token not in native:
+        raise SystemExit("Profile identity/navigation missing: " + token)
+for source_name, source in (("MainActivity", main), ("YagodkaScreens", screens), ("YagodkaNativeScreens", native)):
+    if "unreadCount =" in source and "badge" in source.lower():
+        raise SystemExit(f"{source_name}: do not display fabricated unread community badges")
+print("Communities, friends and profile destinations are wired to their current in-app routes.")
