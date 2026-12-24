@@ -222,8 +222,8 @@ if convos_list_end < 0:
 convos_list_block = source[convos_list_start:convos_list_end]
 if "convos = filteredConvos," not in convos_list_block:
     updated_block, replacements = re.subn(
-        r"(?m)^(\\s*convos\\s*=\\s*)[^,\\n]+,",
-        r"\\1filteredConvos,",
+        r"(?m)^(\s*convos\s*=\s*)[^,\n]+,",
+        r"\1filteredConvos,",
         convos_list_block
     )
     if replacements != 1:
