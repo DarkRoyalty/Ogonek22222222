@@ -447,150 +447,135 @@ replace_once(
 )
 # SettingsScreen is owned exclusively by prepare-yagodka-settings-groups.py.
 
-# --- Yagodka full-screen redesign v1 ---
-# Branded native launch screen shown over the real app while it initializes.
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    "import androidx.compose.runtime.CompositionLocalProvider\n",
-    """import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.CompositionLocalProvider
-"""
-)
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    "import androidx.compose.ui.graphics.Color\n",
-    """import androidx.compose.foundation.Canvas
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
-"""
-)
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    "class MainActivity : AppCompatActivity() {",
-    """@Composable
-private fun YagodkaSplash() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF08050E), Color(0xFF170B29), Color(0xFF08050E)))),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                Brush.radialGradient(listOf(Color(0x99FF2EAA), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.48f), radius = size.width * 0.72f),
-                radius = size.width * 0.72f,
-                center = Offset(size.width * 0.5f, size.height * 0.48f)
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(modifier = Modifier.size(156.dp)) {
-                val w = size.width
-                val h = size.height
-                val leafLeft = Path().apply {
-                    moveTo(w * 0.49f, h * 0.36f)
-                    quadraticTo(w * 0.20f, h * 0.04f, w * 0.17f, h * 0.17f)
-                    quadraticTo(w * 0.18f, h * 0.36f, w * 0.47f, h * 0.45f)
-                    close()
-                }
-                val leafRight = Path().apply {
-                    moveTo(w * 0.51f, h * 0.36f)
-                    quadraticTo(w * 0.75f, h * 0.02f, w * 0.84f, h * 0.16f)
-                    quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
-                    close()
-                }
-                drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF))))
-                drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5))))
+# The legacy Fast Messenger activity was removed from the active app. Keep this
+# historical splash patch conditional so clean builds do not recreate or require
+# the obsolete RootScreen/MainActivity shell.
+if (root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt").is_file():
+    # --- Yagodka full-screen redesign v1 ---
+    # Branded native launch screen shown over the real app while it initializes.
+    replace_once(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+        "import androidx.compose.runtime.CompositionLocalProvider\n",
+        """import androidx.compose.foundation.background
+    import androidx.compose.foundation.layout.Box
+    import androidx.compose.foundation.layout.Column
+    import androidx.compose.foundation.layout.Spacer
+    import androidx.compose.foundation.layout.fillMaxSize
+    import androidx.compose.foundation.layout.height
+    import androidx.compose.foundation.layout.size
+    import androidx.compose.foundation.shape.RoundedCornerShape
+    import androidx.compose.material3.Text
+    import androidx.compose.runtime.Composable
+    import androidx.compose.runtime.LaunchedEffect
+    import androidx.compose.runtime.getValue
+    import androidx.compose.runtime.mutableStateOf
+    import androidx.compose.runtime.remember
+    import androidx.compose.runtime.setValue
+    import androidx.compose.runtime.CompositionLocalProvider
+    """
+    )
+    replace_once(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+        "import androidx.compose.ui.graphics.Color\n",
+        """import androidx.compose.foundation.Canvas
+    import androidx.compose.ui.Alignment
+    import androidx.compose.ui.Modifier
+    import androidx.compose.ui.draw.clip
+    import androidx.compose.ui.geometry.Offset
+    import androidx.compose.ui.graphics.Brush
+    import androidx.compose.ui.graphics.Color
+    import androidx.compose.ui.graphics.Path
+    import androidx.compose.ui.text.font.FontWeight
+    import androidx.compose.ui.text.style.TextAlign
+    import androidx.compose.ui.unit.dp
+    import androidx.compose.ui.unit.sp
+    import kotlinx.coroutines.delay
+    """
+    )
+    replace_once(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+        "class MainActivity : AppCompatActivity() {",
+        """@Composable
+    private fun YagodkaSplash() {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color(0xFF08050E), Color(0xFF170B29), Color(0xFF08050E)))),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
                 drawCircle(
-                    Brush.radialGradient(listOf(Color(0x66FF4DB8), Color(0x228A35FF), Color.Transparent), center = Offset(w * 0.5f, h * 0.58f), radius = w * 0.62f),
-                    radius = w * 0.62f,
-                    center = Offset(w * 0.5f, h * 0.58f)
+                    Brush.radialGradient(listOf(Color(0x99FF2EAA), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.48f), radius = size.width * 0.72f),
+                    radius = size.width * 0.72f,
+                    center = Offset(size.width * 0.5f, size.height * 0.48f)
                 )
-                drawCircle(
-                    Brush.radialGradient(listOf(Color(0xFFF9D8FF), Color(0xFFB238F5), Color(0xFF7020B5), Color(0xFF350B62)), center = Offset(w * 0.38f, h * 0.52f), radius = w * 0.30f),
-                    radius = w * 0.19f,
-                    center = Offset(w * 0.37f, h * 0.57f)
-                )
-                drawCircle(
-                    Brush.radialGradient(listOf(Color(0xFFFFD6F1), Color(0xFFFF4DB8), Color(0xFF8A35FF), Color(0xFF350B62)), center = Offset(w * 0.64f, h * 0.52f), radius = w * 0.30f),
-                    radius = w * 0.19f,
-                    center = Offset(w * 0.63f, h * 0.57f)
-                )
-                drawCircle(
-                    Brush.radialGradient(listOf(Color(0xFFEED0FF), Color(0xFF9D35E8), Color(0xFF4A147F)), center = Offset(w * 0.50f, h * 0.72f), radius = w * 0.30f),
-                    radius = w * 0.19f,
-                    center = Offset(w * 0.50f, h * 0.72f)
-                )
-                drawCircle(Color.White.copy(alpha = 0.52f), radius = w * 0.025f, center = Offset(w * 0.31f, h * 0.51f))
-                drawCircle(Color.White.copy(alpha = 0.42f), radius = w * 0.022f, center = Offset(w * 0.57f, h * 0.51f))
-                drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.020f, center = Offset(w * 0.44f, h * 0.66f))
-                drawLine(Color(0xFFFFB3E3), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
-                drawLine(Color(0xFFFFB3E3), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
-                drawLine(Color(0xFFE3A6FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
-                drawLine(Color(0xFFE3A6FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
             }
-            Spacer(modifier = Modifier.height(22.dp))
-            Text(text = "Ягодка NEXT", color = Color(0xFFFFF5FF), fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ. ♡",
-                color = Color(0xFFE3A6FF),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.6.sp,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Canvas(modifier = Modifier.size(156.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val leafLeft = Path().apply {
+                        moveTo(w * 0.49f, h * 0.36f)
+                        quadraticTo(w * 0.20f, h * 0.04f, w * 0.17f, h * 0.17f)
+                        quadraticTo(w * 0.18f, h * 0.36f, w * 0.47f, h * 0.45f)
+                        close()
+                    }
+                    val leafRight = Path().apply {
+                        moveTo(w * 0.51f, h * 0.36f)
+                        quadraticTo(w * 0.75f, h * 0.02f, w * 0.84f, h * 0.16f)
+                        quadraticTo(w * 0.81f, h * 0.35f, w * 0.53f, h * 0.45f)
+                        close()
+                    }
+                    drawPath(leafLeft, Brush.linearGradient(listOf(Color(0xFFE3A6FF), Color(0xFF8A35FF))))
+                    drawPath(leafRight, Brush.linearGradient(listOf(Color(0xFFFFB3E3), Color(0xFFB238F5))))
+                    drawCircle(
+                        Brush.radialGradient(listOf(Color(0x66FF4DB8), Color(0x228A35FF), Color.Transparent), center = Offset(w * 0.5f, h * 0.58f), radius = w * 0.62f),
+                        radius = w * 0.62f,
+                        center = Offset(w * 0.5f, h * 0.58f)
+                    )
+                    drawCircle(
+                        Brush.radialGradient(listOf(Color(0xFFF9D8FF), Color(0xFFB238F5), Color(0xFF7020B5), Color(0xFF350B62)), center = Offset(w * 0.38f, h * 0.52f), radius = w * 0.30f),
+                        radius = w * 0.19f,
+                        center = Offset(w * 0.37f, h * 0.57f)
+                    )
+                    drawCircle(
+                        Brush.radialGradient(listOf(Color(0xFFFFD6F1), Color(0xFFFF4DB8), Color(0xFF8A35FF), Color(0xFF350B62)), center = Offset(w * 0.64f, h * 0.52f), radius = w * 0.30f),
+                        radius = w * 0.19f,
+                        center = Offset(w * 0.63f, h * 0.57f)
+                    )
+                    drawCircle(
+                        Brush.radialGradient(listOf(Color(0xFFEED0FF), Color(0xFF9D35E8), Color(0xFF4A147F)), center = Offset(w * 0.50f, h * 0.72f), radius = w * 0.30f),
+                        radius = w * 0.19f,
+                        center = Offset(w * 0.50f, h * 0.72f)
+                    )
+                    drawCircle(Color.White.copy(alpha = 0.52f), radius = w * 0.025f, center = Offset(w * 0.31f, h * 0.51f))
+                    drawCircle(Color.White.copy(alpha = 0.42f), radius = w * 0.022f, center = Offset(w * 0.57f, h * 0.51f))
+                    drawCircle(Color.White.copy(alpha = 0.38f), radius = w * 0.020f, center = Offset(w * 0.44f, h * 0.66f))
+                    drawLine(Color(0xFFFFB3E3), Offset(w * 0.13f, h * 0.48f), Offset(w * 0.13f, h * 0.58f), w * 0.012f)
+                    drawLine(Color(0xFFFFB3E3), Offset(w * 0.08f, h * 0.53f), Offset(w * 0.18f, h * 0.53f), w * 0.012f)
+                    drawLine(Color(0xFFE3A6FF), Offset(w * 0.84f, h * 0.30f), Offset(w * 0.84f, h * 0.39f), w * 0.012f)
+                    drawLine(Color(0xFFE3A6FF), Offset(w * 0.795f, h * 0.345f), Offset(w * 0.885f, h * 0.345f), w * 0.012f)
+                }
+                Spacer(modifier = Modifier.height(22.dp))
+                Text(text = "Ягодка NEXT", color = Color(0xFFFFF5FF), fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "ТВОЙ МИР. ТВОИ ВОЗМОЖНОСТИ. ♡",
+                    color = Color(0xFFE3A6FF),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.6.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
-}
-
-class MainActivity : AppCompatActivity() {"""
-)
-replace_once(
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
-    """            CompositionLocalProvider(LocalLogger provides logger) {
-                RootScreen(
-                    toggleLongPollService = { enable, inBackground ->
-                        toggleLongPollService(
-                            enable = enable,
-                            inBackground = inBackground
-                                ?: AppSettings.Experimental.longPollInBackground
-                        )
-                    },
-                    toggleOnlineService = ::toggleOnlineService
-                )
-            }
-""",
-    """            CompositionLocalProvider(LocalLogger provides logger) {
-                var showYagodkaSplash by remember { mutableStateOf(true) }
-                LaunchedEffect(Unit) {
-                    delay(1400)
-                    showYagodkaSplash = false
-                }
-                Box(modifier = Modifier.fillMaxSize()) {
+    
+    class MainActivity : AppCompatActivity() {"""
+    )
+    replace_once(
+        "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt",
+        """            CompositionLocalProvider(LocalLogger provides logger) {
                     RootScreen(
                         toggleLongPollService = { enable, inBackground ->
                             toggleLongPollService(
@@ -601,14 +586,33 @@ replace_once(
                         },
                         toggleOnlineService = ::toggleOnlineService
                     )
-                    if (showYagodkaSplash) {
-                        YagodkaSplash()
+                }
+    """,
+        """            CompositionLocalProvider(LocalLogger provides logger) {
+                    var showYagodkaSplash by remember { mutableStateOf(true) }
+                    LaunchedEffect(Unit) {
+                        delay(1400)
+                        showYagodkaSplash = false
+                    }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        RootScreen(
+                            toggleLongPollService = { enable, inBackground ->
+                                toggleLongPollService(
+                                    enable = enable,
+                                    inBackground = inBackground
+                                        ?: AppSettings.Experimental.longPollInBackground
+                                )
+                            },
+                            toggleOnlineService = ::toggleOnlineService
+                        )
+                        if (showYagodkaSplash) {
+                            YagodkaSplash()
+                        }
                     }
                 }
-            }
-"""
-)
-
+    """
+    )
+    
 # A distinct, branded login screen while preserving the original VK auth flow.
 replace_once(
     "feature/auth/src/main/kotlin/dev/meloda/fast/auth/login/presentation/LoginScreen.kt",
