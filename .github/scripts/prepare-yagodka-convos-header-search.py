@@ -293,6 +293,21 @@ def replace_function_error(function_name: str) -> None:
 for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     replace_function_error(operation)
 
+read_start = viewmodel.find("    private fun readConvo(")
+read_end = viewmodel.find("\\n    private fun ", read_start + 1)
+if read_start < 0 or read_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: readConvo boundaries not found")
+read_handler = viewmodel[read_start:read_end]
+read_success = "                success = {\\n"
+if read_handler.count(read_success) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: readConvo success callback mismatch")
+read_handler = read_handler.replace(
+    read_success,
+    read_success + "                    screenState.updateValue { copy(error = null) }\\n",
+    1
+)
+viewmodel = viewmodel[:read_start] + read_handler + viewmodel[read_end:]
+
 # Prevent rapid repeated actions from launching concurrent mutations for
 # the same conversation. Release the lock on both success and failure.
 convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\n"
