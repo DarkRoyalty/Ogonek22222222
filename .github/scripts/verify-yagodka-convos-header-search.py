@@ -130,7 +130,7 @@ for name, handler in (("incoming", incoming_read_handler), ("outgoing", outgoing
             raise SystemExit(f"{name.title()} read event does not synchronize conversation state: {token}")
 
 clear_start = viewmodel.find("private fun handleChatClearing(")
-clear_end = viewmodel.find("\\n    private fun handleChatArchived(", clear_start + 1)
+clear_end = viewmodel.find("\n    private fun handleChatArchived(", clear_start + 1)
 clear_handler = viewmodel[clear_start:clear_end if clear_end >= 0 else len(viewmodel)]
 for token in (
     "LongPollParsedEvent.ChatCleared",
