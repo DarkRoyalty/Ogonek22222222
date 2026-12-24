@@ -311,30 +311,30 @@ viewmodel = viewmodel[:archive_start] + new_archive_handler.rstrip() + viewmodel
 
 # Restored messages can become the newest visible item. Subscribe to the
 # existing Long Poll event and update the preview only when its cmId is newest.
-restore_listener_anchor = "        eventsHandler.onMessageDelete(::handleDeletedMessage)\\n"
+restore_listener_anchor = "        eventsHandler.onMessageDelete(::handleDeletedMessage)\n"
 if viewmodel.count(restore_listener_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: message deletion listener anchor missing or ambiguous")
 viewmodel = viewmodel.replace(
     restore_listener_anchor,
-    restore_listener_anchor + "        eventsHandler.onMessageRestore(::handleRestoredMessage)\\n",
+    restore_listener_anchor + "        eventsHandler.onMessageRestore(::handleRestoredMessage)\n",
     1
 )
 
 edited_handler_start = viewmodel.find("    private fun handleEditedMessage(")
-edited_handler_end = viewmodel.find("\\n    private fun handleDeletedMessage(", edited_handler_start + 1)
+edited_handler_end = viewmodel.find("\n    private fun handleDeletedMessage(", edited_handler_start + 1)
 if edited_handler_start < 0 or edited_handler_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: edited-message handler boundaries not found")
 edited_handler = viewmodel[edited_handler_start:edited_handler_end]
 edited_handler = edited_handler.replace(
-    "replaceConvos(newConvos)\\n                syncUiConvos()",
-    "replaceConvos(newConvos.sorted())\\n                syncUiConvos()",
+    "replaceConvos(newConvos)\n                syncUiConvos()",
+    "replaceConvos(newConvos.sorted())\n                syncUiConvos()",
     1
 )
 if "replaceConvos(newConvos.sorted())" not in edited_handler:
     raise RuntimeError(f"{viewmodel_relative}: edited-message sort patch failed")
 viewmodel = viewmodel[:edited_handler_start] + edited_handler + viewmodel[edited_handler_end:]
 
-restore_anchor = "\\n    private fun handleReadIncomingMessage("
+restore_anchor = "\n    private fun handleReadIncomingMessage("
 restore_handler = """
     private fun handleRestoredMessage(event: LongPollParsedEvent.MessageRestored) {
         val message = event.message
