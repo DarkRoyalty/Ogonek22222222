@@ -195,14 +195,17 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
 ])
 p = root / screen
 screen_source = p.read_text(encoding="utf-8").replace("\\nimport ", chr(10) + "import ")
-if "var messageSearchQuery by remember(screenState.convoId)" not in screen_source:
-    search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
     var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
 """
-    query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
-    if screen_source.count(query_anchor) != 1:
-        raise RuntimeError(f"{screen}: cannot attach conversation search state")
-    screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
+query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
+if screen_source.count(query_anchor) != 1:
+    raise RuntimeError(f"{screen}: cannot attach conversation search state")
+for declaration in search_state.splitlines(keepends=True):
+    declaration = declaration.rstrip(chr(10))
+    if declaration.strip() not in screen_source:
+        screen_source = screen_source.replace(query_anchor, query_anchor + declaration + chr(10), 1)
+        query_anchor = declaration + chr(10)
 p.write_text(screen_source, encoding="utf-8")
 
 # The main message timeline remains unchanged; search results are rendered as a compact overlay.
