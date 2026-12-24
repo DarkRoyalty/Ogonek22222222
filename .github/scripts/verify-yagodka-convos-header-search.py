@@ -298,9 +298,9 @@ if "onButtonClick = { handleIntent(ConvoIntent.ErrorActionButtonClick) }" not in
     raise SystemExit("Conversation and archive load error UI must expose its retry action.")
 if "if (screenState.error != null && screenState.convos.isNotEmpty())" not in screen:
     raise SystemExit("Errors from conversation actions must remain visible while loaded rows are preserved.")
-if "Modifier.fillMaxWidth().height(160.dp)" not in screen:
-    raise SystemExit("Inline conversation error banner must reserve a compact visible area.")
-if "padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 160.dp else 0.dp)" not in screen:
+if "Modifier.fillMaxWidth().height(240.dp)" not in screen:
+    raise SystemExit("Inline conversation error banner must be tall enough for its icon, text, and retry action.")
+if "padding(top = if (screenState.error != null && screenState.convos.isNotEmpty()) 240.dp else 0.dp)" not in screen:
     raise SystemExit("Loaded conversation rows must not overlap the inline error banner.")
 
 for token in (
