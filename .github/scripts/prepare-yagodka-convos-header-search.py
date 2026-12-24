@@ -717,5 +717,20 @@ def guard_read_receipt(function_name: str, event_type: str, cursor_field: str) -
 guard_read_receipt("handleReadIncomingMessage", "IncomingMessageRead", "inReadCmId")
 guard_read_receipt("handleReadOutgoingMessage", "OutgoingMessageRead", "outReadCmId")
 
+# A timer created for an older typing/presence event must not clear a newer
+# interaction after its own timeout fires.
+stop_interaction_anchor = """    private fun stopInteraction(peerId: Long, interactionJob: InteractionJob) {
+        interactionsTimers[peerId] ?: return
+
+        val newConvos = convos.toMutableList()"""
+stop_interaction_replacement = """    private fun stopInteraction(peerId: Long, interactionJob: InteractionJob) {
+        val activeInteraction = interactionsTimers[peerId] ?: return
+        if (activeInteraction !== interactionJob) return
+
+        val newConvos = convos.toMutableList()"""
+if viewmodel.count(stop_interaction_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: interaction timeout handler anchor mismatch")
+viewmodel = viewmodel.replace(stop_interaction_anchor, stop_interaction_replacement, 1)
+
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
-print("YAGODKA conversations installed: Long Poll edit/delete/restore preview synchronization and sorted list updates.")
+print("YAGODKA conversations installed: Long Poll edit/delete/restore, ordering and stale interaction timeout guards.")
