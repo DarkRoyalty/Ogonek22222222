@@ -405,7 +405,7 @@ screen_path.write_text(screen_source, encoding="utf-8")
 
 # Save screenshots through the Android document picker, so users choose a public or cloud destination.
 edit(screen,
-     "    val coroutineScope = rememberCoroutineScope()\\n",
+     "    val coroutineScope = rememberCoroutineScope()\n",
      """    val coroutineScope = rememberCoroutineScope()
     var pendingScreenshot by remember { mutableStateOf<Bitmap?>(null) }
     val screenshotLauncher = rememberLauncherForActivityResult(
