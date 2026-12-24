@@ -58,8 +58,8 @@ write(application_module_path, application_module)
 
 # Draw the actual UI before creating notification channels or showing the
 # Android 13+ permission dialog. The latter must not cover/delay initial UI.
+activity_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
 if (root / activity_path).is_file():
-    activity_path = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
     activity = read(activity_path)
     # Remove the old fixed 1.4-second decorative hold. The brand mark may render
     # for the first composition only; the real account-loading surface is in RootScreen.
@@ -122,8 +122,8 @@ else:
 # MainViewModel resolves the persisted account on Dispatchers.IO. Previously
 # RootScreen rendered nothing while that query completed; show a tiny native
 # branded loading surface so the app responds immediately without guessing auth state.
+root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
 if (root / root_path).is_file():
-    root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
     root_screen = read(root_path)
     for line in (
         "import androidx.compose.ui.Alignment",
