@@ -705,9 +705,6 @@ edit(screen,
                     }
 """)
 
-print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
-
-
 # Connect supported conversation read/archive operations to the existing domain use cases.
 ensure_param(screen, "    onMarkConversationReadClicked: () -> Unit = {},")
 ensure_param(screen, "    onArchiveConversationClicked: () -> Unit = {},")
@@ -814,11 +811,6 @@ edit(screen,
 """,
      """                        "archive_conversation" -> onArchiveConversationClicked()
                         "toggle_pin" -> onToggleConversationPinClicked()
-""")
-edit(top,
-     """                        "mark_read" to "Отметить прочитанным"
-""",
-     """                        "mark_read" to "Отметить прочитанным"
 """)
 edit(historyInterface,
      "    fun onArchiveConversationClicked()\n",
