@@ -704,7 +704,7 @@ delete_handler = """
                     // A newer Long Poll message may arrive while the refresh is in flight.
                     if (currentConvo.lastCmId > event.cmId) return@processState
 
-                    val refreshedConvo = response.firstOrNull()
+                    val refreshedConvo = response.firstOrNull()?.takeUnless { it.lastCmId == event.cmId }
                     val updatedConvo = refreshedConvo?.copy(
                         inRead = currentConvo.inRead,
                         outRead = currentConvo.outRead,
@@ -768,7 +768,7 @@ clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent
                     val currentConvo = convos.firstOrNull { it.id == event.peerId } ?: return@processState
                     if (currentConvo.lastCmId > event.toCmId) return@processState
 
-                    val refreshedConvo = response.firstOrNull()
+                    val refreshedConvo = response.firstOrNull()?.takeIf { it.lastCmId > event.toCmId }
                     val updatedConvo = refreshedConvo?.copy(
                         inRead = currentConvo.inRead,
                         inReadCmId = currentConvo.inReadCmId,
