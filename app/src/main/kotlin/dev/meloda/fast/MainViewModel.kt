@@ -178,8 +178,10 @@ class MainViewModel(
                 "loadAccounts(): currentAccount: %s"
                     .format(
                         currentAccount?.copy(
-                            accessToken = if (currentAccount.accessToken.isNotEmpty()) "<redacted>"
-                            else "null"
+                            accessToken = if (currentAccount.accessToken.isNotEmpty()) "<redacted>" else "null",
+                            fastToken = currentAccount.fastToken?.let { "<redacted>" },
+                            trustedHash = currentAccount.trustedHash?.let { "<redacted>" },
+                            exchangeToken = currentAccount.exchangeToken?.let { "<redacted>" }
                         )
                     )
             )
