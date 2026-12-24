@@ -5,6 +5,14 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# The canonical YAGODKA Compose shell owns Home, Services and Profile. This
+# legacy generator mutates the retired Fast Messenger navigation tree and
+# must not inject callbacks into the separately compiled YAGODKA app shell.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger block-one generator for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def patch(relative: str, old: str, new: str, label: str, expected: int = 1) -> None:
     path = root / relative
