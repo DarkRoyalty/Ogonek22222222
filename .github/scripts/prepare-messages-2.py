@@ -126,11 +126,6 @@ rep(screen,
             }
         }
     }
-    val searchResultCount = remember(filteredUiMessages, messageSearchQuery) {
-        if (messageSearchQuery.isBlank()) 0
-        else filteredUiMessages.values.count { it is MessageUiItem.Message }
-    }
-
     // Drafts are local to this device and isolated by VK peer ID.
     var draftRestored by remember(screenState.convoId) { mutableStateOf(false) }
     var draftRestorePending by remember(screenState.convoId) { mutableStateOf(false) }

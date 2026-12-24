@@ -236,7 +236,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     val dateMatchedCmIds = remember(messages, selectedSearchDateMillis) {
         selectedSearchDateMillis?.let { selected ->
             val selectedCalendar = Calendar.getInstance().apply { timeInMillis = selected }
-            messages.filter { message ->
+            messages.values.filter { message ->
                 val messageCalendar = Calendar.getInstance().apply { timeInMillis = message.date * 1000L }
                 messageCalendar.get(Calendar.YEAR) == selectedCalendar.get(Calendar.YEAR) &&
                     messageCalendar.get(Calendar.DAY_OF_YEAR) == selectedCalendar.get(Calendar.DAY_OF_YEAR)
@@ -244,7 +244,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
         }
     }
     val visibleSearchResults = remember(filteredUiMessages, dateMatchedCmIds) {
-        filteredUiMessages.filterIsInstance<MessageUiItem.Message>().filter { item ->
+        filteredUiMessages.values.filterIsInstance<MessageUiItem.Message>().filter { item ->
             dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
         }.take(100)
     }
@@ -297,11 +297,7 @@ edit(
     anchor + extra
 )
 # Wire actions into the existing chat toolbar.
-menu_callback = """                onSearchClicked = {
-                    searchVisible = true
-                    selectedSearchDateMillis = null
-                },
-                onChatMenuAction = { action ->
+menu_callback = """                onChatMenuAction = { action ->
                     when (action) {
                         "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
@@ -309,7 +305,7 @@ menu_callback = """                onSearchClicked = {
                             if (messages.isEmpty()) {
                                 Toast.makeText(context, "Нет загруженных сообщений для копирования.", Toast.LENGTH_SHORT).show()
                             } else {
-                                val exportText = messages.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                                val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
                                     val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
                                     "$sender · " + message.date + "\\n" + message.text.orEmpty()
                                 }
@@ -475,7 +471,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
                         visibleSearchResults.forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable {
-                                    val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
+                                    val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
                                     if (index >= 0) {
                                         searchVisible = false
                                         messageSearchQuery = ""
@@ -543,7 +539,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
             }
 
             if (showConversationMaterials) {
-                val materialMessages = uiMessages
+                val materialMessages = uiMessages.values
                     .filterIsInstance<MessageUiItem.Message>()
                     .filter { !it.attachments.isNullOrEmpty() }
                     .asReversed()

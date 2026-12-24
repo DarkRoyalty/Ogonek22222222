@@ -299,6 +299,8 @@ private fun DrawerStatistic(modifier: Modifier, icon: String, value: String, lab
 main_path.write_text(main, encoding="utf-8")
 
 settings = settings_path.read_text(encoding="utf-8")
+# Normalize escaped import separators introduced by earlier generated patches.
+settings = settings.replace("\\nimport ", "\nimport ")
 if "import androidx.compose.ui.graphics.Brush" not in settings:
     settings = settings.replace("import androidx.compose.ui.graphics.Color", "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color", 1)
 settings = settings.replace(
@@ -707,5 +709,7 @@ required = ["Поиск настроек", "settingsSectionLabel(section)", "О�
 missing = [x for x in required if x not in settings + main]
 if missing:
     raise SystemExit("Missing final drawer/settings contracts: " + ", ".join(missing))
+if "\\nimport " in settings:
+    raise SystemExit("SettingsScreen.kt still contains an escaped import separator")
 settings_path.write_text(settings, encoding="utf-8")
 print("YAGODKA NEXT final drawer/settings structure installed; only existing navigation routes and settings intents are used.")
