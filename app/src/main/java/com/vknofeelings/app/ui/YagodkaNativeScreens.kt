@@ -124,6 +124,7 @@ private data class NativeConversation(
 fun YagodkaNativeMessagesScreen(
     authRevision: Int,
     onSignIn: () -> Unit,
+    onOpenWebMessages: () -> Unit,
     onOpenConversation: (Long, String) -> Unit
 ) {
     val context = LocalContext.current
@@ -189,6 +190,9 @@ fun YagodkaNativeMessagesScreen(
             Column(Modifier.weight(1f)) {
                 Text("Сообщения", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text("Ваши диалоги VK", color = NativeMuted, fontSize = 12.sp)
+            }
+            TextButton(onClick = onOpenWebMessages) {
+                Text("Открыть VK", color = NativePink)
             }
             IconButton(onClick = { reload++ }) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
