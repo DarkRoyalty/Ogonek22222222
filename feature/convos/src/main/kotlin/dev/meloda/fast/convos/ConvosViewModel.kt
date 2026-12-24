@@ -46,6 +46,7 @@ import dev.meloda.fast.common.ImmutableList.Companion.toImmutableList
 import dev.meloda.fast.common.buildImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.launchIn
 
 @Immutable
@@ -261,33 +262,34 @@ class ConvosViewModel(
     }
 
     private fun setConvoNotifications(peerId: Long, enabled: Boolean) {
-        accountUseCase.setSilenceMode(
-            peerId = peerId,
-            timeSeconds = if (enabled) 0 else -1
-        ).listenValue(viewModelScope) { state ->
-            state.processState(
-                error = { error ->
-                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
-                },
-                success = {
-                    val updatedConvos = convos.map { convo ->
-                        if (convo.id == peerId) {
-                            convo.copy(
-                                notificationsDisabledForever = !enabled,
-                                notificationsDisabledUntil = null
-                            )
-                        } else {
-                            convo
+        viewModelScope.launch {
+            accountUseCase.setSilenceMode(
+                peerId = peerId,
+                timeSeconds = if (enabled) 0 else -1
+            ).listenValue(viewModelScope) { state ->
+                state.processState(
+                    error = { error ->
+                        screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    },
+                    success = {
+                        val updatedConvos = convos.map { convo ->
+                            if (convo.id == peerId) {
+                                convo.copy(
+                                    notificationsDisabledForever = !enabled,
+                                    notificationsDisabledUntil = null
+                                )
+                            } else {
+                                convo
+                            }
                         }
+                        replaceConvos(updatedConvos)
+                        collapseConvos()
+                        syncUiConvos()
                     }
-                    replaceConvos(updatedConvos)
-                    collapseConvos()
-                    syncUiConvos()
-                }
-            )
+                )
+            }
         }
     }
-
     private fun setScrollIndex(index: Int) {
         screenState.setValue { old -> old.copy(scrollIndex = index) }
     }
