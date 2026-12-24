@@ -827,7 +827,7 @@ edit(historyImpl,
             state.processState(
                 error = ::handleError,
                 success = {
-                    navigation.setValue { MessageNavigation.Back }
+                    // Pinning is an in-place conversation action; keep the chat open.
                 }
             )
         }
@@ -902,6 +902,11 @@ if "messagesUseCase.markAsRead(" not in impl_output or "inReadCmId = maxOf(old.c
     raise RuntimeError(f"{historyImpl}: mark-read action does not update the current user's read markers")
 if "outRead = if (lastMessage?.isOut" in impl_output:
     raise RuntimeError(f"{historyImpl}: mark-read action must not advance the peer's read marker")
+pin_start = impl_output.find("override fun onToggleConversationPinClicked()")
+pin_end = impl_output.find("\\n    override fun ", pin_start + 1)
+pin_handler = impl_output[pin_start:pin_end if pin_end >= 0 else len(impl_output)]
+if "MessageNavigation.Back" in pin_handler:
+    raise RuntimeError(f"{historyImpl}: pin/unpin must not navigate away from the open chat.")
 # ImmutableList intentionally exposes a .values List property; both it and Collection operations are valid.
 print("YAGODKA chat menu verified: 11 actions, closeable search, read markers and complete screen/route/ViewModel wiring.")
 
