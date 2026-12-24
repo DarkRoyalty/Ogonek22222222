@@ -134,7 +134,7 @@ for function_name, cursor_field in (
     ("handleReadOutgoingMessage", "outReadCmId")
 ):
     start = viewmodel.find(f"private fun {function_name}(")
-    end = viewmodel.find("\\n    private fun ", start + 1)
+    end = viewmodel.find("\n    private fun ", start + 1)
     handler = viewmodel[start:end if end >= 0 else len(viewmodel)]
     for token in (
         f"event.cmId <= convo.{cursor_field}",
