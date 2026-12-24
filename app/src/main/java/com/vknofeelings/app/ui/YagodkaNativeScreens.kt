@@ -50,12 +50,12 @@ fun YagodkaNativeProfileScreen(
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(token, legacyToken, authRevision, reload) {
+    LaunchedEffect(token, authRevision, reload) {
         profile = null
         error = null
         if (token == null) return@LaunchedEffect
         loading = true
-        val validToken = legacyToken ?: runCatching { authManager.getValidAccessToken() }.getOrElse {
+        val validToken = runCatching { authManager.getValidAccessToken() }.getOrElse {
             error = it.message ?: "Не удалось обновить сессию VK ID."
             loading = false
             return@LaunchedEffect
