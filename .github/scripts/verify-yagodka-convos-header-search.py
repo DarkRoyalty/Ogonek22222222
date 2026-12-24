@@ -280,6 +280,7 @@ for token in (
     "unreadCount = if (current.lastCmId > previous.lastCmId || current.inReadCmId != previous.inReadCmId || current.outReadCmId != previous.outReadCmId || current.unreadCount != previous.unreadCount) current.unreadCount else serverConvo.unreadCount",
     "lastCmId = if (current.lastCmId != previous.lastCmId) current.lastCmId else serverConvo.lastCmId",
     "inReadCmId = if (current.inReadCmId != previous.inReadCmId)",
+    "inRead = if (current.inRead != previous.inRead) current.inRead else serverConvo.inRead",
     "outReadCmId = if (current.outReadCmId != previous.outReadCmId)",
     "majorId = if (current.majorId != previous.majorId)",
     "isArchived = if (current.isArchived != previous.isArchived)",
