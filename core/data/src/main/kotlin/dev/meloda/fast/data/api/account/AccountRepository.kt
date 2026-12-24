@@ -18,4 +18,9 @@ interface AccountRepository {
         token: String,
         deviceId: String
     ): ApiResult<Int, RestApiErrorDomain>
+
+    suspend fun setSilenceMode(
+        peerId: Long,
+        timeSeconds: Int
+    ): ApiResult<Int, RestApiErrorDomain>
 }
