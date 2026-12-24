@@ -445,6 +445,14 @@ edit(screen, "            InputBar(\n", """            if (searchVisible) {
                     ) {
                         Text("Закрыть поиск", color = Color(0xFFFF8CDC))
                     }
+                    if (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null) {
+                        Text(
+                            "Показано результатов: " + searchResultCount,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                            color = Color(0xFFBDAFC2),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                     if (messageSearchQuery.isBlank() && selectedSearchDateMillis == null) {
                         Text("Введите текст для поиска или выберите дату через меню беседы.", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFE6DCE8))
                     } else if (visibleSearchResults.isEmpty()) {
@@ -859,7 +867,13 @@ for callback in (
         raise RuntimeError(f"{callback}: ViewModel contract or implementation is missing")
 if "MessageNavigation.Back ->" not in route_output or "object Back : MessageNavigation()" not in navigation_output:
     raise RuntimeError("Conversation back navigation is not exhaustive")
+if "Закрыть поиск" not in screen_output or "Показано результатов:" not in screen_output:
+    raise RuntimeError(f"{screen}: search overlay must expose close and result-count controls")
+if "messagesUseCase.markAsRead(" not in impl_output or "inReadCmId = maxOf(old.convo.inReadCmId, convo.lastCmId)" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: mark-read action does not update the current user's read markers")
+if "outRead = if (lastMessage?.isOut" in impl_output:
+    raise RuntimeError(f"{historyImpl}: mark-read action must not advance the peer's read marker")
 if re.search(r'(?:uiMessages|messages|filteredUiMessages)\.values', screen_output):
     raise RuntimeError(f"{screen}: ImmutableList must not be accessed through .values")
-print("YAGODKA chat menu verified: 11 unique actions and complete screen/route/ViewModel wiring.")
+print("YAGODKA chat menu verified: 11 actions, closeable search, read markers and complete screen/route/ViewModel wiring.")
 
