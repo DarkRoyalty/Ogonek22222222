@@ -393,7 +393,7 @@ for token in (
     "pageConvo.id in convosAtRequest && pageConvo.id !in currentIds",
     "(convos + pageConvos).sorted()",
     "var refreshAfterPagination = false",
-    "refreshAfterPagination = offset > 0 && convosAtRequest.keys.toSet() != convos.map { it.id }.toSet()",
+    "refreshAfterPagination = offset > 0 && convosAtRequest.keys().toSet() != convos.map { it.id }.toSet()",
     "if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)",
     "loadConvos(offset = 0)"
 ):
