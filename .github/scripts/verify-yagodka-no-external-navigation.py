@@ -1,47 +1,38 @@
 #!/usr/bin/env python3
-"""Fail the build if core YAGODKA screens can launch VK pages in an external browser."""
+"""Verify external navigation is blocked while official VK stays in the in-app WebView."""
 from pathlib import Path
-import re
 import sys
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-targets = (
-    "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/ProfileScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
-    "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt",
-    "feature/home/src/main/kotlin/dev/meloda/yagodka/home/YagodkaHomeScreen.kt",
-    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvosScreen.kt",
-    "feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt",
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt",
-    "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryTopBar.kt",
-    "feature/settings/src/main/kotlin/dev/meloda/fast/settings/presentation/SettingsScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt",
-    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt",
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+
+def read(path):
+    target = root / path
+    if not target.is_file():
+        raise RuntimeError(f"Missing canonical navigation source: {path}")
+    return target.read_text(encoding="utf-8")
+
+screens = (
+    "app/src/main/java/com/vknofeelings/app/MainActivity.kt",
+    "app/src/main/java/com/vknofeelings/app/ui/YagodkaScreens.kt",
+    "app/src/main/java/com/vknofeelings/app/ui/YagodkaNativeScreens.kt",
 )
-forbidden = (
-    re.compile(r"Intent\s*\(\s*Intent\.ACTION_VIEW"),
-    re.compile(r"startActivity\s*\("),
-    re.compile(r"WebView\s*\("),
-    re.compile(r"\.loadUrl\s*\("),
-    re.compile(r"CustomTabsIntent"),
-    re.compile(r"uriHandler\.openUri\s*\("),
-    re.compile(r"LocalUriHandler"),
-)
+forbidden = ("Intent.ACTION_VIEW", "CustomTabsIntent", "uriHandler.openUri(", "LocalUriHandler")
 failures = []
-for relative in targets:
-    path = root / relative
-    if not path.is_file():
-        failures.append(f"missing generated screen: {relative}")
-        continue
-    source = path.read_text(encoding="utf-8")
-    for pattern in forbidden:
-        match = pattern.search(source)
-        if match:
-            line = source.count("\n", 0, match.start()) + 1
-            failures.append(f"{relative}:{line}: forbidden external navigation ({pattern.pattern})")
+for relative in screens:
+    source = read(relative)
+    for token in forbidden:
+        if token in source:
+            failures.append(f"{relative}: external navigation marker {token}")
+
+web = read("app/src/main/java/com/vknofeelings/app/VkWebLoginScreen.kt")
+for token in ("isAllowedVkUrl(", "uri.scheme == \"https\"", "isVkHost(uri.host)", "shouldOverrideUrlLoading"):
+    if token not in web:
+        failures.append("VK WebView is missing URL guard: " + token)
+
+session = read("app/src/main/java/com/vknofeelings/app/VkWebSessionManager.kt")
+if "getCookie(" in session:
+    failures.append("VK website cookies must not be read as native API credentials")
+
 if failures:
-    raise SystemExit("YAGODKA external-navigation verification failed:\n- " + "\n- ".join(failures))
-print("YAGODKA core screens contain no external browser/WebView navigation.")
+    raise SystemExit("YAGODKA navigation verification failed:\n- " + "\n- ".join(failures))
+print("Navigation verified: no external browser launch in app screens; VK pages stay in a guarded HTTPS WebView.")
