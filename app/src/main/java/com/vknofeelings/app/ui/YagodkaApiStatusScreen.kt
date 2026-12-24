@@ -30,6 +30,9 @@ import com.vknofeelings.app.data.vk.VkIdPkcePrototype
 import com.vknofeelings.app.VkWebSessionManager
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
+import org.koin.core.context.GlobalContext
+import dev.meloda.fast.data.db.AccountsRepository
+import dev.meloda.fast.data.UserConfig
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -214,6 +217,70 @@ fun YagodkaApiStatusScreen() {
                     probe("Лента новостей", "newsfeed.get", mapOf("filters" to "post,photo", "count" to "1"))
                     probe("Альбомы фотографий", "photos.getAlbums", mapOf("need_covers" to "1", "photo_sizes" to "1", "count" to "1"))
                     probe("Сервер сообщений Long Poll", "messages.getLongPollServer", mapOf("lp_version" to "3", "need_pts" to "1"))
+                }
+
+                // Read-only check for a previously saved Fast Messenger account.
+                // Never re-run its password-based login flow and never print stored credentials.
+                var legacyLookupError: String? = null
+                val legacyAccount = try {
+                    val accountsRepository = GlobalContext.get().get<AccountsRepository>()
+                    val accounts = accountsRepository.getAccounts()
+                    val currentUserId = UserConfig.currentUserId
+                    when {
+                        currentUserId > 0L -> accounts.firstOrNull { it.userId == currentUserId }
+                        accounts.size == 1 -> accounts.single()
+                        else -> null
+                    }
+                } catch (error: Exception) {
+                    legacyLookupError = error.javaClass.simpleName
+                    null
+                }
+
+                logText += "SAVED LEGACY ACCOUNT RECORD: ${if (legacyAccount == null) "not found/not selected" else "found (credentials hidden)"}\\n"
+                if (legacyLookupError != null) {
+                    logText += "LEGACY ACCOUNT LOOKUP ERROR: $legacyLookupError\\n"
+                }
+
+                val legacyToken = legacyAccount?.accessToken?.takeIf { it.isNotBlank() }
+                if (legacyToken != null) {
+                    val legacyClient = VkApiClient(accessTokenProvider = { legacyToken })
+
+                    suspend fun legacyProbe(title: String, method: String, parameters: Map<String, String> = emptyMap()): VkApiCallResult {
+                        val raw = legacyClient.callWithDiagnostics(method, parameters)
+                        val safeMessage = raw.errorMessage?.let { message ->
+                            message.replace(legacyToken, "[REDACTED]")
+                                .replace(Regex("(?i)(access_token|refresh_token|cookie)=?[^\\s&]+"), "credential=[REDACTED]")
+                        }
+                        val safeResult = if (safeMessage == raw.errorMessage) raw else raw.copy(errorMessage = safeMessage)
+                        collected += ApiProbeResult(title, method, safeResult)
+                        results = collected.toList()
+                        logText += buildString {
+                            append(method).append(" | AUTH=STORED_LEGACY_ACCOUNT")
+                            append(" | PARAM_KEYS=").append(parameters.keys.sorted().joinToString(",").ifBlank { "none" })
+                            append(" | HTTP ").append(safeResult.httpStatus?.toString() ?: "—")
+                            append(" | ").append(safeResult.elapsedMs).append(" ms | ").append(safeResult.errorCategory ?: "OK")
+                            safeResult.vkErrorCode?.let { append(" | VK ").append(it) }
+                            safeResult.vkErrorSubcode?.let { append(" | VK_SUBCODE=").append(it) }
+                            safeResult.errorMessage?.takeIf { it.isNotBlank() }?.let { append(" | ").append(it) }
+                            append('\\n')
+                        }
+                        return safeResult
+                    }
+
+                    val legacyProfile = legacyProbe("Проверка старой сохранённой сессии", "users.get")
+                    if (legacyProfile.errorCategory == null) {
+                        legacyProbe(
+                            "Диалоги через старую сохранённую сессию",
+                            "messages.getConversations",
+                            mapOf("count" to "1", "filter" to "all", "extended" to "1")
+                        )
+                    } else {
+                        logText += "LEGACY MESSAGES CHECK: skipped because the saved account token was rejected by users.get\\n"
+                    }
+                } else if (legacyAccount != null) {
+                    logText += "LEGACY MESSAGES CHECK: skipped because the saved account has no access token\\n"
+                } else {
+                    logText += "LEGACY MESSAGES CHECK: no previously saved account was available\\n"
                 }
 
                 val passed = collected.count { it.passed }
