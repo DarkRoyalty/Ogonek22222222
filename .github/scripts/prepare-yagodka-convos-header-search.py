@@ -184,12 +184,15 @@ for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handl
 convo_lock_anchor = "    private val convos: MutableList<VkConvo> = mutableListOf()\n"
 convo_lock_property = "    private val pendingConvoOperations = mutableSetOf<Long>()\n"
 convo_refresh_property = "    private var convosRefreshGeneration = 0L\n"
+convo_pagination_property = "    private var paginationRequestInFlight = false\n"
 if viewmodel.count(convo_lock_anchor) != 1:
     raise RuntimeError(f"{viewmodel_relative}: conversation list property anchor missing or ambiguous")
 if convo_lock_property.strip() not in viewmodel:
     viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_lock_property, 1)
 if convo_refresh_property.strip() not in viewmodel:
     viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_refresh_property, 1)
+if convo_pagination_property.strip() not in viewmodel:
+    viewmodel = viewmodel.replace(convo_lock_anchor, convo_lock_anchor + convo_pagination_property, 1)
 
 
 def guard_convo_operation(function_name: str, signature: str) -> None:
@@ -241,8 +244,11 @@ load_handler = load_handler.replace(
 load_call = "        convoUseCase.getConvos(\n"
 load_generation = """        val requestGeneration = if (offset == 0) {
             convosRefreshGeneration += 1
+            paginationRequestInFlight = false
             convosRefreshGeneration
         } else {
+            if (paginationRequestInFlight) return
+            paginationRequestInFlight = true
             convosRefreshGeneration
         }
 """
@@ -309,6 +315,14 @@ new_load_merge = """                    val newConvos = if (offset == 0) {
 if load_handler.count(old_load_merge) != 1:
     raise RuntimeError(f"{viewmodel_relative}: loadConvos merge block mismatch")
 load_handler = load_handler.replace(old_load_merge, new_load_merge, 1)
+pagination_release_anchor = "            screenState.setValue { old ->\n"
+if load_handler.count(pagination_release_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: pagination completion anchor mismatch")
+load_handler = load_handler.replace(
+    pagination_release_anchor,
+    "            if (offset > 0 && !state.isLoading()) paginationRequestInFlight = false\n" + pagination_release_anchor,
+    1
+)
 viewmodel = viewmodel[:load_start] + load_handler + viewmodel[load_end:]
 
 # Long Poll can deliver events out of order. Guard both the existing-dialog
