@@ -7,6 +7,8 @@ import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.service.longpolling.LongPollingService
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Coordinates the native account lifecycle.
