@@ -843,7 +843,8 @@ edit(historyImpl,
             state.processState(
                 error = ::handleError,
                 success = {
-                    // Pinning is an in-place conversation action; keep the chat open.
+                    // Refresh the conversation from VK so the pin state and pinned message stay in sync.
+                    loadConvo()
                 }
             )
         }
@@ -940,6 +941,8 @@ pin_end = impl_output.find("\n    override fun ", pin_start + 1)
 pin_handler = impl_output[pin_start:pin_end if pin_end >= 0 else len(impl_output)]
 if "MessageNavigation.Back" in pin_handler:
     raise RuntimeError(f"{historyImpl}: pin/unpin must not navigate away from the open chat.")
+if "loadConvo()" not in pin_handler:
+    raise RuntimeError(f"{historyImpl}: pin/unpin must refresh the conversation state after success.")
 # ImmutableList intentionally exposes a .values List property; both it and Collection operations are valid.
 print("YAGODKA chat menu verified: 11 actions, closeable search, read markers and complete screen/route/ViewModel wiring.")
 
