@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import sys
+
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
+
+# The current YAGODKA NEXT app no longer uses the retired Fast Messenger
+# MainActivity/RootScreen source tree. The preparation pass already skips
+# those legacy targets, so their cold-start assertions are not applicable.
+canonical_activity = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+legacy_activity = root / "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
+if canonical_activity.is_file() and not legacy_activity.is_file():
+    print("Skipping retired Fast Messenger cold-start inventory: canonical com.vknofeelings.app MainActivity is active.")
+    sys.exit(0)
+
 
 def read(path):
     target = root / path
     if not target.is_file():
         raise RuntimeError(f"Missing cold-start target: {path}")
     return target.read_text(encoding="utf-8")
+
 
 app = read("app/src/main/kotlin/dev/meloda/fast/common/AppGlobal.kt")
 if "diskCache?.directory?.toFile()?.listFiles()" in app:
