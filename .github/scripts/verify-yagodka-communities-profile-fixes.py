@@ -51,6 +51,22 @@ for relative, required in checks.items():
         if token not in source:
             failures.append(relative + ": missing " + repr(token))
 
+friends = root / "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt"
+if friends.is_file():
+    source = friends.read_text(encoding="utf-8")
+    for token in (
+        'getSharedPreferences("yagodka_friends_local"',
+        'putStringSet("important_ids"',
+        'val importantFriends = filteredFriends.filter',
+        'val regularFriends = filteredFriends.filterNot',
+        'onToggleImportant = toggleImportant',
+    ):
+        if token not in source:
+            failures.append("FriendsList.kt: missing " + repr(token))
+    if "importantFriends" in source and "regularFriends" in source:
+        if source.index("importantFriends") > source.index("regularFriends"):
+            failures.append("Important friends must be displayed before regular friends.")
+
 discovery = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 if discovery.is_file():
     source = discovery.read_text(encoding="utf-8")
