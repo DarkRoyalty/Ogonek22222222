@@ -195,7 +195,7 @@ for function_name, cursor_field in (
         f"event.cmId <= convo.{cursor_field}",
         f"{cursor_field} = event.cmId",
         "maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId)",
-        "unreadCount = if (event.cmId >= maxOf(convo.lastCmId, convo.inReadCmId, convo.outReadCmId))",
+        "unreadCount = if (",
         "else convo.unreadCount",
         "replaceConvos(newConvos)",
         "syncUiConvos()"
