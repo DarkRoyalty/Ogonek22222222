@@ -421,15 +421,14 @@ def replace_function_error(function_name: str) -> None:
     end = next_function if next_function >= 0 else len(viewmodel)
     block = viewmodel[start:end]
     old = "error = {},"
-    if block.count(old) != 1:
+    replacement = "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } },"
+    if block.count(old) == 1:
+        block = block.replace(old, replacement, 1)
+    elif block.count(replacement) != 1:
         raise RuntimeError(
-            f"{viewmodel_relative}: expected one swallowed error in {function_name}, found {block.count(old)}"
+            f"{viewmodel_relative}: expected one swallowed or already surfaced error in {function_name}, "
+            f"found swallowed={block.count(old)}, surfaced={block.count(replacement)}"
         )
-    block = block.replace(
-        old,
-        "error = { error -> screenState.updateValue { copy(error = VkUtils.parseError(error)) } },",
-        1
-    )
     viewmodel = viewmodel[:start] + block + viewmodel[end:]
 
 
