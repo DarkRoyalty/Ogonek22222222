@@ -275,7 +275,7 @@ viewmodel = viewmodel.replace(delete_anchor, delete_handler + delete_anchor, 1)
 # ChatCleared carries the highest cleared cmId. Refresh the conversation
 # instead of removing the entire dialog from the list.
 clear_start = viewmodel.find("    private fun handleChatClearing(")
-clear_end = viewmodel.find("\\n    private fun handleChatArchived(", clear_start + 1)
+clear_end = viewmodel.find("\n    private fun handleChatArchived(", clear_start + 1)
 if clear_start < 0 or clear_end < 0:
     raise RuntimeError(f"{viewmodel_relative}: chat-clearing handler boundaries not found")
 clear_handler = """    private fun handleChatClearing(event: LongPollParsedEvent.ChatCleared) {
