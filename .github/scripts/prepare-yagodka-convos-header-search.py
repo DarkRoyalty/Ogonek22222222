@@ -332,7 +332,11 @@ def guard_convo_operation(function_name: str, signature: str) -> None:
     success_anchor = "success = {\n"
     if block.count(success_anchor) != 1:
         raise RuntimeError(f"{viewmodel_relative}: {function_name} success callback mismatch")
-    block = block.replace(success_anchor, success_anchor + "                    pendingConvoOperations.remove(peerId)\n", 1)
+    block = block.replace(
+        success_anchor,
+        success_anchor + "                    pendingConvoOperations.remove(peerId)\n                    screenState.updateValue { copy(error = null) }\n",
+        1
+    )
     viewmodel = viewmodel[:start] + block + viewmodel[end:]
 
 
@@ -386,6 +390,14 @@ if load_handler.count(listener_anchor) != 1:
 load_handler = load_handler.replace(
     listener_anchor,
     listener_anchor + "            if (requestGeneration != convosRefreshGeneration) return@listenValue\n",
+    1
+)
+load_success_anchor = "                success = { response ->\n"
+if load_handler.count(load_success_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: loadConvos success callback mismatch")
+load_handler = load_handler.replace(
+    load_success_anchor,
+    load_success_anchor + "                    screenState.updateValue { copy(error = null) }\n",
     1
 )
 load_call = "        convoUseCase.getConvos(\n"
