@@ -845,8 +845,14 @@ menu_block = top_output[menu_start:menu_end]
 menu_keys = re.findall(r'"([a-z_]+)"\s+to\s+"', menu_block)
 if len(menu_keys) != 11 or len(set(menu_keys)) != 11:
     raise RuntimeError(f"{top}: expected exactly 11 unique menu actions, got {menu_keys}")
-if "toggle_pin" not in menu_keys or "mark_read" not in menu_keys:
-    raise RuntimeError(f"{top}: pin and mark-read actions must be present in the 11-item menu")
+expected_menu_keys = {
+    "toggle_pin", "delete_conversation", "save", "search", "date_search",
+    "materials", "screenshot", "wallpaper", "mute", "beginning", "mark_read"
+}
+if set(menu_keys) != expected_menu_keys:
+    raise RuntimeError(f"{top}: unexpected 11-item menu actions: {menu_keys}")
+if 'onChatMenuAction("archive_conversation")' not in top_output:
+    raise RuntimeError(f"{top}: archive action is not available from the toolbar")
 handler_keys = set(re.findall(r'^\s*"([a-z_]+)"\s*->', screen_output, re.MULTILINE))
 missing_handlers = sorted(set(menu_keys) - handler_keys)
 if missing_handlers:
