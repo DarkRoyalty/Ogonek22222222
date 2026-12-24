@@ -788,3 +788,19 @@ edit(historyImpl,
 edit(historyRoute,
      "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n",
      "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\\n")
+
+# Apply the selected local wallpaper to the actual conversation content surface.
+edit(screen,
+     """                .fillMaxSize()
+                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))
+""",
+     """                .fillMaxSize()
+                .background(chatWallpaperColors[chatWallpaperIndex])
+                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))
+""")
+# Label export accurately: it copies the currently loaded text history, not attachments or the full server archive.
+edit(top,
+     """                        "save" to "Сохранить",
+""",
+     """                        "save" to "Скопировать загруженную переписку",
+""")
