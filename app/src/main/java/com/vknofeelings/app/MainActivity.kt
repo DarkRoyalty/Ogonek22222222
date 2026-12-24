@@ -152,7 +152,8 @@ private fun YagodkaRoot() {
                 YagodkaPage.PROFILE -> YagodkaNativeProfileScreen(
                     authRevision = authRevision,
                     onSignIn = { navigate(YagodkaPage.AUTH) },
-                    onOpen = ::navigate
+                    onOpen = ::navigate,
+                    onSessionChanged = { authRevision++ }
                 )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
