@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
 import dev.meloda.fast.service.longpolling.LongPollingService
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import com.vknofeelings.app.data.vk.VkAuthManager
 import com.vknofeelings.app.ui.*
 
