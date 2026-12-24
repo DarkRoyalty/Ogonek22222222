@@ -41,6 +41,44 @@ for token in ("key = UiConvo::id", "HorizontalDivider"):
     if token not in rows:
         raise SystemExit(f"Conversation LazyColumn structure is missing: {token}")
 
+item = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoItem.kt")
+for token in (
+    "onLongClick = {", "onItemLongClick(convo.id)", "AnimatedVisibility(convo.isExpanded)",
+    "convo.options.toList()", "onOptionClicked(option)", "ElevatedAssistChip"
+):
+    if token not in item:
+        raise SystemExit(f"Conversation long-press action sheet is missing: {token}")
+
+viewmodel = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt")
+for token in (
+    "ConvoOption.Delete -> setDialog(ConvoDialog.Delete)",
+    "ConvoOption.MarkAsRead", "ConvoOption.Pin -> setDialog(ConvoDialog.Pin)",
+    "ConvoOption.Unpin -> setDialog(ConvoDialog.Unpin)",
+    "ConvoOption.Archive -> setDialog(ConvoDialog.Archive)",
+    "ConvoOption.Unarchive -> setDialog(ConvoDialog.Unarchive)",
+    "convoUseCase.delete(peerId)", "convoUseCase.changePinState(peerId, pin)",
+    "convoUseCase.changeArchivedState(peerId, archive)",
+    "messagesUseCase.markAsRead("
+):
+    if token not in viewmodel:
+        raise SystemExit(f"Conversation list action is not connected: {token}")
+
+for function_name in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo"):
+    start = viewmodel.find(f"private fun {function_name}(")
+    end = viewmodel.find("\\n    private fun ", start + 1)
+    block = viewmodel[start:end if end >= 0 else len(viewmodel)]
+    if "error = {}" in block or "VkUtils.parseError(error)" not in block:
+        raise SystemExit(f"Conversation action does not report failures: {function_name}")
+
+dialogs = read("feature/convos/src/main/kotlin/dev/meloda/fast/convos/presentation/ConvoDialogs.kt")
+for token in (
+    "ConvoDialog.Delete", "ConvoDialog.Pin", "ConvoDialog.Unpin",
+    "ConvoDialog.Archive", "ConvoDialog.Unarchive",
+    "ConvoIntent.Dialog.Confirm()", "ConvoIntent.Dialog.Dismiss"
+):
+    if token not in dialogs:
+        raise SystemExit(f"Conversation action confirmation is missing: {token}")
+
 mapper = read("core/domain/src/main/kotlin/dev/meloda/fast/domain/util/ConvoUiMapper.kt")
 if "unreadCount = extractUnreadCount" not in mapper or "isOnline = !isAccount" not in mapper:
     raise SystemExit("Unread badge is no longer derived from the existing VK conversation mapper.")
