@@ -309,5 +309,54 @@ if old_archive_handler.count("private fun handleChatArchived(") != 1:
     raise RuntimeError(f"{viewmodel_relative}: archive handler replacement target invalid")
 viewmodel = viewmodel[:archive_start] + new_archive_handler.rstrip() + viewmodel[archive_end:]
 
+# Restored messages can become the newest visible item. Subscribe to the
+# existing Long Poll event and update the preview only when its cmId is newest.
+restore_listener_anchor = "        eventsHandler.onMessageDelete(::handleDeletedMessage)\\n"
+if viewmodel.count(restore_listener_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: message deletion listener anchor missing or ambiguous")
+viewmodel = viewmodel.replace(
+    restore_listener_anchor,
+    restore_listener_anchor + "        eventsHandler.onMessageRestore(::handleRestoredMessage)\\n",
+    1
+)
+
+edited_handler_start = viewmodel.find("    private fun handleEditedMessage(")
+edited_handler_end = viewmodel.find("\\n    private fun handleDeletedMessage(", edited_handler_start + 1)
+if edited_handler_start < 0 or edited_handler_end < 0:
+    raise RuntimeError(f"{viewmodel_relative}: edited-message handler boundaries not found")
+edited_handler = viewmodel[edited_handler_start:edited_handler_end]
+edited_handler = edited_handler.replace(
+    "replaceConvos(newConvos)\\n                syncUiConvos()",
+    "replaceConvos(newConvos.sorted())\\n                syncUiConvos()",
+    1
+)
+if "replaceConvos(newConvos.sorted())" not in edited_handler:
+    raise RuntimeError(f"{viewmodel_relative}: edited-message sort patch failed")
+viewmodel = viewmodel[:edited_handler_start] + edited_handler + viewmodel[edited_handler_end:]
+
+restore_anchor = "\\n    private fun handleReadIncomingMessage("
+restore_handler = """
+    private fun handleRestoredMessage(event: LongPollParsedEvent.MessageRestored) {
+        val message = event.message
+        val newConvos = convos.toMutableList()
+        val convoIndex = newConvos.indexOfFirstOrNull { it.id == message.peerId } ?: return
+        val convo = newConvos[convoIndex]
+
+        // Restoring an older item must not replace a newer conversation preview.
+        if (message.cmId < convo.lastCmId) return
+
+        newConvos[convoIndex] = convo.copy(
+            lastMessage = message,
+            lastMessageId = message.id,
+            lastCmId = message.cmId
+        )
+        replaceConvos(newConvos.sorted())
+        syncUiConvos()
+    }
+"""
+if viewmodel.count(restore_anchor) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: restore handler insertion anchor mismatch")
+viewmodel = viewmodel.replace(restore_anchor, restore_handler + restore_anchor, 1)
+
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
-print("YAGODKA conversations installed: local search, real compose route, loaded-data filtering and synchronized Long Poll list state.")
+print("YAGODKA conversations installed: Long Poll edit/delete/restore preview synchronization and sorted list updates.")
