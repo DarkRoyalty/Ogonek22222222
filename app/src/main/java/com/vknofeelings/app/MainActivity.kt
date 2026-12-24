@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.vk.VkSessionStore
 import com.vknofeelings.app.data.vk.VkAuthManager
 import com.vknofeelings.app.ui.*
-import dev.meloda.fast.data.UserConfig
 
 private data class YagodkaNavItem(
     val page: YagodkaPage,
