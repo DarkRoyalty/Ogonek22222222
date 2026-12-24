@@ -211,7 +211,7 @@ def apply_translucent_scaffolds() -> int:
     return changed
 
 
-# A real app-wide branded backdrop sits below every destination, including settings and chats.
+# A real app-wide branded backdrop sits below every destination in the retired shell.
 root_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
 if root_screen.is_file():
     root_source = root_screen.read_text(encoding="utf-8")
@@ -222,11 +222,9 @@ if root_screen.is_file():
     ):
         root_source = ensure_import(root_screen, import_line)
         root_screen.write_text(root_source, encoding="utf-8")
-else:
-    print("Skipping obsolete Fast Messenger RootScreen backdrop patch.")
-root_source = root_screen.read_text(encoding="utf-8")
-root_anchor = "Box(modifier = Modifier.fillMaxSize()) {"
-root_replacement = """Box(
+    root_source = root_screen.read_text(encoding="utf-8")
+    root_anchor = "Box(modifier = Modifier.fillMaxSize()) {"
+    root_replacement = """Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
@@ -249,30 +247,32 @@ root_replacement = """Box(
                                 )
                             )
                     ) {"""
-if root_source.count(root_anchor) == 1:
-    root_source = root_source.replace(root_anchor, root_replacement, 1)
-elif ".background(\n                                Brush.linearGradient(" not in root_source:
-    raise RuntimeError("RootScreen: expected one root NavHost Box for the global Yagodka backdrop")
-root_screen.write_text(root_source, encoding="utf-8")
+    if root_source.count(root_anchor) == 1:
+        root_source = root_source.replace(root_anchor, root_replacement, 1)
+    elif ".background(\\n                                Brush.linearGradient(" not in root_source:
+        raise RuntimeError("RootScreen: expected one root NavHost Box for the global Yagodka backdrop")
+    root_screen.write_text(root_source, encoding="utf-8")
 
-# Use the actual app window bounds (not physical display pixels) for adaptive size classes.
-root_source = root_screen.read_text(encoding="utf-8")
-root_source = ensure_import(root_screen, "import androidx.compose.ui.platform.LocalConfiguration")
-root_source = root_screen.read_text(encoding="utf-8")
-if "val configuration = androidx.compose.ui.platform.LocalConfiguration.current" not in root_source:
-    anchor = "    val deviceWidthDp = remember(true) {"
-    if root_source.count(anchor) != 1:
-        raise RuntimeError("RootScreen: window-size calculation anchor not found")
-    root_source = root_source.replace(anchor, "    val configuration = androidx.compose.ui.platform.LocalConfiguration.current\n\n" + anchor, 1)
-root_source = root_source.replace(
-    "val deviceWidthDp = remember(true) {\n        resources.displayMetrics.widthPixels.pxToDp()\n    }",
-    "val deviceWidthDp = remember(configuration.screenWidthDp) {\n        configuration.screenWidthDp.toFloat()\n    }"
-)
-root_source = root_source.replace(
-    "val deviceHeightDp = remember(true) {\n        resources.displayMetrics.heightPixels.pxToDp()\n    }",
-    "val deviceHeightDp = remember(configuration.screenHeightDp) {\n        configuration.screenHeightDp.toFloat()\n    }"
-)
-root_screen.write_text(root_source, encoding="utf-8")
+    # Use the actual app window bounds (not physical display pixels) for adaptive size classes.
+    root_source = root_screen.read_text(encoding="utf-8")
+    root_source = ensure_import(root_screen, "import androidx.compose.ui.platform.LocalConfiguration")
+    root_source = root_screen.read_text(encoding="utf-8")
+    if "val configuration = androidx.compose.ui.platform.LocalConfiguration.current" not in root_source:
+        anchor = "    val deviceWidthDp = remember(true) {"
+        if root_source.count(anchor) != 1:
+            raise RuntimeError("RootScreen: window-size calculation anchor not found")
+        root_source = root_source.replace(anchor, "    val configuration = androidx.compose.ui.platform.LocalConfiguration.current\\n\\n" + anchor, 1)
+    root_source = root_source.replace(
+        "val deviceWidthDp = remember(true) {\\n        resources.displayMetrics.widthPixels.pxToDp()\\n    }",
+        "val deviceWidthDp = remember(configuration.screenWidthDp) {\\n        configuration.screenWidthDp.toFloat()\\n    }"
+    )
+    root_source = root_source.replace(
+        "val deviceHeightDp = remember(true) {\\n        resources.displayMetrics.heightPixels.pxToDp()\\n    }",
+        "val deviceHeightDp = remember(configuration.screenHeightDp) {\\n        configuration.screenHeightDp.toFloat()\\n    }"
+    )
+    root_screen.write_text(root_source, encoding="utf-8")
+else:
+    print("Skipping obsolete Fast Messenger RootScreen backdrop and adaptive-size patches.")
 
 # Keep the background visible through all Material 3 screen scaffolds.
 scaffold_count = apply_translucent_scaffolds()
