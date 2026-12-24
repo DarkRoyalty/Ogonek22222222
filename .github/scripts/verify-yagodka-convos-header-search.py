@@ -206,6 +206,7 @@ load_end = viewmodel.find("\n    private fun ", load_start + 1)
 load_handler = viewmodel[load_start:load_end if load_end >= 0 else len(viewmodel)]
 for token in (
     "val convosAtRequest = convos.associateBy { it.id }",
+    "convoUseCase.storeConvos(newConvos)",
     "val requestGeneration = if (offset == 0)",
     "if (requestGeneration != convosRefreshGeneration) return@processState",
     "val currentConvos = convos.associateBy { it.id }",
