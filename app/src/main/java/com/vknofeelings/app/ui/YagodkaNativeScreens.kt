@@ -58,7 +58,7 @@ fun YagodkaNativeProfileScreen(
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Default.Person, null, tint = NativePink, modifier = Modifier.size(48.dp)) }
             Text("Профиль VK", color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("ID: \${UserConfig.userId.takeIf { it > 0L }?.toString() ?: "—"}", color = NativeMuted, fontSize = 13.sp)
+            Text("ID: " + (UserConfig.userId.takeIf { it > 0L }?.toString() ?: "—"), color = NativeMuted, fontSize = 13.sp)
             Text("Данные профиля открываются на официальном сайте VK.", color = NativeMuted, fontSize = 12.sp)
             Button(onClick = { onOpen(YagodkaPage.FULL_PROFILE) }, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) {
                 Text("Открыть профиль VK")
