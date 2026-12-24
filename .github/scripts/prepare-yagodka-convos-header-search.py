@@ -160,7 +160,7 @@ def replace_function_error(function_name: str) -> None:
     start = viewmodel.find(f"    private fun {function_name}(")
     if start < 0:
         raise RuntimeError(f"{viewmodel_relative}: missing {function_name}")
-    next_function = viewmodel.find("\\n    private fun ", start + 1)
+    next_function = viewmodel.find("\n    private fun ", start + 1)
     end = next_function if next_function >= 0 else len(viewmodel)
     block = viewmodel[start:end]
     old = "error = {},"
