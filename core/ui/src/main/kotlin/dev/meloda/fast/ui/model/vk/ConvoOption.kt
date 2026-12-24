@@ -38,4 +38,14 @@ sealed class ConvoOption(
         title = UiText.Resource(R.string.convo_context_action_unarchive),
         icon = UiImage.Resource(R.drawable.ic_unarchive_round_24)
     )
+
+    data object MuteNotifications : ConvoOption(
+        title = UiText.Resource(R.string.convo_context_action_mute_notifications),
+        icon = UiImage.Resource(R.drawable.ic_visibility_off_round_24)
+    )
+
+    data object UnmuteNotifications : ConvoOption(
+        title = UiText.Resource(R.string.convo_context_action_unmute_notifications),
+        icon = UiImage.Resource(R.drawable.ic_visibility_round_24)
+    )
 }
