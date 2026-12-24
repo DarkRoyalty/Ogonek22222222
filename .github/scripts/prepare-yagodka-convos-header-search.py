@@ -176,7 +176,7 @@ def replace_function_error(function_name: str) -> None:
     viewmodel = viewmodel[:start] + block + viewmodel[end:]
 
 
-for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo"):
+for operation in ("deleteConvo", "pinConvo", "archiveConvo", "readConvo", "handleNewMessage"):
     replace_function_error(operation)
 
 viewmodel_path.write_text(viewmodel, encoding="utf-8")
