@@ -40,7 +40,7 @@ for token in (
     "val lifecycleOwner = LocalLifecycleOwner.current",
     "LifecycleEventObserver",
     "Lifecycle.Event.ON_RESUME",
-    "hasObservedFirstResume && !isArchive",
+    "hasObservedFirstResume",
     "handleIntent(ConvoIntent.Refresh)",
     "lifecycleOwner.lifecycle.addObserver(observer)",
     "lifecycleOwner.lifecycle.removeObserver(observer)",
@@ -48,6 +48,8 @@ for token in (
 ):
     if token not in screen:
         raise SystemExit(f"Returning from chat must refresh the visible conversation list: {token}")
+if "hasObservedFirstResume && !isArchive" in screen:
+    raise SystemExit("Archived conversations must also refresh after returning from a chat.")
 if screen.find("var searchQuery by remember") < 0 or screen.find("val filteredConvos = remember") < 0:
     raise SystemExit("Conversation search state and filtered rows must both be generated.")
 if screen.find("var searchQuery by remember") > screen.find("val filteredConvos = remember"):
