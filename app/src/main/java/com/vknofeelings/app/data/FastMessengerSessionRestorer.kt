@@ -16,8 +16,7 @@ class FastMessengerSessionRestorer(
     private val accountsRepository: AccountsRepository,
     private val sessionVault: SessionVault
 ) {
-    suspend fun restore(): Boolean = withContext(Dispatchers.IO) {
-        val accountId = UserConfig.currentUserId
+    suspend fun restore(accountId: Long = UserConfig.currentUserId): Boolean = withContext(Dispatchers.IO) {
         if (accountId <= 0L) return@withContext false
 
         val account = accountsRepository.getAccountById(accountId)
@@ -39,6 +38,7 @@ class FastMessengerSessionRestorer(
 
         accountsRepository.clearLegacyCredentials(accountId)
 
+        UserConfig.currentUserId = accountId
         UserConfig.userId = account.userId
         UserConfig.accessToken = credentials.accessToken
         UserConfig.fastToken = credentials.fastToken
