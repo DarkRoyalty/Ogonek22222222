@@ -691,30 +691,7 @@ edit(screen,
 """,
      """                    "delete_conversation" -> showDeleteConversationInfo = true
 """)
-edit(screen,
-     """                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
-                            Text("Понятно", color = Color(0xFFFF8CDC))
-                        }
-                    }
-""",
-     """                    text = { Text("Удалить эту переписку из списка диалогов VK? Действие выполняется через существующий ConvoUseCase.", color = Color(0xFFE6DCE8)) },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = {
-                            showDeleteConversationInfo = false
-                            onDeleteConversationClicked()
-                        }) {
-                            Text("Удалить", color = Color(0xFFFF8CDC))
-                        }
-                    },
-                    dismissButton = {
-                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
-                            Text("Отмена", color = Color(0xFFE6DCE8))
-                        }
-                    }
-""")
-
+# Delete confirmation is created above with the real ConvoUseCase callback.\n
 # Connect supported conversation read/archive operations to the existing domain use cases.
 ensure_param(screen, "    onMarkConversationReadClicked: () -> Unit = {},")
 ensure_param(screen, "    onArchiveConversationClicked: () -> Unit = {},")
