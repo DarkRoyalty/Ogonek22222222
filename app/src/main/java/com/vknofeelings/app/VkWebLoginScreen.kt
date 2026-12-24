@@ -20,7 +20,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 private fun isVkHost(host: String?): Boolean {
     val value = host?.lowercase() ?: return false
-    return value == "vk.com" || value.endsWith(".vk.com")
+    return value == "vk.com" || value.endsWith(".vk.com") ||
+        value == "vk.ru" || value.endsWith(".vk.ru")
 }
 
 private fun isAllowedVkUrl(url: String): Boolean {
