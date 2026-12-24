@@ -4,7 +4,7 @@ import dev.meloda.fast.data.AccessTokenInterceptor
 import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.EncryptedSessionVault
 import dev.meloda.fast.data.SessionVault
-import dev.meloda.fast.data.UserConfigFastMessengerSessionProvider
+import dev.meloda.fast.data.VaultFastMessengerSessionProvider
 import dev.meloda.fast.data.api.account.AccountRepository
 import dev.meloda.fast.data.api.account.AccountRepositoryImpl
 import dev.meloda.fast.data.api.audios.AudiosRepository
@@ -64,7 +64,7 @@ val dataModule = module {
 
     singleOf(::FriendsRepositoryImpl) bind FriendsRepository::class
 
-    singleOf(::UserConfigFastMessengerSessionProvider) bind FastMessengerSessionProvider::class
+    singleOf(::VaultFastMessengerSessionProvider) bind FastMessengerSessionProvider::class
 
     single<SessionVault> { EncryptedSessionVault(androidContext()) }
 
