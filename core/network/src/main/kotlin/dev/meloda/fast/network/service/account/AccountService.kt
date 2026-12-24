@@ -26,4 +26,9 @@ interface AccountService {
     suspend fun registerDevice(
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<Int>, RestApiError>
+
+    @GET(AccountUrls.SET_SILENCE_MODE)
+    suspend fun setSilenceMode(
+        @QueryMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
 }
