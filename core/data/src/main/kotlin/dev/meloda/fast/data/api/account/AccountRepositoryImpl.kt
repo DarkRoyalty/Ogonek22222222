@@ -51,4 +51,16 @@ class AccountRepositoryImpl(
             )
         ).mapApiDefault()
     }
+
+    override suspend fun setSilenceMode(
+        peerId: Long,
+        timeSeconds: Int
+    ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        service.setSilenceMode(
+            mapOf(
+                "peer_id" to peerId.toString(),
+                "time" to timeSeconds.toString()
+            )
+        ).mapApiDefault()
+    }
 }
