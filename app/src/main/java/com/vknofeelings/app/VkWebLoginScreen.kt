@@ -3,6 +3,9 @@ package com.vknofeelings.app
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.webkit.JsPromptResult
+import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
+import android.net.http.SslError
 import android.webkit.JsResult
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -31,7 +34,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 private fun isVkHost(host: String?): Boolean {
     val value = host?.lowercase() ?: return false
     return value == "vk.com" || value.endsWith(".vk.com") ||
-        value == "vk.ru" || value.endsWith(".vk.ru")
+        value == "vk.ru" || value.endsWith(".vk.ru") || value == "id.vk.com"
 }
 
 private fun isAllowedVkUrl(url: String): Boolean {
@@ -62,6 +65,8 @@ fun VkWebLoginScreen(
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
             settings.allowFileAccess = false
@@ -99,12 +104,39 @@ fun VkWebLoginScreen(
                         loadError = "Не удалось загрузить страницу VK. Проверьте подключение и повторите попытку."
                     }
                 }
+
+                override fun onReceivedHttpError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    errorResponse: android.webkit.WebResourceResponse
+                ) {
+                    if (request.isForMainFrame) {
+                        isLoading = false
+                        loadError = "VK вернул HTTP ${errorResponse.statusCode}. Попробуйте обновить страницу."
+                    }
+                }
+
+                override fun onReceivedSslError(
+                    view: WebView,
+                    handler: SslErrorHandler,
+                    error: SslError
+                ) {
+                    // Never bypass certificate validation. Surface a recoverable error instead.
+                    handler.cancel()
+                    isLoading = false
+                    loadError = "Не удалось проверить защищённое соединение с VK. Проверьте дату устройства, сеть и VPN."
+                }
             }
 
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
                     loadProgress = newProgress
                     isLoading = newProgress < 100
+                }
+
+                override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
+                    // Do not log page console text: it may contain private page/session data.
+                    return super.onConsoleMessage(consoleMessage)
                 }
 
                 override fun onJsAlert(
