@@ -5,6 +5,25 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This migration belongs to the retired Fast Messenger RootScreen navigation.
+# The canonical YAGODKA app uses MainActivity navigation; do not partially
+# rewrite nested legacy screens when the old root host is absent.
+legacy_targets = [
+    "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/navigation/MainGraph.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaSystemsScreen.kt",
+    "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaToolsScreen.kt",
+]
+missing_legacy_targets = [path for path in legacy_targets if not (root / path).is_file()]
+if missing_legacy_targets:
+    print(
+        "Skipping legacy Tools root-navigation migration; "
+        "Fast Messenger navigation sources are incomplete: "
+        + ", ".join(missing_legacy_targets)
+    )
+    sys.exit(0)
+
 
 def read(relative: str) -> str:
     path = root / relative
