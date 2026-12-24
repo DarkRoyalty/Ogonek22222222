@@ -192,7 +192,7 @@ for token in (
         raise SystemExit(f"Archive event overwrites live conversation data or misses UI sync: {token}")
 
 major_start = viewmodel.find("private fun handleChatMajorChanged(")
-major_end = viewmodel.find("\\n    private fun ", major_start + 1)
+major_end = viewmodel.find("\n    private fun ", major_start + 1)
 major_handler = viewmodel[major_start:major_end if major_end >= 0 else len(viewmodel)]
 if "if (convo.majorId == event.majorId) return" not in major_handler:
     raise SystemExit("Duplicate pin-order Long Poll events are not idempotent.")
