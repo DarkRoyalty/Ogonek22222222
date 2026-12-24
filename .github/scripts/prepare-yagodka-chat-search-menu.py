@@ -120,20 +120,6 @@ add_imports(container, "import androidx.compose.foundation.layout.Column\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.ui.draw.clip",
 ])
-edit(container, "                    modifier = Modifier.weight(1f),\n                    singleLine = true,\n", """                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(999.dp))
-                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(999.dp)),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFFF8CDC),
-                        unfocusedBorderColor = Color(0x29FF8CDC),
-                        focusedTextColor = Color(0xFFF7EEF7),
-                        unfocusedTextColor = Color(0xFFF7EEF7),
-                        cursorColor = Color(0xFFFF8CDC)
-                    ),
-                    singleLine = true,
-""")
 p = root / container
 s = p.read_text(encoding="utf-8")
 for forwarding in (
@@ -185,6 +171,7 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import androidx.compose.ui.draw.clip",
     "import androidx.compose.ui.graphics.Color",
     "import androidx.compose.material3.Text",
+    "import androidx.compose.material3.OutlinedTextField",
     "import androidx.compose.ui.text.SpanStyle",
     "import androidx.compose.ui.text.buildAnnotatedString",
     "import androidx.compose.ui.text.withStyle",
@@ -364,35 +351,6 @@ menu_callback = """                onChatMenuAction = { action ->
                 },"""
 screen_path = root / screen
 screen_source = screen_path.read_text(encoding="utf-8")
-search_args = [
-    """                onSearchClicked = {
-                    if (searchVisible) {
-                        searchVisible = false
-                        messageSearchQuery = ""
-                        selectedSearchDateMillis = null
-                    } else {
-                        searchVisible = true
-                    }
-                },
-""",
-    "                showSearchField = searchVisible,\n",
-    "                searchQuery = messageSearchQuery,\n",
-    "                searchResultCount = searchResultCount,\n",
-    "                onSearchQueryChanged = { messageSearchQuery = it },\n",
-    """                onSearchCloseClicked = {
-                    messageSearchQuery = ""
-                    searchVisible = false
-                    selectedSearchDateMillis = null
-                },
-"""
-]
-for argument in search_args:
-    key = argument.split(" = ")[0].strip()
-    if key not in screen_source:
-        anchor = "                onRefresh = onRefresh,\n"
-        if screen_source.count(anchor) != 1:
-            raise RuntimeError(f"{screen}: cannot attach missing search argument {key}")
-        screen_source = screen_source.replace(anchor, anchor + argument, 1)
 if "onChatMenuAction = { action ->" not in screen_source:
     close_anchor = """                onSearchCloseClicked = {
                     messageSearchQuery = ""
@@ -449,7 +407,7 @@ edit(screen, "                .fillMaxSize()\n                .padding(start = p
      "                .fillMaxSize()\n                .background(chatWallpaperColors[chatWallpaperIndex.coerceIn(chatWallpaperColors.indices)])\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))")
 edit(screen, "                uiMessages = uiMessages,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,",
      "                uiMessages = uiMessages,\n                highlightedMessageCmId = highlightedMessageCmId,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,")
-edit(screen, "            InputBar(\n", """            if (searchVisible && (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null)) {
+edit(screen, "            InputBar(\n", """            if (searchVisible) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -462,7 +420,24 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 6.dp)
                 ) {
-                    if (visibleSearchResults.isEmpty()) {
+                    OutlinedTextField(
+                        value = messageSearchQuery,
+                        onValueChange = { messageSearchQuery = it },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                        placeholder = { Text("Поиск по сообщениям", color = Color(0xFFBDAFC2)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(999.dp),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFFFF8CDC),
+                            unfocusedBorderColor = Color(0x29FF8CDC),
+                            focusedTextColor = Color(0xFFF7EEF7),
+                            unfocusedTextColor = Color(0xFFF7EEF7),
+                            cursorColor = Color(0xFFFF8CDC)
+                        )
+                    )
+                    if (messageSearchQuery.isBlank() && selectedSearchDateMillis == null) {
+                        Text("Введите текст для поиска или выберите дату через меню беседы.", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFE6DCE8))
+                    } else if (visibleSearchResults.isEmpty()) {
                         Text("Ничего не найдено", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFF7EEF7))
                     } else {
                         visibleSearchResults.forEach { item ->
