@@ -5,6 +5,13 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# This generator rewires the retired Fast Messenger nested NavHost.
+# Canonical YAGODKA uses its own MainActivity navigation shell.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger Tools NavHost patch for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def read(relative: str) -> str:
     path = root / relative
