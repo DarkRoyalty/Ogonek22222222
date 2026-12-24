@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    alias(libs.plugins.stability.analyzer)
 }
 
 android {
