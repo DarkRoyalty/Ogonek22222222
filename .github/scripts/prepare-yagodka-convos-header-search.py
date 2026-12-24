@@ -701,7 +701,7 @@ new_async_success = """                    success = { response ->
                         }
                     }"""
 async_success_pattern = re.compile(
-    r"(?m)^                    success = \\{ response ->\\n.*?^                    \\}",
+    r"(?m)^                    success = \{ response ->\n.*?^                    \}",
     re.DOTALL
 )
 async_success_matches = list(async_success_pattern.finditer(new_message_handler))
