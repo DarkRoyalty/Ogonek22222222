@@ -260,6 +260,11 @@ if "val convosAtRequest = convos.associateBy { it.id }" not in load_handler:
         "        val convosAtRequest = convos.associateBy { it.id }\n" + load_call,
         1
     )
+old_store_convos = "convoUseCase.storeConvos(response)"
+new_store_convos = "convoUseCase.storeConvos(newConvos)"
+if load_handler.count(old_store_convos) != 1:
+    raise RuntimeError(f"{viewmodel_relative}: conversation cache write anchor mismatch")
+load_handler = load_handler.replace(old_store_convos, new_store_convos, 1)
 old_load_merge = """                    val newConvos = if (offset == 0) {
                         response
                     } else {
