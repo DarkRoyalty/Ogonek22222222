@@ -39,13 +39,13 @@ for line in (
 
 replace_once(
     "    LaunchedEffect(paginationConditionMet) {\n",
-    "    LaunchedEffect(paginationConditionMet, screenState.isPaginating, screenState.error) {\n",
+    "    LaunchedEffect(paginationConditionMet, screenState.isLoading, screenState.isPaginating, screenState.error) {\n",
     "pagination completion re-triggers near-end loading"
 )
 
 replace_once(
     "        if (paginationConditionMet && !screenState.isPaginating) {\n",
-    "        if (paginationConditionMet && !screenState.isPaginating && screenState.error == null) {\n",
+    "        if (paginationConditionMet && !screenState.isLoading && !screenState.isPaginating && screenState.error == null) {\n",
     "pagination errors must stop automatic retry loops"
 )
 
