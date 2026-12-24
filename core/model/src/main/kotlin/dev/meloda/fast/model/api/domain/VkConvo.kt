@@ -34,8 +34,13 @@ data class VkConvo(
     val lastMessage: VkMessage?,
     val pinnedMessage: VkMessage?,
     val user: VkUser?,
-    val group: VkGroupDomain?
+    val group: VkGroupDomain?,
+    val notificationsDisabledForever: Boolean = false,
+    val notificationsDisabledUntil: Long? = null
 ) {
+
+    fun isNotificationsDisabled(nowSeconds: Long = System.currentTimeMillis() / 1000): Boolean =
+        notificationsDisabledForever || (notificationsDisabledUntil ?: 0L) > nowSeconds
 
     fun isPinned(): Boolean = majorId > 0
 
