@@ -116,7 +116,7 @@ fun YagodkaApiStatusScreen() {
                     listOf(
                         "users.get", "messages.getConversations", "messages.getHistory",
                         "friends.get", "groups.get", "newsfeed.get", "photos.getAlbums",
-                        "video.get", "messages.getLongPollServer"
+                        "messages.getLongPollServer"
                     ).forEach { method ->
                         skipped(method, method, if (hasWebSessionCookies) {
                             "Веб-cookie VK найдены, но это не OAuth access_token. Подключите VK ID для нативных API-запросов."
@@ -144,7 +144,6 @@ fun YagodkaApiStatusScreen() {
                     probe("Мои сообщества", "groups.get", mapOf("extended" to "1", "count" to "1", "fields" to "description,members_count,activity"))
                     probe("Лента новостей", "newsfeed.get", mapOf("filters" to "post,photo", "count" to "1"))
                     probe("Альбомы фотографий", "photos.getAlbums", mapOf("need_covers" to "1", "photo_sizes" to "1", "count" to "1"))
-                    probe("Видеозаписи", "video.get", mapOf("count" to "1"))
                     probe("Сервер сообщений Long Poll", "messages.getLongPollServer", mapOf("lp_version" to "3", "need_pts" to "1"))
                 }
 
@@ -188,7 +187,7 @@ fun YagodkaApiStatusScreen() {
                     Text(status, modifier = Modifier.padding(start = 10.dp), color = ApiWhite, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Проверяются соединение, профиль, диалоги, история сообщений, друзья, сообщества, лента, фотоальбомы, видео и Long Poll. Для авторизованной проверки нужен вход через VK ID.",
+                    "Проверяются соединение, профиль, диалоги, история сообщений, друзья, сообщества, лента, фотоальбомы и Long Poll. Для авторизованной проверки нужен вход через VK ID.",
                     color = ApiMuted, fontSize = 12.sp, lineHeight = 18.sp
                 )
                 Button(onClick = { checkApi() }, enabled = !loading, colors = ButtonDefaults.buttonColors(containerColor = ApiPink)) {

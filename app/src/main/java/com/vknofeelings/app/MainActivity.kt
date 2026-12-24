@@ -51,6 +51,8 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var useWebLogin by remember { mutableStateOf(false) }
+    var selectedPeerId by remember { mutableLongStateOf(0L) }
+    var selectedPeerTitle by remember { mutableStateOf("Переписка") }
     val context = LocalContext.current
     val sessionStore = remember(context) { VkSessionStore(context) }
     var authRevision by remember { mutableIntStateOf(0) }
@@ -73,8 +75,7 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.CHAT,
-        YagodkaPage.PROFILE, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -127,9 +128,37 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
                     hasWebSession = hasWebSession
                 )
                 YagodkaPage.FEED -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed", pageTitle = "Лента")
-                YagodkaPage.MESSAGES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/im", pageTitle = "Сообщения")
-                YagodkaPage.CHAT -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/im", pageTitle = "Переписки")
-                YagodkaPage.PROFILE -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/id0", pageTitle = "Профиль")
+                YagodkaPage.MESSAGES -> YagodkaNativeMessagesScreen(
+                    authRevision = authRevision,
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpenConversation = { peerId, title ->
+                        selectedPeerId = peerId
+                        selectedPeerTitle = title
+                        navigate(YagodkaPage.CHAT)
+                    }
+                )
+                YagodkaPage.CHAT -> if (selectedPeerId != 0L) {
+                    YagodkaNativeChatScreen(
+                        peerId = selectedPeerId,
+                        title = selectedPeerTitle,
+                        authRevision = authRevision,
+                        onBack = ::goBack
+                    )
+                } else {
+                    YagodkaNativeMessagesScreen(
+                        authRevision = authRevision,
+                        onSignIn = { navigate(YagodkaPage.AUTH) },
+                        onOpenConversation = { peerId, title ->
+                            selectedPeerId = peerId
+                            selectedPeerTitle = title
+                        }
+                    )
+                }
+                YagodkaPage.PROFILE -> YagodkaNativeProfileScreen(
+                    authRevision = authRevision,
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpen = ::navigate
+                )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
