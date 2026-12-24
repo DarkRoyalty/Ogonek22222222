@@ -90,7 +90,7 @@ if "replaceConvos(newConvos.sorted())" not in edited_handler:
     raise SystemExit("Edited latest message does not trigger conversation reordering.")
 
 restore_start = viewmodel.find("private fun handleRestoredMessage(")
-restore_end = viewmodel.find("\\n    private fun ", restore_start + 1)
+restore_end = viewmodel.find("\n    private fun ", restore_start + 1)
 restore_handler = viewmodel[restore_start:restore_end if restore_end >= 0 else len(viewmodel)]
 for token in (
     "LongPollParsedEvent.MessageRestored",
