@@ -3,6 +3,7 @@ package com.vknofeelings.app.data.vk
 import android.content.Context
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import dev.meloda.fast.data.UserConfig
 import java.util.UUID
 
 /**
@@ -11,7 +12,6 @@ import java.util.UUID
  */
 class VkAuthManager(context: Context) : VkAccessTokenProvider {
     val sessionStore = VkSessionStore(context.applicationContext)
-    private val refreshMutex = Mutex()
 
     override fun getAccessToken(): String? =
         sessionStore.getAccessToken()?.takeIf { it.isNotBlank() }
@@ -43,14 +43,30 @@ class VkAuthManager(context: Context) : VkAccessTokenProvider {
             userId = sessionStore.getUserId(),
             expiresInSeconds = refreshed.expiresIn
         )
+        syncLegacySession()
         refreshed.accessToken
+    }
+
+    fun restoreLegacySession() {
+        syncLegacySession()
     }
 
     fun clearSession() {
         sessionStore.clear()
+        UserConfig.clear()
     }
 
-    companion object {
-        private const val REFRESH_EARLY_WINDOW_MS = 60_000L
+    private fun syncLegacySession() {
+        val token = getAccessToken() ?: return
+        UserConfig.accessToken = token
+        sessionStore.getUserId()?.toLongOrNull()?.let { userId ->
+            UserConfig.userId = userId
+            UserConfig.currentUserId = userId
+        }
+    }
+
+    private companion object {
+        val refreshMutex = Mutex()
+        const val REFRESH_EARLY_WINDOW_MS = 60_000L
     }
 }
