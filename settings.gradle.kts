@@ -1,13 +1,5 @@
 pluginManagement {
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id == "com.android.application" ||
-                requested.id.id == "com.android.library") {
-                useModule("com.android.tools.build:gradle:${requested.version}")
-            }
-        }
-    }
-
+    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
@@ -24,4 +16,26 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "YAGODKA NEXT"
+
 include(":app")
+include(":core:network")
+include(":core:data")
+include(":core:database")
+include(":core:datastore")
+include(":core:ui")
+include(":core:common")
+include(":core:domain")
+include(":core:model")
+include(":core:presentation")
+include(":core:logger")
+
+include(":feature:messageshistory")
+include(":feature:convos")
+include(":feature:auth")
+include(":feature:chatmaterials")
+include(":feature:languagepicker")
+include(":feature:photoviewer")
+include(":feature:settings")
+include(":feature:friends")
+include(":feature:profile")
+include(":feature:createchat")
