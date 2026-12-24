@@ -19,7 +19,10 @@ object VkConstants {
     const val FAST_APP_ID = "6964679"
 
     const val MESSENGER_APP_ID = 51453752
-    const val MESSENGER_APP_SECRET = "4UyuCUsdK8pVCNoeQuGi"
+
+    // Intentionally blank: legacy password-grant authentication is disabled.
+    // Never ship a confidential OAuth client secret inside the Android application.
+    const val MESSENGER_APP_SECRET = ""
 
     const val MESSENGER_APP_SCOPE = 1454174
 
