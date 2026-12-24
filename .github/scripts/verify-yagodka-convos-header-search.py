@@ -112,8 +112,6 @@ if "nextConvoPreviewGeneration(message.peerId)" not in edited_handler:
 
 if "eventsHandler.onMessageDelete(::handleDeletedMessage)" not in viewmodel:
     raise SystemExit("Conversation list is not subscribed to Long Poll message deletion.")
-if "nextConvoPreviewGeneration(message.peerId)" not in restore_handler:
-    raise SystemExit("Accepted restored messages must invalidate pending stale preview lookups.")
 delete_start = viewmodel.find("private fun handleDeletedMessage(")
 delete_end = viewmodel.find("\n    private fun ", delete_start + 1)
 delete_handler = viewmodel[delete_start:delete_end if delete_end >= 0 else len(viewmodel)]
@@ -146,6 +144,7 @@ for token in (
     "lastMessage = message",
     "lastMessageId = message.id",
     "lastCmId = message.cmId",
+    "nextConvoPreviewGeneration(message.peerId)",
     "replaceConvos(newConvos.sorted())",
     "syncUiConvos()"
 ):
