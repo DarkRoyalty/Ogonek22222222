@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name" translatable="false">Fast</string>
     <string name="fast_messenger" translatable="false">Fast Messenger</string>
+    <string name="convo_context_action_mute_notifications">Mute notifications</string>
+    <string name="convo_context_action_unmute_notifications">Enable notifications</string>
 
     <string name="message_attachments_many">Attachments</string>
 
