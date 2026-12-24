@@ -143,33 +143,37 @@ fun YagodkaPrivacyGate(content: @Composable () -> Unit) {
 ''', encoding="utf-8")
 
 main = "app/src/main/kotlin/dev/meloda/fast/presentation/MainActivity.kt"
-# Wrap the actual RootScreen invocation without depending on splash/container indentation.
+# The current YAGODKA launcher has its own ComponentActivity/Compose root.
+# Only wrap the retired Fast Messenger RootScreen when that shell is present.
 main_path = root / main
-main_source = main_path.read_text(encoding="utf-8")
-needle = "RootScreen("
-if main_source.count(needle) != 1:
-    raise RuntimeError(f"{main}: expected one RootScreen invocation, found {main_source.count(needle)}")
-call_start = main_source.index(needle)
-open_paren = main_source.index("(", call_start)
-depth = 0
-call_end = None
-for index in range(open_paren, len(main_source)):
-    char = main_source[index]
-    if char == "(":
-        depth += 1
-    elif char == ")":
-        depth -= 1
-        if depth == 0:
-            call_end = index + 1
-            break
-if call_end is None:
-    raise RuntimeError(f"{main}: unterminated RootScreen invocation")
-line_start = main_source.rfind("\n", 0, call_start) + 1
-indent = main_source[line_start:call_start]
-if "YagodkaPrivacyGate" not in main_source[max(0, line_start - 160):call_start]:
-    wrapped = indent + "YagodkaPrivacyGate {\n" + main_source[call_start:call_end] + "\n" + indent + "}"
-    main_source = main_source[:line_start] + wrapped + main_source[call_end:]
-    main_path.write_text(main_source, encoding="utf-8")
+if main_path.is_file():
+    main_source = main_path.read_text(encoding="utf-8")
+    needle = "RootScreen("
+    if main_source.count(needle) != 1:
+        raise RuntimeError(f"{main}: expected one RootScreen invocation, found {main_source.count(needle)}")
+    call_start = main_source.index(needle)
+    open_paren = main_source.index("(", call_start)
+    depth = 0
+    call_end = None
+    for index in range(open_paren, len(main_source)):
+        char = main_source[index]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                call_end = index + 1
+                break
+    if call_end is None:
+        raise RuntimeError(f"{main}: unterminated RootScreen invocation")
+    line_start = main_source.rfind("\n", 0, call_start) + 1
+    indent = main_source[line_start:call_start]
+    if "YagodkaPrivacyGate" not in main_source[max(0, line_start - 160):call_start]:
+        wrapped = indent + "YagodkaPrivacyGate {\n" + main_source[call_start:call_end] + "\n" + indent + "}"
+        main_source = main_source[:line_start] + wrapped + main_source[call_end:]
+        main_path.write_text(main_source, encoding="utf-8")
+else:
+    print("Skipping legacy RootScreen wrapper; the current YAGODKA launcher is separate.")
 
 
 
