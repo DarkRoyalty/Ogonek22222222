@@ -13,4 +13,9 @@ interface AccountUseCase {
     suspend fun setOffline(
         accessToken: String
     ): Flow<State<Int>>
+
+    suspend fun setSilenceMode(
+        peerId: Long,
+        timeSeconds: Int
+    ): Flow<State<Int>>
 }
