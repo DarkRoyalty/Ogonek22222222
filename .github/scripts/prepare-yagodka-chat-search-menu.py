@@ -201,7 +201,7 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         if (messageSearchQuery.isBlank()) uiMessages else {
             val query = messageSearchQuery.trim()
             buildImmutableList {
-                uiMessages.values.filter { item ->
+                uiMessages.filter { item ->
                     when (item) {
                         is MessageUiItem.Message ->
                             item.name.contains(query, ignoreCase = true) ||
@@ -214,9 +214,12 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         }
     }
 """
-    query_anchor = "    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf(\"\") }" + chr(10)
+    query_anchor = "    val hazeState = remember { HazeState(true) }" + chr(10)
     if screen_source.count(query_anchor) != 1:
-        raise RuntimeError(f"{screen}: cannot attach the missing filtered message list")
+        raise RuntimeError(f"{screen}: cannot attach conversation search state")
+    search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
+""" + search_state
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
 p.write_text(screen_source, encoding="utf-8")
 
@@ -234,7 +237,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     val dateMatchedCmIds = remember(messages, selectedSearchDateMillis) {
         selectedSearchDateMillis?.let { selected ->
             val selectedCalendar = Calendar.getInstance().apply { timeInMillis = selected }
-            messages.values.filter { message ->
+            messages.filter { message ->
                 val messageCalendar = Calendar.getInstance().apply { timeInMillis = message.date * 1000L }
                 messageCalendar.get(Calendar.YEAR) == selectedCalendar.get(Calendar.YEAR) &&
                     messageCalendar.get(Calendar.DAY_OF_YEAR) == selectedCalendar.get(Calendar.DAY_OF_YEAR)
@@ -242,7 +245,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
         }
     }
     val visibleSearchResults = remember(filteredUiMessages, dateMatchedCmIds) {
-        filteredUiMessages.values.filterIsInstance<MessageUiItem.Message>().filter { item ->
+        filteredUiMessages.filterIsInstance<MessageUiItem.Message>().filter { item ->
             dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
         }.take(100)
     }
@@ -256,8 +259,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     var lastRequestedBeginningHistorySize by remember(screenState.convoId) { mutableStateOf(-1) }
     LaunchedEffect(
         jumpToBeginning,
-        uiMessages.values.size,
-        messages.values.size,
+        uiMessages.size,
+        messages.size,
         screenState.isLoading,
         screenState.isPaginating,
         screenState.isPaginationExhausted,
@@ -271,8 +274,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             beginningPagesRequested >= 20
         when {
             reachedBeginning -> {
-                if (uiMessages.values.isNotEmpty()) {
-                    listState.animateScrollToItem(uiMessages.values.size)
+                if (uiMessages.isNotEmpty()) {
+                    listState.animateScrollToItem(uiMessages.size)
                 }
                 jumpToBeginning = false
                 Toast.makeText(context, "Показано начало доступной истории", Toast.LENGTH_SHORT).show()
@@ -280,8 +283,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             !screenState.isLoading &&
                 !screenState.isPaginating &&
                 canPaginate &&
-                messages.values.size != lastRequestedBeginningHistorySize -> {
-                lastRequestedBeginningHistorySize = messages.values.size
+                messages.size != lastRequestedBeginningHistorySize -> {
+                lastRequestedBeginningHistorySize = messages.size
                 beginningPagesRequested += 1
                 onPaginationConditionsMet()
             }
@@ -302,7 +305,7 @@ menu_callback = """                onChatMenuAction = { action ->
                             if (messages.isEmpty()) {
                                 Toast.makeText(context, "Нет загруженных сообщений для копирования.", Toast.LENGTH_SHORT).show()
                             } else {
-                                val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                                val exportText = messages.sortedBy { it.date }.joinToString("\\n\\n") { message ->
                                     val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
                                     "$sender · " + message.date + "\\n" + message.text.orEmpty()
                                 }
@@ -464,7 +467,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                         visibleSearchResults.forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable {
-                                    val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                    val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
                                     if (index >= 0) {
                                         searchVisible = false
                                         messageSearchQuery = ""
@@ -522,7 +525,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
             }
 
             if (showConversationMaterials) {
-                val materialMessages = uiMessages.values
+                val materialMessages = uiMessages
                     .filterIsInstance<MessageUiItem.Message>()
                     .filter { !it.attachments.isNullOrEmpty() }
                     .asReversed()
@@ -559,7 +562,7 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                                     .fillMaxWidth()
                                     .heightIn(min = 58.dp)
                                     .clickable {
-                                        val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                        val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
                                         if (index >= 0) {
                                             showConversationMaterials = false
                                             coroutineScope.launch { listState.animateScrollToItem(index + 1) }
