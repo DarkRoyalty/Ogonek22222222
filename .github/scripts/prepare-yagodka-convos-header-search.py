@@ -300,6 +300,7 @@ new_load_merge = """                    val newConvos = if (offset == 0) {
                                     lastCmId = if (current.lastCmId != previous.lastCmId) current.lastCmId else serverConvo.lastCmId,
                                     inReadCmId = if (current.inReadCmId != previous.inReadCmId) maxOf(serverConvo.inReadCmId, current.inReadCmId) else serverConvo.inReadCmId,
                                     outReadCmId = if (current.outReadCmId != previous.outReadCmId) maxOf(serverConvo.outReadCmId, current.outReadCmId) else serverConvo.outReadCmId,
+                                    inRead = if (current.inRead != previous.inRead) current.inRead else serverConvo.inRead,
                                     unreadCount = if (current.lastCmId > previous.lastCmId || current.inReadCmId != previous.inReadCmId || current.outReadCmId != previous.outReadCmId || current.unreadCount != previous.unreadCount) current.unreadCount else serverConvo.unreadCount,
                                     majorId = if (current.majorId != previous.majorId) current.majorId else serverConvo.majorId,
                                     isArchived = if (current.isArchived != previous.isArchived) current.isArchived else serverConvo.isArchived,
