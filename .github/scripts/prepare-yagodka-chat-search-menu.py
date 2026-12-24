@@ -51,6 +51,20 @@ add_imports(top, "import androidx.compose.foundation.layout.Box\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.foundation.verticalScroll",
 ])
+
+# The upstream UI module has no search glyph; provide a small vector resource for the toolbar.
+search_icon_path = root / "core/ui/src/main/res/drawable/ic_search_round_24.xml"
+search_icon_path.parent.mkdir(parents=True, exist_ok=True)
+search_icon_path.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,20.29L15.71,15C16.79,13.69 17.5,11.96 17.5,10C17.5,5.86 14.14,2.5 10,2.5C5.86,2.5 2.5,5.86 2.5,10C2.5,14.14 5.86,17.5 10,17.5C11.96,17.5 13.69,16.79 15,15.71L20.29,21L21,20.29ZM4.5,10C4.5,6.96 6.96,4.5 10,4.5C13.04,4.5 15.5,6.96 15.5,10C15.5,13.04 13.04,15.5 10,15.5C6.96,15.5 4.5,13.04 4.5,10Z" />
+</vector>
+""", encoding="utf-8")
 ensure_param(top, "    onSearchClicked: () -> Unit = {},")
 ensure_param(top, "    onChatMenuAction: (String) -> Unit = {},")
 p = root / top
@@ -87,7 +101,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                     offset = DpOffset(x = (-8).dp, y = 0.dp)
                 ) {
                     listOf(
-                        "new_message" to "Новое сообщение",
+                        "toggle_pin" to "Закрепить / открепить беседу",
                         "delete_conversation" to "Удалить переписку",
                         "save" to "Сохранить",
                         "search" to "Поиск",
@@ -95,7 +109,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                         "materials" to "Материалы из беседы",
                         "screenshot" to "Сделать скриншот",
                         "wallpaper" to "Фон сообщений",
-                        "mute" to "Отключить уведомления",
+                        "mute" to "Настройки уведомлений приложения",
                         "beginning" to "Начало переписки",
                         "unread" to "Закрыть непрочитанным"
                     ).forEach { (key, title) ->
@@ -120,20 +134,6 @@ add_imports(container, "import androidx.compose.foundation.layout.Column\n", [
     "import androidx.compose.foundation.shape.RoundedCornerShape",
     "import androidx.compose.ui.draw.clip",
 ])
-edit(container, "                    modifier = Modifier.weight(1f),\n                    singleLine = true,\n", """                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(999.dp))
-                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(999.dp)),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFFF8CDC),
-                        unfocusedBorderColor = Color(0x29FF8CDC),
-                        focusedTextColor = Color(0xFFF7EEF7),
-                        unfocusedTextColor = Color(0xFFF7EEF7),
-                        cursorColor = Color(0xFFFF8CDC)
-                    ),
-                    singleLine = true,
-""")
 p = root / container
 s = p.read_text(encoding="utf-8")
 for forwarding in (
@@ -153,8 +153,12 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import android.content.ClipData",
     "import android.content.ClipboardManager",
     "import android.content.Context",
+    "import android.content.Intent",
+    "import android.provider.Settings",
     "import android.graphics.Bitmap",
     "import android.graphics.Canvas",
+    "import androidx.activity.compose.rememberLauncherForActivityResult",
+    "import androidx.activity.result.contract.ActivityResultContracts",
     "import android.widget.Toast",
     "import androidx.compose.foundation.rememberScrollState",
     "import androidx.compose.ui.Alignment",
@@ -181,6 +185,7 @@ add_imports(screen, "import androidx.activity.compose.BackHandler\n", [
     "import androidx.compose.ui.draw.clip",
     "import androidx.compose.ui.graphics.Color",
     "import androidx.compose.material3.Text",
+    "import androidx.compose.material3.OutlinedTextField",
     "import androidx.compose.ui.text.SpanStyle",
     "import androidx.compose.ui.text.buildAnnotatedString",
     "import androidx.compose.ui.text.withStyle",
@@ -197,7 +202,7 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         if (messageSearchQuery.isBlank()) uiMessages else {
             val query = messageSearchQuery.trim()
             buildImmutableList {
-                uiMessages.values.filter { item ->
+                uiMessages.filter { item ->
                     when (item) {
                         is MessageUiItem.Message ->
                             item.name.contains(query, ignoreCase = true) ||
@@ -210,9 +215,12 @@ if "val filteredUiMessages = remember(uiMessages, messageSearchQuery)" not in sc
         }
     }
 """
-    query_anchor = "    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf(\"\") }" + chr(10)
+    query_anchor = "    val coroutineScope = rememberCoroutineScope()" + chr(10)
     if screen_source.count(query_anchor) != 1:
-        raise RuntimeError(f"{screen}: cannot attach the missing filtered message list")
+        raise RuntimeError(f"{screen}: cannot attach conversation search state")
+    search_state = """    var searchVisible by remember(screenState.convoId) { mutableStateOf(false) }
+    var messageSearchQuery by remember(screenState.convoId) { mutableStateOf("") }
+""" + search_state
     screen_source = screen_source.replace(query_anchor, query_anchor + search_state, 1)
 p.write_text(screen_source, encoding="utf-8")
 
@@ -222,6 +230,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     var highlightedMessageCmId by remember(screenState.convoId) { mutableStateOf<Long?>(null) }
     var jumpToBeginning by remember(screenState.convoId) { mutableStateOf(false) }
     var showDeleteConversationInfo by remember(screenState.convoId) { mutableStateOf(false) }
+    var showConversationMaterials by remember(screenState.convoId) { mutableStateOf(false) }
     var chatWallpaperIndex by remember(screenState.convoId) {
         mutableStateOf(AppSettings.getInt("yagodka_chat_wallpaper_" + screenState.convoId, 0))
     }
@@ -229,7 +238,7 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     val dateMatchedCmIds = remember(messages, selectedSearchDateMillis) {
         selectedSearchDateMillis?.let { selected ->
             val selectedCalendar = Calendar.getInstance().apply { timeInMillis = selected }
-            messages.values.filter { message ->
+            messages.filter { message ->
                 val messageCalendar = Calendar.getInstance().apply { timeInMillis = message.date * 1000L }
                 messageCalendar.get(Calendar.YEAR) == selectedCalendar.get(Calendar.YEAR) &&
                     messageCalendar.get(Calendar.DAY_OF_YEAR) == selectedCalendar.get(Calendar.DAY_OF_YEAR)
@@ -237,10 +246,11 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
         }
     }
     val visibleSearchResults = remember(filteredUiMessages, dateMatchedCmIds) {
-        filteredUiMessages.values.filterIsInstance<MessageUiItem.Message>().filter { item ->
+        filteredUiMessages.filterIsInstance<MessageUiItem.Message>().filter { item ->
             dateMatchedCmIds == null || item.cmId in dateMatchedCmIds
         }.take(100)
     }
+    val searchResultCount = visibleSearchResults.size
     LaunchedEffect(highlightedMessageCmId) {
         if (highlightedMessageCmId != null) {
             delay(2200)
@@ -251,8 +261,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
     var lastRequestedBeginningHistorySize by remember(screenState.convoId) { mutableStateOf(-1) }
     LaunchedEffect(
         jumpToBeginning,
-        uiMessages.values.size,
-        messages.values.size,
+        uiMessages.size,
+        messages.size,
         screenState.isLoading,
         screenState.isPaginating,
         screenState.isPaginationExhausted,
@@ -266,8 +276,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             beginningPagesRequested >= 20
         when {
             reachedBeginning -> {
-                if (uiMessages.values.isNotEmpty()) {
-                    listState.animateScrollToItem(uiMessages.values.size)
+                if (uiMessages.isNotEmpty()) {
+                    listState.animateScrollToItem(uiMessages.size)
                 }
                 jumpToBeginning = false
                 Toast.makeText(context, "Показано начало доступной истории", Toast.LENGTH_SHORT).show()
@@ -275,8 +285,8 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
             !screenState.isLoading &&
                 !screenState.isPaginating &&
                 canPaginate &&
-                messages.values.size != lastRequestedBeginningHistorySize -> {
-                lastRequestedBeginningHistorySize = messages.values.size
+                messages.size != lastRequestedBeginningHistorySize -> {
+                lastRequestedBeginningHistorySize = messages.size
                 beginningPagesRequested += 1
                 onPaginationConditionsMet()
             }
@@ -285,25 +295,30 @@ extra = """    var selectedSearchDateMillis by remember(screenState.convoId) { m
 """
 edit(
     screen,
-    "    // Drafts are local to this device and isolated by VK peer ID.\n",
-    extra + "\n    // Drafts are local to this device and isolated by VK peer ID.\n"
+    anchor,
+    anchor + extra
 )
 # Wire actions into the existing chat toolbar.
-menu_callback = """                onChatMenuAction = { action ->
+menu_callback = """                onSearchClicked = {
+                    searchVisible = true
+                    selectedSearchDateMillis = null
+                },
+                onChatMenuAction = { action ->
                     when (action) {
-                        "new_message" -> {
-                            Toast.makeText(context, "Возврат к списку диалогов: создание новой беседы доступно там.", Toast.LENGTH_LONG).show()
-                            onBack()
-                        }
+                        "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
                         "save" -> {
-                            val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
-                                val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
-                                "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                            if (messages.isEmpty()) {
+                                Toast.makeText(context, "Нет загруженных сообщений для копирования.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val exportText = messages.sortedBy { it.date }.joinToString("\\n\\n") { message ->
+                                    val sender = message.user?.fullName ?: message.group?.name ?: message.fromId.toString()
+                                    "$sender · " + message.date + "\\n" + message.text.orEmpty()
+                                }
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Загруженная переписка", exportText))
+                                Toast.makeText(context, "Скопирована загруженная часть переписки (" + messages.size + " сообщений).", Toast.LENGTH_LONG).show()
                             }
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Переписка", exportText))
-                            Toast.makeText(context, "Загруженная часть переписки скопирована в буфер обмена.", Toast.LENGTH_LONG).show()
                         }
                         "search" -> { searchVisible = true; selectedSearchDateMillis = null }
                         "date_search" -> {
@@ -315,72 +330,45 @@ menu_callback = """                onChatMenuAction = { action ->
                                 messageSearchQuery = ""
                             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
                         }
-                        "materials" -> Toast.makeText(context, "Отдельный экран материалов беседы пока не реализован; вложения доступны в самой истории сообщений.", Toast.LENGTH_LONG).show()
+                        "materials" -> showConversationMaterials = true
                         "screenshot" -> {
                             runCatching {
                                 val rootView = view.rootView
                                 check(rootView.width > 0 && rootView.height > 0) { "Экран ещё не готов к снимку" }
                                 val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
                                 rootView.draw(Canvas(bitmap))
-                                val file = File(context.filesDir, "yagodka_chat_" + System.currentTimeMillis() + ".png")
-                                FileOutputStream(file).use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
-                                bitmap.recycle()
-                                Toast.makeText(context, "Скриншот сохранён в локальное хранилище приложения.", Toast.LENGTH_LONG).show()
-                            }.onFailure { error -> Toast.makeText(context, "Не удалось сделать скриншот: " + error.message, Toast.LENGTH_LONG).show() }
+                                pendingScreenshot?.recycle()
+                                pendingScreenshot = bitmap
+                                screenshotLauncher.launch("YAGODKA_chat_" + System.currentTimeMillis() + ".png")
+                            }.onFailure { error ->
+                                pendingScreenshot?.recycle()
+                                pendingScreenshot = null
+                                Toast.makeText(context, "Не удалось подготовить скриншот: " + error.message, Toast.LENGTH_LONG).show()
+                            }
                         }
                         "wallpaper" -> {
-                            chatWallpaperIndex = (chatWallpaperIndex + 1) % chatWallpaperColors.size
+                            chatWallpaperIndex = ((chatWallpaperIndex % chatWallpaperColors.size) + 1) % chatWallpaperColors.size
                             AppSettings.put("yagodka_chat_wallpaper_" + screenState.convoId, chatWallpaperIndex)
                             Toast.makeText(context, "Локальный фон беседы изменён.", Toast.LENGTH_SHORT).show()
                         }
                         "mute" -> {
-                            val key = "yagodka_chat_muted_" + screenState.convoId
-                            val muted = !AppSettings.getBoolean(key, false)
-                            AppSettings.put(key, muted)
-                            Toast.makeText(context, if (muted) "Локальный mute сохранён. Push-уведомления VK этим флагом пока не фильтруются." else "Локальная настройка уведомлений включена.", Toast.LENGTH_LONG).show()
+                            runCatching {
+                                val settingsIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                context.startActivity(settingsIntent)
+                            }.onFailure { error ->
+                                Toast.makeText(context, "Не удалось открыть настройки уведомлений: " + error.message, Toast.LENGTH_LONG).show()
+                            }
                         }
                         "beginning" -> {
                             beginningPagesRequested = 0
                             lastRequestedBeginningHistorySize = -1
                             jumpToBeginning = true
                         }
-                        "unread" -> {
-                            AppSettings.put("yagodka_chat_unread_" + screenState.convoId, true)
-                            Toast.makeText(context, "Локальная пометка «непрочитано» сохранена; статус VK не изменён.", Toast.LENGTH_LONG).show()
-                        }
                     }
                 },"""
 screen_path = root / screen
 screen_source = screen_path.read_text(encoding="utf-8")
-search_args = [
-    """                onSearchClicked = {
-                    if (searchVisible) {
-                        searchVisible = false
-                        messageSearchQuery = ""
-                        selectedSearchDateMillis = null
-                    } else {
-                        searchVisible = true
-                    }
-                },
-""",
-    "                showSearchField = searchVisible,\n",
-    "                searchQuery = messageSearchQuery,\n",
-    "                searchResultCount = searchResultCount,\n",
-    "                onSearchQueryChanged = { messageSearchQuery = it },\n",
-    """                onSearchCloseClicked = {
-                    messageSearchQuery = ""
-                    searchVisible = false
-                    selectedSearchDateMillis = null
-                },
-"""
-]
-for argument in search_args:
-    key = argument.split(" = ")[0].strip()
-    if key not in screen_source:
-        anchor = "                onRefresh = onRefresh,\n"
-        if screen_source.count(anchor) != 1:
-            raise RuntimeError(f"{screen}: cannot attach missing search argument {key}")
-        screen_source = screen_source.replace(anchor, anchor + argument, 1)
 if "onChatMenuAction = { action ->" not in screen_source:
     close_anchor = """                onSearchCloseClicked = {
                     messageSearchQuery = ""
@@ -399,13 +387,45 @@ screen_path.write_text(screen_source, encoding="utf-8")
 
 
 
+# Save screenshots through the Android document picker, so users choose a public or cloud destination.
+edit(screen,
+     "    val coroutineScope = rememberCoroutineScope()\n",
+     """    val coroutineScope = rememberCoroutineScope()
+    var pendingScreenshot by remember { mutableStateOf<Bitmap?>(null) }
+    val screenshotLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("image/png")
+    ) { uri ->
+        val bitmap = pendingScreenshot
+        pendingScreenshot = null
+        if (uri == null) {
+            bitmap?.recycle()
+            Toast.makeText(context, "Сохранение скриншота отменено.", Toast.LENGTH_SHORT).show()
+        } else {
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Не удалось открыть выбранный файл")
+                output.use {
+                    check(bitmap != null) { "Изображение скриншота недоступно" }
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) {
+                        "Не удалось записать PNG"
+                    }
+                }
+            }.onSuccess {
+                Toast.makeText(context, "Скриншот сохранён.", Toast.LENGTH_LONG).show()
+            }.onFailure { error ->
+                Toast.makeText(context, "Не удалось сохранить скриншот: " + error.message, Toast.LENGTH_LONG).show()
+            }
+            bitmap?.recycle()
+        }
+    }
+""")
 # The complete timeline and reply navigation are preserved by the base message pipeline.
 # Search results are rendered separately and must not rewrite uiMessages or scroll indices.
 edit(screen, "                .fillMaxSize()\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))",
      "                .fillMaxSize()\n                .background(chatWallpaperColors[chatWallpaperIndex.coerceIn(chatWallpaperColors.indices)])\n                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))")
 edit(screen, "                uiMessages = uiMessages,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,",
      "                uiMessages = uiMessages,\n                highlightedMessageCmId = highlightedMessageCmId,\n                isSelectedAtLeastOne = isSelectedAtLeastOne,")
-edit(screen, "            InputBar(\n", """            if (searchVisible && (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null)) {
+edit(screen, "            InputBar(\n", """            if (searchVisible) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -418,13 +438,48 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 6.dp)
                 ) {
-                    if (visibleSearchResults.isEmpty()) {
+                    OutlinedTextField(
+                        value = messageSearchQuery,
+                        onValueChange = { messageSearchQuery = it },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                        placeholder = { Text("Поиск по сообщениям", color = Color(0xFFBDAFC2)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(999.dp),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFFFF8CDC),
+                            unfocusedBorderColor = Color(0x29FF8CDC),
+                            focusedTextColor = Color(0xFFF7EEF7),
+                            unfocusedTextColor = Color(0xFFF7EEF7),
+                            cursorColor = Color(0xFFFF8CDC)
+                        )
+                    )
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            searchVisible = false
+                            messageSearchQuery = ""
+                            selectedSearchDateMillis = null
+                        },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("Закрыть поиск", color = Color(0xFFFF8CDC))
+                    }
+                    if (messageSearchQuery.isNotBlank() || selectedSearchDateMillis != null) {
+                        Text(
+                            "Показано результатов: " + searchResultCount,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                            color = Color(0xFFBDAFC2),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    if (messageSearchQuery.isBlank() && selectedSearchDateMillis == null) {
+                        Text("Введите текст для поиска или выберите дату через меню беседы.", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFE6DCE8))
+                    } else if (visibleSearchResults.isEmpty()) {
                         Text("Ничего не найдено", modifier = Modifier.fillMaxWidth().padding(18.dp), color = Color(0xFFF7EEF7))
                     } else {
                         visibleSearchResults.forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable {
-                                    val index = uiMessages.values.indexOfFirst { it.cmId == item.cmId }
+                                    val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
                                     if (index >= 0) {
                                         searchVisible = false
                                         messageSearchQuery = ""
@@ -481,6 +536,69 @@ edit(screen, "            InputBar(\n", """            if (searchVisible && (mes
                 )
             }
 
+            if (showConversationMaterials) {
+                val materialMessages = uiMessages
+                    .filterIsInstance<MessageUiItem.Message>()
+                    .filter { !it.attachments.isNullOrEmpty() }
+                    .asReversed()
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .heightIn(max = 440.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xF20E0810))
+                        .border(1.dp, Color(0x29FF8CDC), RoundedCornerShape(18.dp))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Материалы из беседы", color = Color(0xFFF7EEF7), style = MaterialTheme.typography.titleMedium)
+                            Text("Из сообщений, уже загруженных на устройство", color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                        }
+                        androidx.compose.material3.TextButton(onClick = { showConversationMaterials = false }) {
+                            Text("Закрыть", color = Color(0xFFFF8CDC))
+                        }
+                    }
+                    if (materialMessages.isEmpty()) {
+                        Text("Во вложениях загруженной истории пока ничего нет.", modifier = Modifier.padding(vertical = 18.dp), color = Color(0xFFE6DCE8))
+                    } else {
+                        materialMessages.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 58.dp)
+                                    .clickable {
+                                        val index = uiMessages.indexOfFirst { it.cmId == item.cmId }
+                                        if (index >= 0) {
+                                            showConversationMaterials = false
+                                            coroutineScope.launch { listState.animateScrollToItem(index + 1) }
+                                        }
+                                    }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(item.name, color = Color(0xFFF7EEF7), maxLines = 1)
+                                    Text(item.date, color = Color(0xFFBDAFC2), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text(
+                                    (item.attachments?.size ?: 0).toString() + " влож.",
+                                    color = Color(0xFFFF8CDC),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                            androidx.compose.material3.HorizontalDivider(color = Color(0x1FFFFFFF))
+                        }
+                    }
+                }
+            }
+
             InputBar(
 """)
 
@@ -509,8 +627,167 @@ if list_source.count(highlight_anchor) == 1:
 elif list_source.count("targetValue = if (item.isSelected)") > 1:
     raise RuntimeError(f"{listFile}: ambiguous selection animation anchors")
 
-print("YAGODKA conversation search results, original-message navigation, message highlight and local chat actions installed.")
 
+# Delete the current conversation through the existing ConvoUseCase.
+historyInterface = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModel.kt"
+historyImpl = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt"
+historyRoute = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt"
+historyNavigation = "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/model/MessageNavigation.kt"
+ensure_param(screen, "    onDeleteConversationClicked: () -> Unit = {},")
+edit(historyInterface,
+     "    fun onRefresh()\n",
+     "    fun onRefresh()\n    fun onDeleteConversationClicked()\n")
+edit(historyImpl,
+     "    override fun onRefresh() {\n",
+     """    override fun onDeleteConversationClicked() {
+        convoUseCase.delete(screenState.value.convoId).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onRefresh() {
+""")
+edit(historyNavigation,
+     "sealed class MessageNavigation {\n",
+     "sealed class MessageNavigation {\n\n    object Back : MessageNavigation()\n")
+edit(historyRoute,
+     """            is MessageNavigation.ChatMaterials -> {
+                val (peerId, cmId) = navigation
+                onNavigateToChatMaterials(peerId, cmId)
+                true
+            }
+""",
+     """            is MessageNavigation.ChatMaterials -> {
+                val (peerId, cmId) = navigation
+                onNavigateToChatMaterials(peerId, cmId)
+                true
+            }
+
+            MessageNavigation.Back -> {
+                onBack()
+                true
+            }
+""")
+edit(historyRoute,
+     "        onRefresh = viewModel::onRefresh,\n",
+     "        onRefresh = viewModel::onRefresh,\n        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n")
+edit(screen,
+     """                    "delete_conversation" -> showDeleteConversationInfo = true
+""",
+     """                    "delete_conversation" -> showDeleteConversationInfo = true
+""")
+edit(screen,
+     """                    text = { Text("В существующем MessagesUseCase нет операции удаления целого диалога. Удаление отдельных сообщений — другая операция. Ничего не будет удалено.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Понятно", color = Color(0xFFFF8CDC))
+                        }
+                    }
+""",
+     """                    text = { Text("Удалить эту переписку из списка диалогов VK? Действие выполняется через существующий ConvoUseCase.", color = Color(0xFFE6DCE8)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            showDeleteConversationInfo = false
+                            onDeleteConversationClicked()
+                        }) {
+                            Text("Удалить", color = Color(0xFFFF8CDC))
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { showDeleteConversationInfo = false }) {
+                            Text("Отмена", color = Color(0xFFE6DCE8))
+                        }
+                    }
+""")
+
+# Connect supported conversation read/archive operations to the existing domain use cases.
+ensure_param(screen, "    onMarkConversationReadClicked: () -> Unit = {},")
+ensure_param(screen, "    onArchiveConversationClicked: () -> Unit = {},")
+edit(screen,
+     """                        "delete_conversation" -> showDeleteConversationInfo = true
+""",
+     """                        "delete_conversation" -> showDeleteConversationInfo = true
+                        "mark_read" -> onMarkConversationReadClicked()
+                        "archive_conversation" -> onArchiveConversationClicked()
+""")
+edit(top,
+     """                IconButton(onClick = { dropDownMenuExpanded = true }) {
+""",
+     """                IconButton(onClick = onSearchClicked) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search_round_24),
+                        contentDescription = "Поиск по сообщениям",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                IconButton(onClick = { onChatMenuAction("archive_conversation") }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_archive_round_24),
+                        contentDescription = "Переместить беседу в архив или вернуть из архива",
+                        tint = Color(0xFFFF8CDC)
+                    )
+                }
+                IconButton(onClick = { dropDownMenuExpanded = true }) {
+""")
+edit(top,
+     """                        "unread" to "Закрыть непрочитанным"
+""",
+     """                        "mark_read" to "Отметить прочитанным"
+""")
+edit(historyInterface,
+     "    fun onRefresh()\n",
+     "    fun onRefresh()\n    fun onMarkConversationReadClicked()\n    fun onArchiveConversationClicked()\n")
+edit(historyImpl,
+     """    override fun onRefresh() {
+""",
+     """    override fun onMarkConversationReadClicked() {
+        val convo = screenState.value.convo
+        val lastMessageId = convo.lastMessageId ?: convo.lastMessage?.id ?: return
+        messagesUseCase.markAsRead(
+            peerId = screenState.value.convoId,
+            startMessageId = lastMessageId
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    screenState.setValue { old ->
+                        old.copy(
+                            convo = old.convo.copy(
+                                inRead = maxOf(old.convo.inRead, lastMessageId),
+                                inReadCmId = maxOf(old.convo.inReadCmId, convo.lastCmId)
+                            )
+                        )
+                    }
+                    syncUiMessages()
+                }
+            )
+        }
+    }
+
+    override fun onArchiveConversationClicked() {
+        convoUseCase.changeArchivedState(
+            peerId = screenState.value.convoId,
+            archive = !screenState.value.convo.isArchived
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onRefresh() {
+""")
+edit(historyRoute,
+     "        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n",
+     "        onDeleteConversationClicked = viewModel::onDeleteConversationClicked,\n        onMarkConversationReadClicked = viewModel::onMarkConversationReadClicked,\n        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n")
 # Normalize generated Kotlin imports into the legal file header.
 import re
 for relative in (top, container, screen):
@@ -526,3 +803,105 @@ for relative in (top, container, screen):
     normalized_imports = "".join(line.rstrip("\n") + "\n" for line in dict.fromkeys(import_lines))
     source = source_without_imports[:header_end] + "\n" + normalized_imports + source_without_imports[header_end:].lstrip("\n")
     target.write_text(source, encoding="utf-8")
+
+# Pin or unpin the current conversation using the existing domain operation.
+ensure_param(screen, "    onToggleConversationPinClicked: () -> Unit = {},")
+edit(screen,
+     """                        "archive_conversation" -> onArchiveConversationClicked()
+""",
+     """                        "archive_conversation" -> onArchiveConversationClicked()
+                        "toggle_pin" -> onToggleConversationPinClicked()
+""")
+edit(historyInterface,
+     "    fun onArchiveConversationClicked()\n",
+     "    fun onArchiveConversationClicked()\n    fun onToggleConversationPinClicked()\n")
+edit(historyImpl,
+     """    override fun onArchiveConversationClicked() {
+""",
+     """    override fun onToggleConversationPinClicked() {
+        val convo = screenState.value.convo
+        convoUseCase.changePinState(
+            peerId = screenState.value.convoId,
+            pin = !convo.isPinned()
+        ).listenValue(viewModelScope) { state ->
+            state.processState(
+                error = ::handleError,
+                success = {
+                    navigation.setValue { MessageNavigation.Back }
+                }
+            )
+        }
+    }
+
+    override fun onArchiveConversationClicked() {
+""")
+edit(historyRoute,
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n",
+     "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\n")
+
+# Label export accurately: it copies the currently loaded text history, not attachments or the full server archive.
+edit(top,
+     """                        "save" to "Сохранить",
+""",
+     """                        "save" to "Скопировать загруженную переписку",
+""")
+
+# Validate the final generated menu and the complete screen -> route -> ViewModel wiring.
+top_output = (root / top).read_text(encoding="utf-8")
+container_output = (root / container).read_text(encoding="utf-8")
+screen_output = (root / screen).read_text(encoding="utf-8")
+route_output = (root / historyRoute).read_text(encoding="utf-8")
+interface_output = (root / historyInterface).read_text(encoding="utf-8")
+impl_output = (root / historyImpl).read_text(encoding="utf-8")
+navigation_output = (root / historyNavigation).read_text(encoding="utf-8")
+menu_start = top_output.find("                    listOf(")
+menu_end = top_output.find("                    ).forEach", menu_start)
+if menu_start < 0 or menu_end < 0:
+    raise RuntimeError(f"{top}: final conversation menu block is missing")
+menu_block = top_output[menu_start:menu_end]
+menu_keys = re.findall(r'"([a-z_]+)"\s+to\s+"', menu_block)
+if len(menu_keys) != 11 or len(set(menu_keys)) != 11:
+    raise RuntimeError(f"{top}: expected exactly 11 unique menu actions, got {menu_keys}")
+expected_menu_keys = {
+    "toggle_pin", "delete_conversation", "save", "search", "date_search",
+    "materials", "screenshot", "wallpaper", "mute", "beginning", "mark_read"
+}
+if set(menu_keys) != expected_menu_keys:
+    raise RuntimeError(f"{top}: unexpected 11-item menu actions: {menu_keys}")
+if 'onChatMenuAction("archive_conversation")' not in top_output:
+    raise RuntimeError(f"{top}: archive action is not available from the toolbar")
+handler_keys = set(re.findall(r'^\s*"([a-z_]+)"\s*->', screen_output, re.MULTILINE))
+missing_handlers = sorted(set(menu_keys) - handler_keys)
+if missing_handlers:
+    raise RuntimeError(f"{screen}: menu actions have no real handler: {missing_handlers}")
+if "onChatMenuAction = onChatMenuAction," not in container_output:
+    raise RuntimeError(f"{container}: menu callback is not forwarded to the top bar")
+if "onSearchClicked = onSearchClicked," not in container_output or "onSearchClicked" not in top_output:
+    raise RuntimeError(f"{container}: search callback is not forwarded to the top bar")
+if "onSearchClicked = {" not in screen_output or "onClick = onSearchClicked" not in top_output:
+    raise RuntimeError(f"{screen}: the toolbar search icon is not connected to search state")
+if not search_icon_path.is_file():
+    raise RuntimeError("The chat search toolbar vector resource was not generated")
+if "onChatMenuAction = { action ->" not in screen_output:
+    raise RuntimeError(f"{screen}: menu callback is not connected to screen actions")
+for callback in (
+    "onDeleteConversationClicked",
+    "onMarkConversationReadClicked",
+    "onArchiveConversationClicked",
+    "onToggleConversationPinClicked"
+):
+    if callback not in screen_output or f"{callback} = viewModel::{callback}" not in route_output:
+        raise RuntimeError(f"{callback}: screen/route callback wiring is incomplete")
+    if f"fun {callback}()" not in interface_output or f"override fun {callback}()" not in impl_output:
+        raise RuntimeError(f"{callback}: ViewModel contract or implementation is missing")
+if "MessageNavigation.Back ->" not in route_output or "object Back : MessageNavigation()" not in navigation_output:
+    raise RuntimeError("Conversation back navigation is not exhaustive")
+if "Закрыть поиск" not in screen_output or "Показано результатов:" not in screen_output:
+    raise RuntimeError(f"{screen}: search overlay must expose close and result-count controls")
+if "messagesUseCase.markAsRead(" not in impl_output or "inReadCmId = maxOf(old.convo.inReadCmId, convo.lastCmId)" not in impl_output:
+    raise RuntimeError(f"{historyImpl}: mark-read action does not update the current user's read markers")
+if "outRead = if (lastMessage?.isOut" in impl_output:
+    raise RuntimeError(f"{historyImpl}: mark-read action must not advance the peer's read marker")
+# ImmutableList intentionally exposes a .values List property; both it and Collection operations are valid.
+print("YAGODKA chat menu verified: 11 actions, closeable search, read markers and complete screen/route/ViewModel wiring.")
+
