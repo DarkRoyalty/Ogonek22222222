@@ -21,6 +21,7 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
     fun getRefreshToken(): String? = decrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN)
     fun getDeviceId(): String? = decrypt(KEY_DEVICE_IV, KEY_DEVICE_ID)
     fun getUserId(): String? = decrypt(KEY_USER_ID_IV, KEY_USER_ID)
+    fun getAccessTokenExpiresAtMillis(): Long = preferences.getLong(KEY_EXPIRES_AT, 0L)
     fun getPendingVerifier(): String? = decrypt(KEY_PENDING_VERIFIER_IV, KEY_PENDING_VERIFIER)
     fun getPendingState(): String? = decrypt(KEY_PENDING_STATE_IV, KEY_PENDING_STATE)
 
@@ -42,7 +43,13 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
             .apply()
     }
 
-    fun saveOAuthSession(accessToken: String, refreshToken: String, deviceId: String, userId: String? = null) {
+    fun saveOAuthSession(
+        accessToken: String,
+        refreshToken: String,
+        deviceId: String,
+        userId: String? = null,
+        expiresInSeconds: Long = 0L
+    ) {
         require(accessToken.isNotBlank() && refreshToken.isNotBlank() && deviceId.isNotBlank()) {
             "OAuth session fields must not be blank"
         }
@@ -50,6 +57,10 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         encrypt(KEY_REFRESH_IV, KEY_REFRESH_TOKEN, refreshToken)
         encrypt(KEY_DEVICE_IV, KEY_DEVICE_ID, deviceId)
         if (!userId.isNullOrBlank()) encrypt(KEY_USER_ID_IV, KEY_USER_ID, userId)
+        preferences.edit().putLong(
+            KEY_EXPIRES_AT,
+            if (expiresInSeconds > 0L) System.currentTimeMillis() + expiresInSeconds * 1_000L else 0L
+        ).apply()
         clearPendingAttempt()
     }
 
@@ -109,6 +120,7 @@ class VkSessionStore(context: Context) : VkAccessTokenProvider {
         const val KEY_DEVICE_ID = "device_id_ciphertext"
         const val KEY_USER_ID_IV = "user_id_iv"
         const val KEY_USER_ID = "user_id_ciphertext"
+        const val KEY_EXPIRES_AT = "access_token_expires_at"
         const val KEY_PENDING_VERIFIER_IV = "pending_verifier_iv"
         const val KEY_PENDING_VERIFIER = "pending_verifier_ciphertext"
         const val KEY_PENDING_STATE_IV = "pending_state_iv"
