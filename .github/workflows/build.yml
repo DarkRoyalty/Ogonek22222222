@@ -459,6 +459,22 @@ jobs:
           test -s ./app/keystore/keystore.jks
           keytool -list -keystore ./app/keystore/keystore.jks -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
+      - name: Print YAGODKA signing certificate fingerprints
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/./app/keystore/keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          CERT_FILE="$RUNNER_TEMP/yagodka-signing-certificate.der"
+          trap 'rm -f "$CERT_FILE"' EXIT
+          keytool -exportcert \
+            -keystore "$ANDROID_KEYSTORE_PATH" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" \
+            -file "$CERT_FILE"
+          keytool -printcert -file "$CERT_FILE" | awk '/SHA1:|SHA256:/ { print }'
+
       - name: Verify unified Debug and Release signing configuration
         run: python3 .github/scripts/verify-yagodka-signing.py .
 
