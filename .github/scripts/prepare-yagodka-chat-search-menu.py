@@ -87,7 +87,7 @@ branch = """                IconButton(onClick = { dropDownMenuExpanded = true }
                     offset = DpOffset(x = (-8).dp, y = 0.dp)
                 ) {
                     listOf(
-                        "new_message" to "Новое сообщение",
+                        "new_message" to "К списку диалогов",
                         "delete_conversation" to "Удалить переписку",
                         "save" to "Сохранить",
                         "search" to "Поиск",
@@ -294,10 +294,7 @@ edit(
 # Wire actions into the existing chat toolbar.
 menu_callback = """                onChatMenuAction = { action ->
                     when (action) {
-                        "new_message" -> {
-                            Toast.makeText(context, "Возврат к списку диалогов: создание новой беседы доступно там.", Toast.LENGTH_LONG).show()
-                            onBack()
-                        }
+                        "new_message" -> onBack()
                         "delete_conversation" -> showDeleteConversationInfo = true
                         "save" -> {
                             val exportText = messages.values.sortedBy { it.date }.joinToString("\\n\\n") { message ->
@@ -789,15 +786,6 @@ edit(historyRoute,
      "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n",
      "        onArchiveConversationClicked = viewModel::onArchiveConversationClicked,\\n        onToggleConversationPinClicked = viewModel::onToggleConversationPinClicked,\\n")
 
-# Apply the selected local wallpaper to the actual conversation content surface.
-edit(screen,
-     """                .fillMaxSize()
-                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))
-""",
-     """                .fillMaxSize()
-                .background(chatWallpaperColors[chatWallpaperIndex])
-                .padding(start = padding.calculateStartPadding(LayoutDirection.Ltr))
-""")
 # Label export accurately: it copies the currently loaded text history, not attachments or the full server archive.
 edit(top,
      """                        "save" to "Сохранить",
