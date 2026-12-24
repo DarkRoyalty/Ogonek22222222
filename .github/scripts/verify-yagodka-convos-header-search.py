@@ -364,7 +364,7 @@ for token in (
     "pageConvo.id in convosAtRequest && pageConvo.id !in currentIds",
     "(convos + pageConvos).sorted()",
     "var refreshAfterPagination = false",
-    "refreshAfterPagination = offset > 0 && convosAtRequest.keys.toList() != convos.map { it.id }",
+    "refreshAfterPagination = offset > 0 && convosAtRequest.keys.toSet() != convos.map { it.id }.toSet()",
     "if (refreshAfterPagination && requestGeneration == convosRefreshGeneration)",
     "loadConvos(offset = 0)"
 ):
@@ -390,7 +390,7 @@ if "paginationRequestInFlight = false" not in load_handler or pagination_release
 refresh_reset = load_handler.find("paginationRequestInFlight = false")
 if refresh_reset < pagination_start or pagination_release < pagination_lock:
     raise SystemExit("Refresh reset and pagination completion release are misplaced.")
-drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys.toList() != convos.map { it.id }")
+drift_check = load_handler.find("refreshAfterPagination = offset > 0 && convosAtRequest.keys.toSet() != convos.map { it.id }.toSet()")
 recovery = load_handler.find("if (restartFromFirstPage)")
 loading_update = load_handler.find("screenState.setValue { old ->")
 if drift_check < 0 or recovery < loading_update or recovery < pagination_release:
