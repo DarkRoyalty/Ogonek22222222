@@ -61,7 +61,6 @@ private fun YagodkaRoot(oauthCallback: Uri?, onOAuthCallbackHandled: () -> Unit)
     var authRevision by remember { mutableIntStateOf(0) }
     val hasApiSession = remember(authRevision) { !sessionStore.getAccessToken().isNullOrBlank() }
 
-    LaunchedEffect(authRevision) { authManager.restoreLegacySession() }
     val hasWebSession = remember(authRevision) { VkWebSessionManager.hasSessionCookies() }
 
     LaunchedEffect(oauthCallback) {
