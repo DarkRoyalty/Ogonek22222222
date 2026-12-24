@@ -1,5 +1,8 @@
 package com.vknofeelings.app.ui
 
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +66,21 @@ fun YagodkaApiStatusScreen() {
     var results by remember { mutableStateOf<List<ApiProbeResult>>(emptyList()) }
     var logText by remember { mutableStateOf("Лог ещё не сформирован. Нажмите «Запустить полную проверку».") }
     var copied by remember { mutableStateOf(false) }
+    val exportLog = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                    writer.write(logText)
+                } ?: error("Не удалось открыть файл для записи")
+            }.onSuccess {
+                status = "Диагностический TXT сохранён"
+            }.onFailure {
+                status = "Не удалось сохранить TXT: ${it.javaClass.simpleName}"
+            }
+        }
+    }
 
     fun checkApi() {
         if (loading) return
@@ -72,29 +90,56 @@ fun YagodkaApiStatusScreen() {
         results = emptyList()
         status = "Проверяем авторизацию и методы VK…"
         val storedToken = sessionStore.getAccessToken()?.takeIf { it.isNotBlank() }
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        val tokenExpiresAt = sessionStore.getAccessTokenExpiresAtMillis()
+        val now = System.currentTimeMillis()
         logText = buildString {
-            append("YAGODKA NEXT — FULL VK API DIAGNOSTICS\n")
+            append("YAGODKA NEXT — COMPLETE VK DIAGNOSTICS\n")
             append("Начало: ").append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())).append('\n')
-            append("API: v").append(VkApiConfig.API_VERSION).append('\n')
-            append("Режим: ").append(when {
-                storedToken != null -> "OAuth access_token найден (значение скрыто)"
-                hasWebSessionCookies -> "найдены cookie веб-сессии VK, OAuth access_token отсутствует"
-                else -> "нет OAuth access_token и cookie веб-сессии не найдены"
+            append("APP PACKAGE: ").append(context.packageName).append('\n')
+            append("APP VERSION: ").append(packageInfo.versionName ?: "unknown")
+                .append(" (").append(packageInfo.versionCode).append(")\n")
+            append("DEVICE: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+                .append(" | Android ").append(Build.VERSION.RELEASE)
+                .append(" (API ").append(Build.VERSION.SDK_INT).append(")\n")
+            append("VK ID CLIENT ID: ").append(VkIdPkcePrototype.CLIENT_ID).append('\n')
+            append("VK ID REDIRECT URI: ").append(VkIdPkcePrototype.REDIRECT_URI).append('\n')
+            append("VK ID AUTH ENDPOINT: ").append(VkIdPkcePrototype.AUTHORIZATION_ENDPOINT).append('\n')
+            append("VK ID TOKEN ENDPOINT: ").append(VkIdPkcePrototype.TOKEN_ENDPOINT).append('\n')
+            append("VK API BASE: ").append(VkApiConfig.API_BASE_URL).append("/<method>\n")
+            append("VK API VERSION: ").append(VkApiConfig.API_VERSION).append('\n')
+            append("OAUTH ACCESS TOKEN STORED: ").append(if (storedToken == null) "no" else "yes").append('\n')
+            append("OAUTH REFRESH TOKEN STORED: ").append(if (sessionStore.getRefreshToken().isNullOrBlank()) "no" else "yes").append('\n')
+            append("DEVICE ID STORED: ").append(if (sessionStore.getDeviceId().isNullOrBlank()) "no" else "yes").append('\n')
+            append("VK USER ID STORED: ").append(if (sessionStore.getUserId().isNullOrBlank()) "no (value hidden)" else "yes (value hidden)").append('\n')
+            append("TOKEN EXPIRY: ").append(when {
+                tokenExpiresAt <= 0L -> "unknown/not provided"
+                tokenExpiresAt <= now -> "expired"
+                else -> "valid for ${(tokenExpiresAt - now) / 1000L} seconds"
             }).append('\n')
-            append("Токен сохранён: ").append(if (storedToken == null) "нет" else "да").append("\n\n")
+            append("WEB SESSION COOKIES PRESENT: ").append(if (hasWebSessionCookies) "yes (values hidden)" else "no").append('\n')
+            append("STORED OAUTH SCOPES: ").append(sessionStore.getGrantedScopes()?.takeIf { it.isNotBlank() } ?: "not returned by VK ID").append("\n\n")
         }
 
         scope.launch {
             var refreshError: String? = null
+            val refreshWasNeeded = tokenExpiresAt > 0L && tokenExpiresAt <= System.currentTimeMillis() + 60_000L
             val token = if (storedToken == null) null else runCatching {
                 authManager.getValidAccessToken()
             }.getOrElse {
-                refreshError = it.message ?: "Не удалось обновить сессию VK ID."
+                refreshError = it.javaClass.simpleName + ": " + (it.message ?: "no message")
                 null
             }
+            logText += "TOKEN REFRESH REQUIRED: ${if (refreshWasNeeded) "yes" else "no/unknown"}\n"
+            logText += "TOKEN REFRESH RESULT: ${when {
+                storedToken == null -> "not attempted (no stored access token)"
+                refreshError != null -> "failed"
+                refreshWasNeeded -> "success"
+                else -> "not needed"
+            }}\n"
             if (refreshError != null) logText += "TOKEN REFRESH ERROR: $refreshError\n"
-            val grantedScopes = sessionStore.getGrantedScopes()
-            logText += "VK ID OAuth scopes: ${grantedScopes?.takeIf { it.isNotBlank() } ?: "не возвращены VK ID"}\n"
+            logText += "VALID ACCESS TOKEN AVAILABLE: ${if (token.isNullOrBlank()) "no" else "yes"}\n"
+            logText += "OAUTH SCOPES AFTER SESSION CHECK: ${sessionStore.getGrantedScopes()?.takeIf { it.isNotBlank() } ?: "not returned"}\n"
             val client = VkApiClient(accessTokenProvider = { token })
             val collected = mutableListOf<ApiProbeResult>()
 
@@ -108,7 +153,9 @@ fun YagodkaApiStatusScreen() {
                 collected += ApiProbeResult(title, method, result)
                 results = collected.toList()
                 logText += buildString {
-                    append(method).append(" | HTTP ").append(result.httpStatus?.toString() ?: "—")
+                    append(method).append(" | AUTH=").append(if (token.isNullOrBlank()) "none" else "VK_ID_OAUTH")
+                    append(" | PARAM_KEYS=").append(parameters.keys.sorted().joinToString(",").ifBlank { "none" })
+                    append(" | HTTP ").append(result.httpStatus?.toString() ?: "—")
                     append(" | ").append(result.elapsedMs).append(" ms | ").append(result.errorCategory ?: "OK")
                     result.vkErrorCode?.let { append(" | VK ").append(it) }
                     result.errorMessage?.takeIf { it.isNotBlank() }?.let { append(" | ").append(it) }
@@ -174,8 +221,8 @@ fun YagodkaApiStatusScreen() {
                     else -> "Авторизованные запросы не прошли"
                 }
                 logText += "\nИТОГ: успешно $passed; ошибок $failed; выполнено $executed; пропущено ${collected.size - executed}\n"
-                logText += "Безопасность: токены и cookies не записываются. Запросы, меняющие данные (отправка, удаление, редактирование и т. п.), не выполняются.\n"
-                logText += "Проверяются безопасные read-only методы основных разделов; это не проверка абсолютно всех методов VK API.\n"
+                logText += "SECURITY: access_token, refresh_token, device_id, user_id, cookies, OAuth code, PKCE verifier/state and parameter values are never written.\n"
+                logText += "SCOPE: existing read-only probes only; methods requiring unavailable IDs are marked SKIPPED. This is not an exhaustive test of every VK API method.\n"
             } catch (error: Exception) {
                 logText += "\nDIAGNOSTICS ERROR: ${error.javaClass.simpleName}\n"
                 status = "Диагностика прервана: ${error.javaClass.simpleName}"
@@ -240,10 +287,18 @@ fun YagodkaApiStatusScreen() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("Лог диагностики", color = ApiWhite, fontWeight = FontWeight.Bold)
                 Text("Лог можно скопировать и отправить для разбора. Секреты и токены не включаются.", color = ApiMuted, fontSize = 11.sp, lineHeight = 16.sp)
-                Button(onClick = { clipboard.setText(AnnotatedString(logText)); copied = true },
-                    enabled = !loading && results.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = ApiPink)) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null)
-                    Text(if (copied) " Лог скопирован" else " Скопировать лог", modifier = Modifier.padding(start = 7.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { clipboard.setText(AnnotatedString(logText)); copied = true },
+                        enabled = !loading && results.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = ApiPink)) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null)
+                        Text(if (copied) " Скопирован" else " Копировать", modifier = Modifier.padding(start = 7.dp))
+                    }
+                    OutlinedButton(
+                        onClick = { exportLog.launch("YAGODKA_FULL_DIAGNOSTICS.txt") },
+                        enabled = !loading && results.isNotEmpty()
+                    ) {
+                        Text("Экспорт TXT")
+                    }
                 }
             }
         }
