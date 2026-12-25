@@ -84,6 +84,11 @@ object YagodkaDiagnostics {
 
     fun lineCount(): Int = readAll().lineSequence().count { it.isNotBlank() }
 
+    fun exportFile(context: Context): File {
+        val directory = File(context.cacheDir, "diagnostics").apply { mkdirs() }
+        return File(directory, "yagodka-diagnostics.txt").apply { writeText(readAll()) }
+    }
+
     fun clear() {
         synchronized(lock) {
             appContext?.let { File(it.filesDir, FILE_NAME).delete() }
