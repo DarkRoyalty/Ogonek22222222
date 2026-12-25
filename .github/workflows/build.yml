@@ -85,6 +85,9 @@ jobs:
       - name: Install dedicated VK Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-hub.py .
 
+      - name: Install Yagodka Music Center and local playback queue
+        run: python3 .github/scripts/prepare-yagodka-music.py .
+
       - name: Install VK feed, communities, notifications and unified search
         run: python3 .github/scripts/prepare-yagodka-discovery.py .
 
@@ -96,9 +99,6 @@ jobs:
 
       - name: Install Yagodka favorites and QR tools
         run: python3 .github/scripts/prepare-yagodka-tools.py .
-
-      - name: Install Yagodka Music Center and local playback queue
-        run: python3 .github/scripts/prepare-yagodka-music.py .
 
       - name: Install Yagodka original photo editor
         run: python3 .github/scripts/prepare-yagodka-editor.py .
