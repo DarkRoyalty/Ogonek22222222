@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.core.content.FileProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
@@ -80,11 +81,13 @@ fun YagodkaDiagnosticsScreen(onBack: () -> Unit) {
             Button(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    val fullLog = YagodkaDiagnostics.readAll()
+                    val logFile = YagodkaDiagnostics.exportFile(context)
+                    val logUri = FileProvider.getUriForFile(context, context.packageName + ".provider", logFile)
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, "YAGODKA NEXT diagnostics")
-                        putExtra(Intent.EXTRA_TEXT, fullLog.ifBlank { "Журнал пока пуст." })
+                        putExtra(Intent.EXTRA_STREAM, logUri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     context.startActivity(Intent.createChooser(send, "Отправить диагностический журнал"))
                 }
