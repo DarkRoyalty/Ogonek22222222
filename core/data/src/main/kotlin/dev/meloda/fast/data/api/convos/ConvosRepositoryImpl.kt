@@ -38,6 +38,7 @@ class ConvosRepositoryImpl(
         offset: Int?,
         filter: ConvosFilter
     ): ApiResult<List<VkConvo>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = ConvosGetRequest(
             count = count,
             offset = offset,
@@ -88,10 +89,10 @@ class ConvosRepositoryImpl(
                 val messages = convos.mapNotNull(VkConvo::lastMessage)
 
                 launch(Dispatchers.IO) {
-                    entityCache.storeConvos(convos)
-                    entityCache.storeMessages(messages)
-                    entityCache.storeUsers(profilesList)
-                    entityCache.storeGroups(groupsList)
+                    accountCache.storeConvos(convos)
+                    accountCache.storeMessages(messages)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
                 convos
@@ -107,6 +108,7 @@ class ConvosRepositoryImpl(
         extended: Boolean?,
         fields: String?
     ): ApiResult<List<VkConvo>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestParams = mutableMapOf(
             "peer_ids" to peerIds.joinToString(separator = ",")
         ).apply {
@@ -139,9 +141,9 @@ class ConvosRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    entityCache.storeConvos(convos)
-                    entityCache.storeUsers(profilesList)
-                    entityCache.storeGroups(groupsList)
+                    accountCache.storeConvos(convos)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
                 convos
