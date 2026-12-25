@@ -140,11 +140,10 @@ Retain the user's scope:
 - diagnostics, stability, backup and privacy features where independently implemented.
 
 Exclude from this port:
-- VK Music/catalog/player features;
-- VK Video/catalog/player features;
-- Akane media/music/video modules and related host bridges.
+- VK Clips entry/surface only (remove this VK destination, while retaining VK Video and ordinary video playback);
+- Akane-specific media integrations that are not required for YAGODKA's independently implemented music/video features.
 
-Existing YAGODKA Voice Studio is not the excluded VK music/video feature set; preserve it as a YAGODKA-owned module.
+YAGODKA retains its own Voice Studio, music, and video features as separate modules; only the VK Clips surface is excluded.
 
 ## Architecture decision
 
