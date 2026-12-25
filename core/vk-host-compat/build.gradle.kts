@@ -1,10 +1,9 @@
 plugins {
-    alias(libs.plugins.fast.android.library)
-    alias(libs.plugins.fast.android.library.compose)
+    alias(libs.plugins.yagodka.android.library.compose)
 }
 
 android {
-    namespace = "com.vknofeelings.yagodka.hostcompat"
+    namespace = "com.vknofeelings.hostcompat"
 }
 
 dependencies {
