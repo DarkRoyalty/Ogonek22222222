@@ -14,11 +14,11 @@
 - `AndroidManifest.xml` and `resources.arsc` are present.
 - Dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
 - Resolved runtime resource ID from `resources.arsc`: `R.menu.vk_left_menu = 0x7f10003a`.
-- The left-menu resource contains 30 `item` entries. The table below records each item's resource ID and the resolver evidence.
+- The left-menu resource contains 30 `item` entries. The table records each item's ID and the resolver evidence.
 
 | XML menu item | Resource ID | Native model / route evidence |
 |---|---:|---|
-| `menu_newsfeed` | `0x7f0b1d74` | `HomeFragment2` (resolver route key `news`) |
+| `menu_newsfeed` | `0x7f0b1d74` | `HomeFragment2` (route key `news`) |
 | `menu_feedback` | `0x7f0b1d66` | `feedback` route helper |
 | `menu_messages` | `0x7f0b1d72` | `messages` route helper |
 | `menu_search` | `0x7f0b1d7e` | `DiscoverSearchFragment` route |
@@ -36,12 +36,12 @@
 | `menu_games` | `0x7f0b1d68` | `MenuItemUiData.GAMES`; destination resolved through lazy host route |
 | `menu_fave` | `0x7f0b1d64` | `MenuItemUiData.FAVES` → `FavesFragment` |
 | `menu_feed_likes` | `0x7f0b1d65` | `MenuItemUiData.FEED_LIKES` → `NewsfeedRouter` |
-| `menu_archive` | `0x7f0b1d52` | `MenuItemUiData.ARCHIVE` → `StoryArchiveFragment` |
+| `menu_archive` | `0x7f0b1d52` | `StoryArchiveFragment` route |
 | `menu_documents` | `0x7f0b1d60` | `MenuItemUiData.DOCUMENTS` → `DocumentsViewFragment` |
 | `menu_payments` | `0x7f0b1d78` | `MenuItemUiData.PAYMENTS` → `MoneyTransfersFragment` |
 | `menu_market_orders` | `0x7f0b1d70` | `MenuItemUiData.ORDERS` |
-| `menu_wishlist` | `0x7f0b1d8b` | `MenuItemUiData.WISHLIST`; route key `wishlist` |
-| `menu_market` | `0x7f0b1d6f` | `MenuItemUiData.MARKET`; destination resolved through lazy host route |
+| `menu_wishlist` | `0x7f0b1d8b` | `wishlist` route key |
+| `menu_market` | `0x7f0b1d6f` | destination resolved through lazy host route |
 | `menu_expert_card` | `0x7f0b1d62` | `MenuItemUiData.EXPERT_CARD`; internal mini-app route |
 | `menu_ads_easy_promote` | `0x7f0b1d50` | `MenuItemUiData.ADS_EASY_PROMOTE`; web route `/ads_easy_promote` |
 | `menu_support` | `0x7f0b1d85` | `MenuItemUiData.SUPPORT` → `HelpFragment` |
@@ -49,7 +49,7 @@
 | `menu_vk_pay` | `0x7f0b1d8a` | `MenuItemUiData.VK_PAY` → `VkPayFragment` |
 | `menu_settings` | `0x7f0b1d7f` | `MenuItemUiData.SETTINGS` → `SettingsListFragment` |
 
-The resolver also handles additional non-XML or conditional entries, including profile, calls, birthdays, notifications settings, statistics, memories, add/switch account and QR scanner. These must not be mistaken for rows in the 30-item XML resource.
+The resolver also handles additional non-XML or conditional entries, including profile, calls, birthdays, notifications settings, statistics, memories, add/switch account and QR scanner. These are not rows in the 30-item XML resource.
 
 Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants. Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
 
@@ -60,27 +60,27 @@ Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_m
 - `com.vkontakte.android.ui.widget.MenuListView`
 - `com.vkontakte.android.ui.bottomnavigation.BottomNavigationView`
 
-`MenuListView` is defined in `classes10.dex`. DEX class-data and instruction-reference inspection established:
+`MenuListView` is defined in `classes10.dex`:
 
 - Constructor signature: `MenuListView.<init>(NavigationDelegateActivity, pig0)`. It creates a RecyclerView, installs its adapter and invokes `e(boolean)`.
 - `MenuListView.e(boolean)` obtains `VKActivity.getMenuInflater()`, inflates `R.menu.vk_left_menu`, filters some items, creates visible `MenuItem` rows, then notifies the adapter.
 - `MenuListView.c()` constructs a heterogeneous `ArrayList`: native menu rows, section/auxiliary rows, account/app-derived rows and optional content. It does not merely return the XML items unchanged.
-- Adapter: `MenuListView$j`. Its item count and view type depend on the list returned by `c()`. It binds rows through several native row-holder classes.
-- `onCreateViewHolder()` selects among multiple row-holder classes (`MenuListView$m`, `$l`, `$e`, `$h`, `$i`, and `$g`). The menu is a heterogeneous RecyclerView.
-- Inner class `MenuListView$i` has an `onClick()` method. Its DEX instructions call `MenuItem.getItemId()` and then `xsna.svb0.c(jhg0, int, boolean)`.
-- The same click-family pattern also exists in `MenuListView$e` and `MenuListView$h`; their listener methods call the same route resolver.
+- Adapter: `MenuListView$j`. Its item count and view type depend on the list returned by `c()`.
+- Generic row model: `xsna.zvb0` is a data object with two integer fields and one `Object` payload. `MenuListView$j.getItemViewType()` reads its integer view-type field; `onBindViewHolder()` passes its payload to the selected native holder.
+- `onCreateViewHolder()` contains an explicit set of supported view types and creates VK's native holder classes (`MenuListView$m`, `$l`, `$e`, `$h`, `$i`, `$g`, and others). An arbitrary new row type has no holder in this switch.
+- Inner class `MenuListView$i.onClick()` reads the native `MenuItem` ID and calls `xsna.svb0.c(jhg0, int, boolean)`. The other click-family holders also use the VK route resolver.
 - `MenuListView.d(int)` returns a `MenuItem` matching an ID; it is a lookup helper, not the click handler.
 - `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself a navigation callback.
 - `setExpansion(float)` controls menu presentation/expansion behavior.
 
-This identifies the internal composition seam: the row list and its typed adapter. It is not a documented extension API. A future patch must preserve native row models, view types, listeners, and adapter notifications.
+This confirms the internal composition seam is tightly coupled to VK's row model, view-type switch and route resolver. It is not a documented extension API. A custom row would need a supported holder and action path; merely adding an XML item or appending a generic object is insufficient.
 
 ## Resolved route and navigation chain
 
 The route resolver is defined in `classes12.dex` as `xsna.svb0`.
 
 1. `xsna.svb0.c(jhg0, int, boolean): Class` forwards to `xsna.svb0.d(jhg0, int, boolean, Bundle, int)`, supplying a null Bundle and default integer argument.
-2. `xsna.svb0.d(...): Class` compares the clicked resource ID against native IDs, associates them with `MenuItemUiData` constants and route parameters, then resolves the destination. Confirmed destinations include:
+2. `xsna.svb0.d(...): Class` compares clicked resource IDs against native IDs, associates them with `MenuItemUiData` constants and route parameters, then resolves destinations. Confirmed destinations include:
    - `UserProfileFragment`
    - `FriendsCatalogFragment`
    - `VoipCallServiceFragment`
@@ -118,7 +118,7 @@ The original VK menu and navigation must remain authoritative. YAGODKA adds only
 
 Do not replace the menu wholesale. Do not remove or alter original VK rows, routes, authentication, networking, account/session handling, music or video. Do not add a VK Clips entry or alter the existing Clips surface. Voice Studio receives only the host-provided conversation list and returns a selected result through the existing host adapter contract.
 
-The current YAGODKA host adapter is a contract and Activity Result bridge; it is not yet wired into VK's proprietary `MenuListView`. No APK injection or patch has been performed.
+The current YAGODKA host adapter is a contract and Activity Result bridge; it is not wired into VK's proprietary `MenuListView`. No APK injection or patch has been performed.
 
 ## Remaining verification before any APK patch
 
