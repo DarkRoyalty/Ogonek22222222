@@ -1,5 +1,6 @@
 package com.vknofeelings.app.data
 
+import dev.meloda.fast.data.AccountSessionContext
 import dev.meloda.fast.data.SessionCredentials
 import dev.meloda.fast.data.SessionVault
 import dev.meloda.fast.data.UserConfig
@@ -14,7 +15,8 @@ import kotlinx.coroutines.withContext
  */
 class FastMessengerSessionRestorer(
     private val accountsRepository: AccountsRepository,
-    private val sessionVault: SessionVault
+    private val sessionVault: SessionVault,
+    private val accountSessionContext: AccountSessionContext
 ) {
     suspend fun restore(accountId: Long = UserConfig.currentUserId): Boolean = withContext(Dispatchers.IO) {
         if (accountId <= 0L) return@withContext false
@@ -44,6 +46,7 @@ class FastMessengerSessionRestorer(
         UserConfig.fastToken = credentials.fastToken
         UserConfig.trustedHash = credentials.trustedHash
         UserConfig.exchangeToken = credentials.exchangeToken
+        accountSessionContext.activate(accountId)
         true
     }
 }
