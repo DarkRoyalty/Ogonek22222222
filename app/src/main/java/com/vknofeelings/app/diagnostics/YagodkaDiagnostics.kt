@@ -75,8 +75,13 @@ object YagodkaDiagnostics {
 
     fun readAll(): String = synchronized(lock) {
         val file = appContext?.let { File(it.filesDir, FILE_NAME) }
-        if (file?.isFile == true) runCatching { file.readText() }.getOrDefault("")
-        else ""
+        if (file?.isFile != true) return@synchronized ""
+        runCatching {
+            val original = file.readText()
+            val cleaned = original.lineSequence().joinToString("\\n") { sanitize(it) }
+            if (cleaned != original) file.writeText(cleaned)
+            cleaned
+        }.getOrDefault("")
     }
 
     fun readRecent(limit: Int = 1000): String =
@@ -98,8 +103,12 @@ object YagodkaDiagnostics {
 
     private fun sanitize(input: String): String {
         var value = input.replace(Regex("[\\r\\n\\t]+"), " ")
+        // A WebView console source can contain an entire authentication URL.
+        // Never retain its query string, even when it contains opaque payloads.
+        value = value.replace(Regex("(?i)(source=)[^ ]+")) { "${it.groupValues[1]}[URL_REDACTED]" }
+        value = value.replace(Regex("(?i)(https?://[^ ?#]+)[?#][^ ]+")) { it.groupValues[1] + "[QUERY_REDACTED]" }
         val secretPatterns = listOf(
-            Regex("(?i)(access_token|refresh_token|token|client_secret|authorization|cookie|set-cookie|password|code_verifier|device_id|session|sid)=([^&\\s]+)"),
+            Regex("(?i)(access_token|refresh_token|id_token|token|client_secret|authorization|cookie|set-cookie|password|code_verifier|device_id|session|sid|code|state)[\\"']?\\s*[:=]\\s*[\\"']?([^&\\s,\\"'}]+)"),
             Regex("(?i)(Bearer\\s+)[A-Za-z0-9._~+/-]+=*"),
             Regex("(?i)(vk1\\.[A-Za-z0-9._-]+)")
         )
