@@ -89,6 +89,31 @@ checks = {
             "LongPollingService.runningState",
         ),
     ),
+    "account-keyed native Room cache": (
+        "core/database/src/main/kotlin/dev/meloda/fast/database/CacheDatabase.kt",
+        (
+            "AccountVkConvoEntity::class",
+            "AccountVkMessageEntity::class",
+            "AccountVkUserEntity::class",
+            "AccountVkGroupEntity::class",
+            "version = 14",
+            "accountVkConvoDao()",
+            "accountVkMessageDao()",
+            "accountVkUserDao()",
+            "accountVkGroupDao()",
+        ),
+    ),
+    "account-owned cache migration and repository boundary": (
+        "core/data/src/main/kotlin/dev/meloda/fast/data/AccountOwnedEntityCache.kt",
+        (
+            "sessionContext.activeAccountId",
+            "convoDao.upsertAll",
+            "messageDao.upsertAll",
+            "userDao.upsertAll",
+            "groupDao.upsertAll",
+            "Cannot access native entity cache without an active account",
+        ),
+    ),
     "safe legacy credential migration": (
         "app/src/main/java/com/vknofeelings/app/data/FastMessengerSessionRestorer.kt",
         (
