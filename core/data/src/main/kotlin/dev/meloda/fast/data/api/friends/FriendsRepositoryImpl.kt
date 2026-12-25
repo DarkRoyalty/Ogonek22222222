@@ -6,11 +6,16 @@ import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.VkMemoryCache
 import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.FriendsInfo
+import dev.meloda.fast.model.FriendStatus
 import dev.meloda.fast.model.api.data.VkContactData
 import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.GetFriendsRequest
 import dev.meloda.fast.model.api.requests.GetOnlineFriendsRequest
+import dev.meloda.fast.model.api.requests.FriendsAreFriendsRequest
+import dev.meloda.fast.model.api.requests.UsersGetFollowersRequest
+import dev.meloda.fast.model.api.data.FriendStatusData
+import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
@@ -83,6 +88,49 @@ class FriendsRepositoryImpl(
         )
 
         AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { service.getOnlineFriends(requestModel.map) }.mapApiDefault()
+    }
+
+
+    override suspend fun getFollowers(
+        userId: Long?,
+        count: Int,
+        offset: Int
+    ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = UsersGetFollowersRequest(
+            userId = userId,
+            count = count,
+            offset = offset,
+            fields = VkConstants.USER_FIELDS
+        )
+        AccountRequestContext.withAccount(accountCache.accountId) {
+            service.getFollowers(request.map)
+        }.mapApiResult(
+            successMapper = { apiResponse ->
+                val users = apiResponse.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) {
+                    accountCache.storeUsers(users)
+                }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+    override suspend fun areFriends(
+        userIds: List<Long>
+    ): ApiResult<List<FriendStatus>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = FriendsAreFriendsRequest(userIds = userIds)
+        AccountRequestContext.withAccount(accountId) {
+            service.areFriends(request.map)
+        }.mapApiResult(
+            successMapper = { apiResponse ->
+                apiResponse.requireResponse().map(FriendStatusData::mapToDomain)
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
     }
 
     override suspend fun storeUsers(users: List<VkUser>) = withContext(Dispatchers.IO) {
