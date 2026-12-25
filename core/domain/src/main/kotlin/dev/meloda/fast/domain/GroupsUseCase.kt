@@ -7,5 +7,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface GroupsUseCase {
     fun getMembers(groupId: Long, count: Int = 100, offset: Int = 0): Flow<State<List<VkUser>>>
+    fun isMember(groupId: Long, userId: Long): Flow<State<Boolean>>
     fun search(query: String, count: Int = 30, offset: Int = 0, type: String? = null): Flow<State<List<VkGroupDomain>>>
 }
