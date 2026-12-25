@@ -52,7 +52,11 @@ val dataModule = module {
     singleOf(::AccountLifecycleCoordinator)
     singleOf(::AccountScopedCacheStore)
     singleOf(::AccountSessionContext)
-    single<AccountRequestIdentityProvider> {\n        AccountRequestIdentityProvider {\n            get<AccountSessionContext>().activeAccountId.takeIf { it > 0L }\n        }\n    }
+    single<AccountRequestIdentityProvider> {
+        AccountRequestIdentityProvider {
+            get<AccountSessionContext>().activeAccountId.takeIf { it > 0L }
+        }
+    }
 
     singleOf(::AudiosRepository)
 
