@@ -21,7 +21,16 @@ class AccessTokenInterceptor(
 
         // Upload/CDN/third-party destinations must never receive API credentials.
         if (request.url.host !in VK_API_HOSTS) {
-            return chain.proceed(request)
+            // A redirected request may still carry the originating account tag.
+            // Strip the API token added on the previous VK exchange before proceeding.
+            val safeRequest = if (request.tag(AccountRequestTag::class.java) != null) {
+                request.newBuilder()
+                    .url(request.url.newBuilder().removeAllQueryParameters("access_token").build())
+                    .build()
+            } else {
+                request
+            }
+            return chain.proceed(safeRequest)
         }
 
         val accountId = request.tag(AccountRequestTag::class.java)?.accountId
