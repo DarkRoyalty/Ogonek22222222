@@ -19,7 +19,9 @@ checks = {
         (
             "private fun YagodkaRoot()",
             "NativeAccountSessionManager",
-            "YagodkaNativeMessagesScreen(",
+            "YagodkaPage.MESSAGES -> VkWebLoginScreen(",
+            "YagodkaPage.CHAT -> VkWebLoginScreen(",
+            'initialUrl = "https://vk.com/im"',
             "YagodkaNativeProfileScreen(",
             "NavigationBar",
             "YagodkaPage.MESSAGES",
@@ -197,4 +199,4 @@ if any(position < 0 for position in positions) or positions != sorted(positions)
 if missing:
     raise RuntimeError("Canonical YAGODKA NEXT verification failed:\n- " + "\n- ".join(missing))
 
-print("Canonical YAGODKA NEXT verification passed: app shell, native messages, isolated VK WebView session, encrypted native accounts, cache boundaries, dark berry theme and Voice Studio.")
+print("Canonical YAGODKA NEXT verification passed: app shell, native messaging implementation retained, official VK WebView message routing, isolated session, encrypted native accounts, cache boundaries, dark berry theme and Voice Studio.")
