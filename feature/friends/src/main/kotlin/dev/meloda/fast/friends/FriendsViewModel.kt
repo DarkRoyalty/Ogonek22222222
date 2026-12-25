@@ -77,6 +77,8 @@ abstract class BaseFriendsViewModelImpl : ViewModel(), FriendsViewModel {
         screenState.setValue { old -> old.copy(scrollOffset = offset) }
     }
 
+    override fun onRequestsModeChanged(mode: FriendsRequestsMode) = Unit
+
     override fun onOrderTypeChanged(newOrderType: String) {
         if (screenState.value.orderType == newOrderType) return
         screenState.setValue { old -> old.copy(orderType = newOrderType) }
