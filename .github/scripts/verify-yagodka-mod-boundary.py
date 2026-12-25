@@ -71,9 +71,14 @@ if not module_build.is_file():
     raise SystemExit("Voice Studio Android library build configuration is missing.")
 
 settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
-for module in (":mod:voice-studio", ":mod:yagodka-ui", ":core:vk-host-compat"):
+for module in (":mod:voice-studio", ":mod:yagodka-ui", ":core:yagodka-runtime", ":core:vk-host-compat"):
     if f'include("{module}")' not in settings:
         raise SystemExit(f"Required YAGODKA extension module is not registered: {module}")
+for legacy_module in (":app", ":core:common", ":core:data", ":core:domain", ":core:network", ":core:database", ":core:datastore", ":core:presentation", ":core:ui", ":feature:auth", ":feature:convos", ":feature:settings"):
+    if f'include("{legacy_module}")' in settings:
+        raise SystemExit(f"Legacy Fast Messenger module must not participate in the YAGODKA build: {legacy_module}")
+if 'includeBuild("build-logic")' in settings:
+    raise SystemExit("Fast Messenger build logic must not be loaded by the YAGODKA root build")
 
 # YAGODKA-owned modules must use independent build conventions and source boundaries.
 yagodka_build_files = {
@@ -102,6 +107,8 @@ convention_build = (root / "yagodka-build-logic/convention/build.gradle.kts").re
 root_settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
 if 'includeBuild("yagodka-build-logic")' not in root_settings:
     raise SystemExit("YAGODKA build logic must be included independently from Fast build logic")
+if 'includeBuild("build-logic")' in root_settings:
+    raise SystemExit("Fast Messenger build logic must not be loaded by the YAGODKA root build")
 for plugin_id in ("yagodka.android.library", "yagodka.android.library.compose"):
     if plugin_id not in convention_build:
         raise SystemExit(f"YAGODKA build convention is not registered: {plugin_id}")
