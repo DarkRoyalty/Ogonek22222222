@@ -107,30 +107,28 @@ private fun Scope.buildHttpClient(forAuth: Boolean): OkHttpClient {
         .addInterceptor(get<LanguageInterceptor>())
         .followRedirects(true)
         .followSslRedirects(true)
-        .addInterceptor(
-            // Never attach network logging to Release or authentication/OAuth clients.
-            // Auth requests may contain passwords and client secrets in their query/body.
-            .apply {
-                if (BuildConfig.DEBUG && !forAuth) {
-                    val loggingInterceptor = HttpLoggingInterceptor()
-                    loggingInterceptor.redactHeader("Authorization")
-                    loggingInterceptor.redactQueryParams(
-                        "access_token",
-                        "password",
-                        "client_secret",
-                        "trusted_hash",
-                        "exchange_token",
-                        "fast_token",
-                        "key",
-                        "token"
-                    )
-                    loggingInterceptor.level =
-                        HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
-                    addInterceptor(loggingInterceptor)
-                }
-                this
+        // Never attach network logging to Release or authentication/OAuth clients.
+        // Auth requests may contain passwords and client secrets in their query/body.
+        .apply {
+            if (BuildConfig.DEBUG && !forAuth) {
+                val loggingInterceptor = HttpLoggingInterceptor()
+                loggingInterceptor.redactHeader("Authorization")
+                loggingInterceptor.redactQueryParams(
+                    "access_token",
+                    "password",
+                    "client_secret",
+                    "trusted_hash",
+                    "exchange_token",
+                    "fast_token",
+                    "key",
+                    "token"
+                )
+                loggingInterceptor.level =
+                    HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
+                addInterceptor(loggingInterceptor)
             }
-        )
+            this
+        }
         .build()
 }
 
