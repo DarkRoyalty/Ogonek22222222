@@ -15,3 +15,4 @@ data class AccountRequestTag(val accountId: Long) {
         require(accountId > 0L) { "accountId must be positive" }
     }
 }
+\n/** Marks only a request on which this client injected its own VK API token. */\nobject ApiTokenAttachedTag\n
