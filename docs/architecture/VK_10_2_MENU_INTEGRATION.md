@@ -14,6 +14,13 @@
 - `AndroidManifest.xml` and `resources.arsc` are present.
 - Dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
 - The left-menu resource contains 30 `item` entries. Every item references its own icon, ID and title resource.
+- Parsed the binary XML attributes and confirmed all 30 item ID values (hex, in XML order):
+  `0x7f0b1d74`, `0x7f0b1d66`, `0x7f0b1d72`, `0x7f0b1d7e`, `0x7f0b1d67`,
+  `0x7f0b1d69`, `0x7f0b1d79`, `0x7f0b1d53`, `0x7f0b1d84`, `0x7f0b1d88`,
+  `0x7f0b1d5b`, `0x7f0b1d83`, `0x7f0b1d6e`, `0x7f0b1d7a`, `0x7f0b1d61`,
+  `0x7f0b1d68`, `0x7f0b1d64`, `0x7f0b1d65`, `0x7f0b1d52`, `0x7f0b1d60`,
+  `0x7f0b1d78`, `0x7f0b1d70`, `0x7f0b1d8b`, `0x7f0b1d6f`, `0x7f0b1d62`,
+  `0x7f0b1d50`, `0x7f0b1d85`, `0x7f0b1d57`, `0x7f0b1d8a`, `0x7f0b1d7f`.
 - Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants.
 - Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
 
