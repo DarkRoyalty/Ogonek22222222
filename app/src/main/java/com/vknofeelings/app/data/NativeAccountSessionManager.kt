@@ -61,7 +61,7 @@ class NativeAccountSessionManager(
     }
 
     suspend fun logout(removeSavedCredentials: Boolean = false) {
-        val accountId = UserConfig.currentUserId
+        val accountId = accountSessionContext.activeAccountId
         stopLongPoll()
         cacheCleaner.clearAll()
 
