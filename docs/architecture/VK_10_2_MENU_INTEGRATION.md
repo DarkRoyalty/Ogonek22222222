@@ -24,15 +24,16 @@
 - `com.vkontakte.android.ui.widget.MenuListView`
 - `com.vkontakte.android.ui.bottomnavigation.BottomNavigationView`
 
-`MenuListView` is defined in `classes10.dex`. DEX method-reference inspection established:
+`MenuListView` is defined in `classes10.dex`. DEX class-data and method-reference inspection established:
 
-- Constructor `MenuListView.<init>` builds a `RecyclerView`, installs its adapter and invokes the class's internal menu preparation method.
-- Obfuscated instance method `MenuListView.e()` is the menu-inflation/preparation method. It obtains `VKActivity.getMenuInflater()`, calls `MenuInflater.inflate(...)`, then processes menu items, removes or changes some entries, collects visible items and notifies the adapter.
-- Obfuscated instance method `MenuListView.d(...)` iterates menu items and reads `MenuItem.getItemId()`. This is a relevant selection/ID-processing point, but the complete downstream navigation dispatch is not yet resolved.
-- `setCurrentItemId(...)` refreshes the RecyclerView adapter; it is not itself evidence of a navigation callback.
-- `setExpansion(...)` controls menu presentation/expansion behavior.
+- Constructor signature: `MenuListView.<init>(NavigationDelegateActivity, pig0)`. It creates a RecyclerView, installs its adapter and invokes `e(boolean)`.
+- `MenuListView.e(boolean)` is the menu-inflation/preparation method. It obtains `VKActivity.getMenuInflater()`, calls `MenuInflater.inflate(...)`, processes menu items, changes/removes some entries, collects visible items and notifies the adapter.
+- `MenuListView.d(int)` returns a `MenuItem` matching an ID; it calls `MenuItem.getItemId()`. It is a lookup helper, not the click handler.
+- Inner class `MenuListView$i` has an `onClick()` method. Its DEX instructions call `MenuItem.getItemId()` and then a static helper `xsna.svb0.c(Class, int, boolean)`. This identifies the row-click path's immediate handoff, but the helper's behavior and final navigation dispatcher have not yet been resolved.
+- `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself evidence of a navigation callback.
+- `setExpansion(float)` controls menu presentation/expansion behavior.
 
-Because some methods are obfuscated, method names alone are not sufficient to infer their complete behavior. The call-site observations above come from DEX method-reference analysis, not a full source decompilation.
+Some host methods are obfuscated. The above is based on class-data and DEX instruction/reference inspection, not a full source decompilation. Do not infer the final route from obfuscated names alone.
 
 ## Integration decision
 
@@ -42,12 +43,12 @@ Proposed YAGODKA entries:
 - YAGODKA Settings
 - Voice Studio
 
-Keep original VK menu entries and handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
+Keep original VK menu entries and their handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
 
 ## Remaining verification before any APK patch
 
 - Resolve the exact runtime resource ID for `vk_left_menu`.
-- Trace the full click/selection callback from `MenuItem.getItemId()` to the host navigation dispatcher.
+- Trace `xsna.svb0.c(Class, int, boolean)` and the final host navigation dispatcher.
 - Identify the lifecycle owner and a safe, supported adapter registration point.
 - Validate the packaging/build process and signing compatibility.
 
