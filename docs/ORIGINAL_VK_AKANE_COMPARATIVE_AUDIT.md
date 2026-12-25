@@ -160,8 +160,8 @@ Use a two-layer design inspired by the observed Akane structure, but implemented
 ## Implementation sequence
 
 ### P0 — verify the host and packaging boundary
-- Decode the original VK manifest and signing metadata.
-- Confirm the original package, version, min/target SDK, ABI and component declarations.
+- Original VK manifest decoding is complete. Confirm the original package, version, min/target SDK, ABI and component declarations against this baseline.
+- APK Signing Scheme v2/v3 certificate fingerprints are extracted for both APKs; validate the full signing lineage and any additional scheme metadata before making installation/update claims.
 - Compare the original host build with the host version represented inside Akane; resolve the apparent version/build mismatch before relying on any version-specific adapter.
 - Document the YAGODKA package/signature boundary and validate official VK authentication/deep-link requirements. Do not spoof VK's package identity or signing certificate.
 
@@ -192,8 +192,9 @@ Use a two-layer design inspired by the observed Akane structure, but implemented
 
 - The Akane APK's structure and DEX class descriptors were inventoried; this is not full method/control-flow decompilation.
 - The previous Akane audit archive contains inventories and reports, not the original DEX, native binaries or full resource payload.
-- The original VK manifest has been decoded; its signing certificate/signature lineage remains pending.
+- The original VK and Akane v2/v3 certificate fingerprints were extracted and differ; full signing lineage and additional signature metadata remain pending.
 - No runtime screenshots or device traces were included in this comparison.
+- The current repository includes GPL-3.0 Fast Messenger source. Do not combine that code with the proprietary VK host package or distribute a combined APK until licensing compatibility and distribution obligations have been reviewed.
 - Therefore, the report supports an architecture decision and a prioritized investigation plan, not a claim that a working APK patcher or YAGODKA-on-VK build has already been produced.
 
 ## Source artifact integrity
