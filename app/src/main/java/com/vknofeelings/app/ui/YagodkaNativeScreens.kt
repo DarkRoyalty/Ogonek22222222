@@ -743,6 +743,29 @@ fun YagodkaNativeCommunitiesScreen(
     val groupMembersLoading = remember { mutableStateMapOf<Long, Boolean>() }
     val groupMembersErrors = remember { mutableStateMapOf<Long, String>() }
 
+    fun loadGroupMembers(groupId: Long) {
+        if (groupMembersLoading[groupId] == true) return
+        scope.launch {
+            groupMembersLoading[groupId] = true
+            groupMembersErrors.remove(groupId)
+            try {
+                groupsUseCase.getMembers(groupId, count = 10, offset = 0).collect { membersState ->
+                    membersState.processState(
+                        error = { failure ->
+                            groupMembersErrors[groupId] = "Не удалось загрузить участников: $failure"
+                        },
+                        success = { members -> groupMembers[groupId] = members }
+                    )
+                }
+            } catch (failure: Exception) {
+                groupMembersErrors[groupId] =
+                    "Не удалось загрузить участников: ${failure.message ?: "ошибка сети"}"
+            } finally {
+                groupMembersLoading.remove(groupId)
+            }
+        }
+    }
+
     LaunchedEffect(hasNativeSession, authRevision, searchRevision) {
         if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
         groups = emptyList()
@@ -831,21 +854,8 @@ fun YagodkaNativeCommunitiesScreen(
                                     onClick = {
                                         val expand = expandedGroups[group.id] != true
                                         expandedGroups[group.id] = expand
-                                        if (expand && group.id !in groupMembers && groupMembersLoading[group.id] != true) {
-                                            scope.launch {
-                                                groupMembersLoading[group.id] = true
-                                                groupMembersErrors.remove(group.id)
-                                                try {
-                                                    groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
-                                                        membersState.processState(
-                                                            error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
-                                                            success = { members -> groupMembers[group.id] = members }
-                                                        )
-                                                    }
-                                                } finally {
-                                                    groupMembersLoading.remove(group.id)
-                                                }
-                                            }
+                                        if (expand && group.id !in groupMembers) {
+                                            loadGroupMembers(group.id)
                                         }
                                     }
                                 ) {
@@ -868,22 +878,7 @@ fun YagodkaNativeCommunitiesScreen(
                                             )
                                             TextButton(
                                                 enabled = groupMembersLoading[group.id] != true,
-                                                onClick = {
-                                                    scope.launch {
-                                                        groupMembersLoading[group.id] = true
-                                                        groupMembersErrors.remove(group.id)
-                                                        try {
-                                                            groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
-                                                                membersState.processState(
-                                                                    error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
-                                                                    success = { members -> groupMembers[group.id] = members }
-                                                                )
-                                                            }
-                                                        } finally {
-                                                            groupMembersLoading.remove(group.id)
-                                                        }
-                                                    }
-                                                }
+                                                onClick = { loadGroupMembers(group.id) }
                                             ) { Text("Повторить", color = NativePink) }
                                         }
                                         groupMembers[group.id].orEmpty().isEmpty() -> Text(
@@ -913,46 +908,56 @@ fun YagodkaNativeCommunitiesScreen(
                                         scope.launch {
                                             groupActionLoading[group.id] = true
                                             groupActionErrors.remove(group.id)
-                                            var isMember = group.isMember
-                                            if (isMember == null && UserConfig.userId > 0L) {
-                                                groupsUseCase.isMember(group.id, UserConfig.userId).collect { membershipState ->
-                                                    membershipState.processState(
-                                                        error = { failure -> groupActionErrors[group.id] = "Не удалось проверить подписку: $failure" },
-                                                        success = { value -> isMember = value }
+                                            try {
+                                                var isMember = group.isMember
+                                                if (isMember == null && UserConfig.userId > 0L) {
+                                                    groupsUseCase.isMember(group.id, UserConfig.userId).collect { membershipState ->
+                                                        membershipState.processState(
+                                                            error = { failure ->
+                                                                groupActionErrors[group.id] = "Не удалось проверить подписку: $failure"
+                                                            },
+                                                            success = { value -> isMember = value }
+                                                        )
+                                                    }
+                                                }
+                                                if (isMember == null) {
+                                                    groupActionErrors[group.id] =
+                                                        "Не удалось определить статус участия. Повторите попытку."
+                                                    return@launch
+                                                }
+                                                val joining = !isMember!!
+                                                val operation = if (joining) groupsUseCase.join(group.id) else groupsUseCase.leave(group.id)
+                                                operation.collect { actionState ->
+                                                    actionState.processState(
+                                                        error = { failure ->
+                                                            groupActionErrors[group.id] = if (joining)
+                                                                "Не удалось вступить: $failure" else "Не удалось выйти: $failure"
+                                                        },
+                                                        success = {
+                                                            groups = groups.map { current ->
+                                                                if (current.id == group.id) current.copy(
+                                                                    isMember = joining,
+                                                                    membersCount = current.membersCount?.let { count ->
+                                                                        if (joining) count + 1 else (count - 1).coerceAtLeast(0)
+                                                                    }
+                                                                ) else current
+                                                            }
+                                                            groupActionErrors.remove(group.id)
+                                                            YagodkaDiagnostics.record(
+                                                                "GROUPS_NATIVE",
+                                                                "membership changed groupId=${group.id} joined=$joining"
+                                                            )
+                                                        }
                                                     )
                                                 }
-                                            }
-                                            if (isMember == null) {
-                                                groupActionErrors[group.id] = "Не удалось определить статус участия. Повторите попытку."
+                                            } catch (failure: Exception) {
+                                                groupActionErrors[group.id] =
+                                                    "Не удалось выполнить действие: ${failure.message ?: "ошибка сети"}"
+                                            } finally {
                                                 groupActionLoading.remove(group.id)
-                                                return@launch
                                             }
-                                            val joining = !isMember!!
-                                            val operation = if (joining) groupsUseCase.join(group.id) else groupsUseCase.leave(group.id)
-                                            operation.collect { actionState ->
-                                                actionState.processState(
-                                                    error = { failure ->
-                                                        groupActionErrors[group.id] = if (joining)
-                                                            "Не удалось вступить: $failure" else "Не удалось выйти: $failure"
-                                                    },
-                                                    success = {
-                                                        groups = groups.map { current ->
-                                                            if (current.id == group.id) current.copy(
-                                                                isMember = joining,
-                                                                membersCount = current.membersCount?.let { count ->
-                                                                    if (joining) count + 1 else (count - 1).coerceAtLeast(0)
-                                                                }
-                                                            ) else current
-                                                        }
-                                                        groupActionErrors.remove(group.id)
-                                                        YagodkaDiagnostics.record("GROUPS_NATIVE", "membership changed groupId=${group.id} joined=$joining")
-                                                    }
-                                                )
-                                            }
-                                            groupActionLoading.remove(group.id)
                                         }
-                                    }
-                                ) {
+                                    }                                ) {
                                     if (groupActionLoading[group.id] == true) {
                                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     } else {
