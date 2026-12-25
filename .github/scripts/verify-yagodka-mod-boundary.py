@@ -107,4 +107,25 @@ for path in root.rglob("*"):
 if blocked:
     raise SystemExit(f"Proprietary binaries/signing files must not be committed: {blocked}")
 
+
+adapter_root = root / "core/vk-host-compat/src/main/kotlin/com/vknofeelings/yagodka/hostcompat"
+adapter_files = (
+    "YagodkaVkHostPort.kt",
+    "YagodkaVkHostAdapter.kt",
+    "YagodkaHostSettings.kt",
+)
+missing_adapter = [name for name in adapter_files if not (adapter_root / name).is_file()]
+if missing_adapter:
+    raise SystemExit(f"VK host adapter source is incomplete: {missing_adapter}")
+adapter_build = (root / "core/vk-host-compat/build.gradle.kts").read_text(encoding="utf-8")
+for dependency in ('projects.mod.voiceStudio', 'projects.mod.yagodkaUi', 'libs.compose.activity'):
+    if dependency not in adapter_build:
+        raise SystemExit(f"VK host adapter is missing required dependency: {dependency}")
+adapter_source = (adapter_root / "YagodkaVkHostAdapter.kt").read_text(encoding="utf-8")
+for forbidden in ("CookieManager", "access_token", "refresh_token", "VK ID", "Class.forName", "getDeclaredMethod"):
+    if forbidden in adapter_source:
+        raise SystemExit(f"VK host adapter must not access credentials or guessed private APIs: {forbidden}")
+if "include(\":core:vk-host-compat\")" not in settings:
+    raise SystemExit("VK host adapter module is not registered in settings.gradle.kts.")
+
 print("YAGODKA MOD boundary OK: original VK remains host; VK ID replacement and standalone-client packaging are not active; Voice Studio and YAGODKA UI source pools are present; no APK/DEX/signing binaries are tracked.")
