@@ -4,6 +4,7 @@ import androidx.room.Room
 import dev.meloda.fast.database.AccountsDatabase
 import dev.meloda.fast.database.CacheDatabase
 import dev.meloda.fast.database.di.migration.migrationFrom2To3
+import dev.meloda.fast.database.di.migration.migrationFrom12To13
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
@@ -24,6 +25,7 @@ val databaseModule = module {
     single { cacheDB().groupDao() }
     single { cacheDB().messageDao() }
     single { cacheDB().convoDao() }
+    single { cacheDB().accountScopedCacheDao() }
 }
 
 private fun Scope.cacheDB(): CacheDatabase = get()
