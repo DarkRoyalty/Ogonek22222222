@@ -646,6 +646,10 @@ fun YagodkaNativeCommunitiesScreen(
     var searchRevision by remember { mutableIntStateOf(0) }
     val groupActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
     val groupActionErrors = remember { mutableStateMapOf<Long, String>() }
+    val expandedGroups = remember { mutableStateMapOf<Long, Boolean>() }
+    val groupMembers = remember { mutableStateMapOf<Long, List<dev.meloda.fast.model.api.domain.VkUser>>() }
+    val groupMembersLoading = remember { mutableStateMapOf<Long, Boolean>() }
+    val groupMembersErrors = remember { mutableStateMapOf<Long, String>() }
 
     LaunchedEffect(hasNativeSession, authRevision, searchRevision) {
         if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
@@ -730,6 +734,59 @@ fun YagodkaNativeCommunitiesScreen(
                                 Text("vk.com/${group.screenName}", color = NativePink, fontSize = 12.sp)
                                 group.membersCount?.let {
                                     Text("${it} участников", color = NativeMuted, fontSize = 11.sp)
+                                }
+                                TextButton(
+                                    onClick = {
+                                        val expand = expandedGroups[group.id] != true
+                                        expandedGroups[group.id] = expand
+                                        if (expand && group.id !in groupMembers && groupMembersLoading[group.id] != true) {
+                                            scope.launch {
+                                                groupMembersLoading[group.id] = true
+                                                groupMembersErrors.remove(group.id)
+                                                groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
+                                                    membersState.processState(
+                                                        error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
+                                                        success = { members -> groupMembers[group.id] = members }
+                                                    )
+                                                }
+                                                groupMembersLoading.remove(group.id)
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Text(if (expandedGroups[group.id] == true) "Скрыть участников" else "Показать участников", color = NativePink)
+                                }
+                                if (expandedGroups[group.id] == true) {
+                                    when {
+                                        groupMembersLoading[group.id] == true -> CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                            color = NativePink
+                                        )
+                                        groupMembersErrors[group.id] != null -> Text(
+                                            groupMembersErrors[group.id] ?: "",
+                                            color = Color(0xFFFF8A9B),
+                                            fontSize = 11.sp
+                                        )
+                                        groupMembers[group.id].orEmpty().isEmpty() -> Text(
+                                            "Список участников пока пуст или недоступен.",
+                                            color = NativeMuted,
+                                            fontSize = 11.sp
+                                        )
+                                        else -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text("Участники", color = NativeWhite, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                            groupMembers[group.id].orEmpty().take(10).forEach { member ->
+                                                Row(
+                                                    Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(member.fullName, color = NativeWhite, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                                    Text(if (member.onlineStatus.isOnline()) "В сети" else "Не в сети", color = NativeMuted, fontSize = 10.sp)
+                                                }
+                                            }
+                                            Text("Показаны первые 10 участников. Данные ограничены настройками приватности VK.", color = NativeMuted, fontSize = 10.sp)
+                                        }
+                                    }
                                 }
                                 OutlinedButton(
                                     enabled = groupActionLoading[group.id] != true,
