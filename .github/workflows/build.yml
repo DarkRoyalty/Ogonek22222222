@@ -23,6 +23,10 @@ jobs:
       - name: Validate Python tooling syntax
         run: python3 -m py_compile .github/scripts/*.py
 
+      - name: Test VK Clips resource-only patcher
+        working-directory: .github/scripts
+        run: python3 -m unittest -v test_remove_vk_clips_menu_entry.py
+
       - name: Verify YAGODKA MOD architecture boundary
         run: python3 .github/scripts/verify-yagodka-mod-boundary.py .
 
