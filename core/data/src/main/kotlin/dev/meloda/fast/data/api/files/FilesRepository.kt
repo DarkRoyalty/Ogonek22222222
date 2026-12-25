@@ -1,10 +1,13 @@
 package dev.meloda.fast.data.api.files
 
+import dev.meloda.fast.data.AccountSessionContext
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.service.files.FilesService
 import okhttp3.MultipartBody
 
 class FilesRepository(
-    private val filesService: FilesService
+    private val filesService: FilesService,
+    private val sessionContext: AccountSessionContext
 ) {
 
     // TODO: 05/05/2024, Danil Nikolaev: reimplement
@@ -26,6 +29,6 @@ class FilesRepository(
 
     suspend fun uploadFile(url: String, file: MultipartBody.Part) = filesService.upload(url, file)
 
-    suspend fun saveMessageFile(file: String) = filesService.save(mapOf("file" to file))
+    suspend fun saveMessageFile(file: String) = AccountRequestContext.withAccount(sessionContext.activeAccountId) { filesService.save(mapOf("file" to file)) }
 
 }
