@@ -143,8 +143,8 @@ screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/P
 patch_all(screen, "    onMessageClicked: () -> Unit = {},\n",
       "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n", "profile route args")
 patch(screen,
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenPrivacy)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenPrivacy)\n",
       "profile screen call")
 patch(screen, "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
       "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }", "profile cover")
