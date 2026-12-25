@@ -42,4 +42,5 @@ enum class FeatureAvailability {
     EXPERIMENTAL,
     DISABLED,
     REQUIRES_HOST_SUPPORT,
+    PLANNED,
 }
