@@ -22,3 +22,11 @@ data class FriendsGetMutualRequest(val sourceUid:Long,val targetUid:Long,val ord
  init { require(sourceUid>0L);require(targetUid>0L);require(order==null||order in setOf("hints","random"));require(count in 1..1000);require(offset>=0) }
  val map get()=buildMap { put("source_uid",sourceUid.toString());put("target_uid",targetUid.toString());order?.let{put("order",it)};put("count",count.toString());put("offset",offset.toString()) }
 }
+data class FriendsAddRequest(val userId: Long, val text: String? = null) {
+    init { require(userId > 0L); require(text == null || text.length <= 500) }
+    val map get() = buildMap { put("user_id", userId.toString()); text?.let { put("text", it) } }
+}
+data class FriendsDeleteRequest(val userId: Long) {
+    init { require(userId > 0L) }
+    val map get() = mapOf("user_id" to userId.toString())
+}
