@@ -142,7 +142,7 @@ class ConvosRepositoryImpl(
                         convo.copy(
                             user = usersMap.convoUser(convo),
                             group = groupsMap.convoGroup(convo)
-                        ).also { VkMemoryCache[convo.id] = it }
+                        ).also { VkMemoryCache.putConvo(accountCache.accountId, convo.id, it) }
                     }
                 }
 
