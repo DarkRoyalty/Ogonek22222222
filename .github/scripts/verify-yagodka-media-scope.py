@@ -13,13 +13,16 @@ required = (
     "service.getMyVideos(",
     "fun loadMoreVideos()",
     "service.getMyPhotos(",
-    "fun YagodkaMusicCenterScreen()",
     "2 -> YagodkaMusicCenterScreen()",
     "YagodkaMusicQueueStore",
 )
 for marker in required:
     if marker not in source:
         raise SystemExit(f"Media scope regression: required VK media feature missing: {marker}")
+
+music_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"
+if not music_screen.is_file() or "fun YagodkaMusicCenterScreen()" not in music_screen.read_text(encoding="utf-8"):
+    raise SystemExit("Media scope regression: dedicated YAGODKA Music Center screen is missing.")
 
 tab_match = re.search(r'listOf\(([^\n]*?)\)\.forEachIndexed', source)
 if tab_match:
