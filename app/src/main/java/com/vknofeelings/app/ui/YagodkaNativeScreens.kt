@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.data.NativeAccountSessionManager
+import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
 import org.koin.compose.koinInject
@@ -161,8 +162,11 @@ fun YagodkaNativeMessagesScreen(
     LaunchedEffect(legacyToken, authRevision, reload) {
         conversations = emptyList()
         error = null
-        if (legacyToken == null) return@LaunchedEffect
-
+        if (legacyToken == null) {
+            YagodkaDiagnostics.record("MESSAGES_NATIVE", "Conversation request skipped: no native API session")
+            return@LaunchedEffect
+        }
+        YagodkaDiagnostics.record("MESSAGES_NATIVE", "Conversation request started count=50 filter=ALL")
         loading = true
         convoUseCase.getConvos(
             count = 50,
@@ -172,10 +176,12 @@ fun YagodkaNativeMessagesScreen(
             state.processState(
                 loading = { loading = true },
                 error = { failure ->
+                    YagodkaDiagnostics.record("MESSAGES_NATIVE_ERROR", "Conversation request failed: $failure")
                     error = "Не удалось загрузить диалоги: $failure"
                     loading = false
                 },
                 success = { items ->
+                    YagodkaDiagnostics.record("MESSAGES_NATIVE", "Conversation request succeeded itemCount=" + items.size)
                     conversations = items.map { convo ->
                         val title = convo.title?.takeIf(String::isNotBlank)
                             ?: convo.user?.fullName?.takeIf(String::isNotBlank)
@@ -320,8 +326,11 @@ fun YagodkaNativeChatScreen(
     LaunchedEffect(legacyToken, peerId, authRevision, reload) {
         messages = emptyList()
         error = null
-        if (legacyToken == null) return@LaunchedEffect
-
+        if (legacyToken == null) {
+            YagodkaDiagnostics.record("MESSAGES_NATIVE", "History request skipped: no native API session")
+            return@LaunchedEffect
+        }
+        YagodkaDiagnostics.record("MESSAGES_NATIVE", "History request started count=50")
         loading = true
         messagesUseCase.getMessagesHistory(
             convoId = peerId,
@@ -331,10 +340,12 @@ fun YagodkaNativeChatScreen(
             state.processState(
                 loading = { loading = true },
                 error = { failure ->
+                    YagodkaDiagnostics.record("MESSAGES_NATIVE_ERROR", "History request failed: $failure")
                     error = "Не удалось загрузить историю: $failure"
                     loading = false
                 },
                 success = { history ->
+                    YagodkaDiagnostics.record("MESSAGES_NATIVE", "History request succeeded itemCount=" + history.messages.size)
                     messages = history.messages.asReversed().map { message ->
                         NativeMessage(
                             id = message.id,
