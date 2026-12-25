@@ -489,28 +489,41 @@ fun YagodkaNativeFriendsScreen(
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val friendsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.FriendsUseCase>()
     var friends by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkUser>>(emptyList()) }
+    var directoryMode by remember { mutableStateOf("friends") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(hasNativeSession, authRevision, reload) {
+    LaunchedEffect(hasNativeSession, authRevision, reload, directoryMode) {
         friends = emptyList()
         error = null
         if (!hasNativeSession) {
-            YagodkaDiagnostics.record("FRIENDS_NATIVE", "Friends request skipped: no native API session")
+            YagodkaDiagnostics.record("FRIENDS_NATIVE", "Directory request skipped: no native API session")
             return@LaunchedEffect
         }
-        YagodkaDiagnostics.record("FRIENDS_NATIVE", "friends.get request started count=100 order=hints")
-        friendsUseCase.getFriends(order = "hints", count = 100, offset = 0).collect { state ->
+        val modeTitle = when (directoryMode) {
+            "incoming" -> "friends.getRequests incoming"
+            "outgoing" -> "friends.getRequests outgoing"
+            "suggestions" -> "friends.getSuggestions"
+            else -> "friends.get"
+        }
+        YagodkaDiagnostics.record("FRIENDS_NATIVE", "$modeTitle started")
+        val requestFlow = when (directoryMode) {
+            "incoming" -> friendsUseCase.getRequests(count = 100, offset = 0, outgoing = false)
+            "outgoing" -> friendsUseCase.getRequests(count = 100, offset = 0, outgoing = true)
+            "suggestions" -> friendsUseCase.getSuggestions(count = 50, offset = 0, filter = "mutual")
+            else -> friendsUseCase.getFriends(order = "hints", count = 100, offset = 0)
+        }
+        requestFlow.collect { state ->
             state.processState(
                 loading = { loading = true },
                 error = { failure ->
-                    YagodkaDiagnostics.record("FRIENDS_NATIVE_ERROR", "friends.get failed: $failure")
-                    error = "Не удалось загрузить друзей: $failure"
+                    YagodkaDiagnostics.record("FRIENDS_NATIVE_ERROR", "$modeTitle failed: $failure")
+                    error = "Не удалось загрузить список: $failure"
                     loading = false
                 },
                 success = { result ->
-                    YagodkaDiagnostics.record("FRIENDS_NATIVE", "friends.get succeeded count=" + result.size)
+                    YagodkaDiagnostics.record("FRIENDS_NATIVE", "$modeTitle succeeded count=" + result.size)
                     friends = result
                     loading = false
                 }
@@ -524,11 +537,38 @@ fun YagodkaNativeFriendsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Друзья", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("Нативный VK SDK · friends.get", color = NativeMuted, fontSize = 12.sp)
+                Text(
+                    when (directoryMode) {
+                        "incoming" -> "Входящие заявки"
+                        "outgoing" -> "Исходящие заявки"
+                        "suggestions" -> "Рекомендации"
+                        else -> "Друзья"
+                    },
+                    color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold
+                )
+                Text("Нативный VK API · друзья и рекомендации", color = NativeMuted, fontSize = 12.sp)
             }
             IconButton(onClick = { reload++ }, enabled = hasNativeSession && !loading) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
+            }
+        }
+        if (hasNativeSession) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                listOf(
+                    "friends" to "Друзья",
+                    "incoming" to "Входящие",
+                    "outgoing" to "Исходящие",
+                    "suggestions" to "Советы"
+                ).forEach { (mode, label) ->
+                    TextButton(
+                        onClick = { if (directoryMode != mode) directoryMode = mode },
+                        enabled = directoryMode != mode,
+                        modifier = Modifier.weight(1f)
+                    ) { Text(label, color = NativePink, fontSize = 11.sp, maxLines = 1) }
+                }
             }
         }
         when {
