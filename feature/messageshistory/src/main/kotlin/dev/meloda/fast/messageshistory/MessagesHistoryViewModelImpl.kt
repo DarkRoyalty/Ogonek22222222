@@ -949,30 +949,7 @@ class MessagesHistoryViewModelImpl(
     private fun handleError(error: State.Error) {
         when (error) {
             is State.Error.ApiError -> {
-                when (error.errorCode) {
-                    VkErrorCode.USER_AUTHORIZATION_FAILED -> {
-                        baseError.setValue { BaseError.SessionExpired }
-                    }
-
-                    VkErrorCode.NO_RIGHTS -> {
-                        baseError.setValue { BaseError.MessagesAccessDenied }
-                    }
-
-                    VkErrorCode.ACCESS_DENIED -> {
-                        baseError.setValue {
-                            when (error.errorSubcode) {
-                                1133, 1134 -> BaseError.MessagesAccessDenied
-                                else -> BaseError.PermissionDenied
-                            }
-                        }
-                    }
-
-                    else -> {
-                        baseError.setValue {
-                            BaseError.SimpleError(message = error.errorMessage)
-                        }
-                    }
-                }
+                baseError.setValue { mapMessagesApiError(error) }
             }
 
             State.Error.ConnectionError -> {
