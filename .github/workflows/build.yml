@@ -43,4 +43,4 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Build isolated Voice Studio AAR variants
-        run: ./gradlew :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease --stacktrace
+        run: ./gradlew :mod:voice-studio:testDebugUnitTest :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease --stacktrace
