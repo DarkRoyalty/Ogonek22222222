@@ -35,6 +35,7 @@ import dev.meloda.fast.model.api.requests.MessagesUnpinMessageRequest
 import dev.meloda.fast.model.api.responses.MessagesGetConvoMembersResponse
 import dev.meloda.fast.model.api.responses.MessagesGetReadPeersResponse
 import dev.meloda.fast.model.api.responses.MessagesSendResponse
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.mapApiResult
@@ -64,7 +65,7 @@ class MessagesRepositoryImpl(
             fields = VkConstants.ALL_FIELDS
         )
 
-        messagesService.getHistory(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getHistory(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -145,7 +146,7 @@ class MessagesRepositoryImpl(
             fields = fields
         )
 
-        messagesService.getById(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getById(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -243,7 +244,7 @@ class MessagesRepositoryImpl(
                 fields = VkConstants.ALL_FIELDS
             )
 
-            messagesService.getHistoryAttachments(requestModel.map).mapApiResult(
+            AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getHistoryAttachments(requestModel.map) }.mapApiResult(
                 successMapper = { apiResponse ->
                     val response = apiResponse.requireResponse()
 
@@ -322,7 +323,7 @@ class MessagesRepositoryImpl(
             messagesIds = messageIds.orEmpty(),
             important = important
         )
-        messagesService.markAsImportant(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.markAsImportant(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val markedCmIds = apiResponse.requireResponse().marked.map { it.cmId }
                 launch(Dispatchers.IO) {
