@@ -34,6 +34,7 @@ class NativeAccountSessionManager(
     private val appContext = context.applicationContext
 
     suspend fun restoreActive(): Boolean = lifecycleCoordinator.withLifecycleLock {
+        stopBackgroundServices()
         YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session started")
         val restored = sessionRestorer.restore()
         YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session result=$restored")
