@@ -589,17 +589,17 @@ fun YagodkaNativeFriendsScreen(
         }
         when {
             !hasNativeSession -> NativeAuthRequired(onSignIn)
-            loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            loading && friends.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
-            error != null -> Column(
+            error != null && friends.isEmpty() -> Column(
                 Modifier.fillMaxSize().padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 NativeError(error!!) { reload++ }
             }
-            friends.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            friends.isEmpty() && !loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Список друзей пуст.", color = NativeMuted)
             }
             else -> LazyColumn(
@@ -706,6 +706,9 @@ fun YagodkaNativeFriendsScreen(
                     when {
                         loading -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = NativePink)
+                        }
+                        error != null -> TextButton(onClick = { reload++ }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Ошибка загрузки. Повторить", color = NativePink)
                         }
                         hasMore -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
                             Text("Загрузить ещё", color = NativePink)
