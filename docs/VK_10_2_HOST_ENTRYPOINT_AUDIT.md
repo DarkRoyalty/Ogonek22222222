@@ -33,3 +33,20 @@ Before changing the APK, the next inspection must resolve the exact menu resourc
 ## Signing note
 
 Any modified APK would need to be signed with a different signing key because the original VK private signing key is not available. This changes the package signature and can affect update compatibility and integrity-dependent behavior. The original APK signature is not preserved by repackaging.
+
+## Reproducible local inspection
+
+The repository now includes `.github/scripts/inspect-vk-host-entrypoint.ps1`. It downloads pinned JADX and Apktool releases, verifies their SHA-256 digests, decodes the APK resources/manifest, and decompiles only the two already identified host classes:
+
+- `com.vkontakte.android.ui.widget.MenuListView`
+- `com.vkontakte.android.MainActivity`
+
+It also collects smali cross-references to the drawer view and decoded menu resources. This avoids a full-app Java decompilation pass.
+
+Run from the repository root in PowerShell:
+
+```powershell
+.\.github\scripts\inspect-vk-host-entrypoint.ps1 -ApkPath ".\local-input\com.vkontakte.android_62837_rs.apk"
+```
+
+The compact evidence bundle is written to `vk-host-analysis\host-entrypoint-evidence.zip`. Share that bundle for the next integration pass; do not upload the full decoded project or the original APK to the public repository. The script keeps all downloaded tools and decoded output local and does not patch, sign, or upload the APK.
