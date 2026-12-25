@@ -188,3 +188,11 @@ The core/vk-host-compat module now contains the first concrete host-facing adapt
 The adapter must be registered from the host Activity's onCreate, before the Activity reaches STARTED. The host implementation supplies the conversation list from data already visible to the signed-in user and handles the returned URI through the existing composer flow. It must not read cookies/tokens or call guessed/private VK methods.
 
 This module is now a compilable integration seam, not a patch to the official VK APK. No VK menu item is visible until a verified host source/extension point invokes these APIs. The original VK APK manifest, DEX and resources remain unchanged at this stage. The next step is to build the adapter and validate the Activity Result/FileProvider behavior, then connect it only at a host entry point established by the exact APK inspection.
+
+## GitHub Actions build artifact
+
+The active workflow `.github/workflows/build.yml` now builds and tests the three isolated extension modules and publishes their six Debug/Release AAR outputs as a downloadable GitHub Actions artifact named `YAGODKA-host-extension-<run number>`. It also includes a build manifest with the source commit and SHA-256 hashes. Unit-test reports are uploaded separately, including when a test step fails.
+
+**This artifact is an extension payload, not an installable VK APK.** The current repository does not yet contain a verified patch that wires the extension into the original VK `MainActivity`/drawer. The workflow explicitly records that the VK host APK was not built; it must not package the standalone `:app` as a substitute.
+
+The original VK APK and signing material remain excluded from the public repository. A later host-packaging job can be added only after the exact host menu integration has been verified and a secure private input/signing arrangement is configured. The derivative must use its own signing identity; it must not impersonate VK's signer.
