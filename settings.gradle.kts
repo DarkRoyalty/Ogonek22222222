@@ -1,7 +1,7 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
-    includeBuild("build-logic")
+    // YAGODKA owns its build logic. Fast Messenger's legacy conventions are not loaded.
     includeBuild("yagodka-build-logic")
     repositories {
         google()
@@ -20,29 +20,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "YagodkaNext"
 
-include(":app")
-include(":mod:voice-studio")
-include(":mod:yagodka-ui")
-include(":core:network")
-include(":core:data")
-include(":core:database")
-include(":core:datastore")
-include(":core:ui")
-include(":core:common")
-include(":core:domain")
-include(":core:model")
-include(":core:presentation")
-include(":core:logger")
+// Only first-party YAGODKA extension modules participate in this build.
 include(":core:yagodka-runtime")
 include(":core:vk-host-compat")
-
-include(":feature:messageshistory")
-include(":feature:convos")
-include(":feature:auth")
-include(":feature:chatmaterials")
-include(":feature:languagepicker")
-include(":feature:photoviewer")
-include(":feature:settings")
-include(":feature:friends")
-include(":feature:profile")
-include(":feature:createchat")
+include(":mod:yagodka-ui")
+include(":mod:voice-studio")
