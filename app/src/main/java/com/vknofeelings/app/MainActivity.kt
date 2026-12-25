@@ -28,6 +28,7 @@ import dev.meloda.fast.service.longpolling.LongPollingService
 import dev.meloda.fast.data.UserConfig
 import org.koin.androidx.compose.koinInject
 import com.vknofeelings.app.ui.*
+import com.vknofeelings.yagodka.runtime.FeatureRegistry
 
 private data class YagodkaNavItem(
     val page: YagodkaPage,
@@ -49,6 +50,7 @@ class MainActivity : FragmentActivity() {
 
 @Composable
 private fun YagodkaRoot() {
+    val featureRegistry = remember { YagodkaFeatureCatalog.createRegistry() }
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var selectedPeerId by remember { mutableLongStateOf(0L) }
@@ -100,7 +102,7 @@ private fun YagodkaRoot() {
             secondTab,
             YagodkaNavItem(YagodkaPage.MESSAGES, Icons.Default.ChatBubbleOutline),
             YagodkaNavItem(YagodkaPage.PROFILE, Icons.Default.Person)
-        )
+        ).filter { YagodkaFeatureCatalog.isRegistered(featureRegistry, it.page) }
     }
 
     val showBottomBar = page in setOf(
