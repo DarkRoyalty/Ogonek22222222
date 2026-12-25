@@ -22,13 +22,11 @@ jobs:
     steps:
       - name: Checkout tools
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Download APK from Drive link
         env:
           VK_APK_URL: ${{ secrets.VK_APK_URL }}
@@ -43,17 +41,13 @@ jobs:
           python - <<'PY'
           import zipfile
           p = "work/vk-host.apk"
-          if not zipfile.is_zipfile(p):
-              raise SystemExit("Downloaded file is not a valid APK/ZIP")
+          if not zipfile.is_zipfile(p): raise SystemExit("Downloaded file is not a valid APK/ZIP")
           with zipfile.ZipFile(p) as z:
               bad = z.testzip()
-              if bad:
-                  raise SystemExit(f"APK ZIP integrity failure: {bad}")
-              names = z.namelist()
-              dex = sorted(n for n in names if n == "classes.dex" or (n.startswith("classes") and n.endswith(".dex")))
+              if bad: raise SystemExit(f"APK ZIP integrity failure: {bad}")
+              dex = sorted(n for n in z.namelist() if n == "classes.dex" or (n.startswith("classes") and n.endswith(".dex")))
               print(f"APK archive valid; DEX files: {len(dex)}")
           PY
-
       - name: Decode APK with Apktool
         shell: bash
         run: |
@@ -68,11 +62,10 @@ jobs:
             sha256sum work/vk-host.apk | awk '{print "- " $1}'
             echo "- Decoded manifest: present"
             echo "- DEX files:"
-            find work/vk-host-decoded -maxdepth 1 -type f -name '*.dex' -printf '%f\n' | sort | sed 's/^/- /'
+            find work/vk-host-decoded -maxdepth 1 -type f -name '*.dex' -printf '%f\\n' | sort | sed 's/^/- /'
             echo "- Smali directories:"
-            find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\n' | sort | sed 's/^/- /'
+            find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\\n' | sort | sed 's/^/- /'
           } > work/decode-report.md
-
       - name: Audit VK Smali integration seams
         shell: bash
         run: |
@@ -86,13 +79,14 @@ jobs:
             done
             echo
             echo '## MenuListView methods'
-            find work/vk-host-decoded -type f -name 'MenuListView.smali' -exec grep -nE '^\.method .* (e\(Z\)V|c\(\)Ljava/util/ArrayList;|g\(\)V|d\(I\)Landroid/view/MenuItem;|setCurrentItemId\(I\)V)' {} +
+            find work/vk-host-decoded -type f -name 'MenuListView.smali' -exec grep -nE '^\\.method .* (e\\(Z\\)V|c\\(\\)Ljava/util/ArrayList;|g\\(\\)V|d\\(I\\)Landroid/view/MenuItem;|setCurrentItemId\\(I\\)V)' {} +
             echo
             echo '## Dispatcher methods'
-            find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\.method .* (d\(|e\()' {} +
+            find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\\.method .* (d\\(|e\\()' {} +
           } > work/smali-seam-report.md
-          cat work/smali-seam-report.md
+          python .github/scripts/audit-vk-smali-seams.py --root work/vk-host-decoded --output work/smali-structure-report.md
           cat work/smali-seam-report.md >> work/decode-report.md
+          cat work/smali-structure-report.md >> work/decode-report.md
       - name: Upload non-sensitive decode report only
         uses: actions/upload-artifact@v4
         with:
@@ -100,7 +94,6 @@ jobs:
           path: work/decode-report.md
           if-no-files-found: error
           retention-days: 7
-
       - name: Cleanup APK and decoded source
         if: always()
         shell: bash
