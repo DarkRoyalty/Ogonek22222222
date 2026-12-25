@@ -15,5 +15,7 @@ interface FriendsUseCase {
     fun getMutual(sourceUid: Long, targetUid: Long, count: Int = 100, offset: Int = 0): Flow<State<List<Long>>>
     fun getRequests(count: Int = 100, offset: Int = 0, outgoing: Boolean = false): Flow<State<List<VkUser>>>
     fun getSuggestions(count: Int = 30, offset: Int = 0, filter: String? = null): Flow<State<List<VkUser>>>
+    fun addFriend(userId: Long, text: String? = null): Flow<State<Int>>
+    fun deleteFriend(userId: Long): Flow<State<dev.meloda.fast.model.api.responses.FriendsDeleteResponse>>
     suspend fun storeUsers(users: List<VkUser>)
 }
