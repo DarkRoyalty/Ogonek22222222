@@ -4,7 +4,7 @@
 
     <application>
         <activity
-            android:name="dev.meloda.yagodka.voice.VoiceStudioActivity"
+            android:name="com.vknofeelings.yagodka.voice.VoiceStudioActivity"
             android:exported="false"
             android:label="YAGODKA Voice Studio"
             android:theme="@style/YagodkaVoiceStudioTheme" />
