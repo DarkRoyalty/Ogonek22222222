@@ -33,6 +33,9 @@ class ConvosRepositoryImpl(
         entityCache.storeConvos(convos)
     }
 
+    override suspend fun getCachedConvos(count: Int, offset: Int): List<VkConvo> =
+        entityCache.getConvos(count, offset)
+
     override suspend fun getConvos(
         count: Int?,
         offset: Int?,
