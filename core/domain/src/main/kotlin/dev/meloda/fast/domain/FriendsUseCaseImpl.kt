@@ -4,6 +4,7 @@ import dev.meloda.fast.data.State
 import dev.meloda.fast.data.api.friends.FriendsRepository
 import dev.meloda.fast.data.mapToState
 import dev.meloda.fast.model.FriendsInfo
+import dev.meloda.fast.model.FriendStatus
 import dev.meloda.fast.model.api.domain.VkUser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -41,6 +42,23 @@ class FriendsUseCaseImpl(private val repository: FriendsRepository) :
 
         val newState = repository.getOnlineFriends(count, offset).mapToState()
         emit(newState)
+    }
+
+
+    override fun getFollowers(
+        userId: Long?,
+        count: Int,
+        offset: Int
+    ): Flow<State<List<VkUser>>> = flow {
+        emit(State.Loading)
+        emit(repository.getFollowers(userId, count, offset).mapToState())
+    }
+
+    override fun areFriends(
+        userIds: List<Long>
+    ): Flow<State<List<FriendStatus>>> = flow {
+        emit(State.Loading)
+        emit(repository.areFriends(userIds).mapToState())
     }
 
     override suspend fun storeUsers(users: List<VkUser>) {
