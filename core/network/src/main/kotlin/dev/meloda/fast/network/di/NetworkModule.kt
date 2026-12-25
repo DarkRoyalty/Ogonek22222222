@@ -8,6 +8,7 @@ import com.squareup.moshi.Moshi
 import dev.meloda.fast.common.AppConstants
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.logger.FastLogger
+import dev.meloda.fast.network.AccountBoundCallFactory
 import dev.meloda.fast.network.JsonConverter
 import dev.meloda.fast.network.MoshiConverter
 import dev.meloda.fast.network.OAuthResultCallFactory
@@ -101,7 +102,7 @@ private fun Scope.buildHttpClient(forAuth: Boolean): OkHttpClient {
         .readTimeout(30, TimeUnit.SECONDS)
         .apply {
             if (!forAuth) {
-                addInterceptor(get(named("token_interceptor")) as Interceptor)
+                addNetworkInterceptor(get(named("token_interceptor")) as Interceptor)
             }
         }
         .addInterceptor(get<Error14HandlingInterceptor>())
@@ -111,7 +112,7 @@ private fun Scope.buildHttpClient(forAuth: Boolean): OkHttpClient {
         .followRedirects(true)
         .followSslRedirects(true)
         .addInterceptor(
-            HttpLoggingInterceptor().apply {
+            HttpLoggingInterceptor().apply {\n                redactQueryParams("access_token")
                 level =
                     HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
             }
@@ -131,6 +132,6 @@ private fun Scope.buildRetrofit(client: OkHttpClient): Retrofit {
             )
         )
         .addConverterFactory(MoshiConverterFactory.create(get()))
-        .client(client)
+        .callFactory(AccountBoundCallFactory(client, get()))
         .build()
 }
