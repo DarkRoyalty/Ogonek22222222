@@ -47,6 +47,7 @@ class FriendsRepositoryImpl(
         count: Int?,
         offset: Int?
     ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = GetFriendsRequest(
             order = order,
             count = count,
@@ -61,8 +62,8 @@ class FriendsRepositoryImpl(
                 val users = response.items.map(VkUserData::mapToDomain)
                 val contactsList = response.contacts.orEmpty().map(VkContactData::mapToDomain)
 
-                VkMemoryCache.appendUsers(users)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 users
             },

@@ -75,9 +75,9 @@ class MessagesRepositoryImpl(
                 val usersMap = VkUsersMap.forUsers(profilesList)
                 val groupsMap = VkGroupsMap.forGroups(groupsList)
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 val messages = response.items.map { item ->
                     item.asDomain().let { message ->
@@ -94,7 +94,7 @@ class MessagesRepositoryImpl(
                                     actionGroup = groupsMap.messageActionGroup(replyMessage),
                                 )
                             }
-                        ).also { VkMemoryCache[message.id] = it }
+                        ).also { VkMemoryCache.putMessage(accountCache.accountId, message.id, it) }
                     }
                 }
 
@@ -181,9 +181,9 @@ class MessagesRepositoryImpl(
                     accountCache.storeGroups(groupsList)
                 }
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 domainMessages
             },
@@ -251,9 +251,9 @@ class MessagesRepositoryImpl(
                     val groupsList = response.groups.orEmpty().map(VkGroupData::mapToDomain)
                     val contactsList = response.contacts.orEmpty().map(VkContactData::mapToDomain)
 
-                    VkMemoryCache.appendUsers(profilesList)
-                    VkMemoryCache.appendGroups(groupsList)
-                    VkMemoryCache.appendContacts(contactsList)
+                    VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                    VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                    VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                     launch(Dispatchers.IO) {
                         accountCache.storeUsers(profilesList)

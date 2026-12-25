@@ -65,9 +65,9 @@ class ConvosRepositoryImpl(
                 val usersMap = VkUsersMap.forUsers(profilesList)
                 val groupsMap = VkGroupsMap.forGroups(groupsList)
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 val convos = response.items.map { item ->
                     val lastMessage = item.lastMessage?.asDomain()?.let { message ->
@@ -82,13 +82,13 @@ class ConvosRepositoryImpl(
                                 actionUser = usersMap.messageActionUser(message),
                                 actionGroup = groupsMap.messageActionGroup(message),
                             )
-                        ).also { VkMemoryCache[message.id] = it }
+                        ).also { VkMemoryCache.putMessage(accountCache.accountId, message.id, it) }
                     }
                     item.convo.asDomain(lastMessage).let { convo ->
                         convo.copy(
                             user = usersMap.convoUser(convo),
                             group = groupsMap.convoGroup(convo)
-                        ).also { VkMemoryCache[convo.id] = it }
+                        ).also { VkMemoryCache.putConvo(accountCache.accountId, convo.id, it) }
                     }
                 }
 
@@ -130,9 +130,9 @@ class ConvosRepositoryImpl(
                 val groupsList = response.groups.orEmpty().map(VkGroupData::mapToDomain)
                 val contactsList = response.contacts.orEmpty().map(VkContactData::mapToDomain)
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 val usersMap = VkUsersMap.forUsers(profilesList)
                 val groupsMap = VkGroupsMap.forGroups(groupsList)

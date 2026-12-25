@@ -40,7 +40,7 @@ class UsersRepositoryImpl(
                     accountCache.storeUsers(users)
                 }
 
-                VkMemoryCache.appendUsers(users)
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
 
                 users
             },

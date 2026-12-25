@@ -42,7 +42,7 @@ class AccountOwnedEntityCache(
     suspend fun updateMessageImportant(peerId: Long, cmId: Long, important: Boolean) = bindToActiveAccount().updateMessageImportant(peerId, cmId, important)
     suspend fun updateMessageSpam(peerId: Long, cmId: Long, spam: Boolean) = bindToActiveAccount().updateMessageSpam(peerId, cmId, spam)
 
-    inner class AccountScope internal constructor(private val accountId: Long) {
+    inner class AccountScope internal constructor(val accountId: Long) {
         suspend fun storeConvos(values: List<VkConvo>) {
             lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
                 if (values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
@@ -127,8 +127,8 @@ class AccountOwnedEntityCache(
                 val groupIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id < 0L }?.let(::abs), it.actionMemberId?.takeIf { id -> id < 0L }?.let(::abs)) }.distinct()
                 val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
                 val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
-                VkMemoryCache.appendUsers(users.values.toList())
-                VkMemoryCache.appendGroups(groups.values.toList())
+                VkMemoryCache.appendUsers(accountId, users.values.toList())
+                VkMemoryCache.appendGroups(accountId, groups.values.toList())
                 val enrichedMessages = messages.map { message ->
                     message.copy(
                         user = users[message.fromId],
@@ -137,7 +137,7 @@ class AccountOwnedEntityCache(
                         actionGroup = message.actionMemberId?.let { groups[abs(it)] }
                     )
                 }
-                VkMemoryCache.appendMessages(enrichedMessages)
+                VkMemoryCache.appendMessages(accountId, enrichedMessages)
                 enrichedMessages
             } ?: emptyList()
         }
@@ -184,7 +184,7 @@ class AccountOwnedEntityCache(
                     lastMessage = convo.lastMessageId?.let(messagesById::get)
                 )
             }
-            VkMemoryCache.appendConvos(enrichedConvos)
+            VkMemoryCache.appendConvos(accountId, enrichedConvos)
             return enrichedConvos
         }
 

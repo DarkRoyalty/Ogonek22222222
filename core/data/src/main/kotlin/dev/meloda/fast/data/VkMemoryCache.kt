@@ -22,7 +22,12 @@ object VkMemoryCache {
     private val convos = HashMap<Pair<Long, Long>, VkConvo>()
     private val contacts = HashMap<Pair<Long, Long>, VkContactDomain>()
 
-    private fun scoped(id: Long): Pair<Long, Long> = AccountSessionContext.processActiveAccountId to id
+    private fun scoped(id: Long): Pair<Long, Long> = scoped(AccountSessionContext.processActiveAccountId, id)
+
+    private fun scoped(accountId: Long, id: Long): Pair<Long, Long> {
+        require(accountId > 0L) { "accountId must be positive" }
+        return accountId to id
+    }
 
     @Synchronized
     fun clear() {
@@ -43,54 +48,74 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendUsers(values: List<VkUser>) {
-        values.forEach { users[scoped(it.id)] = it }
+    fun appendUsers(values: List<VkUser>) = appendUsers(AccountSessionContext.processActiveAccountId, values)
+
+    @Synchronized
+    fun appendUsers(accountId: Long, values: List<VkUser>) {
+        values.forEach { users[scoped(accountId, it.id)] = it }
     }
 
     @Synchronized
-    fun appendGroups(values: List<VkGroupDomain>) {
-        values.forEach { groups[scoped(abs(it.id))] = it }
+    fun appendGroups(values: List<VkGroupDomain>) = appendGroups(AccountSessionContext.processActiveAccountId, values)
+
+    @Synchronized
+    fun appendGroups(accountId: Long, values: List<VkGroupDomain>) {
+        values.forEach { groups[scoped(accountId, abs(it.id))] = it }
     }
 
     @Synchronized
-    fun appendMessages(values: List<VkMessage>) {
-        values.forEach { messages[scoped(it.id)] = it }
+    fun appendMessages(values: List<VkMessage>) = appendMessages(AccountSessionContext.processActiveAccountId, values)
+
+    @Synchronized
+    fun appendMessages(accountId: Long, values: List<VkMessage>) {
+        values.forEach { messages[scoped(accountId, it.id)] = it }
     }
 
     @Synchronized
-    fun appendConvos(values: List<VkConvo>) {
-        values.forEach { convos[scoped(it.id)] = it }
+    fun appendConvos(values: List<VkConvo>) = appendConvos(AccountSessionContext.processActiveAccountId, values)
+
+    @Synchronized
+    fun appendConvos(accountId: Long, values: List<VkConvo>) {
+        values.forEach { convos[scoped(accountId, it.id)] = it }
     }
 
     @Synchronized
-    fun appendContacts(values: List<VkContactDomain>) {
-        values.forEach { contacts[scoped(it.userId)] = it }
+    fun appendContacts(values: List<VkContactDomain>) = appendContacts(AccountSessionContext.processActiveAccountId, values)
+
+    @Synchronized
+    fun appendContacts(accountId: Long, values: List<VkContactDomain>) {
+        values.forEach { contacts[scoped(accountId, it.userId)] = it }
     }
 
     @Synchronized
-    operator fun set(userid: Long, user: VkUser) {
-        users[scoped(userid)] = user
-    }
+    operator fun set(userid: Long, user: VkUser) { users[scoped(userid)] = user }
 
     @Synchronized
-    operator fun set(groupId: Long, group: VkGroupDomain) {
-        groups[scoped(groupId)] = group
-    }
+    fun putUser(accountId: Long, id: Long, user: VkUser) { users[scoped(accountId, id)] = user }
 
     @Synchronized
-    operator fun set(messageId: Long, message: VkMessage) {
-        messages[scoped(messageId)] = message
-    }
+    operator fun set(groupId: Long, group: VkGroupDomain) { groups[scoped(groupId)] = group }
 
     @Synchronized
-    operator fun set(convoId: Long, convo: VkConvo) {
-        convos[scoped(convoId)] = convo
-    }
+    fun putGroup(accountId: Long, id: Long, group: VkGroupDomain) { groups[scoped(accountId, id)] = group }
 
     @Synchronized
-    operator fun set(contactId: Long, contact: VkContactDomain) {
-        contacts[scoped(contactId)] = contact
-    }
+    operator fun set(messageId: Long, message: VkMessage) { messages[scoped(messageId)] = message }
+
+    @Synchronized
+    fun putMessage(accountId: Long, id: Long, message: VkMessage) { messages[scoped(accountId, id)] = message }
+
+    @Synchronized
+    operator fun set(convoId: Long, convo: VkConvo) { convos[scoped(convoId)] = convo }
+
+    @Synchronized
+    fun putConvo(accountId: Long, id: Long, convo: VkConvo) { convos[scoped(accountId, id)] = convo }
+
+    @Synchronized
+    operator fun set(contactId: Long, contact: VkContactDomain) { contacts[scoped(contactId)] = contact }
+
+    @Synchronized
+    fun putContact(accountId: Long, id: Long, contact: VkContactDomain) { contacts[scoped(accountId, id)] = contact }
 
     @Synchronized
     fun getUser(id: Long): VkUser? = users[scoped(id)]
