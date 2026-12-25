@@ -132,6 +132,10 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 module-graph = { id = "com.jraska.module.graph.assertion", version.ref = "moduleGraph" }
 stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stability-analyzer" }
 
+# YAGODKA-owned conventions; do not use Fast Messenger conventions in YAGODKA modules.
+yagodka-android-library = { id = "yagodka.android.library", version = "unspecified" }
+yagodka-android-library-compose = { id = "yagodka.android.library.compose", version = "unspecified" }
+
 #project plugins
 fast-android-application = { id = "fast.android.application", version = "unspecified" }
 fast-android-application-compose = { id = "fast.android.application.compose", version = "unspecified" }
