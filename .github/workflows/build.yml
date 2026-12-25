@@ -1,4 +1,4 @@
-name: Validate YAGODKA MOD source boundary
+name: Build YAGODKA host extension
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   source-boundary:
-    name: Validate host-mod architecture and extension source pool
+    name: Validate and build YAGODKA host extension
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -44,3 +44,40 @@ jobs:
 
       - name: Build isolated YAGODKA extension AAR variants
         run: ./gradlew :mod:voice-studio:testDebugUnitTest :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease :mod:yagodka-ui:assembleDebug :mod:yagodka-ui:assembleRelease :core:vk-host-compat:testDebugUnitTest :core:vk-host-compat:assembleDebug :core:vk-host-compat:assembleRelease --stacktrace
+
+      - name: Assemble extension artifact bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/yagodka-extension
+          find mod/voice-studio/build/outputs/aar mod/yagodka-ui/build/outputs/aar core/vk-host-compat/build/outputs/aar -maxdepth 1 -type f -name '*.aar' -exec cp {} dist/yagodka-extension/ \;
+          test "$(find dist/yagodka-extension -maxdepth 1 -type f -name '*.aar' | wc -l)" -eq 6
+          {
+            echo "YAGODKA host extension build"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Run: ${GITHUB_RUN_NUMBER}"
+            echo "VK host APK: NOT BUILT — verified host injection point is not wired yet"
+            echo
+            echo "AAR SHA-256:"
+            sha256sum dist/yagodka-extension/*.aar
+          } > dist/yagodka-extension/BUILD-MANIFEST.txt
+          cat dist/yagodka-extension/BUILD-MANIFEST.txt
+
+      - name: Upload YAGODKA extension AAR bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: YAGODKA-host-extension-${{ github.run_number }}
+          path: dist/yagodka-extension/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: YAGODKA-host-extension-test-reports-${{ github.run_number }}
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
