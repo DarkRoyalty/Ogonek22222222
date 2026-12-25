@@ -54,6 +54,15 @@ The conventions configure Android/Kotlin/Compose directly and do not call the Fa
 8. Remove Fast Messenger Gradle conventions and source references from YAGODKA modules before removing the legacy source pool.
 9. Do not claim the final separation until a clean build of the YAGODKA extension succeeds without Fast Messenger modules or source.
 
+## VK Clips visibility policy
+
+`core/vk-host-compat/VkClipsMenuPolicy` contains a deliberately narrow, host-neutral visibility decision:
+- it recognizes only the exact audited VK 10.2 source fingerprint;
+- it targets only the audited Clips drawer item ID (`0x7f0b1d5b`);
+- all other VK menu items and unknown host builds remain visible.
+
+This is a tested policy contract, not an installed hook or a patched APK. The current repository still has no supported public VK extension point that calls this policy from the real drawer renderer. Do not describe Clips as removed until that host integration exists and the resulting APK is tested.
+
 ## Current known blockers
 
 - The repository's launcher `app` still declares `dev.meloda.fast.common.AppGlobal`.
