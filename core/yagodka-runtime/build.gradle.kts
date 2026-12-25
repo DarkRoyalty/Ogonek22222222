@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.fast.android.library)
+    alias(libs.plugins.yagodka.android.library)
 }
 
 android {
