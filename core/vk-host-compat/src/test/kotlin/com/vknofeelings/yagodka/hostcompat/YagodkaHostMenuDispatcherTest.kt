@@ -62,6 +62,22 @@ class YagodkaHostMenuDispatcherTest {
     }
 
     @Test
+    fun stableYagodkaIdsAreRecognizedAndUnknownVkIdsPassThrough() {
+        assertEquals(YagodkaHostEntry.SETTINGS, YagodkaHostEntry.fromStableId("yagodka.settings"))
+        assertEquals(YagodkaHostEntry.VOICE_STUDIO, YagodkaHostEntry.fromStableId("yagodka.voice_studio"))
+        assertEquals(null, YagodkaHostEntry.fromStableId("menu_messages"))
+
+        var originalVkOpened = false
+        YagodkaHostMenuDispatcher.dispatchStableIdOrOriginal(
+            stableId = "menu_messages",
+            onOpenSettings = {},
+            onOpenVoiceStudio = {},
+            onOriginalEntry = { originalVkOpened = true },
+        )
+        assertEquals(true, originalVkOpened)
+    }
+
+    @Test
     fun voiceStudioEntryRoutesToVoiceStudioCallback() {
         var settingsOpened = false
         var voiceStudioOpened = false
