@@ -40,7 +40,6 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.meloda.fast.friends.FriendsViewModel
-import dev.meloda.fast.friends.model.FriendsRequestsMode
 import dev.meloda.fast.friends.OnlineFriendsViewModelImpl
 import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.ui.R
@@ -230,8 +229,10 @@ fun FriendsRoute(
                                 }
                             },
                             text = {
-                                item.titleResId?.let { resId ->
-                                    Text(text = stringResource(id = resId))
+                                if (item.titleResId != null) {
+                                    Text(text = stringResource(id = item.titleResId))
+                                } else {
+                                    Text(text = "Заявки")
                                 }
                             }
                         )
