@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.fragment.app.FragmentActivity
+import dev.meloda.fast.presentation.YagodkaPrivacyGate
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -32,11 +34,15 @@ private data class YagodkaNavItem(
     val icon: ImageVector
 )
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NoFeelingsTheme { YagodkaRoot() } }
+        setContent {
+            YagodkaPrivacyGate {
+                NoFeelingsTheme { YagodkaRoot() }
+            }
+        }
     }
 
 }
