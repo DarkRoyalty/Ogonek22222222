@@ -43,4 +43,4 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Build isolated YAGODKA extension AAR variants
-        run: ./gradlew :mod:voice-studio:testDebugUnitTest :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease :mod:yagodka-ui:assembleDebug :mod:yagodka-ui:assembleRelease --stacktrace
+        run: ./gradlew :mod:voice-studio:testDebugUnitTest :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease :mod:yagodka-ui:assembleDebug :mod:yagodka-ui:assembleRelease :core:vk-host-compat:testDebugUnitTest :core:vk-host-compat:assembleDebug :core:vk-host-compat:assembleRelease --stacktrace
