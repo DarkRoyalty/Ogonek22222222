@@ -13,3 +13,12 @@ local.properties
 build/
 .kotlin/
 .DS_Store
+
+# Local proprietary VK host inputs and derivative outputs (never commit these)
+local-input/
+mod-output/
+*.apk
+*.aab
+*.dex
+*.jks
+*.keystore
