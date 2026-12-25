@@ -224,8 +224,8 @@ patch(rootFriends, "    onMessageClicked: (userid: Long) -> Unit,\n    onScrolle
 root_friends_path = root / rootFriends
 root_friends_source = root_friends_path.read_text(encoding="utf-8")
 root_friends_source, pager_callback_count = re.subn(
-    r"(?m)^(\\s*)onMessageClicked = onMessageClicked,\\n(\\s*)setCanScrollBackward =",
-    lambda match: match.group(1) + "onMessageClicked = onMessageClicked,\\n" + match.group(2) + "onProfileClicked = onProfileClicked,\\n" + match.group(2) + "setCanScrollBackward =",
+    r"(?m)^(\s*)onMessageClicked = onMessageClicked,\n(\s*)setCanScrollBackward =",
+    lambda match: match.group(1) + "onMessageClicked = onMessageClicked,\n" + match.group(2) + "onProfileClicked = onProfileClicked,\n" + match.group(2) + "setCanScrollBackward =",
     root_friends_source,
     count=1
 )
