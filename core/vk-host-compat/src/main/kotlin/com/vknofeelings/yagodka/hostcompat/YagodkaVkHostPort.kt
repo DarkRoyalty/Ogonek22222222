@@ -53,4 +53,22 @@ object YagodkaHostMenuDispatcher {
             YagodkaHostEntry.VOICE_STUDIO -> onOpenVoiceStudio()
         }
     }
+
+    /**
+     * Routes only YAGODKA-owned entries. A null/unrecognized entry is returned
+     * to the host's original dispatcher unchanged; this is the required
+     * pass-through behavior for every native VK menu item.
+     */
+    fun dispatchOrOriginal(
+        entry: YagodkaHostEntry?,
+        onOpenSettings: () -> Unit,
+        onOpenVoiceStudio: () -> Unit,
+        onOriginalEntry: () -> Unit,
+    ) {
+        if (entry == null) {
+            onOriginalEntry()
+        } else {
+            dispatch(entry, onOpenSettings, onOpenVoiceStudio)
+        }
+    }
 }
