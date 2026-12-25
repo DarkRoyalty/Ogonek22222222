@@ -17,37 +17,37 @@ class VkMemoryCacheAccountIsolationTest {
     @After
     fun tearDown() {
         VkMemoryCache.clear()
-        UserConfig.userId = -1L
+        UserConfig.currentUserId = -1L
     }
 
     @Test
     fun sameEntityIdIsIsolatedBetweenAccounts() {
-        UserConfig.userId = 101L
+        UserConfig.currentUserId = 101L
         val firstAccountUser = user(id = 7L, firstName = "Account A")
         VkMemoryCache.appendUsers(listOf(firstAccountUser))
 
-        UserConfig.userId = 202L
+        UserConfig.currentUserId = 202L
         assertNull(VkMemoryCache.getUser(7L))
 
         val secondAccountUser = user(id = 7L, firstName = "Account B")
         VkMemoryCache.appendUsers(listOf(secondAccountUser))
         assertEquals("Account B", VkMemoryCache.getUser(7L)?.firstName)
 
-        UserConfig.userId = 101L
+        UserConfig.currentUserId = 101L
         assertEquals("Account A", VkMemoryCache.getUser(7L)?.firstName)
     }
 
     @Test
     fun clearingOneAccountDoesNotClearAnotherAccount() {
-        UserConfig.userId = 101L
+        UserConfig.currentUserId = 101L
         VkMemoryCache.appendUsers(listOf(user(id = 7L, firstName = "Account A")))
 
-        UserConfig.userId = 202L
+        UserConfig.currentUserId = 202L
         VkMemoryCache.appendUsers(listOf(user(id = 7L, firstName = "Account B")))
         VkMemoryCache.clearAccount(101L)
 
         assertEquals("Account B", VkMemoryCache.getUser(7L)?.firstName)
-        UserConfig.userId = 101L
+        UserConfig.currentUserId = 101L
         assertNull(VkMemoryCache.getUser(7L))
     }
 
