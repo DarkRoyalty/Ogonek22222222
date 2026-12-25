@@ -6,11 +6,11 @@ Target branch: `main`
 
 ## Executive conclusion
 
-The supplied Akane APK is not a standalone rewrite of VK. Its manifest declares the VK application class `com.vkontakte.android.VKApplication`, while its installed package identity is `ru.askja.akanevk`. The APK contains a large Akane-owned extension namespace (`dev.akane.runtime` and `dev.akane.patch`) alongside the VK application classes.
+The supplied Akane APK is not a standalone rewrite of VK. Its manifest declares the VK application class `com.vkontakte.android.VKApplication`, while its installed package identity is `ru.askja.akanevk`. It contains a large Akane-owned extension namespace alongside the VK application classes.
 
-This is the useful architectural pattern for YAGODKA: keep the host application's normal behavior where permitted, and maintain YAGODKA-owned functionality as a separately organized extension layer with explicit host adapters. This audit does **not** establish that the exact original VK APK supplied in this session is the same host build against which Akane 56800046 was produced.
+**Current YAGODKA decision:** use the original VK APK as the host and transfer only YAGODKA's own interface/theme and Voice Studio. Preserve original VK authentication, accounts, API, feed, profile, messaging, music, video, calls and other existing functions. VK Clips alone remains excluded as previously requested. Do not build another full VK client or replace original screens and services with Fast Messenger implementations.
 
-Do not copy Akane/VK DEX, native libraries, resources, app-specific assets, signing material, private endpoints or undocumented protocols into this repository. Implement independently owned YAGODKA functionality and use documented Android/VK interfaces. The APKs remain external, user-supplied build inputs, not repository source.
+Akane is a structural reference for how a host extension can be organized, not source code to copy. Do not copy Akane/VK DEX, native libraries, resources, app-specific assets or signing material. The exact original VK input must be re-verified before any version-specific integration. See `docs/YAGODKA_HOST_EXTENSION_ARCHITECTURE.md` for the binding product decision.
 
 ## Input APK identities
 
@@ -128,74 +128,33 @@ The APK's class descriptor inventory includes adapters for:
 
 These are useful as a *catalog of integration surfaces* to investigate. They are not code to transplant.
 
-## User-requested YAGODKA scope
+## Current YAGODKA mod scope
 
-Retain the user's scope:
-- preserve normal VK functionality where it is available and permitted;
-- YAGODKA-owned identity and Neon Glass design;
-- YAGODKA settings and navigation additions;
-- profile and feed enhancements;
-- messages and dialogs enhancements;
-- Voice Studio and existing YAGODKA audio/voice work;
-- diagnostics, stability, backup and privacy features where independently implemented.
+Keep the original VK host implementation:
+- authentication, account management and session lifecycle;
+- networking, API integration, feed, profile, friends and communities;
+- conversations, messages, attachments, notifications and calls;
+- music, VK Video and the ordinary video player.
 
-Exclude from this port:
-- VK Clips entry/surface only (remove this VK destination, while retaining VK Video and ordinary video playback);
-- Akane-specific media integrations that are not required for YAGODKA's independently implemented music/video features.
+Transfer only YAGODKA-owned functionality:
+- Neon Glass interface/theme and the selected YAGODKA visual components;
+- Voice Studio, including its recording, editing and processing pipeline;
+- the minimum navigation/settings entry points required to open those additions.
 
-YAGODKA retains its own Voice Studio, music, and video features as separate modules; only the VK Clips surface is excluded.
+Exclude only the VK Clips surface. Do not remove ordinary VK Video or music. Do not port YAGODKA's standalone login, network client, profile, feed, messaging, music or video implementations into the host.
 
 ## Architecture decision
 
-Use a two-layer design inspired by the observed Akane structure, but implemented independently:
+Use a focused APK modification/rebuild workflow:
 
-1. **Host compatibility layer** — a small, version-scoped set of adapters for permitted VK UI/data integration points. Each adapter must have an explicit compatibility check and a safe no-op/fallback when its host surface is absent.
-2. **YAGODKA runtime layer** — first-party modules for navigation, theme, settings, profiles, feed, messaging extensions, Voice Studio, privacy, backup and diagnostics.
-3. **Feature registry** — central registration of modules, settings and navigation entries; no duplicate feature entry points.
-4. **Persistence boundary** — explicitly distinguish local-only metadata from data synchronized with VK.
-5. **Build boundary** — user-supplied APKs are local inputs only. Do not commit proprietary APK binaries or extracted DEX/resources to the public repository.
-6. **Compatibility matrix** — record the exact host build/hash, adapter target, status, fallback and test evidence for every integration.
+1. Verify the exact original VK APK by hash, manifest, version, ABI and signer.
+2. Keep the APK and extracted proprietary payload out of the public repository.
+3. Extract the YAGODKA theme/components into an independently maintained extension payload.
+4. Extract Voice Studio into a standalone Android library/payload with no dependency on Fast Messenger authentication or networking.
+5. Add only the minimal host startup/navigation integration needed for the YAGODKA UI and Voice Studio.
+6. Keep the original VK authentication and data/network implementations in place; do not add VK ID SDK or an alternate login flow.
+7. Rebuild and sign with a YAGODKA-controlled key. Never spoof VK's signing identity.
+8. Verify login, accounts, deep links, push, messaging, music, VK Video and Voice Studio on the exact modified APK.
 
-## Implementation sequence
+This is not a normal Android overlay app: an APK derivative requires controlled manifest/resource/code integration and device validation. The original VK private signing key is not available, so the derivative cannot update the official installation in place under VK's signature.
 
-### P0 — verify the host and packaging boundary
-- Original VK manifest decoding is complete. Confirm the original package, version, min/target SDK, ABI and component declarations against this baseline.
-- APK Signing Scheme v2/v3 certificate fingerprints are extracted for both APKs; validate the full signing lineage and any additional scheme metadata before making installation/update claims.
-- Compare the original host build with the host version represented inside Akane; resolve the apparent version/build mismatch before relying on any version-specific adapter.
-- Document the YAGODKA package/signature boundary and validate official VK authentication/deep-link requirements. Do not spoof VK's package identity or signing certificate.
-
-### P1 — establish the independent extension skeleton
-- Add YAGODKA-owned runtime module boundaries and a feature registry.
-- Add a host-compatibility interface with explicit version/build metadata and no-op fallbacks.
-- Add initialization diagnostics and crash-safe disablement for optional modules.
-- Keep the existing Android/Kotlin project as the source of truth for YAGODKA-owned features.
-
-### P2 — port by user-visible area
-1. Navigation and drawer/dock surfaces.
-2. Theme and appearance registry.
-3. Settings registry and searchable settings.
-4. Profiles and profile actions.
-5. Feed presentation and post actions.
-6. Dialog list and messaging enhancements.
-7. Voice Studio integration.
-8. Privacy, backup, diagnostics and stability.
-
-### P3 — validate each host adapter
-- Test against the exact selected host build.
-- Confirm behavior on cold start, warm start, process recreation and host UI changes.
-- Ensure optional extensions fail closed without breaking base VK screens.
-- Test official authentication and server actions only through supported, authorized interfaces.
-- Do not mark a feature complete from class names or a visible menu entry alone.
-
-## Current limitations and confidence
-
-- The Akane APK's structure and DEX class descriptors were inventoried; this is not full method/control-flow decompilation.
-- The previous Akane audit archive contains inventories and reports, not the original DEX, native binaries or full resource payload.
-- The original VK and Akane v2/v3 certificate fingerprints were extracted and differ; full signing lineage and additional signature metadata remain pending.
-- No runtime screenshots or device traces were included in this comparison.
-- The current repository includes GPL-3.0 Fast Messenger source. Do not combine that code with the proprietary VK host package or distribute a combined APK until licensing compatibility and distribution obligations have been reviewed.
-- Therefore, the report supports an architecture decision and a prioritized investigation plan, not a claim that a working APK patcher or YAGODKA-on-VK build has already been produced.
-
-## Source artifact integrity
-
-The user-provided Akane audit archive is stored in the user's Library as `akane-vk-full-audit-reference.zip`. It is an audit artifact, not source code. Its metadata and class catalog were cross-checked against the supplied Akane APK's SHA-256 and DEX class-definition counts during this comparison.
