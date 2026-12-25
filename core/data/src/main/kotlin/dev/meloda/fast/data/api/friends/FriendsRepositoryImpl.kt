@@ -20,6 +20,7 @@ import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.mapApiResult
 import dev.meloda.fast.network.service.friends.FriendsService
+import dev.meloda.fast.network.service.users.UsersService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -27,6 +28,7 @@ import kotlinx.coroutines.withContext
 
 class FriendsRepositoryImpl(
     private val service: FriendsService,
+    private val usersService: UsersService,
     private val entityCache: AccountOwnedEntityCache
 ) : FriendsRepository {
 
@@ -104,7 +106,7 @@ class FriendsRepositoryImpl(
             fields = VkConstants.USER_FIELDS
         )
         AccountRequestContext.withAccount(accountCache.accountId) {
-            service.getFollowers(request.map)
+            usersService.getFollowers(request.map)
         }.mapApiResult(
             successMapper = { apiResponse ->
                 val users = apiResponse.requireResponse().items.map(VkUserData::mapToDomain)
