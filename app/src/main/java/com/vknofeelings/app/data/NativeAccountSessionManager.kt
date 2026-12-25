@@ -3,6 +3,7 @@ package com.vknofeelings.app.data
 import android.content.Context
 import android.content.Intent
 import dev.meloda.fast.data.AccountSessionContext
+import dev.meloda.fast.data.AccountLifecycleCoordinator
 import dev.meloda.fast.data.SessionVault
 import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
@@ -26,19 +27,20 @@ class NativeAccountSessionManager(
     private val accountsRepository: AccountsRepository,
     private val sessionVault: SessionVault,
     private val cacheCleaner: AccountCacheCleaner,
-    private val accountSessionContext: AccountSessionContext
+    private val accountSessionContext: AccountSessionContext,
+    private val lifecycleCoordinator: AccountLifecycleCoordinator
 ) {
     private val appContext = context.applicationContext
 
-    suspend fun restoreActive(): Boolean {
+    suspend fun restoreActive(): Boolean = lifecycleCoordinator.withLifecycleLock {
         YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session started")
         val restored = sessionRestorer.restore()
         YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session result=$restored")
         if (restored) startLongPoll()
-        return restored
+        restored
     }
 
-    suspend fun switchTo(accountId: Long): Boolean {
+    suspend fun switchTo(accountId: Long): Boolean = lifecycleCoordinator.withLifecycleLock {
         require(accountId > 0L) { "accountId must be positive" }
         val previousAccountId = accountSessionContext.activeAccountId
         YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch requested; targetIdPresent=${accountId > 0L}")
@@ -59,10 +61,10 @@ class NativeAccountSessionManager(
         if (previousAccountId > 0L && sessionRestorer.restore(previousAccountId)) {
             startLongPoll()
         }
-        return false
+        false
     }
 
-    suspend fun logout(removeSavedCredentials: Boolean = false) {
+    suspend fun logout(removeSavedCredentials: Boolean = false) = lifecycleCoordinator.withLifecycleLock {
         val accountId = accountSessionContext.activeAccountId
         stopLongPoll()
         cacheCleaner.clearAll(accountId.takeIf { it > 0L })
