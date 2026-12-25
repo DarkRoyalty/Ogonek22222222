@@ -221,6 +221,7 @@ fun FriendsRoute(
                     containerColor = Color.Transparent
                 ) {
                     tabItems.forEachIndexed { index, item ->
+                        val titleResId = item.titleResId
                         Tab(
                             selected = index == selectedTabIndex,
                             onClick = {
@@ -229,8 +230,8 @@ fun FriendsRoute(
                                 }
                             },
                             text = {
-                                if (item.titleResId != null) {
-                                    Text(text = stringResource(id = item.titleResId))
+                                if (titleResId != null) {
+                                    Text(text = stringResource(id = titleResId))
                                 } else {
                                     Text(text = "Заявки")
                                 }
