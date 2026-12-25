@@ -1,5 +1,6 @@
 package dev.meloda.fast.network.di
 
+import com.chuckerteam.chucker.api.ChuckerCollector
 import com.slack.eithernet.integration.retrofit.ApiResultCallAdapterFactory
 import com.slack.eithernet.integration.retrofit.ApiResultConverterFactory
 import com.squareup.moshi.Moshi
@@ -43,6 +44,7 @@ import java.util.concurrent.TimeUnit
 val networkModule = module {
     single { Moshi.Builder().build() }
     singleOf(::MoshiConverter) bind JsonConverter::class
+    single { ChuckerCollector(get()) }
     singleOf(::VersionInterceptor)
     singleOf(::LanguageInterceptor)
     singleOf(::Error14HandlingInterceptor)
