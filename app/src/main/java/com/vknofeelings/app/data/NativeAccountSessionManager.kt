@@ -43,10 +43,12 @@ class NativeAccountSessionManager(
         val previousAccountId = accountSessionContext.activeAccountId
         YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch requested; targetIdPresent=${accountId > 0L}")
         stopLongPoll()
-        if (previousAccountId != accountId) cacheCleaner.clearForAccountSwitch(previousAccountId.takeIf { it > 0L })
 
         val restored = sessionRestorer.restore(accountId)
         if (restored) {
+            if (previousAccountId != accountId) {
+                cacheCleaner.clearForAccountSwitch(previousAccountId.takeIf { it > 0L })
+            }
             YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch restored successfully")
             startLongPoll()
             return true
