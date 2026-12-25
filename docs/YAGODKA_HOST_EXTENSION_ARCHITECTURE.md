@@ -171,3 +171,20 @@ The isolated Voice Studio AAR now contributes a non-exported `VoiceStudioActivit
 - If the host bridge is not installed, the conversation handoff action is unavailable; local recording, preview and export remain usable.
 
 This is a prepared integration seam, not proof that the original VK UI already launches the Activity. The original host navigation still requires a verified, permitted entry point; no private VK methods are called by this module.
+
+## VK host adapter module
+
+The core/vk-host-compat module now contains the first concrete host-facing adapter layer:
+
+- YagodkaVkHostPort is the narrow interface implemented by a verified VK host integration. It exposes only visible conversation summaries and a callback for the completed recording result.
+- YagodkaVkHostAdapter.register(activity, host) registers the typed Activity Result contract during the host Activity lifecycle and installs the Voice Studio conversation bridge.
+- openVoiceStudio() launches the non-exported Voice Studio Activity in the same application package.
+- The result callback receives only a content:// audio URI and conversation ID. The VK host remains responsible for attaching that URI to its own composer using its normal, supported UI path.
+- YagodkaHostMenu.items declares two YAGODKA-owned menu entries: Settings and Voice Studio. The host chooses the actual menu location and invokes the corresponding adapter/screen.
+- YagodkaHostSettings embeds the YAGODKA settings surface and delegates original VK category navigation back to the host.
+
+### Host-side wiring contract
+
+The adapter must be registered from the host Activity's onCreate, before the Activity reaches STARTED. The host implementation supplies the conversation list from data already visible to the signed-in user and handles the returned URI through the existing composer flow. It must not read cookies/tokens or call guessed/private VK methods.
+
+This module is now a compilable integration seam, not a patch to the official VK APK. No VK menu item is visible until a verified host source/extension point invokes these APIs. The original VK APK manifest, DEX and resources remain unchanged at this stage. The next step is to build the adapter and validate the Activity Result/FileProvider behavior, then connect it only at a host entry point established by the exact APK inspection.
