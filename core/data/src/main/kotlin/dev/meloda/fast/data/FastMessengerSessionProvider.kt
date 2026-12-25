@@ -18,7 +18,7 @@ value class FastMessengerAccessToken private constructor(val value: String) {
  * Resolves credentials for an explicit account identity.
  * The no-argument method is retained only for old call sites during migration.
  */
-interface FastMessengerSessionProvider {
+fun interface FastMessengerSessionProvider {
     fun getAccessToken(): FastMessengerAccessToken?
 
     /** Must never fall back to whichever account happens to be active now. */
