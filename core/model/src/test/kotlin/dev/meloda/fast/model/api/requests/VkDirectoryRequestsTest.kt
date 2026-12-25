@@ -5,6 +5,35 @@ import org.junit.Test
 
 class VkDirectoryRequestsTest {
     @Test
+    fun friendRequestsMapsIncomingAndOutgoingModes() {
+        val incoming = FriendsGetRequestsRequest(count = 25, offset = 50, fields = "photo_100")
+        val outgoing = FriendsGetRequestsRequest(outgoing = true, fields = "photo_100")
+        assertEquals("0", incoming.map["out"])
+        assertEquals("1", outgoing.map["out"])
+        assertEquals("1", incoming.map["extended"])
+        assertEquals("25", incoming.map["count"])
+    }
+
+    @Test
+    fun friendSuggestionsMapsFilterAndPagination() {
+        val request = FriendsGetSuggestionsRequest(count = 40, offset = 20, filter = "mutual", fields = "photo_100")
+        assertEquals("mutual", request.map["filter"])
+        assertEquals("40", request.map["count"])
+        assertEquals("20", request.map["offset"])
+    }
+
+    @Test
+    fun groupsGetByIdDeduplicatesIdsAndMapsFields() {
+        val request = GroupsGetByIdRequest(listOf("club1", "club2", "club1"), "members_count,verified")
+        assertEquals("club1,club2", request.map["group_ids"])
+        assertEquals("members_count,verified", request.map["fields"])
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun groupsGetByIdRejectsEmptyIds() {
+        GroupsGetByIdRequest(emptyList())
+    }
+    @Test
     fun usersSearchMapsQueryAndOptionalFilters() {
         val request = UsersSearchRequest("  alice  ", count = 40, offset = 80, fields = "photo_100,online", online = true, hasPhoto = false)
         assertEquals("alice", request.map["q"])
