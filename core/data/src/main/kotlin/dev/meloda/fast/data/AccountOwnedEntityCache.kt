@@ -77,7 +77,7 @@ class AccountOwnedEntityCache(
             if (!isStillActive()) return emptyList()
             VkMemoryCache.appendUsers(users.values.toList())
             VkMemoryCache.appendGroups(groups.values.toList())
-            return messages.map { message ->
+            val enrichedMessages = messages.map { message ->
                 message.copy(
                     user = users[message.fromId],
                     group = groups[abs(message.fromId)],
@@ -85,6 +85,8 @@ class AccountOwnedEntityCache(
                     actionGroup = message.actionMemberId?.let { groups[abs(it)] }
                 )
             }
+            VkMemoryCache.appendMessages(enrichedMessages)
+            return enrichedMessages
         }
 
         suspend fun getUsers(ids: List<Long>): List<VkUser> {
@@ -102,9 +104,11 @@ class AccountOwnedEntityCache(
             if (!isStillActive()) return emptyList()
             VkMemoryCache.appendUsers(users.values.toList())
             VkMemoryCache.appendGroups(groups.values.toList())
-            return convos.map { convo ->
+            val enrichedConvos = convos.map { convo ->
                 convo.copy(user = users[convo.id], group = groups[abs(convo.id)])
             }
+            VkMemoryCache.appendConvos(enrichedConvos)
+            return enrichedConvos
         }
 
         private fun isStillActive(): Boolean = sessionContext.activeAccountId == accountId
