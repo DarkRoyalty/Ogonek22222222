@@ -479,3 +479,111 @@ private fun NativeInfoRow(label: String, value: String) {
         Text(value, color = NativeWhite, fontSize = 12.sp)
     }
 }
+
+
+@Composable
+fun YagodkaNativeFriendsScreen(
+    authRevision: Int,
+    onSignIn: () -> Unit
+) {
+    val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val friendsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.FriendsUseCase>()
+    var friends by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkUser>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(hasNativeSession, authRevision, reload) {
+        friends = emptyList()
+        error = null
+        if (!hasNativeSession) {
+            YagodkaDiagnostics.record("FRIENDS_NATIVE", "Friends request skipped: no native API session")
+            return@LaunchedEffect
+        }
+        YagodkaDiagnostics.record("FRIENDS_NATIVE", "friends.get request started count=100 order=hints")
+        friendsUseCase.getFriends(order = "hints", count = 100, offset = 0).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    YagodkaDiagnostics.record("FRIENDS_NATIVE_ERROR", "friends.get failed: $failure")
+                    error = "Не удалось загрузить друзей: $failure"
+                    loading = false
+                },
+                success = { result ->
+                    YagodkaDiagnostics.record("FRIENDS_NATIVE", "friends.get succeeded count=" + result.size)
+                    friends = result
+                    loading = false
+                }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Друзья", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("Нативный VK SDK · friends.get", color = NativeMuted, fontSize = 12.sp)
+            }
+            IconButton(onClick = { reload++ }, enabled = hasNativeSession && !loading) {
+                Icon(Icons.Default.Refresh, null, tint = NativePink)
+            }
+        }
+        when {
+            !hasNativeSession -> NativeAuthRequired(onSignIn)
+            loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = NativePink)
+            }
+            error != null -> Column(
+                Modifier.fillMaxSize().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                NativeError(error!!) { reload++ }
+            }
+            friends.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Список друзей пуст.", color = NativeMuted)
+            }
+            else -> LazyColumn(
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                items(friends, key = { it.id }) { friend ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = NativeCard,
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF35152E)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    (friend.firstName.firstOrNull()?.toString() ?: "") +
+                                        (friend.lastName.firstOrNull()?.toString() ?: ""),
+                                    color = NativePink,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(friend.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                Text("ID: ${friend.id}", color = NativeMuted, fontSize = 11.sp)
+                            }
+                            Text(
+                                if (friend.onlineStatus.isOnline()) "В сети" else "Не в сети",
+                                color = if (friend.onlineStatus.isOnline()) Color(0xFF7ED9A4) else NativeMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
