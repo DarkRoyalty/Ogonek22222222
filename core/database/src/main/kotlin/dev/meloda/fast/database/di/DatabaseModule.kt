@@ -18,6 +18,7 @@ val databaseModule = module {
 
     single {
         Room.databaseBuilder(get(), CacheDatabase::class.java, "cache")
+            .addMigrations(migrationFrom12To13)
             .fallbackToDestructiveMigration(true)
             .build()
     }
