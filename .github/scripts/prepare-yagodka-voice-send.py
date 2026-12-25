@@ -52,8 +52,10 @@ patch(
     suspend fun uploadVoiceMessage(peerId: Long, file: File): VkAudioMessageDomain =
         withContext(Dispatchers.IO) {
             require(file.isFile && file.length() > 0L) { "Голосовой файл пуст или недоступен." }
+            val accountId = sessionContext.activeAccountId
+            require(accountId > 0L) { "Нет активного аккаунта для отправки голосового сообщения." }
 
-            val uploadServer = AccountRequestContext.withAccount(sessionContext.activeAccountId) {
+            val uploadServer = AccountRequestContext.withAccount(accountId) {
                 filesService.getUploadServer(mapOf("peer_id" to peerId.toString(), "type" to "audio_message"))
             }.requireSuccess().requireResponse()
 
@@ -66,7 +68,7 @@ patch(
             val uploadToken = uploaded.file
                 ?: throw IOException(uploaded.error ?: "VK не принял голосовой файл.")
 
-            val saved = AccountRequestContext.withAccount(sessionContext.activeAccountId) {
+            val saved = AccountRequestContext.withAccount(accountId) {
                 filesService.save(mapOf("file" to uploadToken))
             }.requireSuccess().requireResponse()
 
