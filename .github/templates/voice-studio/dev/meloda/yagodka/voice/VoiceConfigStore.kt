@@ -1,36 +1,37 @@
 package dev.meloda.yagodka.voice
 
 import android.content.Context
-import dev.meloda.fast.datastore.AppSettings
 
 /**
- * The single persistent source of truth for Voice Studio capture settings.
- *
- * Defaults intentionally match the existing VoiceRecordingConfig defaults.
- * The store is app-owned and does not depend on fast-messenger internals.
+ * Host-independent persistent settings for Voice Studio.
+ * All values live in a dedicated YAGODKA preference namespace; no host datastore
+ * or authentication/account implementation is required.
  */
 class VoiceConfigStore(context: Context) {
-    // One source of truth: the controls in Settings -> Voice Studio are read
-    // directly by the recorder. No shadow preferences or duplicated toggles.
+    private val prefs = context.applicationContext.getSharedPreferences(
+        PREFERENCES_NAME,
+        Context.MODE_PRIVATE,
+    )
+
     var profileId: Int
-        get() = AppSettings.Voice.profileId.coerceIn(0, 2)
-        set(value) { AppSettings.Voice.profileId = value.coerceIn(0, 2) }
+        get() = prefs.getInt(KEY_PROFILE, VoiceRecordingProfile.CLEAN.id).coerceIn(0, 2)
+        set(value) { prefs.edit().putInt(KEY_PROFILE, value.coerceIn(0, 2)).apply() }
 
     var bitrateKbps: Int
-        get() = AppSettings.Voice.bitrateKbps.coerceIn(48, 128)
-        set(value) { AppSettings.Voice.bitrateKbps = value.coerceIn(48, 128) }
+        get() = prefs.getInt(KEY_BITRATE, 96).coerceIn(48, 128)
+        set(value) { prefs.edit().putInt(KEY_BITRATE, value.coerceIn(48, 128)).apply() }
 
     var noiseSuppression: Boolean
-        get() = AppSettings.Voice.noiseSuppression
-        set(value) { AppSettings.Voice.noiseSuppression = value }
+        get() = prefs.getBoolean(KEY_NOISE, true)
+        set(value) { prefs.edit().putBoolean(KEY_NOISE, value).apply() }
 
     var echoCancellation: Boolean
-        get() = AppSettings.Voice.echoCancellation
-        set(value) { AppSettings.Voice.echoCancellation = value }
+        get() = prefs.getBoolean(KEY_ECHO, true)
+        set(value) { prefs.edit().putBoolean(KEY_ECHO, value).apply() }
 
     var automaticGainControl: Boolean
-        get() = AppSettings.Voice.automaticGainControl
-        set(value) { AppSettings.Voice.automaticGainControl = value }
+        get() = prefs.getBoolean(KEY_AGC, false)
+        set(value) { prefs.edit().putBoolean(KEY_AGC, value).apply() }
 
     fun snapshot(): VoiceRecordingConfig = VoiceRecordingConfig(
         profile = VoiceRecordingProfile.fromId(profileId),
@@ -39,4 +40,13 @@ class VoiceConfigStore(context: Context) {
         echoCancellation = echoCancellation,
         automaticGainControl = automaticGainControl,
     )
+
+    private companion object {
+        const val PREFERENCES_NAME = "yagodka_voice_studio"
+        const val KEY_PROFILE = "capture_profile"
+        const val KEY_BITRATE = "capture_bitrate_kbps"
+        const val KEY_NOISE = "capture_noise_suppression"
+        const val KEY_ECHO = "capture_echo_cancellation"
+        const val KEY_AGC = "capture_automatic_gain_control"
+    }
 }
