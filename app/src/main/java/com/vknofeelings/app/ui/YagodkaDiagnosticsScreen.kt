@@ -37,6 +37,8 @@ import androidx.core.content.FileProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
+import com.vknofeelings.app.data.YagodkaCapabilityRegistry
+import com.vknofeelings.app.data.CapabilityStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,12 +122,41 @@ fun YagodkaDiagnosticsScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxSize().padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
+                    val capabilities = YagodkaCapabilityRegistry.all
+                    item {
+                        Text("КАРТА ВОЗМОЖНОСТЕЙ", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                        Text(
+                            "Всего: ${capabilities.size} · нативно: ${YagodkaCapabilityRegistry.count(CapabilityStatus.AVAILABLE_NATIVE)} · локально: ${YagodkaCapabilityRegistry.count(CapabilityStatus.AVAILABLE_LOCAL)} · fallback: ${YagodkaCapabilityRegistry.count(CapabilityStatus.FALLBACK_AVAILABLE)}",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp
+                        )
+                    }
+                    items(capabilities, key = { it.id }) { capability ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(capability.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                Text(
+                                    when (capability.status) {
+                                        CapabilityStatus.AVAILABLE_NATIVE -> "NATIVE"
+                                        CapabilityStatus.AVAILABLE_LOCAL -> "LOCAL"
+                                        CapabilityStatus.FALLBACK_AVAILABLE -> "FALLBACK"
+                                        CapabilityStatus.ACCESS_RESTRICTED -> "RESTRICTED"
+                                        CapabilityStatus.NOT_IMPLEMENTED -> "TODO"
+                                        CapabilityStatus.TEMPORARILY_UNAVAILABLE -> "CHECK"
+                                    },
+                                    color = MaterialTheme.colorScheme.primary, fontSize = 9.sp
+                                )
+                            }
+                            Text(capability.implementation, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            capability.limitation?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+                        }
+                    }
+                    item { Text("ЖУРНАЛ СОБЫТИЙ · ПОСЛЕДНИЕ 1000", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp) }
                     val lines = logText.lineSequence().filter { it.isNotBlank() }.toList()
                     items(lines) { line ->
                         Text(line, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, lineHeight = 13.sp)
                     }
                     if (lines.isEmpty()) {
-                        item { Text("Событий пока нет. Откройте сообщения и воспроизведите проблему, затем нажмите обновить.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        item { Text("Событий пока нет. Откройте нужный раздел и воспроизведите проблему, затем нажмите обновить.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
             }
