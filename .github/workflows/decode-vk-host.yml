@@ -68,6 +68,26 @@ jobs:
             find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\n' | sort | sed 's/^/- /'
           } > work/decode-report.md
 
+      - name: Audit VK Smali integration seams
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '# VK Smali integration seam inventory'
+            echo
+            for pattern in 'MenuListView.smali' 'svb0.smali'; do
+              echo "## $pattern"
+              find work/vk-host-decoded -type f -name "$pattern" -print
+            done
+            echo
+            echo '## MenuListView methods'
+            find work/vk-host-decoded -type f -name 'MenuListView.smali' -exec grep -nE '^\.method .* (e\(Z\)V|c\(\)Ljava/util/ArrayList;|g\(\)V|d\(I\)Landroid/view/MenuItem;|setCurrentItemId\(I\)V)' {} +
+            echo
+            echo '## Dispatcher methods'
+            find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\.method .* (d\(|e\()' {} +
+          } > work/smali-seam-report.md
+          cat work/smali-seam-report.md
+          cat work/smali-seam-report.md >> work/decode-report.md
       - name: Upload non-sensitive decode report only
         uses: actions/upload-artifact@v4
         with:
