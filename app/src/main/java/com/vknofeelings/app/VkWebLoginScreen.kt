@@ -8,6 +8,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
 import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.net.http.SslError
 import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
@@ -109,6 +110,20 @@ fun VkWebLoginScreen(
                     isLoading = false
                     loadError = "Не удалось загрузить страницу VK (код ${error.errorCode}): ${error.description}."
                     YagodkaDiagnostics.record("WEBVIEW_ERROR", "Main-frame load error code=${error.errorCode} category=${error.description}")
+                }
+
+                override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                    YagodkaDiagnostics.record("WEBVIEW_SSL", "TLS certificate error primary=${error.primaryError}; request cancelled")
+                    isLoading = false
+                    loadError = "Не удалось безопасно установить защищённое соединение с VK. Проверьте дату, время и сеть устройства."
+                    handler.cancel()
+                }
+
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    YagodkaDiagnostics.record("WEBVIEW_RENDER", "Renderer process gone didCrash=${detail.didCrash()}; priorityAtExit=${detail.rendererPriorityAtExit()}")
+                    isLoading = false
+                    loadError = "Компонент отображения веб-страницы VK аварийно завершился. Попробуйте открыть страницу повторно."
+                    return true
                 }
 
                 override fun onReceivedHttpError(
