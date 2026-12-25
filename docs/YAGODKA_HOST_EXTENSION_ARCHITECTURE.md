@@ -64,7 +64,7 @@ The first host-independent visual layer now lives in `mod/yagodka-ui`:
 - reusable `YagodkaTheme`, `YagodkaBackdrop` and `YagodkaGlassSurface` composables;
 - reusable section headings, settings rows/groups, status pills and gradient actions;
 - a typed settings ownership catalog and a scrollable YAGODKA settings overview with host-supplied navigation callbacks;
-- a dedicated `YagodkaLocalSettingsStore` and Compose state bridge for local presentation preferences (compact dialogs, backdrop glow, reduced motion, message-preview visibility and bounded cache-limit preference); the settings overview exposes the local toggles and applies the backdrop-glow preference;
+- a dedicated `YagodkaLocalSettingsStore` and Compose state bridge for local presentation preferences (compact dialogs, backdrop glow, reduced motion, message-preview visibility and bounded cache-limit preference); `YagodkaSettingsHostScreen` wires persistence into the settings overview, which exposes the local toggles and applies the backdrop-glow preference;
 - no VK account, navigation, networking or data dependencies.
 
 This is the canonical visual foundation for subsequent YAGODKA-owned screens. It is not yet applied to the original VK resources or screens. CI builds Debug and Release variants of this module together with Voice Studio; a successful AAR build validates the extension source only, not a rebuilt VK APK.
