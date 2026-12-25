@@ -22,6 +22,7 @@ import dev.meloda.fast.network.service.auth.AuthService
 import dev.meloda.fast.network.service.convos.ConvosService
 import dev.meloda.fast.network.service.files.FilesService
 import dev.meloda.fast.network.service.friends.FriendsService
+import dev.meloda.fast.network.service.groups.GroupsService
 import dev.meloda.fast.network.service.longpoll.LongPollService
 import dev.meloda.fast.network.service.messages.MessagesService
 import dev.meloda.fast.network.service.oauth.OAuthService
@@ -91,6 +92,7 @@ val networkModule = module {
     single { service(UsersService::class.java) }
     single { service(VideosService::class.java) }
     single { service(FriendsService::class.java) }
+    single { service(GroupsService::class.java) }
 }
 
 private fun <T> Scope.service(className: Class<T>): T = get<Retrofit>().create(className)
