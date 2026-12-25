@@ -1,0 +1,82 @@
+name: Decode VK host APK (private input)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decode-vk-host-apk
+  cancel-in-progress: false
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout tools
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download APK from private Drive link
+        env:
+          VK_APK_URL: ${{ secrets.VK_APK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VK_APK_URL}" || { echo "::error::VK_APK_URL secret is missing"; exit 1; }
+          python -m pip install --disable-pip-version-check --no-input gdown
+          mkdir -p work
+          gdown --fuzzy "${VK_APK_URL}" -O work/vk-host.apk
+          test -s work/vk-host.apk
+          python - <<'PY'
+          import zipfile
+          p = "work/vk-host.apk"
+          if not zipfile.is_zipfile(p):
+              raise SystemExit("Downloaded file is not a valid APK/ZIP")
+          with zipfile.ZipFile(p) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"APK ZIP integrity failure: {bad}")
+              names = z.namelist()
+              dex = sorted(n for n in names if n == "classes.dex" or (n.startswith("classes") and n.endswith(".dex")))
+              print(f"APK archive valid; DEX files: {len(dex)}")
+          PY
+
+      - name: Decode APK with Apktool
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -jar apktool.jar d -f work/vk-host.apk -o work/vk-host-decoded
+          test -s work/vk-host-decoded/AndroidManifest.xml
+          {
+            echo "# VK host APK decode report"
+            echo
+            echo "- Decode: successful"
+            echo "- APK SHA-256:"
+            sha256sum work/vk-host.apk | awk '{print "- " $1}'
+            echo "- Decoded manifest: present"
+            echo "- DEX files:"
+            find work/vk-host-decoded -maxdepth 1 -type f -name '*.dex' -printf '%f\n' | sort | sed 's/^/- /'
+            echo "- Smali directories:"
+            find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\n' | sort | sed 's/^/- /'
+          } > work/decode-report.md
+
+      - name: Upload non-sensitive decode report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: vk-host-decode-report
+          path: work/decode-report.md
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Cleanup APK and decoded source
+        if: always()
+        shell: bash
+        run: rm -rf work/vk-host.apk work/vk-host-decoded
