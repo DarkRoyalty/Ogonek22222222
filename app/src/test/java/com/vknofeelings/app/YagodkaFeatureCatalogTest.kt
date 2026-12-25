@@ -26,8 +26,8 @@ class YagodkaFeatureCatalogTest {
 
     @Test
     fun mediaOutsideMigrationScopeIsNotRegistered() {
-        assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.MUSIC))
-        assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.VIDEO))
+        assertTrue(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.MUSIC))
+        assertTrue(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.VIDEO))
         assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.MEDIA))
     }
 
@@ -38,14 +38,16 @@ class YagodkaFeatureCatalogTest {
         assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SETTINGS))
         assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.FEED))
         assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SEARCH))
+        assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.MUSIC))
+        assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.VIDEO))
         assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.FEED) == FeatureAvailability.EXPERIMENTAL)
         assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.SETTINGS) == FeatureAvailability.EXPERIMENTAL)
     }
 
     @Test
-    fun excludedMediaRoutesHaveNoCatalogAvailability() {
-        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.MUSIC) == null)
-        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.VIDEO) == null)
+    fun musicAndVideoRemainRegisteredAsExperimental() {
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.MUSIC) == FeatureAvailability.EXPERIMENTAL)
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.VIDEO) == FeatureAvailability.EXPERIMENTAL)
     }
 
     @Test
