@@ -29,6 +29,8 @@ interface FriendsViewModel {
     val canPaginate: StateFlow<Boolean>
     val requestsState: StateFlow<FriendsRequestsState>
     fun onRequestsModeChanged(mode: FriendsRequestsMode)
+    fun onAcceptRequest(userId: Long)
+    fun onDismissRequest(userId: Long)
 
     fun onPaginationConditionsMet()
 
@@ -78,6 +80,8 @@ abstract class BaseFriendsViewModelImpl : ViewModel(), FriendsViewModel {
     }
 
     override fun onRequestsModeChanged(mode: FriendsRequestsMode) = Unit
+    override fun onAcceptRequest(userId: Long) = Unit
+    override fun onDismissRequest(userId: Long) = Unit
 
     override fun onOrderTypeChanged(newOrderType: String) {
         if (screenState.value.orderType == newOrderType) return
@@ -179,6 +183,44 @@ class FriendsViewModelImpl(
                 }
             )
             if (state.isLoading()) requestsState.update { it.copy(isLoading = true) }
+        }
+    }
+
+
+    override fun onAcceptRequest(userId: Long) {
+        val mode = requestsState.value.mode
+        if (mode == FriendsRequestsMode.OUTGOING) return
+        val action = if (mode == FriendsRequestsMode.SUGGESTIONS) friendsUseCase.addFriend(userId) else friendsUseCase.addFriend(userId)
+        performRequestAction(userId, action)
+    }
+
+    override fun onDismissRequest(userId: Long) {
+        if (requestsState.value.mode == FriendsRequestsMode.SUGGESTIONS) return
+        performRequestAction(userId, friendsUseCase.deleteFriend(userId))
+    }
+
+    private fun performRequestAction(
+        userId: Long,
+        action: kotlinx.coroutines.flow.Flow<State<*>>
+    ) {
+        requestsState.update { it.copy(isLoading = true, errorMessage = null) }
+        action.listenValue(viewModelScope) { result ->
+            result.processState(
+                error = { failure ->
+                    requestsState.update { it.copy(isLoading = false, errorMessage = failure.toString()) }
+                },
+                success = {
+                    requestUsers.update { users -> users.filterNot { it.id == userId } }
+                    requestsState.update { old ->
+                        old.copy(
+                            users = old.users.filterNot { it.userId == userId },
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
+                }
+            )
+            if (result.isLoading()) requestsState.update { it.copy(isLoading = true) }
         }
     }
 
