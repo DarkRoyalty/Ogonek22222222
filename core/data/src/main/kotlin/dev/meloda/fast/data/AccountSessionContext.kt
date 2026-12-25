@@ -11,10 +11,8 @@ import java.util.concurrent.atomic.AtomicLong
  * changing this value.
  */
 class AccountSessionContext {
-    private val activeId = AtomicLong(NO_ACCOUNT)
-
     val activeAccountId: Long
-        get() = activeId.get().takeIf { it > 0L } ?: NO_ACCOUNT
+        get() = processActiveId.get().takeIf { it > 0L } ?: NO_ACCOUNT
 
     val hasActiveAccount: Boolean
         get() = activeAccountId > 0L
@@ -22,18 +20,22 @@ class AccountSessionContext {
     @Synchronized
     fun activate(accountId: Long) {
         require(accountId > 0L) { "accountId must be positive" }
-        activeId.set(accountId)
+        processActiveId.set(accountId)
     }
 
     @Synchronized
     fun clear(expectedAccountId: Long? = null): Boolean {
-        val current = activeId.get()
+        val current = processActiveId.get()
         if (expectedAccountId != null && current != expectedAccountId) return false
-        activeId.set(NO_ACCOUNT)
+        processActiveId.set(NO_ACCOUNT)
         return true
     }
 
     companion object {
         const val NO_ACCOUNT = -1L
+        private val processActiveId = AtomicLong(NO_ACCOUNT)
+
+        val processActiveAccountId: Long
+            get() = processActiveId.get().takeIf { it > 0L } ?: NO_ACCOUNT
     }
 }
