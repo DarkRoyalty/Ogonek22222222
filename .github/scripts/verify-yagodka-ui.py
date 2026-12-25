@@ -6,8 +6,13 @@ import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
 def read(relative: str) -> str:
-    # Repository-level CI scripts live beside the submodule, not inside it.
+    # CI checks out the integrated source under third_party/fast-messenger,
+    # while YAGODKA-owned files and scripts live at the repository root.
     candidate = Path(relative) if relative.startswith((".github/", "features/")) else root / relative
+    if not candidate.is_file():
+        upstream_candidate = root / "third_party/fast-messenger" / relative
+        if upstream_candidate.is_file():
+            candidate = upstream_candidate
     if not candidate.is_file():
         raise RuntimeError(f"Required interface source is missing: {relative}")
     return candidate.read_text(encoding="utf-8")
