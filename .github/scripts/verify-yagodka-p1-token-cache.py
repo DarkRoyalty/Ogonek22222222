@@ -72,8 +72,10 @@ if (
     or "sessionProvider.getAccessToken(accountId)" not in interceptor
 ):
     raise RuntimeError("API interceptor is not resolving the token for the originating account.")
-if "sessionProvider.getAccessToken()" not in long_poll:
-    raise RuntimeError("Long Poll is not using the same native session provider.")
+if "sessionProvider.getAccessToken(pollingAccountId)" not in long_poll:
+    raise RuntimeError("Long Poll is not resolving credentials for its captured account.")
+if "sessionProvider.getAccessToken(accountId)" not in source("app/src/main/kotlin/dev/meloda/fast/service/OnlineService.kt"):
+    raise RuntimeError("Online presence is not resolving credentials for its captured account.")
 if "trustedHash = null" not in user_config or "exchangeToken = null" not in user_config:
     raise RuntimeError("Logout does not clear all in-memory credential fields.")
 if "override fun toString()" not in entity or "[REDACTED]" not in entity:
