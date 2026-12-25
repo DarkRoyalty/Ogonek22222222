@@ -1,0 +1,21 @@
+package dev.meloda.fast.domain
+
+import dev.meloda.fast.data.State
+import dev.meloda.fast.data.api.groups.GroupsRepository
+import dev.meloda.fast.data.mapToState
+import dev.meloda.fast.model.api.domain.VkGroupDomain
+import dev.meloda.fast.model.api.domain.VkUser
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+class GroupsUseCaseImpl(private val repository: GroupsRepository) : GroupsUseCase {
+    override fun getMembers(groupId: Long, count: Int, offset: Int): Flow<State<List<VkUser>>> = flow {
+        emit(State.Loading)
+        emit(repository.getMembers(groupId, count, offset).mapToState())
+    }
+
+    override fun search(query: String, count: Int, offset: Int, type: String?): Flow<State<List<VkGroupDomain>>> = flow {
+        emit(State.Loading)
+        emit(repository.search(query, count, offset, type).mapToState())
+    }
+}
