@@ -36,11 +36,11 @@ Do not delete the legacy source pool until all required YAGODKA-owned functional
 
 ## First decoupling step
 
-YAGODKA-owned modules now use the YAGODKA build conventions:
+YAGODKA-owned modules now use a separate included build at `yagodka-build-logic/`. It is not part of Fast Messenger's `build-logic/` project. The root plugin management includes both builds independently. YAGODKA-owned modules use these YAGODKA build conventions:
 - `yagodka.android.library`
 - `yagodka.android.library.compose`
 
-The conventions configure Android/Kotlin/Compose directly and do not call the Fast Messenger `dev.meloda.fast` Gradle helpers. Existing Fast Messenger modules retain their old `fast.android.*` conventions until they are retired or replaced.
+The conventions configure Android/Kotlin/Compose directly and do not call the Fast Messenger `dev.meloda.fast` Gradle helpers. The legacy `build-logic/` project registers only `fast.*` plugin IDs. Existing Fast Messenger modules retain their old `fast.android.*` conventions until they are retired or replaced.
 
 ## Extraction rules
 
