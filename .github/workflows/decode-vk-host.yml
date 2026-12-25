@@ -47,7 +47,7 @@ jobs:
           test -n "${VK_APK_URL}" || { echo "::error::APK URL is missing"; exit 1; }
           mkdir -p work
           python -m pip install --disable-pip-version-check gdown
-          gdown --fuzzy "${VK_APK_URL}" --output work/vk-host.apk
+          gdown "${VK_APK_URL}" --output work/vk-host.apk
           test -s work/vk-host.apk
           python - <<'PY'
           import zipfile
