@@ -34,4 +34,6 @@ dependencies {
     implementation(libs.kotlin.serialization)
 
     implementation(libs.androidx.navigation.compose)
+
+    testImplementation(libs.junit)
 }
