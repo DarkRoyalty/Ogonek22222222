@@ -124,25 +124,7 @@ private fun YagodkaRoot() {
                     initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
                     pageTitle = "Сообщения VK"
                 )
-                YagodkaPage.MESSAGES -> YagodkaNativeMessagesScreen(
-                    authRevision = authRevision,
-                    onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
-                    onSignIn = { navigate(YagodkaPage.AUTH) },
-                    onOpenConversation = { peerId, title ->
-                        selectedPeerId = peerId
-                        selectedPeerTitle = title
-                        navigate(YagodkaPage.CHAT)
-                    }
-                )
-                YagodkaPage.CHAT -> if (selectedPeerId != 0L) {
-                    YagodkaNativeChatScreen(
-                        peerId = selectedPeerId,
-                        title = selectedPeerTitle,
-                        authRevision = authRevision,
-                        onBack = ::goBack,
-                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
-                    )
-                } else {
+                YagodkaPage.MESSAGES -> if (hasLegacySession) {
                     YagodkaNativeMessagesScreen(
                         authRevision = authRevision,
                         onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
@@ -152,6 +134,38 @@ private fun YagodkaRoot() {
                             selectedPeerTitle = title
                             navigate(YagodkaPage.CHAT)
                         }
+                    )
+                } else {
+                    // The official VK website is the working fallback when no native API session exists.
+                    // It stays inside the Messages tab and never promotes WebView cookies to API tokens.
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im",
+                        pageTitle = "Сообщения VK"
+                    )
+                }
+                YagodkaPage.CHAT -> if (hasLegacySession && selectedPeerId != 0L) {
+                    YagodkaNativeChatScreen(
+                        peerId = selectedPeerId,
+                        title = selectedPeerTitle,
+                        authRevision = authRevision,
+                        onBack = ::goBack,
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
+                    )
+                } else if (selectedPeerId != 0L) {
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im?sel=$selectedPeerId",
+                        pageTitle = selectedPeerTitle
+                    )
+                } else {
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im",
+                        pageTitle = "Сообщения VK"
                     )
                 }
                 YagodkaPage.PROFILE -> YagodkaNativeProfileScreen(
