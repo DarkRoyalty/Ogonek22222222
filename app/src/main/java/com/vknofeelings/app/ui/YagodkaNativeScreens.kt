@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
+import dev.meloda.fast.data.mapToState
+import dev.meloda.fast.network.service.account.AccountService
+import dev.meloda.fast.data.State
 import org.koin.androidx.compose.koinInject
 import dev.meloda.fast.domain.ConvoUseCase
 import dev.meloda.fast.domain.MessagesUseCase
@@ -327,5 +330,170 @@ private fun NativeInfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, color = NativeMuted, fontSize = 12.sp)
         Text(value, color = NativeWhite, fontSize = 12.sp)
+    }
+}
+
+
+private val VkPermissionLabels = listOf(
+    1 to "Уведомления",
+    2 to "Друзья",
+    4 to "Фотографии",
+    64 to "Истории",
+    128 to "Wiki-страницы",
+    256 to "Ссылка приложения в меню",
+    1024 to "Статус",
+    2048 to "Заметки",
+    4096 to "Расширенные методы сообщений",
+    8192 to "Стена",
+    65536 to "Офлайн-доступ",
+    131072 to "Документы",
+    262144 to "Сообщества",
+    524288 to "Оповещения",
+    1048576 to "Статистика",
+    4194304 to "Email",
+    134217728 to "Товары"
+)
+
+@Composable
+fun YagodkaAuthDiagnosticsScreen(
+    onBack: () -> Unit,
+    authRevision: Int
+) {
+    val accountService = koinInject<AccountService>()
+    val scope = rememberCoroutineScope()
+    val hasApiSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    var loading by remember { mutableStateOf(false) }
+    var permissionMask by remember { mutableStateOf<Int?>(null) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    var requestStarted by remember { mutableStateOf(false) }
+
+    fun refreshPermissions() {
+        if (!hasApiSession) {
+            errorText = "Нет сохранённой нативной API-сессии. Вход в WebView не передаёт cookies в VK API."
+            permissionMask = null
+            return
+        }
+        scope.launch {
+            loading = true
+            errorText = null
+            requestStarted = true
+            runCatching { accountService.getAppPermissions().mapApiDefault().mapToState() }
+                .onSuccess { state ->
+                    state.processState(
+                        error = { failure ->
+                            errorText = when (failure) {
+                                is State.Error.ApiError ->
+                                    "VK API: ${failure.errorCode}; подкод: ${failure.errorSubcode ?: "не указан"}. ${failure.errorMessage}"
+                                State.Error.ConnectionError -> "Не удалось подключиться к VK API. Проверь интернет-соединение."
+                                State.Error.InternalError -> "Внутренняя ошибка обработки ответа VK."
+                                State.Error.UnknownError -> "VK вернул неизвестную ошибку."
+                                is State.Error.OAuthError -> "Ошибка авторизации: ${failure.error.error}"
+                            }
+                        },
+                        success = { mask -> permissionMask = mask },
+                        loading = { loading = true },
+                        idle = {}
+                    )
+                }
+                .onFailure { throwable ->
+                    errorText = throwable.message ?: "Не удалось выполнить диагностику VK API."
+                }
+            loading = false
+        }
+    }
+
+    LaunchedEffect(authRevision) {
+        if (hasApiSession && !requestStarted) refreshPermissions()
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(NativeBackground).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Назад", tint = NativeWhite)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("Доступ и разрешения", color = NativeWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("Проверка текущей сессии VK", color = NativeMuted, fontSize = 12.sp)
+            }
+            IconButton(onClick = { refreshPermissions() }, enabled = !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Обновить", tint = NativePink)
+            }
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = NativeCard,
+            shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, NativePink.copy(alpha = 0.28f))
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("НАТИВНАЯ VK API-СЕССИЯ", color = NativePink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (hasApiSession) "Сохранённая сессия найдена" else "Нативная сессия не найдена",
+                    color = NativeWhite, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    if (hasApiSession) "Проверка разрешений выполняется официальным методом account.getAppPermissions."
+                    else "WebView-сессия сайта VK и нативный API-токен — разные механизмы. Сайт может быть авторизован, даже если API-сессии нет.",
+                    color = NativeMuted, fontSize = 12.sp, lineHeight = 18.sp
+                )
+            }
+        }
+
+        when {
+            loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircularProgressIndicator(color = NativePink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                Text("Запрашиваем разрешения у VK…", color = NativeMuted, fontSize = 13.sp)
+            }
+            errorText != null -> Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF35151F),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Диагностика не завершена", color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                    Text(errorText.orEmpty(), color = Color(0xFFFFB8D5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Button(onClick = { refreshPermissions() }, enabled = hasApiSession) {
+                        Text("Повторить проверку")
+                    }
+                }
+            }
+            permissionMask != null -> {
+                val mask = permissionMask!!
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = NativeCard,
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("ПОЛУЧЕННАЯ МАСКА РАЗРЕШЕНИЙ", color = NativePink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(mask.toString(), color = NativeWhite, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text("Биты: 0x${mask.toUInt().toString(16).uppercase()}", color = NativeMuted, fontSize = 11.sp)
+                        HorizontalDivider(color = NativeMuted.copy(alpha = 0.2f))
+                        VkPermissionLabels.forEach { (bit, label) ->
+                            val granted = (mask and bit) != 0
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    if (granted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                    contentDescription = null,
+                                    tint = if (granted) Color(0xFF69D99A) else NativeMuted,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(label, Modifier.weight(1f).padding(start = 9.dp), color = NativeWhite, fontSize = 13.sp)
+                                Text(if (granted) "Есть" else "Нет", color = if (granted) Color(0xFF69D99A) else NativeMuted, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "Это права, которые VK сообщает для текущего приложения. Наличие права не гарантирует доступ к каждому методу: ограничения типа приложения и серверные правила проверяются отдельно.",
+                    color = NativeMuted, fontSize = 11.sp, lineHeight = 16.sp
+                )
+            }
+            else -> Text("Нажми «Обновить», чтобы запросить данные у VK.", color = NativeMuted, fontSize = 13.sp)
+        }
     }
 }
