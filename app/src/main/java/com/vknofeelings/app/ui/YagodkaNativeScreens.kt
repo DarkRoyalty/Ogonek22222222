@@ -737,6 +737,7 @@ fun YagodkaNativeCommunitiesScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var searchRevision by remember { mutableIntStateOf(0) }
     var searchPage by remember { mutableIntStateOf(0) }
+    var searchRetry by remember { mutableIntStateOf(0) }
     var searchHasMore by remember { mutableStateOf(false) }
     val groupActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
     val groupActionErrors = remember { mutableStateMapOf<Long, String>() }
@@ -768,7 +769,7 @@ fun YagodkaNativeCommunitiesScreen(
         }
     }
 
-    LaunchedEffect(hasNativeSession, authRevision, searchRevision, searchPage) {
+    LaunchedEffect(hasNativeSession, authRevision, searchRevision, searchPage, searchRetry) {
         if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
         if (searchPage == 0) {
             groups = emptyList()
@@ -1001,7 +1002,7 @@ fun YagodkaNativeCommunitiesScreen(
                                 )
                             }
                             error != null -> TextButton(
-                                onClick = { searchPage++; },
+                                onClick = { searchRetry++ },
                                 modifier = Modifier.fillMaxWidth()
                             ) { Text("Не удалось загрузить. Повторить", color = NativePink) }
                             searchHasMore -> OutlinedButton(
