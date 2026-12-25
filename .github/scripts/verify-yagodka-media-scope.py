@@ -13,6 +13,9 @@ required = (
     "service.getMyVideos(",
     "fun loadMoreVideos()",
     "service.getMyPhotos(",
+    "fun YagodkaMusicCenterScreen()",
+    "2 -> YagodkaMusicCenterScreen()",
+    "YagodkaMusicQueueStore",
 )
 for marker in required:
     if marker not in source:
