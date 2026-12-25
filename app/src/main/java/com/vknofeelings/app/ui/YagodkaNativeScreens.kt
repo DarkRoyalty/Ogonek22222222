@@ -494,12 +494,15 @@ fun YagodkaNativeFriendsScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
+    var hasMore by remember { mutableStateOf(false) }
+    val pageSize = 100
     val scope = rememberCoroutineScope()
     val friendActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
     val friendActionErrors = remember { mutableStateMapOf<Long, String>() }
 
-    LaunchedEffect(hasNativeSession, authRevision, reload, directoryMode) {
-        friends = emptyList()
+    LaunchedEffect(hasNativeSession, authRevision, reload, directoryMode, page) {
+        if (page == 0) friends = emptyList()
         error = null
         if (!hasNativeSession) {
             YagodkaDiagnostics.record("FRIENDS_NATIVE", "Directory request skipped: no native API session")
@@ -509,14 +512,16 @@ fun YagodkaNativeFriendsScreen(
             "incoming" -> "friends.getRequests incoming"
             "outgoing" -> "friends.getRequests outgoing"
             "suggestions" -> "friends.getSuggestions"
+            "followers" -> "users.getFollowers"
             else -> "friends.get"
         }
         YagodkaDiagnostics.record("FRIENDS_NATIVE", "$modeTitle started")
         val requestFlow = when (directoryMode) {
-            "incoming" -> friendsUseCase.getRequests(count = 100, offset = 0, outgoing = false)
-            "outgoing" -> friendsUseCase.getRequests(count = 100, offset = 0, outgoing = true)
-            "suggestions" -> friendsUseCase.getSuggestions(count = 50, offset = 0, filter = "mutual")
-            else -> friendsUseCase.getFriends(order = "hints", count = 100, offset = 0)
+            "incoming" -> friendsUseCase.getRequests(count = pageSize, offset = page * pageSize, outgoing = false)
+            "outgoing" -> friendsUseCase.getRequests(count = pageSize, offset = page * pageSize, outgoing = true)
+            "suggestions" -> friendsUseCase.getSuggestions(count = 50, offset = page * 50, filter = "mutual")
+            "followers" -> friendsUseCase.getFollowers(userId = UserConfig.userId.takeIf { it > 0L }, count = pageSize, offset = page * pageSize)
+            else -> friendsUseCase.getFriends(order = "hints", count = pageSize, offset = page * pageSize)
         }
         requestFlow.collect { state ->
             state.processState(
@@ -528,7 +533,8 @@ fun YagodkaNativeFriendsScreen(
                 },
                 success = { result ->
                     YagodkaDiagnostics.record("FRIENDS_NATIVE", "$modeTitle succeeded count=" + result.size)
-                    friends = result
+                    friends = if (page == 0) result else (friends + result).distinctBy { it.id }
+                    hasMore = result.size == if (directoryMode == "suggestions") 50 else pageSize
                     loading = false
                 }
             )
@@ -546,6 +552,7 @@ fun YagodkaNativeFriendsScreen(
                         "incoming" -> "Входящие заявки"
                         "outgoing" -> "Исходящие заявки"
                         "suggestions" -> "Рекомендации"
+                        "followers" -> "Подписчики"
                         else -> "Друзья"
                     },
                     color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold
@@ -565,10 +572,11 @@ fun YagodkaNativeFriendsScreen(
                     "friends" to "Друзья",
                     "incoming" to "Входящие",
                     "outgoing" to "Исходящие",
-                    "suggestions" to "Советы"
+                    "suggestions" to "Советы",
+                    "followers" to "Подписчики"
                 ).forEach { (mode, label) ->
                     TextButton(
-                        onClick = { if (directoryMode != mode) directoryMode = mode },
+                        onClick = { if (directoryMode != mode) { directoryMode = mode; page = 0; hasMore = false } },
                         enabled = directoryMode != mode,
                         modifier = Modifier.weight(1f)
                     ) { Text(label, color = NativePink, fontSize = 11.sp, maxLines = 1) }
