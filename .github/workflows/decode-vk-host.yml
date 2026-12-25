@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       apk_url:
-        description: 'Optional direct Google Drive link to the VK APK'
+        description: 'Direct URL to the exact VK APK file'
         required: false
         type: string
       expected_version_code:
@@ -37,17 +37,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Download APK from Drive link
+      - name: Download exact VK APK
         env:
-          VK_APK_URL: ${{ github.event.inputs.apk_url || 'https://drive.google.com/file/d/13aZ9wowav6oIG8K-Z-gLeSNztk09nsxs/view?usp=sharing' }}
+          VK_APK_URL: ${{ github.event.inputs.apk_url || 'https://trashbox.ru/files30/2785310/com.vkontakte.android_63229_rs.apk/' }}
           EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '63229' }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "${VK_APK_URL}" || { echo "::error::VK_APK_URL secret is missing"; exit 1; }
-          python -m pip install --disable-pip-version-check --no-input gdown
+          test -n "${VK_APK_URL}" || { echo "::error::APK URL is missing"; exit 1; }
           mkdir -p work
-          gdown "${VK_APK_URL}" -O work/vk-host.apk
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 "${VK_APK_URL}" --output work/vk-host.apk
           test -s work/vk-host.apk
           python - <<'PY'
           import zipfile
