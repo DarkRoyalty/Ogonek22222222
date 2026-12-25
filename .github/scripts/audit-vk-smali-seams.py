@@ -22,6 +22,54 @@ def main():
     args = ap.parse_args()
     out = ["# VK host seam structural audit", "", "Instruction categories and referenced symbols only; no Smali method bodies are copied.", ""]
     found = 0
+
+    # Record only package/build metadata and resource identifiers needed for
+    # a deterministic menu patch. Do not copy decoded XML or Smali source.
+    manifest = args.root / "AndroidManifest.xml"
+    if manifest.exists():
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.parse(manifest).getroot()
+            android_ns = "{http://schemas.android.com/apk/res/android}"
+            out += ["## Host APK identity", f"- package: {root.attrib.get('package', 'unknown')}",
+                    f"- versionName: {root.attrib.get(android_ns + 'versionName', 'unknown')}",
+                    f"- versionCode: {root.attrib.get(android_ns + 'versionCode', 'unknown')}", ""]
+        except ET.ParseError:
+            out += ["## Host APK identity", "- manifest: decoded but XML parse failed", ""]
+
+    public_ids = {}
+    public_xml = args.root / "res/values/public.xml"
+    if public_xml.exists():
+        import xml.etree.ElementTree as ET
+        try:
+            public_root = ET.parse(public_xml).getroot()
+            for item in public_root.findall("public"):
+                key = (item.attrib.get("type"), item.attrib.get("name"))
+                if all(key):
+                    public_ids[key] = item.attrib.get("id", "")
+        except ET.ParseError:
+            pass
+
+    menu_xml = args.root / "res/menu/vk_left_menu.xml"
+    out += ["## Native VK drawer resource map"]
+    if menu_xml.exists():
+        import xml.etree.ElementTree as ET
+        try:
+            menu_root = ET.parse(menu_xml).getroot()
+            android_ns = "{http://schemas.android.com/apk/res/android}"
+            for item in menu_root.iter():
+                if item.tag.rsplit("}", 1)[-1] != "item":
+                    continue
+                raw_id = item.attrib.get(android_ns + "id", "")
+                name = raw_id.split("/", 1)[-1].lstrip("+")
+                resolved = public_ids.get(("id", name), "not found in public.xml")
+                title = item.attrib.get(android_ns + "title", "")
+                out.append(f"- item id: {raw_id or 'none'}; resource id: {resolved}; title ref: {title or 'none'}")
+        except ET.ParseError:
+            out.append("- menu XML exists but could not be parsed")
+    else:
+        out.append("- res/menu/vk_left_menu.xml not found")
+    out.append("")
     for filename, signatures in TARGETS.items():
         for path in args.root.rglob(filename):
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
