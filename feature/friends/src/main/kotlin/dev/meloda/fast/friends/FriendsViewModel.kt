@@ -199,9 +199,9 @@ class FriendsViewModelImpl(
         performRequestAction(userId, friendsUseCase.deleteFriend(userId))
     }
 
-    private fun performRequestAction(
+    private fun <T> performRequestAction(
         userId: Long,
-        action: kotlinx.coroutines.flow.Flow<State<*>>
+        action: kotlinx.coroutines.flow.Flow<State<T>>
     ) {
         requestsState.update { it.copy(isLoading = true, errorMessage = null) }
         action.listenValue(viewModelScope) { result ->
