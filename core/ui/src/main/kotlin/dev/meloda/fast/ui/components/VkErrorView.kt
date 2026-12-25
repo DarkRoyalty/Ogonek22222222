@@ -30,6 +30,14 @@ fun VkErrorView(
             )
         }
 
+        BaseError.PermissionDenied -> {
+            ErrorView(
+                modifier = modifier,
+                text = "VK запретил выполнение этой операции: у приложения недостаточно разрешений.",
+                buttonText = null
+            )
+        }
+
         is BaseError.SimpleError -> {
             ErrorView(
                 modifier = modifier,
