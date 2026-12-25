@@ -20,6 +20,7 @@ dependencyResolutionManagement {
 rootProject.name = "YagodkaNext"
 
 include(":app")
+include(":mod:voice-studio")
 include(":core:network")
 include(":core:data")
 include(":core:database")
