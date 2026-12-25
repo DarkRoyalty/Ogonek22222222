@@ -25,6 +25,7 @@ import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.processState
 import dev.meloda.fast.data.mapToState
 import dev.meloda.fast.network.service.account.AccountService
+import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.data.State
 import org.koin.androidx.compose.koinInject
 import dev.meloda.fast.domain.ConvoUseCase
@@ -387,7 +388,7 @@ fun YagodkaAuthDiagnosticsScreen(
                                 State.Error.ConnectionError -> "Не удалось подключиться к VK API. Проверь интернет-соединение."
                                 State.Error.InternalError -> "Внутренняя ошибка обработки ответа VK."
                                 State.Error.UnknownError -> "VK вернул неизвестную ошибку."
-                                is State.Error.OAuthError -> "Ошибка авторизации: ${failure.error.error}"
+                                is State.Error.OAuthError -> "Ошибка авторизации OAuth. Требуется повторный вход в VK."
                             }
                         },
                         success = { mask -> permissionMask = mask },
