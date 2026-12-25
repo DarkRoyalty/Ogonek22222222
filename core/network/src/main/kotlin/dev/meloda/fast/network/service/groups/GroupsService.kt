@@ -13,4 +13,6 @@ interface GroupsService {
  @FormUrlEncoded @POST(GroupsUrls.GET_MEMBERS) suspend fun getMembers(@FieldMap params:Map<String,String>):ApiResult<ApiResponse<GroupsGetMembersResponse>,RestApiError>
  @FormUrlEncoded @POST(GroupsUrls.SEARCH) suspend fun search(@FieldMap params:Map<String,String>):ApiResult<ApiResponse<GroupsSearchResponse>,RestApiError>
  @FormUrlEncoded @POST(GroupsUrls.IS_MEMBER) suspend fun isMember(@FieldMap params:Map<String,String>):ApiResult<ApiResponse<Int>,RestApiError>
+ @FormUrlEncoded @POST(GroupsUrls.JOIN) suspend fun join(@FieldMap params:Map<String,String>):ApiResult<ApiResponse<Int>,RestApiError>
+ @FormUrlEncoded @POST(GroupsUrls.LEAVE) suspend fun leave(@FieldMap params:Map<String,String>):ApiResult<ApiResponse<Int>,RestApiError>
 }
