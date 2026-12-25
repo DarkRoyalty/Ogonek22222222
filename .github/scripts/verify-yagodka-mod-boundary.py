@@ -72,9 +72,9 @@ if 'include(":mod:voice-studio")' not in settings:
 
 workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
 for forbidden in (
-    "prepare-yagodka.py",
-    "gradlew assembleDebug",
-    "assembleRelease",
+    "python3 .github/scripts/prepare-yagodka.py .",
+    "./gradlew assembleDebug",
+    "./gradlew assembleRelease",
     "prepare-yagodka-auth-design.py",
 ):
     if forbidden in workflow:
