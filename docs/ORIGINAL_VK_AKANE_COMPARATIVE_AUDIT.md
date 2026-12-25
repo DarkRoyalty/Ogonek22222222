@@ -22,10 +22,15 @@ Do not copy Akane/VK DEX, native libraries, resources, app-specific assets, sign
 - ZIP entries: 19,922
 - DEX files: 21
 - DEX class definitions counted from each DEX `class_defs` table: 235,072
+- Manifest package: `com.vkontakte.android`
+- Manifest versionName/versionCode: `10.2` / `62837`
+- Manifest minSdk/targetSdk/compileSdk: 28 / 36 / 36
+- Manifest component counts: 175 activities, 38 activity-aliases, 77 services, 58 receivers, 18 providers, 100 uses-permission and 4 uses-permission-sdk-23 declarations
+- Application class: `com.vkontakte.android.VKApplication`
 - Native libraries: 93 (47 arm64-v8a, 46 armeabi-v7a)
 - Asset entries: 1,384
 
-The filename indicates the VK package family, but the original APK's binary manifest and signing certificate have not yet been decoded in this environment. Do not infer its exact versionCode/versionName, SDK levels, exported components, signature or update compatibility from the filename.
+The original APK's binary manifest has now been decoded. Its package, version, SDK levels, application class and component counts are recorded above. The signing certificate and signature lineage have not yet been decoded; do not assume update compatibility from package name alone.
 
 ### Akane supplied from the user's Library
 
@@ -184,7 +189,7 @@ Use a two-layer design inspired by the observed Akane structure, but implemented
 
 - The Akane APK's structure and DEX class descriptors were inventoried; this is not full method/control-flow decompilation.
 - The previous Akane audit archive contains inventories and reports, not the original DEX, native binaries or full resource payload.
-- The original VK APK's manifest/signature metadata remains undecoded.
+- The original VK manifest has been decoded; its signing certificate/signature lineage remains pending.
 - No runtime screenshots or device traces were included in this comparison.
 - Therefore, the report supports an architecture decision and a prioritized investigation plan, not a claim that a working APK patcher or YAGODKA-on-VK build has already been produced.
 
