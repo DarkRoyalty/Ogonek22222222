@@ -112,7 +112,8 @@ private fun Scope.buildHttpClient(forAuth: Boolean): OkHttpClient {
         .followRedirects(true)
         .followSslRedirects(true)
         .addInterceptor(
-            HttpLoggingInterceptor().apply {\n                redactQueryParams("access_token")
+            HttpLoggingInterceptor().apply {
+                redactQueryParams("access_token")
                 level =
                     HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
             }
