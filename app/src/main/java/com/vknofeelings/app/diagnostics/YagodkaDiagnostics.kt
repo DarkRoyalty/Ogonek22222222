@@ -78,7 +78,7 @@ object YagodkaDiagnostics {
         if (file?.isFile != true) return@synchronized ""
         runCatching {
             val original = file.readText()
-            val cleaned = original.lineSequence().joinToString("\\n") { sanitize(it) }
+            val cleaned = original.lineSequence().joinToString("\n") { sanitize(it) }
             if (cleaned != original) file.writeText(cleaned)
             cleaned
         }.getOrDefault("")
@@ -108,7 +108,7 @@ object YagodkaDiagnostics {
         value = value.replace(Regex("(?i)(source=)[^ ]+")) { "${it.groupValues[1]}[URL_REDACTED]" }
         value = value.replace(Regex("(?i)(https?://[^ ?#]+)[?#][^ ]+")) { it.groupValues[1] + "[QUERY_REDACTED]" }
         val secretPatterns = listOf(
-            Regex("(?i)(access_token|refresh_token|id_token|token|client_secret|authorization|cookie|set-cookie|password|code_verifier|device_id|session|sid|code|state)[\\"']?\\s*[:=]\\s*[\\"']?([^&\\s,\\"'}]+)"),
+            Regex("""(?i)(access_token|refresh_token|id_token|token|client_secret|authorization|cookie|set-cookie|password|code_verifier|device_id|session|sid|code|state)["']?\s*[:=]\s*["']?([^&\s,"'}]+)"""),
             Regex("(?i)(Bearer\\s+)[A-Za-z0-9._~+/-]+=*"),
             Regex("(?i)(vk1\\.[A-Za-z0-9._-]+)")
         )
