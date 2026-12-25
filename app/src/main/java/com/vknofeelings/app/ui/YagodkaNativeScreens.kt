@@ -736,6 +736,8 @@ fun YagodkaNativeCommunitiesScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searchRevision by remember { mutableIntStateOf(0) }
+    var searchPage by remember { mutableIntStateOf(0) }
+    var searchHasMore by remember { mutableStateOf(false) }
     val groupActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
     val groupActionErrors = remember { mutableStateMapOf<Long, String>() }
     val expandedGroups = remember { mutableStateMapOf<Long, Boolean>() }
@@ -766,26 +768,42 @@ fun YagodkaNativeCommunitiesScreen(
         }
     }
 
-    LaunchedEffect(hasNativeSession, authRevision, searchRevision) {
+    LaunchedEffect(hasNativeSession, authRevision, searchRevision, searchPage) {
         if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
-        groups = emptyList()
+        if (searchPage == 0) {
+            groups = emptyList()
+            searchHasMore = false
+        }
         error = null
         loading = true
-        YagodkaDiagnostics.record("GROUPS_NATIVE", "groups.search started queryLength=${query.trim().length}")
-        groupsUseCase.search(query.trim(), count = 40, offset = 0).collect { state ->
-            state.processState(
-                loading = { loading = true },
-                error = { failure ->
-                    YagodkaDiagnostics.record("GROUPS_NATIVE_ERROR", "groups.search failed: $failure")
-                    error = "Не удалось выполнить поиск сообществ: $failure"
-                    loading = false
-                },
-                success = { result ->
-                    YagodkaDiagnostics.record("GROUPS_NATIVE", "groups.search succeeded count=${result.size}")
-                    groups = result
-                    loading = false
-                }
-            )
+        YagodkaDiagnostics.record(
+            "GROUPS_NATIVE",
+            "groups.search started page=$searchPage queryLength=${query.trim().length}"
+        )
+        try {
+            groupsUseCase.search(query.trim(), count = 40, offset = searchPage * 40).collect { state ->
+                state.processState(
+                    loading = { loading = true },
+                    error = { failure ->
+                        YagodkaDiagnostics.record("GROUPS_NATIVE_ERROR", "groups.search failed: $failure")
+                        error = "Не удалось выполнить поиск сообществ: $failure"
+                        loading = false
+                    },
+                    success = { result ->
+                        YagodkaDiagnostics.record(
+                            "GROUPS_NATIVE",
+                            "groups.search succeeded page=$searchPage count=${result.size}"
+                        )
+                        groups = if (searchPage == 0) result else
+                            (groups + result).distinctBy { it.id }
+                        searchHasMore = result.size >= 40
+                        loading = false
+                    }
+                )
+            }
+        } catch (failure: Exception) {
+            error = "Не удалось выполнить поиск сообществ: ${failure.message ?: "ошибка сети"}"
+            loading = false
         }
     }
 
@@ -824,11 +842,11 @@ fun YagodkaNativeCommunitiesScreen(
                 ) { Icon(Icons.Default.Search, "Найти", tint = NativePink) }
             }
             when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                loading && groups.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = NativePink)
                 }
-                error != null -> NativeError(error!!) { searchRevision++ }
-                groups.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                error != null && groups.isEmpty() -> NativeError(error!!) { searchPage = 0; searchRevision++ }
+                groups.isEmpty() && !loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         if (searchRevision == 0) "Введите название сообщества для поиска." else "Сообщества не найдены.",
                         color = NativeMuted
@@ -969,6 +987,32 @@ fun YagodkaNativeCommunitiesScreen(
                                     Text(it, color = Color(0xFFFF8A9B), fontSize = 11.sp)
                                 }
                             }
+                        }
+                    }
+                    item {
+                        when {
+                            loading -> Box(
+                                Modifier.fillMaxWidth().padding(14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = NativePink
+                                )
+                            }
+                            error != null -> TextButton(
+                                onClick = { searchPage++; },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Не удалось загрузить. Повторить", color = NativePink) }
+                            searchHasMore -> OutlinedButton(
+                                onClick = { searchPage++ },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Загрузить ещё", color = NativePink) }
+                            searchPage > 0 -> Text(
+                                "Показаны все найденные сообщества.",
+                                color = NativeMuted,
+                                fontSize = 11.sp
+                            )
                         }
                     }
                 }
