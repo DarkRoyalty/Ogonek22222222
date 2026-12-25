@@ -9,6 +9,7 @@ interface ConvoUseCase : BaseUseCase {
 
     suspend fun storeConvos(convos: List<VkConvo>)
     suspend fun getCachedConvos(count: Int, offset: Int = 0): List<VkConvo>
+    suspend fun getCachedConvosByIds(ids: List<Long>): List<VkConvo>
 
     fun getConvos(
         count: Int? = null,
