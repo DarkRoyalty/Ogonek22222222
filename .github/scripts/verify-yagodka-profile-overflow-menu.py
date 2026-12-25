@@ -84,7 +84,10 @@ main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 if "navController.navigate(YagodkaSystems)" not in main_screen:
     raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
-root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
+root_screen_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+if not (root / root_screen_path).is_file():
+    root_screen_path = "third_party/fast-messenger/app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+root_screen = read(root_screen_path)
 if 'composable("yagodka_tools")' not in root_screen:
     raise SystemExit("YAGODKA Tools Hub root destination is missing.")
 

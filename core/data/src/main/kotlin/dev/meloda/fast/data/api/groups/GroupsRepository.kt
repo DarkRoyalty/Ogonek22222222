@@ -9,4 +9,14 @@ interface GroupsRepository {
         count: Int = 100,
         offset: Int = 0
     ): ApiResult<List<VkGroupDomain>, RestApiErrorDomain>
+
+    suspend fun searchGroups(
+        query: String,
+        count: Int = 50,
+        offset: Int = 0
+    ): ApiResult<List<VkGroupDomain>, RestApiErrorDomain>
+
+    suspend fun joinGroup(groupId: Long): ApiResult<Int, RestApiErrorDomain>
+
+    suspend fun leaveGroup(groupId: Long): ApiResult<Int, RestApiErrorDomain>
 }

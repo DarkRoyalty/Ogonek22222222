@@ -14,4 +14,22 @@ interface GroupsService {
     suspend fun getGroups(
         @FieldMap params: Map<String, String>
     ): ApiResult<ApiResponse<GetGroupsResponse>, RestApiError>
+
+    @FormUrlEncoded
+    @POST(GroupsUrls.SEARCH)
+    suspend fun searchGroups(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<GetGroupsResponse>, RestApiError>
+
+    @FormUrlEncoded
+    @POST(GroupsUrls.JOIN)
+    suspend fun joinGroup(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
+
+    @FormUrlEncoded
+    @POST(GroupsUrls.LEAVE)
+    suspend fun leaveGroup(
+        @FieldMap params: Map<String, String>
+    ): ApiResult<ApiResponse<Int>, RestApiError>
 }

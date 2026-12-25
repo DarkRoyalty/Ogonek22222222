@@ -20,7 +20,6 @@ data class VkGroupData(
     @Json(name = "photo_200") val photo200: String?,
     @Json(name = "members_count") val membersCount: Int?
 ) {
-
     fun mapToDomain() = VkGroupDomain(
         id = abs(id),
         name = name,
@@ -28,6 +27,7 @@ data class VkGroupData(
         photo50 = photo50,
         photo100 = photo100,
         photo200 = photo200,
-        membersCount = membersCount
+        membersCount = membersCount,
+        isMember = isMember == 1
     )
 }

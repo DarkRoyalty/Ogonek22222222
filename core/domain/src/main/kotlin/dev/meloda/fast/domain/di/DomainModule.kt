@@ -10,6 +10,8 @@ import dev.meloda.fast.domain.GetMessageReadPeersUseCase
 import dev.meloda.fast.domain.LoadConvosByIdUseCase
 import dev.meloda.fast.domain.LoadUserByIdUseCase
 import dev.meloda.fast.domain.LoadMyGroupsUseCase
+import dev.meloda.fast.domain.SearchGroupsUseCase
+import dev.meloda.fast.domain.UpdateGroupMembershipUseCase
 import dev.meloda.fast.domain.LoadUsersByIdsUseCase
 import dev.meloda.fast.domain.StoreUsersUseCase
 import org.koin.core.module.dsl.singleOf
@@ -23,6 +25,8 @@ val domainModule = module {
     singleOf(::GetLocalUsersByIdsUseCase)
     singleOf(::LoadUserByIdUseCase)
     singleOf(::LoadMyGroupsUseCase)
+    singleOf(::SearchGroupsUseCase)
+    singleOf(::UpdateGroupMembershipUseCase)
     singleOf(::LoadUsersByIdsUseCase)
     singleOf(::StoreUsersUseCase)
 

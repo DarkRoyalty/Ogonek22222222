@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.domain.LoadUserByIdUseCase
 import dev.meloda.fast.domain.LoadMyGroupsUseCase
+import dev.meloda.fast.domain.SearchGroupsUseCase
+import dev.meloda.fast.domain.UpdateGroupMembershipUseCase
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -293,37 +295,52 @@ fun YagodkaNativeCommunitiesScreen(
 ) {
     val hasSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val loadMyGroups = koinInject<LoadMyGroupsUseCase>()
+    val searchGroups = koinInject<SearchGroupsUseCase>()
+    val updateMembership = koinInject<UpdateGroupMembershipUseCase>()
+    val scope = rememberCoroutineScope()
     var groups by remember(authRevision) { mutableStateOf<List<VkGroupDomain>>(emptyList()) }
     var loading by remember(authRevision) { mutableStateOf(false) }
-    var error by remember(authRevision) { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var membershipError by remember { mutableStateOf<String?>(null) }
+    var membershipLoadingId by remember { mutableStateOf<Long?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
 
-    LaunchedEffect(authRevision, hasSession, reload) {
-        groups = emptyList()
+    LaunchedEffect(authRevision, hasSession, reload, query) {
         error = null
+        membershipError = null
         if (!hasSession) return@LaunchedEffect
-        loadMyGroups(count = 100, offset = 0).collect { state ->
-            state.processState(
-                loading = { loading = true },
-                error = { failure ->
-                    error = "Не удалось загрузить сообщества через groups.get: $failure"
-                    loading = false
-                },
-                success = { result ->
-                    groups = result
-                    loading = false
-                },
-                idle = {}
-            )
-        }
-    }
-
-    val visibleGroups = remember(groups, query) {
-        groups.filter { group ->
-            query.isBlank() || group.name.contains(query, ignoreCase = true) ||
-                group.screenName.contains(query, ignoreCase = true) ||
-                group.id.toString().contains(query)
+        if (query.isBlank()) {
+            loadMyGroups(count = 100, offset = 0).collect { state ->
+                state.processState(
+                    loading = { loading = true },
+                    error = { failure ->
+                        error = "Не удалось загрузить сообщества через groups.get: $failure"
+                        loading = false
+                    },
+                    success = { result ->
+                        groups = result
+                        loading = false
+                    },
+                    idle = {}
+                )
+            }
+        } else {
+            kotlinx.coroutines.delay(350)
+            searchGroups(query, count = 50, offset = 0).collect { state ->
+                state.processState(
+                    loading = { loading = true },
+                    error = { failure ->
+                        error = "Поиск groups.search завершился ошибкой: $failure"
+                        loading = false
+                    },
+                    success = { result ->
+                        groups = result
+                        loading = false
+                    },
+                    idle = {}
+                )
+            }
         }
     }
 
@@ -337,9 +354,14 @@ fun YagodkaNativeCommunitiesScreen(
             }
             Column(Modifier.weight(1f)) {
                 Text("Сообщества", color = NativeWhite, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                Text(if (hasSession) "${groups.size} загружено" else "Подключите аккаунт VK", color = NativeMuted, fontSize = 12.sp)
+                Text(
+                    if (hasSession) if (query.isBlank()) "${groups.size} подписок" else "${groups.size} найдено"
+                    else "Подключите аккаунт VK",
+                    color = NativeMuted,
+                    fontSize = 12.sp
+                )
             }
-            IconButton(onClick = { reload++ }, enabled = hasSession && !loading) {
+            IconButton(onClick = { reload++ }, enabled = hasSession && !loading && membershipLoadingId == null) {
                 Icon(Icons.Default.Refresh, contentDescription = "Обновить", tint = NativePink)
             }
         }
@@ -354,7 +376,8 @@ fun YagodkaNativeCommunitiesScreen(
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 singleLine = true,
-                label = { Text("Поиск по названию или ID") },
+                label = { Text("Поиск сообществ VK") },
+                placeholder = { Text("Название или ключевые слова") },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = NativeWhite,
                     unfocusedTextColor = NativeWhite,
@@ -365,6 +388,9 @@ fun YagodkaNativeCommunitiesScreen(
                     cursorColor = NativePink
                 )
             )
+            membershipError?.let {
+                Text(it, color = Color(0xFFFFB8D5), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
+            }
             when {
                 loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = NativePink)
@@ -373,16 +399,20 @@ fun YagodkaNativeCommunitiesScreen(
                     NativeError(error!!) { reload++ }
                     OutlinedButton(onClick = onOpenWebGroups) { Text("Открыть сообщества VK") }
                 }
-                visibleGroups.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(if (groups.isEmpty()) "VK не вернул сообщества для этой сессии." else "Ничего не найдено.", color = NativeMuted)
+                groups.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Text(if (query.isBlank()) "VK не вернул сообщества для этой сессии." else "Ничего не найдено.", color = NativeMuted)
                 }
                 else -> LazyColumn(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(visibleGroups, key = { it.id }) { group ->
+                    items(groups, key = { it.id }) { group ->
                         Surface(color = NativeCard, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
                                     val photo = group.photo200 ?: group.photo100 ?: group.photo50
                                     if (photo != null) {
@@ -391,7 +421,7 @@ fun YagodkaNativeCommunitiesScreen(
                                         Icon(Icons.Default.Groups, null, tint = NativePink)
                                     }
                                 }
-                                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(group.name, color = NativeWhite, fontWeight = FontWeight.SemiBold)
                                     Text(
                                         buildString {
@@ -400,6 +430,39 @@ fun YagodkaNativeCommunitiesScreen(
                                             group.membersCount?.let { append(" · "); append(it); append(" участников") }
                                         },
                                         color = NativeMuted,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                OutlinedButton(
+                                    enabled = membershipLoadingId != group.id,
+                                    onClick = {
+                                        scope.launch {
+                                            membershipError = null
+                                            updateMembership(group.id, join = !group.isMember).collect { state ->
+                                                state.processState(
+                                                    loading = { membershipLoadingId = group.id },
+                                                    error = { failure ->
+                                                        membershipError = "Не удалось изменить подписку: $failure"
+                                                        membershipLoadingId = null
+                                                    },
+                                                    success = {
+                                                        membershipLoadingId = null
+                                                        reload++
+                                                    },
+                                                    idle = {}
+                                                )
+                                            }
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        when {
+                                            membershipLoadingId == group.id -> "..."
+                                            group.isMember -> "Выйти"
+                                            else -> "Вступить"
+                                        },
+                                        color = NativePink,
                                         fontSize = 11.sp
                                     )
                                 }
