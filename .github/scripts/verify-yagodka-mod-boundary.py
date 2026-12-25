@@ -41,7 +41,7 @@ require_file(
     ),
 )
 
-voice_root = root / "mod/voice-studio/src/main/java/dev/meloda/yagodka/voice"
+voice_root = root / "mod/voice-studio/src/main/java/com/vknofeelings/yagodka/voice"
 voice_files = (
     "VoiceStudioPanel.kt",
     "VoiceRecorder.kt",
@@ -59,7 +59,7 @@ if missing_voice:
 
 for source in voice_root.glob("*.kt"):
     content = source.read_text(encoding="utf-8")
-    forbidden = ("dev.meloda.fast.", "ConvoUseCase", "VkConvo", "ConvosFilter", "koinInject")
+    forbidden = ("dev.meloda.fast.", "dev.meloda.yagodka.voice", "ConvoUseCase", "VkConvo", "ConvosFilter", "koinInject")
     found = [marker for marker in forbidden if marker in content]
     if found:
         raise SystemExit(f"{source.name} still depends on standalone-client internals: {found}")
@@ -69,6 +69,10 @@ if not module_manifest.is_file() or "android.permission.RECORD_AUDIO" not in mod
 module_build = root / "mod/voice-studio/build.gradle.kts"
 if not module_build.is_file():
     raise SystemExit("Voice Studio Android library build configuration is missing.")
+if 'namespace = "com.vknofeelings.yagodka.voice"' not in module_build.read_text(encoding="utf-8"):
+    raise SystemExit("Voice Studio must use the YAGODKA-owned package namespace.")
+if (root / "mod/voice-studio/src/main/java/dev/meloda/yagodka/voice").exists():
+    raise SystemExit("Legacy Voice Studio package path still exists.")
 
 settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
 for module in (":mod:voice-studio", ":mod:yagodka-ui", ":core:yagodka-runtime", ":core:vk-host-compat"):
@@ -127,6 +131,7 @@ for owned_root in owned_roots:
             "import dev.meloda.fast",
             "import com.vknofeelings.app.",
             "import dev.meloda.fast.settings.",
+            "import dev.meloda.yagodka.voice",
         )
         found = [marker for marker in forbidden_imports if marker in source_text]
         if found:
