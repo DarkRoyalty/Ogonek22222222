@@ -56,9 +56,9 @@ class VkIdTokenExchangeClient(
         }
     }
 
-    suspend fun refresh(refreshToken: String, deviceId: String, state: String): Result<VkIdTokenResponse> = withContext(Dispatchers.IO) {
+    suspend fun refresh(refreshToken: String, deviceId: String, state: String, expectedUserId: Long): Result<VkIdTokenResponse> = withContext(Dispatchers.IO) {
         runCatching {
-            require(refreshToken.isNotBlank() && deviceId.isNotBlank() && state.isNotBlank())
+            require(refreshToken.isNotBlank() && deviceId.isNotBlank() && state.isNotBlank() && expectedUserId > 0L)
             val url = tokenUrl()
                 .addQueryParameter("grant_type", "refresh_token")
                 .addQueryParameter("redirect_uri", VkIdPkce.REDIRECT_URI)
@@ -76,7 +76,7 @@ class VkIdTokenExchangeClient(
                 val json = readJsonResponse(response, "VK ID refresh")
                 check(!json.has("error")) { "VK ID rejected token refresh" }
                 check(constantTimeEquals(state, json.optString("state"))) { "VK ID refresh state mismatch" }
-                parseTokenResponse(json, requireRefreshToken = false, previousRefreshToken = refreshToken)
+                parseTokenResponse(json, requireRefreshToken = false, previousRefreshToken = refreshToken, expectedUserId = expectedUserId)
             }
         }
     }
@@ -102,12 +102,15 @@ class VkIdTokenExchangeClient(
     private fun parseTokenResponse(
         json: JSONObject,
         requireRefreshToken: Boolean,
-        previousRefreshToken: String? = null
+        previousRefreshToken: String? = null,
+        expectedUserId: Long? = null
     ): VkIdTokenResponse {
         val access = json.optString("access_token")
         val refresh = json.optString("refresh_token").ifBlank { previousRefreshToken.orEmpty() }
-        val userId = json.optString("user_id").toLongOrNull() ?: 0L
+        val responseUserId = json.optString("user_id").toLongOrNull()
+        val userId = responseUserId ?: expectedUserId ?: 0L
         check(access.isNotBlank() && userId > 0L) { "VK ID token response is incomplete" }
+        if (expectedUserId != null) check(userId == expectedUserId) { "VK ID refresh returned a different account" }
         if (requireRefreshToken) check(refresh.isNotBlank()) { "VK ID response has no refresh token" }
         return VkIdTokenResponse(
             accessToken = access,
