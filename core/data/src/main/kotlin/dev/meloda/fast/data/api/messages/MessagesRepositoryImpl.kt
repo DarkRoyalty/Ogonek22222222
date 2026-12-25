@@ -353,7 +353,7 @@ class MessagesRepositoryImpl(
     override suspend fun getCachedHistory(peerId: Long, count: Int, offset: Int): MessagesHistoryInfo =
         MessagesHistoryInfo(
             messages = entityCache.getMessages(peerId, count, offset),
-            convos = entityCache.getConvos(1, 0).filter { it.id == peerId }
+            convos = entityCache.getConvosByIds(listOf(peerId))
         )
 
     override suspend fun edit(
