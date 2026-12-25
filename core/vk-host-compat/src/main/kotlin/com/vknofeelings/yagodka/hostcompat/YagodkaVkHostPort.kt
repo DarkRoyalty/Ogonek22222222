@@ -1,0 +1,36 @@
+package com.vknofeelings.yagodka.hostcompat
+
+import dev.meloda.yagodka.voice.VoiceStudioConversation
+import dev.meloda.yagodka.voice.VoiceStudioResult
+
+/**
+ * The only host-facing port required by YAGODKA.
+ *
+ * The VK-side implementation must use data and actions already available to
+ * the signed-in host UI. It must not expose credentials or create a new login.
+ */
+interface YagodkaVkHostPort {
+    suspend fun loadVisibleConversations(): List<VoiceStudioConversation>
+
+    /** Called after the user returns a recording from Voice Studio. */
+    fun onVoiceStudioResult(result: VoiceStudioResult)
+}
+
+/** Stable YAGODKA entry identifiers for a host menu/drawer adapter. */
+enum class YagodkaHostEntry {
+    SETTINGS,
+    VOICE_STUDIO,
+}
+
+/** Describes an entry; the host decides where its native menu should display it. */
+data class YagodkaHostMenuItem(
+    val entry: YagodkaHostEntry,
+    val title: String,
+)
+
+object YagodkaHostMenu {
+    val items: List<YagodkaHostMenuItem> = listOf(
+        YagodkaHostMenuItem(YagodkaHostEntry.SETTINGS, "YAGODKA"),
+        YagodkaHostMenuItem(YagodkaHostEntry.VOICE_STUDIO, "Voice Studio"),
+    )
+}
