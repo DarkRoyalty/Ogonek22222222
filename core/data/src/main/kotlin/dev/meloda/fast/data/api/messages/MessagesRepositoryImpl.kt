@@ -53,6 +53,7 @@ class MessagesRepositoryImpl(
         offset: Int?,
         count: Int?
     ): ApiResult<MessagesHistoryInfo, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesGetHistoryRequest(
             count = count,
             offset = offset,
@@ -109,10 +110,10 @@ class MessagesRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    entityCache.storeConvos(convos)
-                    entityCache.storeMessages(messages)
-                    entityCache.storeUsers(profilesList)
-                    entityCache.storeGroups(groupsList)
+                    accountCache.storeConvos(convos)
+                    accountCache.storeMessages(messages)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
                 MessagesHistoryInfo(
@@ -134,6 +135,7 @@ class MessagesRepositoryImpl(
         extended: Boolean?,
         fields: String?
     ): ApiResult<List<VkMessage>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesGetByIdRequest(
             peerCmIds = peerCmIds,
             peerId = peerId,
@@ -174,9 +176,9 @@ class MessagesRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    entityCache.storeMessages(domainMessages)
-                    entityCache.storeUsers(profilesList)
-                    entityCache.storeGroups(groupsList)
+                    accountCache.storeMessages(domainMessages)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
                 VkMemoryCache.appendUsers(profilesList)
@@ -269,6 +271,7 @@ class MessagesRepositoryImpl(
         userIds: List<Long>?,
         title: String?
     ): ApiResult<Long, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesCreateChatRequest(
             userIds = userIds,
             title = title
