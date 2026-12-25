@@ -74,7 +74,9 @@ checks = {
             'TRANSFORMATION = "AES/GCM/NoPadding"',
             "KeyGenParameterSpec.Builder",
             "GCMParameterSpec",
-            "cipher.updateAAD(accountId.toString()",
+            "cipher.updateAAD(aad.toByteArray(StandardCharsets.UTF_8))",
+            '"legacy:$accountId"',
+            '"vkid:$accountId"',
         ),
     ),
     "native account lifecycle": (
