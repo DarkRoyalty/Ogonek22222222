@@ -20,6 +20,7 @@ object VkUtils {
                         }
                     }
 
+                    VkErrorCode.NO_RIGHTS -> BaseError.MessagesAccessDenied
                     else -> BaseError.SimpleError(message = error.errorMessage)
                 }
             }
