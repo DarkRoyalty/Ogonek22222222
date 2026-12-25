@@ -6,6 +6,9 @@ import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.UsersGetRequest
+import dev.meloda.fast.model.api.requests.UsersSearchRequest
+import dev.meloda.fast.model.api.requests.UsersGetSubscriptionsRequest
+import dev.meloda.fast.model.api.domain.VkSubscriptions
 import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiResult
@@ -48,6 +51,59 @@ class UsersRepositoryImpl(
             errorMapper = { error ->
                 error?.toDomain()
             }
+        )
+    }
+
+    override suspend fun search(
+        query: String,
+        count: Int,
+        offset: Int,
+        online: Boolean?,
+        hasPhoto: Boolean?
+    ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = UsersSearchRequest(
+            query = query,
+            count = count,
+            offset = offset,
+            fields = dev.meloda.fast.common.VkConstants.USER_FIELDS,
+            online = online,
+            hasPhoto = hasPhoto
+        )
+        AccountRequestContext.withAccount(accountCache.accountId) { service.search(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val users = response.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) { accountCache.storeUsers(users) }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+    override suspend fun getSubscriptions(
+        userId: Long?,
+        count: Int,
+        offset: Int
+    ): ApiResult<VkSubscriptions, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = UsersGetSubscriptionsRequest(
+            userId = userId,
+            count = count,
+            offset = offset,
+            fields = dev.meloda.fast.common.VkConstants.USER_FIELDS
+        )
+        AccountRequestContext.withAccount(accountId) { service.getSubscriptions(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val data = response.requireResponse()
+                VkSubscriptions(
+                    userIds = data.users?.items.orEmpty(),
+                    groupIds = data.groups?.items.orEmpty(),
+                    usersCount = data.users?.count ?: 0,
+                    groupsCount = data.groups?.count ?: 0
+                )
+            },
+            errorMapper = { error -> error?.toDomain() }
         )
     }
 
