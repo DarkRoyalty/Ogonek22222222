@@ -62,6 +62,7 @@ fun YagodkaNativeProfileScreen(
                 Text("Открыть профиль VK")
             }
             OutlinedButton(onClick = { onOpen(YagodkaPage.FRIENDS) }) { Text("Друзья") }
+            OutlinedButton(onClick = { onOpen(YagodkaPage.AUTH_DIAGNOSTICS) }) { Text("Доступ и разрешения VK") }
         }
     }
 }
