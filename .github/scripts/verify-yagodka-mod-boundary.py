@@ -60,6 +60,15 @@ for source in voice_root.glob("*.kt"):
     found = [marker for marker in forbidden if marker in content]
     if found:
         raise SystemExit(f"{source.name} still depends on standalone-client internals: {found}")
+module_manifest = root / "mod/voice-studio/src/main/AndroidManifest.xml"
+if not module_manifest.is_file() or "android.permission.RECORD_AUDIO" not in module_manifest.read_text(encoding="utf-8"):
+    raise SystemExit("Voice Studio library manifest must declare RECORD_AUDIO.")
+module_build = root / "mod/voice-studio/build.gradle.kts"
+if not module_build.is_file():
+    raise SystemExit("Voice Studio Android library build configuration is missing.")
+settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
+if 'include(":mod:voice-studio")' not in settings:
+    raise SystemExit("Voice Studio module is not registered in settings.gradle.kts.")
 
 workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
 for forbidden in (
