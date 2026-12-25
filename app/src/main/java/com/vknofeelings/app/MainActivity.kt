@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.vknofeelings.app.data.NativeAccountSessionManager
+import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import dev.meloda.fast.data.UserConfig
 import org.koin.compose.koinInject
 import com.vknofeelings.app.ui.*
@@ -37,6 +38,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        YagodkaDiagnostics.initialize(applicationContext)
+        YagodkaDiagnostics.record("LIFECYCLE", "MainActivity onCreate; savedState=${savedInstanceState != null}")
         oauthCallback = intent?.data
         setContent { NoFeelingsTheme { YagodkaRoot() } }
     }
@@ -44,6 +47,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        YagodkaDiagnostics.recordUrl("OAUTH", "Incoming app link", intent.data?.toString())
         oauthCallback = intent.data
     }
 
@@ -77,6 +81,7 @@ private fun YagodkaRoot() {
     }
 
     fun navigate(target: YagodkaPage) {
+        YagodkaDiagnostics.record("NAV", "Navigate ${page.name} -> ${target.name}")
         if (target != page) {
             history.add(page)
             page = target
@@ -201,6 +206,7 @@ private fun YagodkaRoot() {
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.DIAGNOSTICS -> YagodkaDiagnosticsScreen(onBack = ::goBack)
                 YagodkaPage.AUTH -> if (useWebLogin) {
                     VkWebLoginScreen(
                         onBack = { useWebLogin = false },
