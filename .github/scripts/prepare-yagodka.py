@@ -1183,8 +1183,15 @@ if "VK_API_HOSTS" not in _interceptor_text or not all(
     host in _interceptor_text for host in ('"api.vk.ru"', '"api.vk.com"')
 ):
     raise RuntimeError("AccessTokenInterceptor must restrict account-token injection to VK API hosts.")
-if "!token.isNullOrBlank()" not in _interceptor_text:
-    raise RuntimeError("AccessTokenInterceptor must not attach an empty legacy account token.")
+if (
+    "request.tag(AccountRequestTag::class.java)" not in _interceptor_text
+    or "sessionProvider.getAccessToken(accountId)" not in _interceptor_text
+    or "takeIf(String::isNotBlank)" not in _interceptor_text
+    or "?: throw IOException" not in _interceptor_text
+):
+    raise RuntimeError(
+        "AccessTokenInterceptor must resolve a non-empty token for the originating account and fail closed."
+    )
 
 replace_once("feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryRoute.kt",
     "        onActionButtonClicked = viewModel::onActionButtonClicked,\n",
