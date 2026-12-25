@@ -1,6 +1,7 @@
 package dev.meloda.fast.data
 
 import dev.meloda.fast.network.AccountRequestTag
+import dev.meloda.fast.network.ApiTokenAttachedTag
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
@@ -23,7 +24,7 @@ class AccessTokenInterceptor(
         if (request.url.host !in VK_API_HOSTS) {
             // A redirected request may still carry the originating account tag.
             // Strip the API token added on the previous VK exchange before proceeding.
-            val safeRequest = if (request.tag(AccountRequestTag::class.java) != null) {
+            val safeRequest = if (request.tag(ApiTokenAttachedTag::class.java) != null) {
                 request.newBuilder()
                     .url(request.url.newBuilder().removeAllQueryParameters("access_token").build())
                     .build()
@@ -48,6 +49,7 @@ class AccessTokenInterceptor(
                     .addQueryParameter("access_token", token)
                     .build()
             )
+            .tag(ApiTokenAttachedTag::class.java, ApiTokenAttachedTag)
             .build()
 
         return chain.proceed(authenticatedRequest)
