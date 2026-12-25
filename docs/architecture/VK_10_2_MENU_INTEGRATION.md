@@ -116,7 +116,7 @@ The original VK menu and navigation must remain authoritative. YAGODKA adds only
 - YAGODKA Settings
 - Voice Studio
 
-Do not replace the menu wholesale. Do not remove or alter original VK rows, routes, authentication, networking, account/session handling, music or video. Do not add a VK Clips entry or alter the existing Clips surface. Voice Studio receives only the host-provided conversation list and returns a selected result through the existing host adapter contract.
+Do not replace the menu wholesale. Do not remove or alter original VK rows, routes, authentication, networking, account/session handling, music or video. The requested scope is to remove the left-drawer Clips entry only. A resource-only patcher now removes exactly `menu_clips` from the decoded `vk_left_menu.xml` after the original APK has passed the pinned intake verifier. It does not remove Clips DEX classes, route resolver cases, deep links, other entry points, or the internal Clips surface; those remain untouched until separately audited. This resource patch has not yet been applied to or rebuilt into an APK. Voice Studio receives only the host-provided conversation list and returns a selected result through the existing host adapter contract.
 
 The current YAGODKA host adapter is a contract and Activity Result bridge; it is not wired into VK's proprietary `MenuListView`. No APK injection or patch has been performed.
 
