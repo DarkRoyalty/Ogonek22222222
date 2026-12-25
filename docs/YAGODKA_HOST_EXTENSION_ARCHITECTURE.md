@@ -125,5 +125,8 @@ The intake verifier checks ZIP integrity, package, version, version code, SHA-25
 - Static audits of the original VK and Akane APKs exist in the documentation.
 - The exact original VK APK is not currently present in the accessible Library inventory; the historical audit is not a substitute for the APK bytes.
 - The old standalone-client workflow has been archived and is no longer the active build. CI now validates the host-mod architecture boundary and the Voice Studio source pool instead of packaging a second VK client.
-- No host patcher, extracted Voice Studio extension AAR, host DEX/resource patch, or derivative VK APK has been produced yet.
-- The next implementation step is to separate the Voice Studio UI/recording pipeline from Fast Messenger-specific dependencies, then integrate it against the verified APK build.
+- Voice Studio now has a dedicated Android library module at `mod/voice-studio`; its UI receives conversation data through a host-neutral callback rather than importing Fast Messenger's `ConvoUseCase` or VK conversation model.
+- Voice capture settings now use a dedicated YAGODKA SharedPreferences namespace rather than Fast Messenger `AppSettings`.
+- CI compiles Debug and Release AAR variants for the isolated Voice Studio module. This validates the extension module, not a modified VK APK.
+- No host patcher, host DEX/resource patch, or derivative VK APK has been produced yet.
+- The next implementation step is to validate the module build, define the minimal host bridge for the exact APK, and integrate the YAGODKA UI/Voice Studio against the verified host build.
