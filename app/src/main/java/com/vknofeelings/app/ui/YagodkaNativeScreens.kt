@@ -788,7 +788,10 @@ fun YagodkaNativeCommunitiesScreen(
             "groups.search started page=$searchPage queryLength=${query.trim().length}"
         )
         try {
-            groupsUseCase.search(\n                query = query.trim(), count = 40, offset = searchPage * 40,\n                type = selectedGroupType, cityId = cityIdInput.toLongOrNull(), countryId = countryIdInput.toLongOrNull()\n            ).collect { state ->
+            groupsUseCase.search(
+                query = query.trim(), count = 40, offset = searchPage * 40,
+                type = selectedGroupType, cityId = cityIdInput.toLongOrNull(), countryId = countryIdInput.toLongOrNull()
+            ).collect { state ->
                 state.processState(
                     loading = { loading = true },
                     error = { failure ->
