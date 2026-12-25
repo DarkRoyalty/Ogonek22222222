@@ -9,10 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Clears legacy shared Room tables until their feature repositories are moved
- * to account-keyed rows. New account-scoped cache data is only cleared for the
- * requested account, so switching accounts never erases another account's
- * isolated cache.
+ * Removes legacy shared cache rows to prevent cross-account display while the
+ * legacy tables are being migrated. Account-partitioned persistent rows are
+ * retained during switching and removed only when that account is logged out.
  */
 class AccountCacheCleaner(
     private val convoDao: ConvoDao,
@@ -21,19 +20,29 @@ class AccountCacheCleaner(
     private val groupDao: GroupDao,
     private val accountScopedCacheDao: AccountScopedCacheDao
 ) {
-    suspend fun clearAll(accountId: Long? = null) = withContext(Dispatchers.IO) {
-        // Legacy tables have no account key yet. Keep the existing safety
-        // behavior until their rows and DAOs are migrated.
-        convoDao.clearAll()
-        messageDao.clearAll()
-        userDao.clearAll()
-        groupDao.clearAll()
+    suspend fun clearForAccountSwitch(previousAccountId: Long?) = withContext(Dispatchers.IO) {
+        clearLegacyTables()
+        if (previousAccountId != null && previousAccountId > 0L) {
+            VkMemoryCache.clearAccount(previousAccountId)
+        } else {
+            VkMemoryCache.clear()
+        }
+    }
 
+    suspend fun clearAll(accountId: Long? = null) = withContext(Dispatchers.IO) {
+        clearLegacyTables()
         if (accountId != null && accountId > 0L) {
             accountScopedCacheDao.clearAccount(accountId)
             VkMemoryCache.clearAccount(accountId)
         } else {
             VkMemoryCache.clear()
         }
+    }
+
+    private suspend fun clearLegacyTables() {
+        convoDao.clearAll()
+        messageDao.clearAll()
+        userDao.clearAll()
+        groupDao.clearAll()
     }
 }
