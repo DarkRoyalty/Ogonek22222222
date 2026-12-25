@@ -183,7 +183,12 @@ private fun YagodkaRoot() {
                     pageTitle = "Вход в VK",
                     onSessionChanged = { authRevision++ }
                 )
-                YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
+                YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(
+                    authRevision = authRevision,
+                    onBack = ::goBack,
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpenWebFriends = { navigate(YagodkaPage.FRIENDS_WEB) }
+                )
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/video", pageTitle = "Видео")
                 YagodkaPage.MUSIC -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/audio", pageTitle = "Музыка")
