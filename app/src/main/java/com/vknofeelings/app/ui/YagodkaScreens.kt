@@ -1,6 +1,6 @@
 package com.vknofeelings.app.ui
 
-import dev.meloda.yagodka.voice.VoiceStudioPanel
+import com.vknofeelings.yagodka.voice.VoiceStudioPanel
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
