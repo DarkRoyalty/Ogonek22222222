@@ -163,7 +163,7 @@ class ConvosRepositoryImpl(
 
     override suspend fun delete(peerId: Long): ApiResult<Long, RestApiErrorDomain> =
         withContext(Dispatchers.IO) {
-            convosService.delete(mapOf("peer_id" to peerId.toString())).mapApiResult(
+            AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { convosService.delete(mapOf("peer_id" to peerId.toString())) }.mapApiResult(
                 successMapper = { response -> response.requireResponse().lastDeletedId },
                 errorMapper = { error -> error?.toDomain() }
             )
@@ -172,20 +172,21 @@ class ConvosRepositoryImpl(
     override suspend fun pin(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        convosService.pin(mapOf("peer_id" to peerId.toString())).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { convosService.pin(mapOf("peer_id" to peerId.toString())) }.mapApiDefault()
     }
 
     override suspend fun unpin(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        convosService.unpin(mapOf("peer_id" to peerId.toString())).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { convosService.unpin(mapOf("peer_id" to peerId.toString())) }.mapApiDefault()
     }
 
     override suspend fun reorderPinned(
         peerIds: List<Long>
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        convosService
-            .reorderPinned(mapOf("peer_ids" to peerIds.joinToString(",")))
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) {
+            convosService.reorderPinned(mapOf("peer_ids" to peerIds.joinToString(",")))
+        }
             .mapApiDefault()
     }
 
