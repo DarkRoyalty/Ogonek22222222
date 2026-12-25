@@ -5,10 +5,7 @@ import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.VkGroupsMap
 import dev.meloda.fast.data.VkMemoryCache
 import dev.meloda.fast.data.VkUsersMap
-import dev.meloda.fast.database.dao.ConvoDao
-import dev.meloda.fast.database.dao.GroupDao
-import dev.meloda.fast.database.dao.MessageDao
-import dev.meloda.fast.database.dao.UserDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.api.data.VkAttachmentHistoryMessageData
 import dev.meloda.fast.model.api.data.VkChatData
 import dev.meloda.fast.model.api.data.VkContactData
@@ -21,7 +18,6 @@ import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
-import dev.meloda.fast.model.api.domain.asEntity
 import dev.meloda.fast.model.api.requests.MessagesCreateChatRequest
 import dev.meloda.fast.model.api.requests.MessagesDeleteRequest
 import dev.meloda.fast.model.api.requests.MessagesEditRequest
@@ -49,10 +45,7 @@ import kotlinx.coroutines.withContext
 
 class MessagesRepositoryImpl(
     private val messagesService: MessagesService,
-    private val messageDao: MessageDao,
-    private val userDao: UserDao,
-    private val groupDao: GroupDao,
-    private val convoDao: ConvoDao
+    private val entityCache: AccountOwnedEntityCache
 ) : MessagesRepository {
 
     override suspend fun getHistory(
@@ -116,10 +109,10 @@ class MessagesRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    convoDao.insertAll(convos.map(VkConvo::asEntity))
-                    messageDao.insertAll(messages.map(VkMessage::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    entityCache.storeConvos(convos)
+                    entityCache.storeMessages(messages)
+                    entityCache.storeUsers(profilesList)
+                    entityCache.storeGroups(groupsList)
                 }
 
                 MessagesHistoryInfo(
@@ -181,9 +174,9 @@ class MessagesRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    messageDao.insertAll(domainMessages.map(VkMessage::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    entityCache.storeMessages(domainMessages)
+                    entityCache.storeUsers(profilesList)
+                    entityCache.storeGroups(groupsList)
                 }
 
                 VkMemoryCache.appendUsers(profilesList)
@@ -260,8 +253,8 @@ class MessagesRepositoryImpl(
                     VkMemoryCache.appendContacts(contactsList)
 
                     launch(Dispatchers.IO) {
-                        userDao.insertAll(profilesList.map(VkUser::asEntity))
-                        groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                        entityCache.storeUsers(profilesList)
+                        entityCache.storeGroups(groupsList)
                     }
 
                     response.items.map(VkAttachmentHistoryMessageData::toDomain)
