@@ -343,6 +343,16 @@ fun YagodkaNativeChatScreen(
                             timestamp = message.date.toLong()
                         )
                     }
+                    val latestMessageId = history.messages.maxOfOrNull { it.id } ?: 0L
+                    if (latestMessageId > 0L) {
+                        messagesUseCase.markAsRead(peerId, latestMessageId).collect { readState ->
+                            readState.processState(
+                                loading = {},
+                                error = {},
+                                success = {}
+                            )
+                        }
+                    }
                     loading = false
                 }
             )
