@@ -4,6 +4,7 @@ import dev.meloda.fast.data.AccountSessionContext
 import dev.meloda.fast.data.AccessTokenInterceptor
 import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.AccountOwnedEntityCache
+import dev.meloda.fast.data.AccountLifecycleCoordinator
 import dev.meloda.fast.data.AccountScopedCacheStore
 import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.EncryptedSessionVault
@@ -47,6 +48,7 @@ val dataModule = module {
     singleOf(::AccountRepositoryImpl) bind AccountRepository::class
     singleOf(::AccountCacheCleaner)
     singleOf(::AccountOwnedEntityCache)
+    singleOf(::AccountLifecycleCoordinator)
     singleOf(::AccountScopedCacheStore)
     singleOf(::AccountSessionContext)
 
