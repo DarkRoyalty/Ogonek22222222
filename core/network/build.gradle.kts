@@ -36,4 +36,6 @@ dependencies {
     implementation(libs.logging.interceptor)
 
     implementation(libs.guava)
+
+    testImplementation(libs.junit)
 }
