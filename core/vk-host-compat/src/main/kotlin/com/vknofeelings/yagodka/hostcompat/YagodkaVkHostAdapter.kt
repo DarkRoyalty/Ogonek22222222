@@ -22,6 +22,18 @@ class YagodkaVkHostAdapter private constructor(
         launcher.launch(Unit)
     }
 
+    /** Route a selected YAGODKA menu item without replacing host navigation. */
+    fun onMenuEntrySelected(
+        entry: YagodkaHostEntry,
+        onOpenSettings: () -> Unit,
+    ) {
+        YagodkaHostMenuDispatcher.dispatch(
+            entry = entry,
+            onOpenSettings = onOpenSettings,
+            onOpenVoiceStudio = ::openVoiceStudio,
+        )
+    }
+
     /** Call when the owning host Activity is permanently disposed. */
     fun dispose() {
         VoiceStudioHostBridgeRegistry.clear(bridge)
