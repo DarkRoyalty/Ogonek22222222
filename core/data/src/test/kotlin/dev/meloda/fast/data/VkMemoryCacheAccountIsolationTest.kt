@@ -52,6 +52,24 @@ class VkMemoryCacheAccountIsolationTest {
         assertNull(VkMemoryCache.getUser(7L))
     }
 
+
+    @Test
+    fun delayedResponseWriteStaysWithRequestAccountAfterSwitch() {
+        AccountSessionContext().activate(202L)
+        val delayedAccountUser = user(id = 7L, firstName = "Account A response")
+        VkMemoryCache.appendUsers(101L, listOf(delayedAccountUser))
+
+        assertNull(VkMemoryCache.getUser(7L))
+        AccountSessionContext().activate(101L)
+        assertEquals("Account A response", VkMemoryCache.getUser(7L)?.firstName)
+    }
+
+    @Test
+    fun legacyAppendWithoutActiveAccountIsIgnored() {
+        VkMemoryCache.appendUsers(listOf(user(id = 7L, firstName = "Guest")))
+        assertNull(VkMemoryCache.getUser(7L))
+    }
+
     private fun user(id: Long, firstName: String) = VkUser(
         id = id,
         firstName = firstName,

@@ -48,7 +48,10 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendUsers(values: List<VkUser>) = appendUsers(AccountSessionContext.processActiveAccountId, values)
+    fun appendUsers(values: List<VkUser>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendUsers(accountId, values)
+    }
 
     @Synchronized
     fun appendUsers(accountId: Long, values: List<VkUser>) {
@@ -56,7 +59,10 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendGroups(values: List<VkGroupDomain>) = appendGroups(AccountSessionContext.processActiveAccountId, values)
+    fun appendGroups(values: List<VkGroupDomain>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendGroups(accountId, values)
+    }
 
     @Synchronized
     fun appendGroups(accountId: Long, values: List<VkGroupDomain>) {
@@ -64,7 +70,10 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendMessages(values: List<VkMessage>) = appendMessages(AccountSessionContext.processActiveAccountId, values)
+    fun appendMessages(values: List<VkMessage>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendMessages(accountId, values)
+    }
 
     @Synchronized
     fun appendMessages(accountId: Long, values: List<VkMessage>) {
@@ -72,7 +81,10 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendConvos(values: List<VkConvo>) = appendConvos(AccountSessionContext.processActiveAccountId, values)
+    fun appendConvos(values: List<VkConvo>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendConvos(accountId, values)
+    }
 
     @Synchronized
     fun appendConvos(accountId: Long, values: List<VkConvo>) {
@@ -80,7 +92,10 @@ object VkMemoryCache {
     }
 
     @Synchronized
-    fun appendContacts(values: List<VkContactDomain>) = appendContacts(AccountSessionContext.processActiveAccountId, values)
+    fun appendContacts(values: List<VkContactDomain>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendContacts(accountId, values)
+    }
 
     @Synchronized
     fun appendContacts(accountId: Long, values: List<VkContactDomain>) {
