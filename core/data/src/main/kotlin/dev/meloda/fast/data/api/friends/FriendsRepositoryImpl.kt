@@ -14,6 +14,8 @@ import dev.meloda.fast.model.api.requests.GetFriendsRequest
 import dev.meloda.fast.model.api.requests.GetOnlineFriendsRequest
 import dev.meloda.fast.model.api.requests.FriendsAreFriendsRequest
 import dev.meloda.fast.model.api.requests.FriendsGetMutualRequest
+import dev.meloda.fast.model.api.requests.FriendsGetRequestsRequest
+import dev.meloda.fast.model.api.requests.FriendsGetSuggestionsRequest
 import dev.meloda.fast.model.api.requests.UsersGetFollowersRequest
 import dev.meloda.fast.model.api.data.FriendStatusData
 import dev.meloda.fast.network.AccountRequestContext
@@ -86,6 +88,32 @@ class FriendsRepositoryImpl(
         val accountId = entityCache.bindToActiveAccount().accountId
         val request = FriendsGetMutualRequest(sourceUid, targetUid, count = count, offset = offset)
         AccountRequestContext.withAccount(accountId) { service.getMutual(request.map) }.mapApiDefault()
+    }
+
+    override suspend fun getRequests(count: Int, offset: Int, outgoing: Boolean): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = FriendsGetRequestsRequest(count, offset, outgoing, VkConstants.USER_FIELDS)
+        AccountRequestContext.withAccount(accountCache.accountId) { service.getRequests(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val users = response.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) { accountCache.storeUsers(users) }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            }, errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+    override suspend fun getSuggestions(count: Int, offset: Int, filter: String?): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = FriendsGetSuggestionsRequest(count, offset, filter, VkConstants.USER_FIELDS)
+        AccountRequestContext.withAccount(accountCache.accountId) { service.getSuggestions(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val users = response.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) { accountCache.storeUsers(users) }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            }, errorMapper = { error -> error?.toDomain() }
+        )
     }
 
     override suspend fun storeUsers(users: List<VkUser>) = withContext(Dispatchers.IO) {
