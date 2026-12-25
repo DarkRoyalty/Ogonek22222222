@@ -57,12 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.collect
-import dev.meloda.fast.data.processState
-import dev.meloda.fast.domain.ConvoUseCase
-import dev.meloda.fast.model.ConvosFilter
-import dev.meloda.fast.model.api.domain.VkConvo
-import org.koin.compose.koinInject
 import java.io.File
 import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
@@ -97,12 +91,12 @@ private val VoicePresets = listOf(
 fun VoiceStudioPanel(
     onClose: () -> Unit = {},
     onSendToMessage: ((Long, File) -> Unit)? = null,
+    onLoadConversations: suspend () -> List<VoiceStudioConversation> = { emptyList() },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val recorder = remember { VoiceRecorder() }
     val prefs = remember { VoiceStudioPreferences(context) }
-    val convoUseCase = koinInject<ConvoUseCase>()
     val folder = remember { File(context.filesDir, "voice-studio").apply { mkdirs() } }
     var profile by remember { mutableStateOf(prefs.profile) }
     var bitrate by remember { mutableIntStateOf(prefs.bitrateKbps) }
@@ -136,7 +130,7 @@ fun VoiceStudioPanel(
     var searchQuery by remember { mutableStateOf("") }
     var deleteCandidate by remember { mutableStateOf<File?>(null) }
     var sendCandidate by remember { mutableStateOf<File?>(null) }
-    var conversations by remember { mutableStateOf<List<VkConvo>>(emptyList()) }
+    var conversations by remember { mutableStateOf<List<VoiceStudioConversation>>(emptyList()) }
     var loadingConversations by remember { mutableStateOf(false) }
 
     fun refresh() {
@@ -606,28 +600,16 @@ fun VoiceStudioPanel(
                                         conversations = emptyList()
                                         loadingConversations = true
                                         scope.launch {
-                                            runCatching {
-                                                convoUseCase.getConvos(
-                                                    count = 60,
-                                                    offset = 0,
-                                                    filter = ConvosFilter.ALL
-                                                ).collect { state ->
-                                                    state.processState(
-                                                        error = {
-                                                            loadingConversations = false
-                                                            status = "Не удалось загрузить список диалогов. Проверьте подключение."
-                                                        },
-                                                        success = {
-                                                            conversations = it
-                                                            loadingConversations = false
-                                                        },
-                                                        loading = { loadingConversations = true }
-                                                    )
+                                            runCatching { onLoadConversations() }
+                                                .onSuccess {
+                                                    conversations = it
+                                                    loadingConversations = false
+                                                    if (it.isEmpty()) status = "Диалоги не найдены или хост не предоставил список."
                                                 }
-                                            }.onFailure {
-                                                loadingConversations = false
-                                                status = "Не удалось загрузить диалоги: ${it.message ?: "ошибка"}"
-                                            }
+                                                .onFailure {
+                                                    loadingConversations = false
+                                                    status = "Не удалось загрузить диалоги: ${it.message ?: "ошибка"}"
+                                                }
                                         }
                                     }
                                 }
