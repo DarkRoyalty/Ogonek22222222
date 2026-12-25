@@ -1030,20 +1030,57 @@ fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpe
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val usersUseCase = koinInject<dev.meloda.fast.domain.UsersDirectoryUseCase>()
     var query by remember { mutableStateOf("") }
+    var cityIdText by remember { mutableStateOf("") }
+    var countryIdText by remember { mutableStateOf("") }
+    var onlineOnly by remember { mutableStateOf(false) }
+    var photoOnly by remember { mutableStateOf(false) }
+    var sortByRegistration by remember { mutableStateOf(false) }
     var users by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkUser>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var filterError by remember { mutableStateOf<String?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var page by remember { mutableIntStateOf(0) }
     var hasMore by remember { mutableStateOf(false) }
     val pageSize = 30
+    val cityId = cityIdText.toLongOrNull()?.takeIf { it > 0L }
+    val countryId = countryIdText.toLongOrNull()?.takeIf { it > 0L }
+
+    fun submitSearch() {
+        val normalizedQuery = query.trim()
+        val invalidCity = cityIdText.isNotBlank() && cityId == null
+        val invalidCountry = countryIdText.isNotBlank() && countryId == null
+        if (invalidCity || invalidCountry) {
+            filterError = "ID города и страны должны быть положительными числами."
+            return
+        }
+        filterError = null
+        users = emptyList()
+        error = null
+        page = 0
+        hasMore = false
+        revision++
+    }
 
     LaunchedEffect(authRevision, revision, page) {
         val normalizedQuery = query.trim()
-        if (!hasNativeSession || normalizedQuery.isBlank()) { users = emptyList(); loading = false; return@LaunchedEffect }
+        if (!hasNativeSession || normalizedQuery.isBlank()) {
+            users = emptyList()
+            loading = false
+            return@LaunchedEffect
+        }
         error = null
         loading = true
-        usersUseCase.search(normalizedQuery, pageSize, page * pageSize).collect { state ->
+        usersUseCase.search(
+            query = normalizedQuery,
+            count = pageSize,
+            offset = page * pageSize,
+            online = true.takeIf { onlineOnly },
+            hasPhoto = true.takeIf { photoOnly },
+            sort = if (sortByRegistration) 1 else 0,
+            cityId = cityId,
+            countryId = countryId
+        ).collect { state ->
             state.processState(
                 loading = { loading = true },
                 error = { failure -> error = "Не удалось выполнить поиск пользователей: $failure"; loading = false },
@@ -1062,12 +1099,25 @@ fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpe
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f), singleLine = true, placeholder = { Text("Имя или фамилия") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { page = 0; hasMore = false; revision++ }, enabled = query.isNotBlank() && !loading, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Найти") }
+                Button(onClick = ::submitSearch, enabled = query.isNotBlank() && !loading, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Найти") }
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    FilterChip(selected = onlineOnly, onClick = { onlineOnly = !onlineOnly }, label = { Text("Только онлайн") })
+                    FilterChip(selected = photoOnly, onClick = { photoOnly = !photoOnly }, label = { Text("С фотографией") })
+                    FilterChip(selected = sortByRegistration, onClick = { sortByRegistration = !sortByRegistration }, label = { Text(if (sortByRegistration) "По регистрации" else "По рейтингу") })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = cityIdText, onValueChange = { cityIdText = it.filter(Char::isDigit).take(12) }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("ID города") }, placeholder = { Text("Не задан") })
+                    OutlinedTextField(value = countryIdText, onValueChange = { countryIdText = it.filter(Char::isDigit).take(12) }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("ID страны") }, placeholder = { Text("Не задана") })
+                }
+                Text("Фильтры применяются при нажатии «Найти». ID города и страны можно узнать из публичных данных VK.", color = NativeMuted, fontSize = 10.sp)
+                filterError?.let { Text(it, color = Color(0xFFFF8A9B), fontSize = 11.sp) }
             }
             when {
                 loading && users.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
-                error != null && users.isEmpty() -> NativeError(error!!) { page = 0; revision++ }
-                users.isEmpty() && query.isNotBlank() && !loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Пользователи не найдены.", color = NativeMuted) }
+                error != null && users.isEmpty() -> NativeError(error!!) { revision++ }
+                users.isEmpty() && query.isNotBlank() && !loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Пользователи не найдены или скрыты настройками приватности.", color = NativeMuted) }
                 users.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Введите имя или фамилию для поиска.", color = NativeMuted) }
                 else -> LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(users, key = { it.id }) { user ->
@@ -1097,6 +1147,7 @@ fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpe
     }
 }
 
+@Composable
 @Composable
 fun YagodkaNativeUserProfileScreen(userId: Long, authRevision: Int, onBack: () -> Unit) {
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }

@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class UsersDirectoryUseCaseImpl(private val repository: UsersRepository) : UsersDirectoryUseCase {
-    override fun search(query: String, count: Int, offset: Int, online: Boolean?, hasPhoto: Boolean?): Flow<State<List<VkUser>>> = flow {
+    override fun search(query: String, count: Int, offset: Int, online: Boolean?, hasPhoto: Boolean?, sort: Int, cityId: Long?, countryId: Long?): Flow<State<List<VkUser>>> = flow {
         emit(State.Loading)
-        emit(repository.search(query, count, offset, online, hasPhoto).mapToState())
+        emit(repository.search(query, count, offset, online, hasPhoto, sort, cityId, countryId).mapToState())
     }
 
     override fun getSubscriptions(userId: Long?, count: Int, offset: Int): Flow<State<VkSubscriptions>> = flow {

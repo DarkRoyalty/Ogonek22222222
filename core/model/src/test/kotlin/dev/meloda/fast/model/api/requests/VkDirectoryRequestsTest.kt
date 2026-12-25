@@ -35,12 +35,15 @@ class VkDirectoryRequestsTest {
     }
     @Test
     fun usersSearchMapsQueryAndOptionalFilters() {
-        val request = UsersSearchRequest("  alice  ", count = 40, offset = 80, fields = "photo_100,online", online = true, hasPhoto = false)
+        val request = UsersSearchRequest("  alice  ", count = 40, offset = 80, fields = "photo_100,online", sort = 1, cityId = 2L, countryId = 31L, online = true, hasPhoto = false)
         assertEquals("alice", request.map["q"])
         assertEquals("40", request.map["count"])
         assertEquals("80", request.map["offset"])
         assertEquals("1", request.map["online"])
         assertEquals("0", request.map["has_photo"])
+        assertEquals("1", request.map["sort"])
+        assertEquals("2", request.map["city"])
+        assertEquals("31", request.map["country"])
     }
 
     @Test(expected = IllegalArgumentException::class)

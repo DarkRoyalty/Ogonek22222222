@@ -59,7 +59,10 @@ class UsersRepositoryImpl(
         count: Int,
         offset: Int,
         online: Boolean?,
-        hasPhoto: Boolean?
+        hasPhoto: Boolean?,
+        sort: Int,
+        cityId: Long?,
+        countryId: Long?
     ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val accountCache = entityCache.bindToActiveAccount()
         val request = UsersSearchRequest(
@@ -68,7 +71,10 @@ class UsersRepositoryImpl(
             offset = offset,
             fields = dev.meloda.fast.common.VkConstants.USER_FIELDS,
             online = online,
-            hasPhoto = hasPhoto
+            hasPhoto = hasPhoto,
+            sort = sort,
+            cityId = cityId,
+            countryId = countryId
         )
         AccountRequestContext.withAccount(accountCache.accountId) { service.search(request.map) }.mapApiResult(
             successMapper = { response ->

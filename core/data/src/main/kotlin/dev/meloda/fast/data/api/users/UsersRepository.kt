@@ -13,7 +13,7 @@ interface UsersRepository {
         nomCase: String?
     ): ApiResult<List<VkUser>, RestApiErrorDomain>
 
-    suspend fun search(query: String, count: Int, offset: Int, online: Boolean?, hasPhoto: Boolean?): ApiResult<List<VkUser>, RestApiErrorDomain>
+    suspend fun search(query: String, count: Int, offset: Int, online: Boolean?, hasPhoto: Boolean?, sort: Int, cityId: Long?, countryId: Long?): ApiResult<List<VkUser>, RestApiErrorDomain>
 
     suspend fun getSubscriptions(userId: Long?, count: Int, offset: Int): ApiResult<VkSubscriptions, RestApiErrorDomain>
 
