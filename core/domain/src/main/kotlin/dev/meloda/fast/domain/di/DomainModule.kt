@@ -3,6 +3,8 @@ package dev.meloda.fast.domain.di
 import dev.meloda.fast.data.di.dataModule
 import dev.meloda.fast.domain.AccountUseCase
 import dev.meloda.fast.domain.AccountUseCaseImpl
+import dev.meloda.fast.domain.GroupsUseCase
+import dev.meloda.fast.domain.GroupsUseCaseImpl
 import dev.meloda.fast.domain.GetCurrentAccountUseCase
 import dev.meloda.fast.domain.GetLocalUserByIdUseCase
 import dev.meloda.fast.domain.GetLocalUsersByIdsUseCase
@@ -17,6 +19,8 @@ import org.koin.dsl.module
 
 val domainModule = module {
     includes(dataModule)
+
+    singleOf(::GroupsUseCaseImpl) bind GroupsUseCase::class
 
     singleOf(::GetLocalUserByIdUseCase)
     singleOf(::GetLocalUsersByIdsUseCase)
