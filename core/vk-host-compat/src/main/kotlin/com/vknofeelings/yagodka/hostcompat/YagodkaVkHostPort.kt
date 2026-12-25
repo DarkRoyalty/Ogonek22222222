@@ -34,3 +34,17 @@ object YagodkaHostMenu {
         YagodkaHostMenuItem(YagodkaHostEntry.VOICE_STUDIO, "Voice Studio"),
     )
 }
+
+/** Pure routing contract so host menu integration can be tested independently. */
+object YagodkaHostMenuDispatcher {
+    fun dispatch(
+        entry: YagodkaHostEntry,
+        onOpenSettings: () -> Unit,
+        onOpenVoiceStudio: () -> Unit,
+    ) {
+        when (entry) {
+            YagodkaHostEntry.SETTINGS -> onOpenSettings()
+            YagodkaHostEntry.VOICE_STUDIO -> onOpenVoiceStudio()
+        }
+    }
+}
