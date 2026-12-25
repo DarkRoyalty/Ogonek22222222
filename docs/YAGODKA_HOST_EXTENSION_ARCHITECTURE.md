@@ -62,6 +62,8 @@ The first host-independent visual layer now lives in `mod/yagodka-ui`:
 - centralized YAGODKA palette tokens for the deep plum background, glass surfaces, pink-violet accent gradient, borders and text;
 - a dark Material 3 color scheme with explicit readable foreground colors;
 - reusable `YagodkaTheme`, `YagodkaBackdrop` and `YagodkaGlassSurface` composables;
+- reusable section headings, settings rows/groups, status pills and gradient actions;
+- a typed settings ownership catalog and a scrollable YAGODKA settings overview with host-supplied navigation callbacks;
 - no VK account, navigation, networking or data dependencies.
 
 This is the canonical visual foundation for subsequent YAGODKA-owned screens. It is not yet applied to the original VK resources or screens. CI builds Debug and Release variants of this module together with Voice Studio; a successful AAR build validates the extension source only, not a rebuilt VK APK.
