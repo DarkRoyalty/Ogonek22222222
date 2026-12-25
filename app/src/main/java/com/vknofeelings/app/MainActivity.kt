@@ -167,6 +167,10 @@ private fun YagodkaRoot() {
                 YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.AUTH_DIAGNOSTICS -> YagodkaAuthDiagnosticsScreen(
+                    onBack = ::goBack,
+                    authRevision = authRevision
+                )
                 YagodkaPage.AUTH -> VkWebLoginScreen(
                     onBack = ::goBack,
                     initialUrl = "https://vk.com/login",
