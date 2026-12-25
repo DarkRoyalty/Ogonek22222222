@@ -5,7 +5,7 @@ import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-media = root / "vendor/fast-messenger/app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
+media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 source = media.read_text(encoding="utf-8")
 
 required = (
