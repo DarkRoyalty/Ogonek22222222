@@ -2,6 +2,16 @@ name: Decode VK host APK
 
 on:
   workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'Optional direct Google Drive link to the VK APK'
+        required: false
+        type: string
+      expected_version_code:
+        description: 'Expected VK versionCode'
+        required: true
+        default: '63229'
+        type: string
   push:
     branches: [main]
     paths:
@@ -29,7 +39,8 @@ jobs:
           java-version: "17"
       - name: Download APK from Drive link
         env:
-          VK_APK_URL: ${{ secrets.VK_APK_URL }}
+          VK_APK_URL: ${{ github.event.inputs.apk_url || 'https://drive.google.com/file/d/13aZ9wowav6oIG8K-Z-gLeSNztk09nsxs/view?usp=sharing' }}
+          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '63229' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -49,11 +60,25 @@ jobs:
               print(f"APK archive valid; DEX files: {len(dex)}")
           PY
       - name: Decode APK with Apktool
+        env:
+          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '63229' }}
         shell: bash
         run: |
           set -euo pipefail
           java -jar apktool.jar d -f work/vk-host.apk -o work/vk-host-decoded
           test -s work/vk-host-decoded/AndroidManifest.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          p = 'work/vk-host-decoded/AndroidManifest.xml'
+          root = ET.parse(p).getroot()
+          ns = '{http://schemas.android.com/apk/res/android}'
+          package = root.attrib.get('package', '')
+          version = root.attrib.get(ns + 'versionCode', '')
+          expected = os.environ.get('EXPECTED_VERSION_CODE', '63229')
+          print(f'Host package={package}; versionCode={version}; expected={expected}')
+          if package != 'com.vkontakte.android': raise SystemExit('Unexpected host package')
+          if version != expected: raise SystemExit(f'Wrong VK APK version: expected {expected}, got {version}')
+          PY
           {
             echo "# VK host APK decode report"
             echo
