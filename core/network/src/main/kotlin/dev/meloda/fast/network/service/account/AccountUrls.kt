@@ -9,4 +9,5 @@ object AccountUrls {
     const val SET_OFFLINE = "$URL/account.setOffline"
     const val REGISTER_DEVICE = "$URL/account.registerDevice"
     const val SET_SILENCE_MODE = "$URL/account.setSilenceMode"
+    const val GET_APP_PERMISSIONS = "$URL/account.getAppPermissions"
 }
