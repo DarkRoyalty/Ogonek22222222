@@ -8,45 +8,50 @@
 - SHA-256: `8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495`
 - Inspected from the user's ChatGPT Library copy. The APK itself is not copied into this repository.
 
-## Confirmed archive structure
+## Confirmed archive and resource structure
 
 - 19,922 ZIP entries and 21 DEX files.
 - `AndroidManifest.xml` and `resources.arsc` are present.
 - Dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
 - Resolved runtime resource ID from `resources.arsc`: `R.menu.vk_left_menu = 0x7f10003a`.
-- The left-menu resource contains 30 `item` entries. Parsed their ID values and resource names (XML order):
-  - `menu_newsfeed` — `0x7f0b1d74`
-  - `menu_feedback` — `0x7f0b1d66`
-  - `menu_messages` — `0x7f0b1d72`
-  - `menu_search` — `0x7f0b1d7e`
-  - `menu_friends` — `0x7f0b1d67`
-  - `menu_groups` — `0x7f0b1d69`
-  - `menu_photos` — `0x7f0b1d79`
-  - `menu_audios` — `0x7f0b1d53`
-  - `menu_superapp` — `0x7f0b1d84`
-  - `menu_videos` — `0x7f0b1d88`
-  - `menu_clips` — `0x7f0b1d5b`
-  - `menu_stickers` — `0x7f0b1d83`
-  - `menu_lives` — `0x7f0b1d6e`
-  - `menu_podcasts` — `0x7f0b1d7a`
-  - `menu_events` — `0x7f0b1d61`
-  - `menu_games` — `0x7f0b1d68`
-  - `menu_fave` — `0x7f0b1d64`
-  - `menu_feed_likes` — `0x7f0b1d65`
-  - `menu_archive` — `0x7f0b1d52`
-  - `menu_documents` — `0x7f0b1d60`
-  - `menu_payments` — `0x7f0b1d78`
-  - `menu_market_orders` — `0x7f0b1d70`
-  - `menu_wishlist` — `0x7f0b1d8b`
-  - `menu_market` — `0x7f0b1d6f`
-  - `menu_expert_card` — `0x7f0b1d62`
-  - `menu_ads_easy_promote` — `0x7f0b1d50`
-  - `menu_support` — `0x7f0b1d85`
-  - `menu_bugs` — `0x7f0b1d57`
-  - `menu_vk_pay` — `0x7f0b1d8a`
-  - `menu_settings` — `0x7f0b1d7f`
-- Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants.
-- Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
+- The left-menu resource contains 30 `item` entries. The table below records each item's resource ID and the resolver evidence.
+
+| XML menu item | Resource ID | Native model / route evidence |
+|---|---:|---|
+| `menu_newsfeed` | `0x7f0b1d74` | `HomeFragment2` (resolver route key `news`) |
+| `menu_feedback` | `0x7f0b1d66` | `feedback` route helper |
+| `menu_messages` | `0x7f0b1d72` | `messages` route helper |
+| `menu_search` | `0x7f0b1d7e` | `DiscoverSearchFragment` route |
+| `menu_friends` | `0x7f0b1d67` | `MenuItemUiData.FRIENDS` → `FriendsCatalogFragment` |
+| `menu_groups` | `0x7f0b1d69` | `MenuItemUiData.GROUPS`; destination resolved through lazy host route |
+| `menu_photos` | `0x7f0b1d79` | `MenuItemUiData.PHOTOS` → `ProfileMainPhotosFragment` |
+| `menu_audios` | `0x7f0b1d53` | `MenuItemUiData.AUDIOS` → `MusicCatalogFragment` / offline variant |
+| `menu_superapp` | `0x7f0b1d84` | `SuperAppFragment` route |
+| `menu_videos` | `0x7f0b1d88` | `MenuItemUiData.VIDEOS` → `VideoCatalogFragment` |
+| `menu_clips` | `0x7f0b1d5b` | `MenuItemUiData.CLIPS` → `ClipsOwnerSwipeFragment` (existing VK route) |
+| `menu_stickers` | `0x7f0b1d83` | `MenuItemUiData.STICKERS` → `StickersCatalogFragment` |
+| `menu_lives` | `0x7f0b1d6e` | `MenuItemUiData.LIVES`; route carries VK Video lives URL |
+| `menu_podcasts` | `0x7f0b1d7a` | `MenuItemUiData.PODCASTS`; route carries podcasts section |
+| `menu_events` | `0x7f0b1d61` | `MenuItemUiData.EVENTS` → `EventsAppFragment` |
+| `menu_games` | `0x7f0b1d68` | `MenuItemUiData.GAMES`; destination resolved through lazy host route |
+| `menu_fave` | `0x7f0b1d64` | `MenuItemUiData.FAVES` → `FavesFragment` |
+| `menu_feed_likes` | `0x7f0b1d65` | `MenuItemUiData.FEED_LIKES` → `NewsfeedRouter` |
+| `menu_archive` | `0x7f0b1d52` | `MenuItemUiData.ARCHIVE` → `StoryArchiveFragment` |
+| `menu_documents` | `0x7f0b1d60` | `MenuItemUiData.DOCUMENTS` → `DocumentsViewFragment` |
+| `menu_payments` | `0x7f0b1d78` | `MenuItemUiData.PAYMENTS` → `MoneyTransfersFragment` |
+| `menu_market_orders` | `0x7f0b1d70` | `MenuItemUiData.ORDERS` |
+| `menu_wishlist` | `0x7f0b1d8b` | `MenuItemUiData.WISHLIST`; route key `wishlist` |
+| `menu_market` | `0x7f0b1d6f` | `MenuItemUiData.MARKET`; destination resolved through lazy host route |
+| `menu_expert_card` | `0x7f0b1d62` | `MenuItemUiData.EXPERT_CARD`; internal mini-app route |
+| `menu_ads_easy_promote` | `0x7f0b1d50` | `MenuItemUiData.ADS_EASY_PROMOTE`; web route `/ads_easy_promote` |
+| `menu_support` | `0x7f0b1d85` | `MenuItemUiData.SUPPORT` → `HelpFragment` |
+| `menu_bugs` | `0x7f0b1d57` | `MenuItemUiData.BUGS` → `BugtrackerFragment` |
+| `menu_vk_pay` | `0x7f0b1d8a` | `MenuItemUiData.VK_PAY` → `VkPayFragment` |
+| `menu_settings` | `0x7f0b1d7f` | `MenuItemUiData.SETTINGS` → `SettingsListFragment` |
+
+The resolver also handles additional non-XML or conditional entries, including profile, calls, birthdays, notifications settings, statistics, memories, add/switch account and QR scanner. These must not be mistaken for rows in the 30-item XML resource.
+
+Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants. Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
 
 ## Confirmed host classes and call sites
 
@@ -55,27 +60,27 @@
 - `com.vkontakte.android.ui.widget.MenuListView`
 - `com.vkontakte.android.ui.bottomnavigation.BottomNavigationView`
 
-`MenuListView` is defined in `classes10.dex`. DEX class-data and method-reference inspection established:
+`MenuListView` is defined in `classes10.dex`. DEX class-data and instruction-reference inspection established:
 
 - Constructor signature: `MenuListView.<init>(NavigationDelegateActivity, pig0)`. It creates a RecyclerView, installs its adapter and invokes `e(boolean)`.
-- `MenuListView.e(boolean)` is the menu-inflation/preparation method. It obtains `VKActivity.getMenuInflater()`, calls `MenuInflater.inflate(...)`, processes menu items, changes/removes some entries, collects visible items and notifies the adapter.
-- `MenuListView.d(int)` returns a `MenuItem` matching an ID; it calls `MenuItem.getItemId()`. It is a lookup helper, not the click handler.
+- `MenuListView.e(boolean)` obtains `VKActivity.getMenuInflater()`, inflates `R.menu.vk_left_menu`, filters some items, creates visible `MenuItem` rows, then notifies the adapter.
+- `MenuListView.c()` constructs a heterogeneous `ArrayList`: native menu rows, section/auxiliary rows, account/app-derived rows and optional content. It does not merely return the XML items unchanged.
+- Adapter: `MenuListView$j`. Its item count and view type depend on the list returned by `c()`. It binds rows through several native row-holder classes.
+- `onCreateViewHolder()` selects among multiple row-holder classes (`MenuListView$m`, `$l`, `$e`, `$h`, `$i`, and `$g`). The menu is a heterogeneous RecyclerView.
 - Inner class `MenuListView$i` has an `onClick()` method. Its DEX instructions call `MenuItem.getItemId()` and then `xsna.svb0.c(jhg0, int, boolean)`.
-- The same click-family pattern also exists in `MenuListView$e` and `MenuListView$h`; their listener methods call the same route resolver, so this is not an isolated helper reference.
-- `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself evidence of a navigation callback.
+- The same click-family pattern also exists in `MenuListView$e` and `MenuListView$h`; their listener methods call the same route resolver.
+- `MenuListView.d(int)` returns a `MenuItem` matching an ID; it is a lookup helper, not the click handler.
+- `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself a navigation callback.
 - `setExpansion(float)` controls menu presentation/expansion behavior.
-- The adapter is `MenuListView$j`. Its `getItemCount()` and `getItemViewType()` read from the list returned by `MenuListView.c()`; `onBindViewHolder()` binds each row through the VK row model/view-holder layer.
-- `onCreateViewHolder()` selects among several native row-holder classes (`MenuListView$m`, `$l`, `$e`, `$h`, `$i`, and `$g`). The menu is therefore a heterogeneous RecyclerView, not a simple list of text labels.
-- `MenuListView.c()` constructs a mixed row list containing native menu-item-backed rows and synthetic section/auxiliary rows. `e(boolean)` rebuilds that list after inflating/filtering the native menu, then notifies the adapter.
 
-This identifies the menu's actual composition seam: the row list and its typed adapter. It is an internal implementation detail, not a documented extension API. A future patch must not replace the list wholesale or bypass the original row holders and listeners.
+This identifies the internal composition seam: the row list and its typed adapter. It is not a documented extension API. A future patch must preserve native row models, view types, listeners, and adapter notifications.
 
 ## Resolved route and navigation chain
 
 The route resolver is defined in `classes12.dex` as `xsna.svb0`.
 
-1. `xsna.svb0.c(jhg0, int, boolean): Class` is a short forwarding method. Its DEX body delegates to `xsna.svb0.d(jhg0, int, boolean, Bundle, int)`, supplying a null Bundle and a default integer argument.
-2. `xsna.svb0.d(...): Class` contains the large route-selection body. Confirmed `const-class` destinations include:
+1. `xsna.svb0.c(jhg0, int, boolean): Class` forwards to `xsna.svb0.d(jhg0, int, boolean, Bundle, int)`, supplying a null Bundle and default integer argument.
+2. `xsna.svb0.d(...): Class` compares the clicked resource ID against native IDs, associates them with `MenuItemUiData` constants and route parameters, then resolves the destination. Confirmed destinations include:
    - `UserProfileFragment`
    - `FriendsCatalogFragment`
    - `VoipCallServiceFragment`
@@ -84,7 +89,6 @@ The route resolver is defined in `classes12.dex` as `xsna.svb0`.
    - `MusicCatalogFragment` and `MusicOfflineCatalogFragment`
    - `AppsCatalogFragment`
    - `FavesFragment`
-   - `MoneyTransfersFragment`
    - `HelpFragment`
    - `DocumentsViewFragment`
    - `StickersCatalogFragment`
@@ -95,42 +99,39 @@ The route resolver is defined in `classes12.dex` as `xsna.svb0`.
    - `StoryArchiveFragment`
    - `DebugTabsFragment`
    - `SuperAppFragment`
-   - It also contains a `ClipsOwnerSwipeFragment` destination. This is an existing VK route in the original resolver, not an instruction to add a Clips entry to YAGODKA.
-3. The same resolver references the typed `MenuItemUiData` entries (including `PROFILE`, `FRIENDS`, `VK_CALLS`, `PHOTOS`, `VIDEOS`, `AUDIOS`, `VK_APPS`, `CLIPS`, `GAMES`, `FAVES`, `FEED_LIKES`, `PAYMENTS`, `SUPPORT`, `DOCUMENTS`, `STICKERS`, `EVENTS`, `DEBUG`, `SEARCH`, and others). These enum references confirm the route-selection layer is coupled to VK's own menu model. A complete item-ID-to-fragment table still requires control-flow reconstruction.
-4. For the standard fragment route, `d(...)` calls `xsna.svb0.e(jhg0, Class, Bundle, boolean)`.
-5. `e(...)` creates a `xsna.lkg0` navigation entry, invokes its context preparation method, and then calls the abstract host method `jhg0.D(Class, Bundle, boolean)`.
-6. The host base `jhg0` is extended through `ei71` and `ox7`. Concrete host implementations include `pig0` and `aig0`. Their matching `D(Class, Bundle, boolean)` methods continue into their respective fragment-navigation paths:
-   - `pig0.D` prepares a `pig0$d` navigation operation, updates the host's fragment/back-stack state under its lock, coordinates the sliding pane, and calls the host's follow-up navigation method.
+   - `BugtrackerFragment`
+   - `VkPayFragment`
+   - It also contains a `ClipsOwnerSwipeFragment` destination. This is an existing VK route; YAGODKA must not add or replace a Clips entry.
+3. For the standard fragment route, `d(...)` calls `xsna.svb0.e(jhg0, Class, Bundle, boolean)`.
+4. `e(...)` creates a `xsna.lkg0` navigation entry, invokes its context preparation method, and calls the abstract host method `jhg0.D(Class, Bundle, boolean)`.
+5. The host base `jhg0` is extended through `ei71` and `ox7`. Concrete host implementations include `pig0` and `aig0`. Their matching `D(Class, Bundle, boolean)` methods continue into their respective fragment-navigation paths:
+   - `pig0.D` prepares a `pig0$d` navigation operation, updates fragment/back-stack state under its lock, coordinates the sliding pane, and calls the host's follow-up navigation method.
    - `aig0.D` creates a `FragmentEntry` and forwards it to `aig0.J0(...)`.
 
-This confirms the architectural boundary: the menu click does not directly start an arbitrary Activity. It resolves a fragment class and hands the destination to the original VK navigation host, which owns fragment-stack and presentation behavior.
-
-### Limits of this reverse-engineering pass
-
-- The DEX was inspected with a structural parser and instruction-reference analysis, not a full source decompiler. Obfuscated control flow has not been reconstructed statement-by-statement.
-- The complete integer menu-ID-to-destination mapping has not yet been enumerated. The destination class set above is confirmed from class constants in the resolver, but should not be treated as a finished menu-item mapping table.
-- The exact safe lifecycle hook for registering an added entry is still unverified.
-- The analysis establishes the original navigation chain; it does not establish a supported public extension API for injecting new menu rows into this proprietary APK.
+The menu click therefore resolves a fragment class and hands the destination to the original VK navigation host. It does not directly start an arbitrary Activity.
 
 ## Integration decision
 
-Use the original VK menu and navigation as the host. Add YAGODKA entry points through a narrowly scoped, explicit integration layer; do not replace the menu wholesale and do not alter VK authentication, networking, account/session handling, or original destinations.
-
-Proposed YAGODKA entries:
+The original VK menu and navigation must remain authoritative. YAGODKA adds only:
 - YAGODKA Settings
 - Voice Studio
 
-Keep original VK menu entries and their handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
+Do not replace the menu wholesale. Do not remove or alter original VK rows, routes, authentication, networking, account/session handling, music or video. Do not add a VK Clips entry or alter the existing Clips surface. Voice Studio receives only the host-provided conversation list and returns a selected result through the existing host adapter contract.
 
-The resolver's existing Music, Music Offline and Video destinations are part of the original VK application and must remain untouched. This project does not add a YAGODKA music/video replacement.
+The current YAGODKA host adapter is a contract and Activity Result bridge; it is not yet wired into VK's proprietary `MenuListView`. No APK injection or patch has been performed.
 
 ## Remaining verification before any APK patch
 
-- Identify a safe, supported way to add YAGODKA rows without replacing original listeners or depending on brittle offsets. If no supported extension seam exists, stop before patching rather than modifying arbitrary DEX instructions.
-- Validate the packaging/build process and signing compatibility.
+- Identify a safe, supported way to add YAGODKA rows while preserving original native rows, view types and click handlers. The inspected APK does not expose a documented public extension API for this.
+- Verify lifecycle ownership and exact registration timing for the host bridge.
+- Validate packaging/build and signing compatibility.
 
-Do not patch the APK based only on the resource name or a partial call path.
+If no stable supported extension seam exists, do not modify arbitrary DEX offsets or replace the original navigation path.
 
 ## Signing and distribution constraint
 
-Any modified APK signed with a project-controlled key will have a different signing certificate from the official VK APK. It cannot be installed as an in-place update over the official-signed package. Do not attempt signature spoofing, integrity-check bypasses, authentication bypasses, or private/undocumented API use.
+Any modified APK signed with a project-controlled key has a different signing certificate from the official VK APK and cannot be installed as an in-place update over the official-signed package. Do not attempt signature spoofing, integrity-check bypasses, authentication bypasses, or private/undocumented API use.
+
+## Methodology and limits
+
+The APK was inspected with a structural DEX parser and binary resource inspection. This is not a full source decompilation. Obfuscated control flow has not been reconstructed statement-by-statement; lazy destination classes are marked as such rather than guessed. The route and resource findings above are evidence from the APK's own structures, not a guarantee of compatibility with later VK versions.
