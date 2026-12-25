@@ -8,6 +8,7 @@ import dev.meloda.fast.network.RestApiErrorDomain
 interface ConvosRepository {
 
     suspend fun storeConvos(convos: List<VkConvo>)
+    suspend fun getCachedConvos(count: Int, offset: Int = 0): List<VkConvo>
 
     suspend fun getConvos(
         count: Int?,
