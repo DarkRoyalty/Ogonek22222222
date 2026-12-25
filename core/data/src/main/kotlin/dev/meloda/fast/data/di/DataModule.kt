@@ -3,6 +3,7 @@ package dev.meloda.fast.data.di
 import dev.meloda.fast.data.AccountSessionContext
 import dev.meloda.fast.data.AccessTokenInterceptor
 import dev.meloda.fast.data.AccountCacheCleaner
+import dev.meloda.fast.data.AccountScopedCacheStore
 import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.EncryptedSessionVault
 import dev.meloda.fast.data.SessionVault
