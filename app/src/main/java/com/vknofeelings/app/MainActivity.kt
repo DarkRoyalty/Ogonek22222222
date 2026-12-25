@@ -66,7 +66,7 @@ private fun YagodkaRoot() {
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -124,11 +124,15 @@ private fun YagodkaRoot() {
                     initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
                     pageTitle = "Сообщения VK"
                 )
-                YagodkaPage.MESSAGES -> VkWebLoginScreen(
-                    onBack = ::goBack,
-                    onSessionChanged = { authRevision++ },
-                    initialUrl = "https://vk.com/im",
-                    pageTitle = "Сообщения VK"
+                YagodkaPage.MESSAGES -> YagodkaNativeMessagesScreen(
+                    authRevision = authRevision,
+                    onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpenConversation = { peerId, title ->
+                        selectedPeerId = peerId
+                        selectedPeerTitle = title
+                        navigate(YagodkaPage.CHAT)
+                    }
                 )
                 YagodkaPage.CHAT -> if (selectedPeerId != 0L) {
                     YagodkaNativeChatScreen(
@@ -146,6 +150,7 @@ private fun YagodkaRoot() {
                         onOpenConversation = { peerId, title ->
                             selectedPeerId = peerId
                             selectedPeerTitle = title
+                            navigate(YagodkaPage.CHAT)
                         }
                     )
                 }
