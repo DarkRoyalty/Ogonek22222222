@@ -114,6 +114,30 @@ checks = {
             "Cannot access native entity cache without an active account",
         ),
     ),
+    "offline account-owned conversation and message reads": (
+        "core/data/src/main/kotlin/dev/meloda/fast/data/AccountOwnedEntityCache.kt",
+        (
+            "convoDao.getPage(accountId, limit, offset)",
+            "convoDao.getByIds(accountId, ids)",
+            "messageDao.getHistoryPage(accountId, peerId, limit, offset)",
+            "VkMemoryCache.appendConvos(enrichedConvos)",
+            "VkMemoryCache.appendMessages(enrichedMessages)",
+        ),
+    ),
+    "native UI local-cache fallback": (
+        "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/MessagesHistoryViewModelImpl.kt",
+        (
+            "convoUseCase.getCachedConvosByIds",
+            "messagesUseCase.getCachedHistory",
+        ),
+    ),
+    "conversation list local-cache fallback": (
+        "feature/convos/src/main/kotlin/dev/meloda/fast/convos/ConvosViewModel.kt",
+        (
+            "convoUseCase.getCachedConvos(LOAD_COUNT, offset)",
+            "isPaginationExhausted = true",
+        ),
+    ),
     "safe legacy credential migration": (
         "app/src/main/java/com/vknofeelings/app/data/FastMessengerSessionRestorer.kt",
         (
