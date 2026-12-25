@@ -3,9 +3,17 @@ package dev.meloda.fast.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.After
 import org.junit.Test
 
 class AccountSessionContextTest {
+    @Before
+    fun setUp() { AccountSessionContext().clear() }
+
+    @After
+    fun tearDown() { AccountSessionContext().clear() }
+
     @Test
     fun startsWithoutAnActiveAccount() {
         val context = AccountSessionContext()
