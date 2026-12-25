@@ -5,7 +5,7 @@ import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
-source_roots = [root / "app/src/main", root / "feature"]
+source_roots = [root / "app/src/main", root / "feature", root / "third_party/fast-messenger/app/src/main"]
 route_decl = re.compile(r'\b(?:composable|navigation|dialog)\s*\(\s*"([^"]+)"')
 navigate_call = re.compile(r'\b(?:[A-Za-z_][A-Za-z0-9_]*\.)*navigate\s*\(\s*"([^"]+)"')
 template = re.compile(r'\$([A-Za-z_][A-Za-z0-9_]*)')
