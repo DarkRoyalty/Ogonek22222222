@@ -35,10 +35,11 @@ class YagodkaFeatureCatalogTest {
     fun webBackedRoutesAreNotReportedAsNativeReady() {
         assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.HOME))
         assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.VOICE))
-        assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SETTINGS))
+        assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SETTINGS))
         assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.FEED))
         assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SEARCH))
         assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.FEED) == FeatureAvailability.EXPERIMENTAL)
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.SETTINGS) == FeatureAvailability.EXPERIMENTAL)
     }
 
     @Test
