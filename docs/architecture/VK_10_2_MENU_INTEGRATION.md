@@ -6,26 +6,33 @@
 - Package/version: `com.vkontakte.android`, 10.2 (62837)
 - Size: 210,591,690 bytes
 - SHA-256: `8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495`
-- The APK was inspected from the user's ChatGPT Library copy. The APK itself is not copied into this repository.
+- Inspected from the user's ChatGPT Library copy. The APK itself is not copied into this repository.
 
 ## Confirmed archive structure
 
-- 19,922 ZIP entries.
-- 21 DEX files.
+- 19,922 ZIP entries and 21 DEX files.
 - `AndroidManifest.xml` and `resources.arsc` are present.
-- The APK contains a dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
-- The left-menu resource contains 30 `item` entries. Each item references its own icon, ID and title resource.
-- Related layouts include `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, and responsive variants.
-- Related color resources include `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
+- Dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
+- The left-menu resource contains 30 `item` entries. Every item references its own icon, ID and title resource.
+- Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants.
+- Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
 
-## Confirmed host classes
+## Confirmed host classes and call sites
 
 - `com.vkontakte.android.MainActivity`
 - `com.vk.navigation.NavigationDelegateActivity`
 - `com.vkontakte.android.ui.widget.MenuListView`
 - `com.vkontakte.android.ui.bottomnavigation.BottomNavigationView`
 
-The `MenuListView` class is in `classes10.dex`. Its DEX class data confirms constructor, internal methods, `getListView()`, `setCurrentItemId()`, `setExpansion()`, and window/state lifecycle methods. The class also contains obfuscated methods, so names alone are not sufficient to infer their behavior.
+`MenuListView` is defined in `classes10.dex`. DEX method-reference inspection established:
+
+- Constructor `MenuListView.<init>` builds a `RecyclerView`, installs its adapter and invokes the class's internal menu preparation method.
+- Obfuscated instance method `MenuListView.e()` is the menu-inflation/preparation method. It obtains `VKActivity.getMenuInflater()`, calls `MenuInflater.inflate(...)`, then processes menu items, removes or changes some entries, collects visible items and notifies the adapter.
+- Obfuscated instance method `MenuListView.d(...)` iterates menu items and reads `MenuItem.getItemId()`. This is a relevant selection/ID-processing point, but the complete downstream navigation dispatch is not yet resolved.
+- `setCurrentItemId(...)` refreshes the RecyclerView adapter; it is not itself evidence of a navigation callback.
+- `setExpansion(...)` controls menu presentation/expansion behavior.
+
+Because some methods are obfuscated, method names alone are not sufficient to infer their complete behavior. The call-site observations above come from DEX method-reference analysis, not a full source decompilation.
 
 ## Integration decision
 
@@ -35,17 +42,16 @@ Proposed YAGODKA entries:
 - YAGODKA Settings
 - Voice Studio
 
-Keep original VK menu entries and their handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
+Keep original VK menu entries and handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
 
-## Not yet verified
+## Remaining verification before any APK patch
 
-This inspection does **not** yet establish:
-- the exact runtime resource ID resolved for `vk_left_menu`;
-- the exact click/selection callback path from a menu item to navigation;
-- the lifecycle owner and safest supported host hook for registering the adapter;
-- whether the original APK can be safely repackaged with the desired UI changes.
+- Resolve the exact runtime resource ID for `vk_left_menu`.
+- Trace the full click/selection callback from `MenuItem.getItemId()` to the host navigation dispatcher.
+- Identify the lifecycle owner and a safe, supported adapter registration point.
+- Validate the packaging/build process and signing compatibility.
 
-Do not patch the APK based only on the resource name. The next required evidence is a decompiled call path from menu inflation through item selection to the host navigation dispatcher, plus a build/signature compatibility assessment.
+Do not patch the APK based only on the resource name or a partial call path.
 
 ## Signing and distribution constraint
 
