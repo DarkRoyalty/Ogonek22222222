@@ -75,6 +75,56 @@ for module in (":mod:voice-studio", ":mod:yagodka-ui", ":core:vk-host-compat"):
     if f'include("{module}")' not in settings:
         raise SystemExit(f"Required YAGODKA extension module is not registered: {module}")
 
+# YAGODKA-owned modules must use independent build conventions and source boundaries.
+yagodka_build_files = {
+    "mod/voice-studio/build.gradle.kts": "yagodka.android.library.compose",
+    "mod/yagodka-ui/build.gradle.kts": "yagodka.android.library.compose",
+    "core/yagodka-runtime/build.gradle.kts": "yagodka.android.library",
+    "core/vk-host-compat/build.gradle.kts": "yagodka.android.library.compose",
+}
+for relative, required_plugin in yagodka_build_files.items():
+    path = root / relative
+    if not path.is_file():
+        raise SystemExit(f"YAGODKA-owned module build file is missing: {relative}")
+    build_text = path.read_text(encoding="utf-8")
+    if required_plugin not in build_text:
+        raise SystemExit(f"{relative} must use {required_plugin}")
+    if "fast.android." in build_text or "libs.plugins.fast" in build_text:
+        raise SystemExit(f"{relative} still applies a Fast Messenger build convention")
+
+convention_source = root / "build-logic/convention/src/main/kotlin/YagodkaAndroidLibraryConventionPlugin.kt"
+if not convention_source.is_file():
+    raise SystemExit("Independent YAGODKA Android library conventions are missing")
+convention_text = convention_source.read_text(encoding="utf-8")
+if "dev.meloda.fast" in convention_text:
+    raise SystemExit("YAGODKA build conventions must not import Fast Messenger build helpers")
+convention_build = (root / "build-logic/convention/build.gradle.kts").read_text(encoding="utf-8")
+for plugin_id in ("yagodka.android.library", "yagodka.android.library.compose"):
+    if plugin_id not in convention_build:
+        raise SystemExit(f"YAGODKA build convention is not registered: {plugin_id}")
+
+owned_roots = (
+    root / "core/yagodka-runtime/src",
+    root / "core/vk-host-compat/src",
+    root / "mod/yagodka-ui/src",
+    root / "mod/voice-studio/src",
+)
+for owned_root in owned_roots:
+    for source in owned_root.rglob("*.kt"):
+        source_text = source.read_text(encoding="utf-8")
+        forbidden_imports = (
+            "import dev.meloda.fast.",
+            "import dev.meloda.fast",
+            "import com.vknofeelings.app.",
+            "import dev.meloda.fast.settings.",
+        )
+        found = [marker for marker in forbidden_imports if marker in source_text]
+        if found:
+            raise SystemExit(
+                f"{source.relative_to(root)} crosses the YAGODKA/Fast source boundary: {found}"
+            )
+
+
 ui_root = root / "mod/yagodka-ui/src/main/kotlin/dev/yagodka/ui"
 ui_files = (
     "YagodkaTheme.kt",
@@ -138,5 +188,7 @@ if "openYagodkaSettings" not in adapter_source or "YagodkaSettingsContract" not 
 print(
     "YAGODKA MOD boundary OK: original VK remains host; VK ID replacement and standalone-client "
     "packaging are inactive; YAGODKA Settings and Voice Studio Activities are present; "
+    "YAGODKA modules use independent build conventions and contain no Fast Messenger imports; "
+    "the legacy Fast Messenger app/source pool remains explicitly isolated; "
     "no APK/DEX/signing binaries are tracked."
 )
