@@ -94,7 +94,7 @@ private fun YagodkaRoot() {
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.CHAT, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.CHAT, YagodkaPage.COMMUNITIES,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -223,7 +223,7 @@ private fun YagodkaRoot() {
                         onAuthStateChanged = { authRevision++ }
                     )
                 }
-                YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
+                YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) })
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/video", pageTitle = "Видео")
                 YagodkaPage.MUSIC -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/audio", pageTitle = "Музыка")
