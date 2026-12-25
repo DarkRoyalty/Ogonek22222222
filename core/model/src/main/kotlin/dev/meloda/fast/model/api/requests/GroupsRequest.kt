@@ -16,3 +16,11 @@ data class GroupsIsMemberRequest(val groupId:Long,val userId:Long?=null,val user
  init { require(groupId>0L);require(userId==null||userId>0L);require(userIds==null||(userIds.isNotEmpty()&&userIds.size<=500&&userIds.all{it>0L}));require(userId!=null||userIds!=null) }
  val map get()=buildMap { put("group_id",groupId.toString());userId?.let{put("user_id",it.toString())};userIds?.let{put("user_ids",it.distinct().joinToString(","))} }
 }
+data class GroupsJoinRequest(val groupId: Long, val notSure: Boolean? = null) {
+    init { require(groupId > 0L) }
+    val map get() = buildMap { put("group_id", groupId.toString()); notSure?.let { put("not_sure", if (it) "1" else "0") } }
+}
+data class GroupsLeaveRequest(val groupId: Long) {
+    init { require(groupId > 0L) }
+    val map get() = mapOf("group_id" to groupId.toString())
+}
