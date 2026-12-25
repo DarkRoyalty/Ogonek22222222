@@ -63,7 +63,7 @@ class NativeAccountSessionManager(
     suspend fun logout(removeSavedCredentials: Boolean = false) {
         val accountId = accountSessionContext.activeAccountId
         stopLongPoll()
-        cacheCleaner.clearAll()
+        cacheCleaner.clearAll(accountId.takeIf { it > 0L })
 
         if (removeSavedCredentials && accountId > 0L) {
             sessionVault.remove(accountId)
