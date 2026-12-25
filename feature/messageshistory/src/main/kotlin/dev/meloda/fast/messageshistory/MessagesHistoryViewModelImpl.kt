@@ -958,6 +958,15 @@ class MessagesHistoryViewModelImpl(
                         baseError.setValue { BaseError.MessagesAccessDenied }
                     }
 
+                    VkErrorCode.ACCESS_DENIED -> {
+                        baseError.setValue {
+                            when (error.errorSubcode) {
+                                1133, 1134 -> BaseError.MessagesAccessDenied
+                                else -> BaseError.PermissionDenied
+                            }
+                        }
+                    }
+
                     else -> {
                         baseError.setValue {
                             BaseError.SimpleError(message = error.errorMessage)
