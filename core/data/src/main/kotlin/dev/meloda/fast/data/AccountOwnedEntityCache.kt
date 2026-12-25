@@ -185,8 +185,8 @@ class AccountOwnedEntityCache(
                 ).distinct()
             val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
             val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
-            VkMemoryCache.appendUsers(users.values.toList())
-            VkMemoryCache.appendGroups(groups.values.toList())
+            VkMemoryCache.appendUsers(accountId, users.values.toList())
+            VkMemoryCache.appendGroups(accountId, groups.values.toList())
             val enrichedMessages = lastMessages.map { message ->
                 message.copy(
                     user = users[message.fromId],
@@ -195,7 +195,7 @@ class AccountOwnedEntityCache(
                     actionGroup = message.actionMemberId?.let { groups[abs(it)] }
                 )
             }
-            VkMemoryCache.appendMessages(enrichedMessages)
+            VkMemoryCache.appendMessages(accountId, enrichedMessages)
             val messagesById = enrichedMessages.associateBy { it.id }
             val enrichedConvos = convos.map { convo ->
                 convo.copy(
