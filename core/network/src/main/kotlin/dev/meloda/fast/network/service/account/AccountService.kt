@@ -11,6 +11,10 @@ import retrofit2.http.QueryMap
 
 interface AccountService {
 
+    /** Returns the permission bitmask granted to the current user for this app. */
+    @GET(AccountUrls.GET_APP_PERMISSIONS)
+    suspend fun getAppPermissions(): ApiResult<ApiResponse<Int>, RestApiError>
+
     @GET(AccountUrls.SET_ONLINE)
     suspend fun setOnline(
         @QueryMap params: Map<String, String>
