@@ -10,6 +10,7 @@ import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.database.asAccountEntity
 import dev.meloda.fast.model.database.asExternalModel
+import kotlin.math.abs
 
 /**
  * Typed persistence boundary for native feature caches.
@@ -54,23 +55,56 @@ class AccountOwnedEntityCache(
         suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> {
             require(limit >= 0 && offset >= 0)
             if (!isStillActive()) return emptyList()
-            return convoDao.getPage(accountId, limit, offset).map { it.asExternalModel() }
+            val convos = convoDao.getPage(accountId, limit, offset).map { it.asExternalModel() }
+            return enrichConvos(convos)
         }
 
         suspend fun getConvosByIds(ids: List<Long>): List<VkConvo> {
             if (ids.isEmpty() || !isStillActive()) return emptyList()
-            return convoDao.getByIds(accountId, ids).map { it.asExternalModel() }
+            val convos = convoDao.getByIds(accountId, ids).map { it.asExternalModel() }
+            return enrichConvos(convos)
         }
 
         suspend fun getMessages(peerId: Long, limit: Int, offset: Int = 0): List<VkMessage> {
             require(limit >= 0 && offset >= 0)
             if (!isStillActive()) return emptyList()
-            return messageDao.getHistoryPage(accountId, peerId, limit, offset).map { it.asExternalModel() }
+            val messages = messageDao.getHistoryPage(accountId, peerId, limit, offset).map { it.asExternalModel() }
+            if (!isStillActive()) return emptyList()
+            val userIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id > 0L }, it.actionMemberId?.takeIf { id -> id > 0L }) }.distinct()
+            val groupIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id < 0L }?.let(::abs), it.actionMemberId?.takeIf { id -> id < 0L }?.let(::abs)) }.distinct()
+            val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
+            val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
+            if (!isStillActive()) return emptyList()
+            VkMemoryCache.appendUsers(users.values.toList())
+            VkMemoryCache.appendGroups(groups.values.toList())
+            return messages.map { message ->
+                message.copy(
+                    user = users[message.fromId],
+                    group = groups[abs(message.fromId)],
+                    actionUser = message.actionMemberId?.let(users::get),
+                    actionGroup = message.actionMemberId?.let { groups[abs(it)] }
+                )
+            }
         }
 
         suspend fun getUsers(ids: List<Long>): List<VkUser> {
             if (ids.isEmpty() || !isStillActive()) return emptyList()
             return userDao.getByIds(accountId, ids).map { it.asExternalModel() }
+        }
+
+
+        private suspend fun enrichConvos(convos: List<VkConvo>): List<VkConvo> {
+            if (convos.isEmpty() || !isStillActive()) return emptyList()
+            val userIds = convos.mapNotNull { it.id.takeIf { id -> id > 0L } }.distinct()
+            val groupIds = convos.mapNotNull { it.id.takeIf { id -> id < 0L }?.let(::abs) }.distinct()
+            val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
+            val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
+            if (!isStillActive()) return emptyList()
+            VkMemoryCache.appendUsers(users.values.toList())
+            VkMemoryCache.appendGroups(groups.values.toList())
+            return convos.map { convo ->
+                convo.copy(user = users[convo.id], group = groups[abs(convo.id)])
+            }
         }
 
         private fun isStillActive(): Boolean = sessionContext.activeAccountId == accountId
