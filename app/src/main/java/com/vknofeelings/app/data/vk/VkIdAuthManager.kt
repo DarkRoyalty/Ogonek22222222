@@ -28,7 +28,8 @@ class VkIdAuthManager(private val sessionVault: SessionVault) {
         val refreshed = VkIdTokenExchangeClient().refresh(
             refreshToken = session.refreshToken,
             deviceId = session.deviceId,
-            state = UUID.randomUUID().toString()
+            state = UUID.randomUUID().toString(),
+            expectedUserId = userId
         ).getOrElse { throw it }
         sessionVault.writeVkId(userId, VkIdOAuthCredentials(
             accessToken = refreshed.accessToken,
