@@ -13,5 +13,7 @@ interface FriendsUseCase {
     fun getFollowers(userId: Long?, count: Int, offset: Int): Flow<State<List<VkUser>>>
     fun areFriends(userIds: List<Long>): Flow<State<List<FriendStatus>>>
     fun getMutual(sourceUid: Long, targetUid: Long, count: Int = 100, offset: Int = 0): Flow<State<List<Long>>>
+    fun getRequests(count: Int = 100, offset: Int = 0, outgoing: Boolean = false): Flow<State<List<VkUser>>>
+    fun getSuggestions(count: Int = 30, offset: Int = 0, filter: String? = null): Flow<State<List<VkUser>>>
     suspend fun storeUsers(users: List<VkUser>)
 }
