@@ -2,7 +2,6 @@ package dev.meloda.fast.network.service.groups
 
 import com.slack.eithernet.ApiResult
 import dev.meloda.fast.model.api.responses.GroupsGetMembersResponse
-import dev.meloda.fast.model.api.responses.GroupsIsMemberResponse
 import dev.meloda.fast.model.api.responses.GroupsSearchResponse
 import dev.meloda.fast.network.ApiResponse
 import dev.meloda.fast.network.RestApiError
@@ -21,5 +20,5 @@ interface GroupsService {
 
     @FormUrlEncoded
     @POST(GroupsUrls.IS_MEMBER)
-    suspend fun isMember(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<GroupsIsMemberResponse>, RestApiError>
+    suspend fun isMember(@FieldMap params: Map<String, String>): ApiResult<ApiResponse<Int>, RestApiError>
 }
