@@ -10,8 +10,7 @@ import com.vknofeelings.yagodka.runtime.FeatureRegistry
  * Single inventory of YAGODKA-owned screens currently connected to navigation.
  *
  * This catalog describes availability; it does not own navigation, authentication,
- * VK requests, or screen callbacks. Music, video, and clips are intentionally
- * omitted from the original-client migration scope.
+ * VK requests, or screen callbacks. Music and video remain in scope. Only the VK Clips surface is excluded.
  */
 object YagodkaFeatureCatalog {
     private val descriptors = listOf(
