@@ -13,8 +13,8 @@ import dev.meloda.fast.model.database.asExternalModel
 
 /**
  * Typed persistence boundary for native feature caches.
- * Every write and read is bound to the active native account; legacy shared
- * tables are intentionally not used by this facade.
+ * A request binds once to its initiating account; a late response from an old
+ * account is discarded instead of being written into the newly active account.
  */
 class AccountOwnedEntityCache(
     private val sessionContext: AccountSessionContext,
@@ -23,30 +23,37 @@ class AccountOwnedEntityCache(
     private val userDao: AccountVkUserDao,
     private val groupDao: AccountVkGroupDao
 ) {
-    suspend fun storeConvos(values: List<VkConvo>) {
-        val accountId = activeAccountId()
-        if (values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
-    }
+    fun bindToActiveAccount(): AccountScope = AccountScope(activeAccountId())
 
-    suspend fun storeMessages(values: List<VkMessage>) {
-        val accountId = activeAccountId()
-        if (values.isNotEmpty()) messageDao.upsertAll(values.map { it.asAccountEntity(accountId) })
-    }
+    suspend fun storeConvos(values: List<VkConvo>) = bindToActiveAccount().storeConvos(values)
+    suspend fun storeMessages(values: List<VkMessage>) = bindToActiveAccount().storeMessages(values)
+    suspend fun storeUsers(values: List<VkUser>) = bindToActiveAccount().storeUsers(values)
+    suspend fun storeGroups(values: List<VkGroupDomain>) = bindToActiveAccount().storeGroups(values)
+    suspend fun getUsers(ids: List<Long>): List<VkUser> = bindToActiveAccount().getUsers(ids)
 
-    suspend fun storeUsers(values: List<VkUser>) {
-        val accountId = activeAccountId()
-        if (values.isNotEmpty()) userDao.upsertAll(values.map { it.asAccountEntity(accountId) })
-    }
+    inner class AccountScope internal constructor(private val accountId: Long) {
+        suspend fun storeConvos(values: List<VkConvo>) {
+            if (isStillActive() && values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
 
-    suspend fun storeGroups(values: List<VkGroupDomain>) {
-        val accountId = activeAccountId()
-        if (values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
-    }
+        suspend fun storeMessages(values: List<VkMessage>) {
+            if (isStillActive() && values.isNotEmpty()) messageDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
 
-    suspend fun getUsers(ids: List<Long>): List<VkUser> {
-        if (ids.isEmpty()) return emptyList()
-        val accountId = activeAccountId()
-        return userDao.getByIds(accountId, ids).map { it.asExternalModel() }
+        suspend fun storeUsers(values: List<VkUser>) {
+            if (isStillActive() && values.isNotEmpty()) userDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
+
+        suspend fun storeGroups(values: List<VkGroupDomain>) {
+            if (isStillActive() && values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
+
+        suspend fun getUsers(ids: List<Long>): List<VkUser> {
+            if (ids.isEmpty() || !isStillActive()) return emptyList()
+            return userDao.getByIds(accountId, ids).map { it.asExternalModel() }
+        }
+
+        private fun isStillActive(): Boolean = sessionContext.activeAccountId == accountId
     }
 
     private fun activeAccountId(): Long =
