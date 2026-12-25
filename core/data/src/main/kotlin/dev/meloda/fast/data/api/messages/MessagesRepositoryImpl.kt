@@ -344,7 +344,7 @@ class MessagesRepositoryImpl(
     }
 
     override suspend fun storeMessages(messages: List<VkMessage>) {
-        messageDao.insertAll(messages.map(VkMessage::asEntity))
+        entityCache.storeMessages(messages)
     }
 
     override suspend fun edit(
