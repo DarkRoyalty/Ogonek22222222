@@ -122,6 +122,12 @@ checks = {
             "messageDao.getHistoryPage(accountId, peerId, limit, offset)",
             "VkMemoryCache.appendConvos(enrichedConvos)",
             "VkMemoryCache.appendMessages(enrichedMessages)",
+            "lastMessageIds = convos.mapNotNull { it.lastMessageId }",
+            "lastMessage = convo.lastMessageId?.let(messagesById::get)",
+            "updateMessageDeleted(accountId, peerId, cmId, deleted)",
+            "updateMessageImportant(accountId, peerId, cmId, important)",
+            "updateMessageSpam(accountId, peerId, cmId, spam)",
+            "updateArchived(accountId, peerId, archived)",
         ),
     ),
     "native UI local-cache fallback": (
