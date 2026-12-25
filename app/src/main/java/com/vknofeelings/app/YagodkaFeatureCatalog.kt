@@ -28,7 +28,7 @@ object YagodkaFeatureCatalog {
         FeatureDescriptor("screen.friends.web", "Друзья VK", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.photos", "Фотографии", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.voice", "Голосовое сообщение", FeatureCategory.VOICE),
-        FeatureDescriptor("screen.settings", "Настройки", FeatureCategory.APPEARANCE),
+        FeatureDescriptor("screen.settings", "Настройки", FeatureCategory.APPEARANCE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.search", "Поиск", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.notifications", "Уведомления", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.auth", "Подключение VK", FeatureCategory.PRIVACY, availability = FeatureAvailability.EXPERIMENTAL),
