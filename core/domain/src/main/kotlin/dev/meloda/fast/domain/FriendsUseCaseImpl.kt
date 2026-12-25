@@ -50,6 +50,16 @@ class FriendsUseCaseImpl(private val repository: FriendsRepository) : FriendsUse
         emit(repository.getSuggestions(count, offset, filter).mapToState())
     }
 
+    override fun addFriend(userId: Long, text: String?): Flow<State<Int>> = flow {
+        emit(State.Loading)
+        emit(repository.addFriend(userId, text).mapToState())
+    }
+
+    override fun deleteFriend(userId: Long): Flow<State<dev.meloda.fast.model.api.responses.FriendsDeleteResponse>> = flow {
+        emit(State.Loading)
+        emit(repository.deleteFriend(userId).mapToState())
+    }
+
     override suspend fun storeUsers(users: List<VkUser>) {
         repository.storeUsers(users)
     }
