@@ -23,6 +23,7 @@ class UsersRepositoryImpl(
         fields: String?,
         nomCase: String?
     ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = UsersGetRequest(
             userIds = userIds,
             fields = fields,
@@ -36,7 +37,7 @@ class UsersRepositoryImpl(
                 val users = response.map(VkUserData::mapToDomain)
 
                 launch(Dispatchers.IO) {
-                    entityCache.storeUsers(users)
+                    accountCache.storeUsers(users)
                 }
 
                 VkMemoryCache.appendUsers(users)
