@@ -1,10 +1,18 @@
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from remove_vk_clips_menu_entry import EXPECTED, remove_clips_item, verify_report
+SCRIPT = Path(__file__).with_name("remove-vk-clips-menu-entry.py")
+SPEC = importlib.util.spec_from_file_location("remove_vk_clips_menu_entry", SCRIPT)
+PATCHER = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(PATCHER)
+EXPECTED = PATCHER.EXPECTED
+remove_clips_item = PATCHER.remove_clips_item
+verify_report = PATCHER.verify_report
 
 
 class RemoveVkClipsMenuEntryTest(unittest.TestCase):
