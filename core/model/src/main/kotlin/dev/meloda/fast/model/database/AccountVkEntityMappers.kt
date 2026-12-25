@@ -4,6 +4,7 @@ import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
+import dev.meloda.fast.model.api.data.parseUserOnlineState
 
 fun VkConvo.asAccountEntity(accountId: Long): AccountVkConvoEntity {
     require(accountId > 0L)
@@ -40,3 +41,22 @@ fun VkGroupDomain.asAccountEntity(accountId: Long): AccountVkGroupEntity {
         accountId, id, name, screenName, photo50, photo100, photo200, membersCount
     )
 }
+
+fun AccountVkUserEntity.asExternalModel(): VkUser = VkUser(
+    id = id,
+    firstName = firstName,
+    lastName = lastName,
+    onlineStatus = parseUserOnlineState(
+        isOnline = isOnline,
+        isOnlineMobile = isOnlineMobile,
+        status = lastSeenStatus,
+        appId = onlineAppId
+    ),
+    photo50 = photo50,
+    photo100 = photo100,
+    photo200 = photo200,
+    photo400Orig = photo400Orig,
+    lastSeen = lastSeen,
+    lastSeenStatus = lastSeenStatus,
+    birthday = birthday
+)
