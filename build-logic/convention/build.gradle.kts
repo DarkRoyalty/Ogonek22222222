@@ -70,5 +70,13 @@ gradlePlugin {
             id = "fast.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
+        register("yagodkaAndroidLibrary") {
+            id = "yagodka.android.library"
+            implementationClass = "YagodkaAndroidLibraryConventionPlugin"
+        }
+        register("yagodkaAndroidLibraryCompose") {
+            id = "yagodka.android.library.compose"
+            implementationClass = "YagodkaAndroidLibraryComposeConventionPlugin"
+        }
     }
 }
