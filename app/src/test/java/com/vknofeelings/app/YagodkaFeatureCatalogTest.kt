@@ -1,6 +1,7 @@
 package com.vknofeelings.app
 
 import com.vknofeelings.app.ui.YagodkaPage
+import com.vknofeelings.yagodka.runtime.FeatureAvailability
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -28,6 +29,22 @@ class YagodkaFeatureCatalogTest {
         assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.MUSIC))
         assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.VIDEO))
         assertFalse(YagodkaFeatureCatalog.isRegistered(registry, YagodkaPage.MEDIA))
+    }
+
+    @Test
+    fun webBackedRoutesAreNotReportedAsNativeReady() {
+        assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.HOME))
+        assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.VOICE))
+        assertTrue(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SETTINGS))
+        assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.FEED))
+        assertFalse(YagodkaFeatureCatalog.isReady(registry, YagodkaPage.SEARCH))
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.FEED) == FeatureAvailability.EXPERIMENTAL)
+    }
+
+    @Test
+    fun excludedMediaRoutesHaveNoCatalogAvailability() {
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.MUSIC) == null)
+        assertTrue(YagodkaFeatureCatalog.availability(registry, YagodkaPage.VIDEO) == null)
     }
 
     @Test
