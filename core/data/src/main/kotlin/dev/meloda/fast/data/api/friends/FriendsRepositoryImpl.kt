@@ -15,7 +15,6 @@ import dev.meloda.fast.model.api.requests.GetOnlineFriendsRequest
 import dev.meloda.fast.model.api.requests.FriendsAreFriendsRequest
 import dev.meloda.fast.model.api.requests.UsersGetFollowersRequest
 import dev.meloda.fast.model.api.data.FriendStatusData
-import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
@@ -23,6 +22,7 @@ import dev.meloda.fast.network.mapApiResult
 import dev.meloda.fast.network.service.friends.FriendsService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class FriendsRepositoryImpl(
