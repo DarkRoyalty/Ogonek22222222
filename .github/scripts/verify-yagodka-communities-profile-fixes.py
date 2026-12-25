@@ -14,7 +14,7 @@ def read(path):
 main = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
 screens = read("app/src/main/java/com/vknofeelings/app/ui/YagodkaScreens.kt")
 native = read("app/src/main/java/com/vknofeelings/app/ui/YagodkaNativeScreens.kt")
-for token in ("YagodkaPage.COMMUNITIES ->", 'initialUrl = "https://vk.com/groups"', "YagodkaPage.FRIENDS ->", 'initialUrl = "https://vk.com/friends"'):
+for token in ("YagodkaPage.COMMUNITIES ->", 'initialUrl = "https://vk.com/groups"', "YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen"):
     if token not in main:
         raise SystemExit("Communities/friends route missing: " + token)
 for token in ("fun YagodkaCommunitiesScreen(", "fun YagodkaProfileScreen("):
