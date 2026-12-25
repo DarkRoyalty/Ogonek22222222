@@ -49,6 +49,7 @@ voice_files = (
     "PcmAudioProcessor.kt",
     "OggOpusWriter.kt",
     "VoiceStudioConversation.kt",
+    "VoiceStudioContract.kt",
 )
 missing_voice = [name for name in voice_files if not (voice_root / name).is_file()]
 if missing_voice:
