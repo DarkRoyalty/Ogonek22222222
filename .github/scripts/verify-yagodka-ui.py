@@ -85,7 +85,7 @@ checks = {
             "restoreActive()",
             "switchTo(accountId: Long)",
             "logout(",
-            "cacheCleaner.clearAll()",
+            "cacheCleaner.clearAll(accountId.takeIf { it > 0L })",
             "LongPollingService.runningState",
         ),
     ),
