@@ -446,5 +446,6 @@ enum class YagodkaPage(val title: String) {
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
     SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
-    WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль")
+    WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль"),
+    AUTH_DIAGNOSTICS("Доступ и разрешения")
 }
