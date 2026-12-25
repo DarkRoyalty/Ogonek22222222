@@ -98,7 +98,7 @@ class OnlineService : Service() {
                 accountId = accountId,
                 isAccountActive = { accountSessionContext.activeAccountId == accountId }
             ) {
-                val token = sessionProvider.getAccessToken()?.value
+                val token = sessionProvider.getAccessToken(accountId)?.value
                 if (token.isNullOrBlank()) {
                     logger.debug(this@OnlineService::class, "setOnline(): account session token unavailable")
                     return@withAccountAccess
