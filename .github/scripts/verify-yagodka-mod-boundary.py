@@ -77,6 +77,7 @@ ui_files = (
     "YagodkaComponents.kt",
     "YagodkaSettingsCatalog.kt",
     "YagodkaSettingsOverview.kt",
+    "YagodkaLocalSettingsStore.kt",
 )
 missing_ui = [name for name in ui_files if not (ui_root / name).is_file()]
 if missing_ui:
