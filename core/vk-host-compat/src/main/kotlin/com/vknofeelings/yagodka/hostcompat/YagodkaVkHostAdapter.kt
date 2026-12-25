@@ -2,9 +2,9 @@ package com.vknofeelings.yagodka.hostcompat
 
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
-import dev.meloda.yagodka.voice.VoiceStudioContract
-import dev.meloda.yagodka.voice.VoiceStudioHostBridge
-import dev.meloda.yagodka.voice.VoiceStudioHostBridgeRegistry
+import com.vknofeelings.yagodka.voice.VoiceStudioContract
+import com.vknofeelings.yagodka.voice.VoiceStudioHostBridge
+import com.vknofeelings.yagodka.voice.VoiceStudioHostBridgeRegistry
 import dev.yagodka.ui.YagodkaSettingsContract
 
 /**
