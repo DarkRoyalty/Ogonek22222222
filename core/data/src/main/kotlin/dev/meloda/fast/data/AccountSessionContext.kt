@@ -25,8 +25,9 @@ class AccountSessionContext {
 
     @Synchronized
     fun clear(expectedAccountId: Long? = null): Boolean {
-        val current = processActiveId.get()
-        if (expectedAccountId != null && current != expectedAccountId) return false
+        if (expectedAccountId != null) {
+            return processActiveId.compareAndSet(expectedAccountId, NO_ACCOUNT)
+        }
         processActiveId.set(NO_ACCOUNT)
         return true
     }
