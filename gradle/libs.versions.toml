@@ -135,13 +135,3 @@ stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", ve
 # YAGODKA-owned conventions; do not use Fast Messenger conventions in YAGODKA modules.
 yagodka-android-library = { id = "yagodka.android.library", version = "unspecified" }
 yagodka-android-library-compose = { id = "yagodka.android.library.compose", version = "unspecified" }
-
-#project plugins
-fast-android-application = { id = "fast.android.application", version = "unspecified" }
-fast-android-application-compose = { id = "fast.android.application.compose", version = "unspecified" }
-fast-android-feature = { id = "fast.android.feature", version = "unspecified" }
-fast-android-library = { id = "fast.android.library", version = "unspecified" }
-fast-android-library-compose = { id = "fast.android.library.compose", version = "unspecified" }
-fast-android-room = { id = "fast.android.room", version = "unspecified" }
-#fast-android-test = { id = "fast.android.test", version = "unspecified" }
-#fast-jvm-library = { id = "fast.jvm.library", version = "unspecified" }
