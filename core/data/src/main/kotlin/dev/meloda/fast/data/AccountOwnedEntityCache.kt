@@ -10,6 +10,7 @@ import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.database.asAccountEntity
 import dev.meloda.fast.model.database.asExternalModel
+import dev.meloda.fast.network.AccountRequestContext
 import kotlin.math.abs
 
 /**
@@ -212,6 +213,7 @@ class AccountOwnedEntityCache(
     }
 
     private fun activeAccountId(): Long =
-        sessionContext.activeAccountId.takeIf { it > 0L }
+        (AccountRequestContext.currentAccountId() ?: sessionContext.activeAccountId)
+            .takeIf { it > 0L }
             ?: error("Cannot access native entity cache without an active account")
 }
