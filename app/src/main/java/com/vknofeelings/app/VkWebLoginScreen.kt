@@ -2,6 +2,7 @@ package com.vknofeelings.app
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -39,6 +40,8 @@ fun VkWebLoginScreen(
     onSessionChanged: () -> Unit = {}
 ) {
     var showLogoutConfirmation by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val webView = remember(context) {
         WebView(context).apply {
@@ -53,12 +56,45 @@ fun VkWebLoginScreen(
             settings.safeBrowsingEnabled = true
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    return !isAllowedVkUrl(request.url.toString())
+                    if (isAllowedVkUrl(request.url.toString())) return false
+                    if (request.isForMainFrame) {
+                        isLoading = false
+                        val host = request.url.host ?: "неизвестный адрес"
+                        loadError = "VK перенаправил страницу на адрес вне разрешённых доменов ($host). Переход остановлен для безопасности."
+                    }
+                    return true
+                }
+
+                override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                    isLoading = true
+                    loadError = null
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
+                    isLoading = false
+                    loadError = null
                     VkWebSessionManager.persist()
                     onSessionChanged()
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    if (!request.isForMainFrame) return
+                    isLoading = false
+                    loadError = "Не удалось загрузить страницу VK (код ${error.errorCode}): ${error.description}."
+                }
+
+                override fun onReceivedHttpError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    errorResponse: android.webkit.WebResourceResponse
+                ) {
+                    if (!request.isForMainFrame) return
+                    isLoading = false
+                    loadError = "VK вернул HTTP ${errorResponse.statusCode}. Попробуйте обновить страницу."
                 }
             }
             loadUrl(if (isAllowedVkUrl(initialUrl)) initialUrl else "https://vk.com/login")
@@ -86,6 +122,8 @@ fun VkWebLoginScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showLogoutConfirmation = false
+                    isLoading = true
+                    loadError = null
                     webView.stopLoading()
                     VkWebSessionManager.clear {
                         webView.clearHistory()
@@ -133,6 +171,37 @@ fun VkWebLoginScreen(
             }
         }
     ) { padding ->
-        AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize().padding(padding), update = { })
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize(), update = { })
+
+            val message = loadError
+            if (message != null) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(14.dp))
+                        Text("Страница VK не открылась", style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(8.dp))
+                        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(18.dp))
+                        Button(onClick = {
+                            loadError = null
+                            isLoading = true
+                            webView.loadUrl(initialUrl)
+                        }) { Text("Повторить") }
+                        TextButton(onClick = onBack) { Text("Назад") }
+                    }
+                }
+            } else if (isLoading) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+            }
+        }
     }
 }
