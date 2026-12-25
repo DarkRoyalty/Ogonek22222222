@@ -1,4 +1,4 @@
-name: Decode VK host APK (private input)
+name: Decode VK host APK
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Download APK from private Drive link
+      - name: Download APK from Drive link
         env:
           VK_APK_URL: ${{ secrets.VK_APK_URL }}
         shell: bash
