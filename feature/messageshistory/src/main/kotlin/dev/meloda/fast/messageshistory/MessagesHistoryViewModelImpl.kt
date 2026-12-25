@@ -954,6 +954,10 @@ class MessagesHistoryViewModelImpl(
                         baseError.setValue { BaseError.SessionExpired }
                     }
 
+                    VkErrorCode.NO_RIGHTS -> {
+                        baseError.setValue { BaseError.MessagesAccessDenied }
+                    }
+
                     else -> {
                         baseError.setValue {
                             BaseError.SimpleError(message = error.errorMessage)
