@@ -30,6 +30,8 @@ include(":core:domain")
 include(":core:model")
 include(":core:presentation")
 include(":core:logger")
+include(":core:yagodka-runtime")
+include(":core:vk-host-compat")
 
 include(":feature:messageshistory")
 include(":feature:convos")
