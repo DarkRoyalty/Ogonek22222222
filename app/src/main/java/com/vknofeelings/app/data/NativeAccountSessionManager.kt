@@ -53,7 +53,7 @@ class NativeAccountSessionManager(
             }
             YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch restored successfully")
             startLongPoll()
-            return true
+            true
         }
 
         // If the requested account could not be restored, recover the previous
