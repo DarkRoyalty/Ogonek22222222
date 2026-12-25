@@ -58,6 +58,15 @@ for item in ("convoDao.clearAll()", "messageDao.clearAll()", "userDao.clearAll()
 if "fun clear()" not in memory or "messages.clear()" not in memory or "convos.clear()" not in memory:
     raise RuntimeError("In-memory private message/conversation cache cannot be cleared.")
 
+owned_cache = source("core/data/src/main/kotlin/dev/meloda/fast/data/AccountOwnedEntityCache.kt")
+for item in ("bindToActiveAccount()", "sessionContext.activeAccountId", "isStillActive()", "convoDao.upsertAll", "messageDao.upsertAll", "userDao.upsertAll", "groupDao.upsertAll"):
+    if item not in owned_cache:
+        raise RuntimeError(f"Account-owned cache boundary missing: {item}")
+
+memory_cache = source("core/data/src/main/kotlin/dev/meloda/fast/data/VkMemoryCache.kt")
+if "AccountSessionContext.processActiveAccountId" not in memory_cache:
+    raise RuntimeError("In-memory cache is not partitioned by canonical active account identity.")
+
 if "sessionProvider.getAccessToken()" not in interceptor:
     raise RuntimeError("API interceptor is not using the native session provider.")
 if "sessionProvider.getAccessToken()" not in long_poll:
