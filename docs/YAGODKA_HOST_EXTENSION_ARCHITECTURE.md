@@ -64,6 +64,7 @@ The first host-independent visual layer now lives in `mod/yagodka-ui`:
 - reusable `YagodkaTheme`, `YagodkaBackdrop` and `YagodkaGlassSurface` composables;
 - reusable section headings, settings rows/groups, status pills and gradient actions;
 - a typed settings ownership catalog and a scrollable YAGODKA settings overview with host-supplied navigation callbacks;
+- a dedicated `YagodkaLocalSettingsStore` for local presentation preferences (compact dialogs, backdrop glow, reduced motion, message-preview visibility and bounded cache-limit preference);
 - no VK account, navigation, networking or data dependencies.
 
 This is the canonical visual foundation for subsequent YAGODKA-owned screens. It is not yet applied to the original VK resources or screens. CI builds Debug and Release variants of this module together with Voice Studio; a successful AAR build validates the extension source only, not a rebuilt VK APK.
@@ -139,6 +140,7 @@ The intake verifier checks ZIP integrity, package, version, version code, SHA-25
 - The old standalone-client workflow has been archived and is no longer the active build. CI now validates the host-mod architecture boundary and the Voice Studio source pool instead of packaging a second VK client.
 - Voice Studio now has a dedicated Android library module at `mod/voice-studio`; its UI receives conversation data through a host-neutral callback rather than importing Fast Messenger's `ConvoUseCase` or VK conversation model.
 - Voice capture settings now use a dedicated YAGODKA SharedPreferences namespace rather than Fast Messenger `AppSettings`.
+- YAGODKA UI preferences now have a separate `yagodka_local_settings` namespace. They are deliberately limited to local presentation preferences; VK account/privacy/server settings are not mirrored.
 - CI compiles Debug and Release AAR variants for the isolated Voice Studio module. This validates the extension module, not a modified VK APK.
 - No host patcher, host DEX/resource patch, or derivative VK APK has been produced yet.
 - The next implementation step is to finish SDK-level manifest/signature verification, produce a local host inventory, and select only supported integration points for YAGODKA UI/Voice Studio. The current Voice Studio CI failure is a dependency-catalog issue (`androidx.activity:activity-compose` has no version); it is being corrected before any host packaging work.
