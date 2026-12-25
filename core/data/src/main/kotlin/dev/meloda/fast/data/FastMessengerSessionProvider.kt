@@ -27,10 +27,11 @@ fun interface FastMessengerSessionProvider {
  * for code paths that have not yet been moved to account-scoped session context.
  */
 class VaultFastMessengerSessionProvider(
-    private val sessionVault: SessionVault
+    private val sessionVault: SessionVault,
+    private val accountSessionContext: AccountSessionContext
 ) : FastMessengerSessionProvider {
     override fun getAccessToken(): FastMessengerAccessToken? {
-        val accountId = UserConfig.currentUserId
+        val accountId = accountSessionContext.activeAccountId
         if (accountId <= 0L) return null
         return FastMessengerAccessToken.from(sessionVault.read(accountId)?.accessToken)
     }
