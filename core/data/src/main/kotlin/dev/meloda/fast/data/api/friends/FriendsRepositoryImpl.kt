@@ -82,7 +82,7 @@ class FriendsRepositoryImpl(
             offset = offset,
         )
 
-        service.getOnlineFriends(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { service.getOnlineFriends(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun storeUsers(users: List<VkUser>) = withContext(Dispatchers.IO) {
