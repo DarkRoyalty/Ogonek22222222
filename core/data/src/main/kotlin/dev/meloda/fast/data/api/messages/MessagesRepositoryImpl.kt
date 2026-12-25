@@ -209,7 +209,7 @@ class MessagesRepositoryImpl(
             formatData = formatData
         )
 
-        messagesService.send(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.send(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun markAsRead(
@@ -221,7 +221,7 @@ class MessagesRepositoryImpl(
             startMessageId = startMessageId
         )
 
-        messagesService.markAsRead(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.markAsRead(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getHistoryAttachments(
@@ -278,7 +278,7 @@ class MessagesRepositoryImpl(
             title = title
         )
 
-        messagesService.createChat(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.createChat(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 apiResponse.requireResponse().chatId
             },
@@ -297,7 +297,7 @@ class MessagesRepositoryImpl(
             cmId = cmId
         )
 
-        messagesService.pin(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.pin(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 apiResponse.requireResponse().asDomain()
             },
@@ -309,7 +309,7 @@ class MessagesRepositoryImpl(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val requestModel = MessagesUnpinMessageRequest(peerId = peerId)
-        messagesService.unpin(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.unpin(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun markAsImportant(
@@ -351,7 +351,7 @@ class MessagesRepositoryImpl(
             isSpam = spam,
             deleteForAll = deleteForAll
         )
-        messagesService.delete(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.delete(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun storeMessages(messages: List<VkMessage>) {
@@ -389,7 +389,7 @@ class MessagesRepositoryImpl(
             keepForwardedMessages = keepForwardedMessages
         )
 
-        messagesService.edit(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.edit(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getChat(
@@ -401,7 +401,7 @@ class MessagesRepositoryImpl(
             fields = fields
         )
 
-        messagesService.getChat(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.getChat(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getConvoMembers(
@@ -420,7 +420,7 @@ class MessagesRepositoryImpl(
                 fields = fields
             )
 
-            messagesService.getConvoMembers(requestModel.map).mapApiDefault()
+            AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.getConvoMembers(requestModel.map) }.mapApiDefault()
         }
 
     override suspend fun removeChatUser(
@@ -432,20 +432,22 @@ class MessagesRepositoryImpl(
             memberId = memberId
         )
 
-        messagesService.removeChatUser(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.removeChatUser(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getMessageReadPeers(
         peerId: Long,
         cmId: Long
     ): ApiResult<MessagesGetReadPeersResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        messagesService.getMessageReadPeers(
-            mapOf(
-                "peer_id" to peerId.toString(),
-                "cmid" to cmId.toString(),
-                "extended" to "1",
-                "fields" to VkConstants.USER_FIELDS
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) {
+            messagesService.getMessageReadPeers(
+                mapOf(
+                    "peer_id" to peerId.toString(),
+                    "cmid" to cmId.toString(),
+                    "extended" to "1",
+                    "fields" to VkConstants.USER_FIELDS
+                )
             )
-        ).mapApiDefault()
+        }.mapApiDefault()
     }
 }
