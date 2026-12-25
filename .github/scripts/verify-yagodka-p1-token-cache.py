@@ -48,7 +48,7 @@ for item in ("sessionVault.read(accountId)", "sessionVault.write(accountId, migr
 if restorer.index("sessionVault.write(accountId, migrated)") > restorer.index("clearLegacyCredentials(accountId)"):
     raise RuntimeError("Legacy Room credentials are cleared before encrypted vault persistence.")
 
-for item in ("suspend fun restoreActive()", "suspend fun switchTo(accountId: Long)", "suspend fun logout(", "sessionRestorer.restore(accountId)", "cacheCleaner.clearAll()"):
+for item in ("suspend fun restoreActive()", "suspend fun switchTo(accountId: Long)", "suspend fun logout(", "sessionRestorer.restore(accountId)", "cacheCleaner.clearAll(accountId.takeIf { it > 0L })"):
     if item not in manager:
         raise RuntimeError(f"Native account lifecycle missing: {item}")
 
