@@ -104,6 +104,10 @@ write(services_path, services)
 # Register Tools at the root graph. SettingsScreen already reads this root
 # LocalNavController; the Services callback now reaches the same controller.
 root_path = "app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
+if not (root / root_path).is_file():
+    # The canonical app migration keeps RootScreen in the upstream source tree
+    # while the migrated MainGraph/MainScreen files live under app/src/main.
+    root_path = "third_party/fast-messenger/app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt"
 root_screen = read(root_path)
 if "import androidx.navigation.compose.composable\n" not in root_screen:
     root_screen = replace_once(
