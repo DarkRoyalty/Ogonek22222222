@@ -11,6 +11,7 @@ import org.junit.Test
 class VkMemoryCacheAccountIsolationTest {
     @Before
     fun setUp() {
+        AccountSessionContext().clear()
         VkMemoryCache.clear()
     }
 
