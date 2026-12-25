@@ -1,0 +1,11 @@
+package dev.meloda.fast.data.api.groups
+
+import com.slack.eithernet.ApiResult
+import dev.meloda.fast.model.api.domain.VkGroupDomain
+import dev.meloda.fast.model.api.domain.VkUser
+import dev.meloda.fast.network.RestApiErrorDomain
+
+interface GroupsRepository {
+    suspend fun getMembers(groupId: Long, count: Int, offset: Int): ApiResult<List<VkUser>, RestApiErrorDomain>
+    suspend fun search(query: String, count: Int, offset: Int, type: String?): ApiResult<List<VkGroupDomain>, RestApiErrorDomain>
+}
