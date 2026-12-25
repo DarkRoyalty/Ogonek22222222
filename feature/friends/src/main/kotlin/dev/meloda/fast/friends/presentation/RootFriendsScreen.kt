@@ -40,6 +40,7 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.meloda.fast.friends.FriendsViewModel
+import dev.meloda.fast.friends.model.FriendsRequestsMode
 import dev.meloda.fast.friends.OnlineFriendsViewModelImpl
 import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.ui.R
@@ -103,6 +104,11 @@ fun FriendsRoute(
             ),
             TabItem(
                 titleResId = R.string.title_friends_online,
+                unselectedIconResId = null,
+                selectedIconResId = null
+            ),
+            TabItem(
+                titleResId = null,
                 unselectedIconResId = null,
                 selectedIconResId = null
             )
@@ -238,16 +244,23 @@ fun FriendsRoute(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { index ->
-            FriendsScreen(
-                viewModel = if (index == 0) friendsViewModel else onlineFriendsViewModel,
-                orderType = orderType,
-                padding = padding,
-                tabIndex = index,
-                onPhotoClicked = onPhotoClicked,
-                onMessageClicked = onMessageClicked,
-                setCanScrollBackward = { canScrollBackward = it },
-                onScrolledToTop = onScrolledToTop
-            )
+            when (index) {
+                0, 1 -> FriendsScreen(
+                    viewModel = if (index == 0) friendsViewModel else onlineFriendsViewModel,
+                    orderType = orderType,
+                    padding = padding,
+                    tabIndex = index,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    setCanScrollBackward = { canScrollBackward = it },
+                    onScrolledToTop = onScrolledToTop
+                )
+                else -> FriendsRequestsScreen(
+                    viewModel = friendsViewModel,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked
+                )
+            }
         }
     }
 }
