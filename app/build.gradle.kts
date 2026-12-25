@@ -52,6 +52,8 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.presentation)
     implementation(projects.core.ui)
+    implementation(projects.core.yagodkaRuntime)
+    implementation(projects.core.vkHostCompat)
 
     implementation(projects.feature.chatmaterials)
     implementation(projects.feature.convos)
