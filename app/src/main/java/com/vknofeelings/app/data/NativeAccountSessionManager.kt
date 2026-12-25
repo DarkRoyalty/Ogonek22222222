@@ -7,6 +7,7 @@ import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.service.longpolling.LongPollingService
+import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -28,7 +29,9 @@ class NativeAccountSessionManager(
     private val appContext = context.applicationContext
 
     suspend fun restoreActive(): Boolean {
+        YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session started")
         val restored = sessionRestorer.restore()
+        YagodkaDiagnostics.record("NATIVE_SESSION", "Restore active native session result=$restored")
         if (restored) startLongPoll()
         return restored
     }
@@ -36,11 +39,13 @@ class NativeAccountSessionManager(
     suspend fun switchTo(accountId: Long): Boolean {
         require(accountId > 0L) { "accountId must be positive" }
         val previousAccountId = UserConfig.currentUserId
+        YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch requested; targetIdPresent=${accountId > 0L}")
         stopLongPoll()
         if (previousAccountId != accountId) cacheCleaner.clearAll()
 
         val restored = sessionRestorer.restore(accountId)
         if (restored) {
+            YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch restored successfully")
             startLongPoll()
             return true
         }
@@ -64,6 +69,7 @@ class NativeAccountSessionManager(
         }
 
         UserConfig.clear()
+        YagodkaDiagnostics.record("NATIVE_SESSION", "Native session logged out; savedCredentialsRemoved=$removeSavedCredentials")
     }
 
     suspend fun getSavedAccounts() = accountsRepository.getAccounts()
@@ -83,10 +89,12 @@ class NativeAccountSessionManager(
     }
 
     private fun startLongPoll() {
+        YagodkaDiagnostics.record("LONG_POLL", "Start Long Poll service requested")
         appContext.startService(Intent(appContext, LongPollingService::class.java))
     }
 
     private suspend fun stopLongPoll() {
+        YagodkaDiagnostics.record("LONG_POLL", "Stop Long Poll service requested; currentlyRunning=${LongPollingService.runningState.value}")
         if (!LongPollingService.runningState.value) {
             appContext.stopService(Intent(appContext, LongPollingService::class.java))
             return
