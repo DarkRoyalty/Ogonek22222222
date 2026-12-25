@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify VK profile layout, nullable live state, preserved routes and VK Video exclusion."""
+"""Verify VK profile layout, nullable live state, preserved routes, VK Music and VK Video."""
 from pathlib import Path
 import sys
 
@@ -46,8 +46,8 @@ checks = {
     ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt": (
         "initialTab: Int = 0",
-        'listOf("Фото", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос")',
-        "indexOf(selectedTab).coerceAtLeast(0)"
+        'listOf("Фото", "Видео", "Музыка", "Документы", "Редактор", "Истории", "Видеостудия", "Голос")',
+        "selectedTabIndex = selectedTab"
     ),
 
     "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsList.kt": (
@@ -101,10 +101,16 @@ if profile.is_file():
 media = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMediaHubScreen.kt"
 if media.is_file():
     source = media.read_text(encoding="utf-8")
-    if 'listOf("Фото", "Видео", "Музыка", "Документы")' in source:
-        failures.append("Media Hub still exposes a VK Video tab")
-    if "service.getMyVideos(" in source or "loadMoreVideos(" in source or 'Видео · ${videos.size}' in source:
-        failures.append("Media Hub still fetches or displays the VK Video catalog")
+    if 'listOf("Фото", "Видео", "Музыка"' not in source:
+        failures.append("Media Hub must retain Photos, VK Video and Music tabs")
+    if "service.getMyVideos(" not in source or "loadMoreVideos(" not in source:
+        failures.append("Media Hub must retain VK Video catalog loading and pagination")
+    if "fun YagodkaMusicCenterScreen()" not in source or "2 -> YagodkaMusicCenterScreen()" not in source:
+        failures.append("Media Hub must retain the YAGODKA Music Center")
+    if "YagodkaMusicQueueStore" not in source:
+        failures.append("Media Hub must retain the local music queue store")
+    if '"Клипы"' in source or '"VK Клипы"' in source:
+        failures.append("VK Clips must not be exposed as a Media Hub tab")
 discovery = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 if discovery.is_file():
     source = discovery.read_text(encoding="utf-8")
