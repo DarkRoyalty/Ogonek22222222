@@ -164,9 +164,9 @@ This is structural metadata only. It does not identify a documented extension AP
 ## Voice Studio host Activity and handoff contract
 
 The isolated Voice Studio AAR now contributes a non-exported `VoiceStudioActivity` and a narrowly scoped `VoiceStudioHostBridge`:
-- The host may launch the Activity explicitly from within the same package.
+- A verified host adapter may launch the Activity explicitly from within the same package using `VoiceStudioActivity.createIntent(context)`.
+- `VoiceStudioContract` provides a typed Android Activity Result contract and returns a read-only `content://` URI plus conversation ID.
 - The bridge can supply conversation IDs and display titles only; it has no authentication/session API.
-- When a recording is selected, the Activity returns a read-only `content://` URI and conversation ID through the standard Android Activity Result contract.
 - A FileProvider exposes only the app-private `voice-studio/` directory.
 - If the host bridge is not installed, the conversation handoff action is unavailable; local recording, preview and export remain usable.
 
