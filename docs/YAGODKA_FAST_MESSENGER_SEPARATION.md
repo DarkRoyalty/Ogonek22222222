@@ -30,7 +30,7 @@ These modules may use AndroidX, Kotlin, Compose, coroutines, and other ordinary 
 
 - `app/`, `core/common`, `core/data`, `core/domain`, `core/network`, `core/database`, `core/datastore`, `core/presentation`, `core/ui`, and `feature/*` currently contain or depend on Fast Messenger implementation.
 - `third_party/fast-messenger` is retained temporarily as a provenance/licensing and comparison source while independently useful YAGODKA-owned functionality is extracted.
-- These legacy paths are not part of the final VK-hosted YAGODKA runtime. Do not copy their application shell, authentication/session code, or service graph into YAGODKA modules.
+- These legacy paths are excluded from the root YAGODKA Gradle build and are not part of the VK-hosted YAGODKA extension. They remain in the repository temporarily as an extraction reference. Do not copy their application shell, authentication/session code, or service graph into YAGODKA modules.
 
 Do not delete the legacy source pool until all required YAGODKA-owned functionality has an independent implementation, tests, and an explicit license/provenance review. Do not redistribute third-party code without satisfying its license obligations.
 
@@ -58,7 +58,7 @@ The conventions configure Android/Kotlin/Compose directly and do not call the Fa
 
 - The repository's launcher `app` still declares `dev.meloda.fast.common.AppGlobal`.
 - `app/MainActivity` still restores a Fast Messenger session and starts its Long Poll service.
-- The root build still includes Fast Messenger-derived feature and core modules.
+- The old Fast Messenger application, feature modules, and core modules remain as source files but are no longer included in the root Gradle build. Their source extraction and final archival/removal remain outstanding.
 - The existing host adapter contract is present, but its integration into the original VK host is not yet wired.
 
 These are explicit extraction tasks, not hidden assumptions.
