@@ -44,6 +44,7 @@ val dataModule = module {
 
     singleOf(::AccountRepositoryImpl) bind AccountRepository::class
     singleOf(::AccountCacheCleaner)
+    singleOf(::AccountScopedCacheStore)
     singleOf(::AccountSessionContext)
 
     singleOf(::AudiosRepository)
