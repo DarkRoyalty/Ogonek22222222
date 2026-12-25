@@ -1,0 +1,63 @@
+package dev.meloda.fast.data.api.groups
+
+import com.slack.eithernet.ApiResult
+import dev.meloda.fast.common.VkConstants
+import dev.meloda.fast.data.AccountOwnedEntityCache
+import dev.meloda.fast.data.VkMemoryCache
+import dev.meloda.fast.model.api.data.VkUserData
+import dev.meloda.fast.model.api.domain.VkGroupDomain
+import dev.meloda.fast.model.api.domain.VkUser
+import dev.meloda.fast.model.api.requests.GroupsGetMembersRequest
+import dev.meloda.fast.model.api.requests.GroupsSearchRequest
+import dev.meloda.fast.network.AccountRequestContext
+import dev.meloda.fast.network.RestApiErrorDomain
+import dev.meloda.fast.network.mapApiResult
+import dev.meloda.fast.network.service.groups.GroupsService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class GroupsRepositoryImpl(
+    private val service: GroupsService,
+    private val entityCache: AccountOwnedEntityCache
+) : GroupsRepository {
+
+    override suspend fun getMembers(
+        groupId: Long,
+        count: Int,
+        offset: Int
+    ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = GroupsGetMembersRequest(
+            groupId = groupId,
+            count = count,
+            offset = offset,
+            fields = VkConstants.USER_FIELDS
+        )
+        AccountRequestContext.withAccount(accountCache.accountId) { service.getMembers(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val users = response.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) { accountCache.storeUsers(users) }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+    override suspend fun search(
+        query: String,
+        count: Int,
+        offset: Int,
+        type: String?
+    ): ApiResult<List<VkGroupDomain>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = GroupsSearchRequest(query = query, count = count, offset = offset, type = type)
+        AccountRequestContext.withAccount(accountId) { service.search(request.map) }.mapApiResult(
+            successMapper = { response ->
+                response.requireResponse().items.map { it.mapToDomain() }
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+}
