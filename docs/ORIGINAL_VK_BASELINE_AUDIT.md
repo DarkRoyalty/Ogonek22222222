@@ -19,7 +19,7 @@ This document records the first static inventory of the user-supplied APK and th
 - Embedded Kotlin tooling metadata reports Kotlin Gradle plugin 2.2.10, Gradle 8.14.3, and Java source/target compatibility 17. These are embedded metadata observations, not proof of the complete original build configuration.
 - Native library names include media/image processing, WebRTC-related, SQLite/MMKV and other platform components. Their presence does not establish that each is used by every app flow.
 
-The binary Android manifest has now been decoded: package `com.vkontakte.android`, versionName/versionCode `10.2` / `62837`, minSdk 28, targetSdk 36, compileSdk 36, application class `com.vkontakte.android.VKApplication`, 175 activities, 38 activity-aliases, 77 services, 58 receivers, 18 providers, 100 uses-permission and 4 uses-permission-sdk-23 declarations. The signing certificate and signature lineage remain unverified.
+The binary Android manifest has now been decoded: package `com.vkontakte.android`, versionName/versionCode `10.2` / `62837`, minSdk 28, targetSdk 36, compileSdk 36, application class `com.vkontakte.android.VKApplication`, 175 activities, 38 activity-aliases, 77 services, 58 receivers, 18 providers, 100 uses-permission and 4 uses-permission-sdk-23 declarations. The APK Signing Scheme v2/v3 certificate SHA-256 is `057d974412032066f1b5edb1fdb550f71854189815c806b27c4d486fb4f1ef32`. Full signing lineage and any additional signature scheme metadata remain unverified.
 
 ## Current YAGODKA NEXT repository baseline
 
