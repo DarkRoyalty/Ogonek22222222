@@ -227,7 +227,7 @@ fun YagodkaNativeMessagesScreen(
                 NativeAuthRequired(onSignIn)
                 OutlinedButton(onClick = onOpenWebMessages) { Text("Открыть сообщения VK") }
             }
-            loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            loading && friends.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
             error != null -> Column(
@@ -235,7 +235,7 @@ fun YagodkaNativeMessagesScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                NativeError(error!!) { reload++ }
+                NativeError(error!!) { page = 0; hasMore = false; reload++ }
                 Button(
                     onClick = onOpenWebMessages,
                     colors = ButtonDefaults.buttonColors(containerColor = NativePink)
@@ -703,12 +703,14 @@ fun YagodkaNativeFriendsScreen(
                     }
                 }
                 item {
-                    if (hasMore && !loading) {
-                        OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
+                    when {
+                        loading -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = NativePink)
+                        }
+                        hasMore -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
                             Text("Загрузить ещё", color = NativePink)
                         }
-                    } else if (page > 0 && !hasMore) {
-                        Text("Это весь доступный список.", color = NativeMuted, fontSize = 11.sp)
+                        page > 0 -> Text("Это весь доступный список.", color = NativeMuted, fontSize = 11.sp)
                     }
                 }
             }
