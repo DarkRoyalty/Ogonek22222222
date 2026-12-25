@@ -5,43 +5,50 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HostBuildConstraintTest {
-    private val signer = "a".repeat(64)
+    private val sourceHash = "a".repeat(64)
 
     @Test
-    fun exactBuildAndSignerAreRequired() {
+    fun exactSourceAndDerivedIdentityAreRequired() {
         val constraint = HostBuildConstraint(
-            packageName = "com.example.host",
-            versionName = "1.2.3",
-            versionCode = 123,
-            signerSha256 = signer,
+            sourcePackageName = "com.vkontakte.android",
+            sourceVersionName = "10.2",
+            sourceVersionCode = 62837,
+            sourceApkSha256 = sourceHash,
+            derivedApplicationId = "com.vknofeelings.app",
         )
         val actual = HostBuildIdentity(
-            packageName = "com.example.host",
-            versionName = "1.2.3",
-            versionCode = 123,
-            signerSha256 = signer.uppercase(),
+            sourcePackageName = "com.vkontakte.android",
+            sourceVersionName = "10.2",
+            sourceVersionCode = 62837,
+            sourceApkSha256 = sourceHash.uppercase(),
+            derivedApplicationId = "com.vknofeelings.app",
         )
 
         assertEquals(CompatibilityResult.Compatible, constraint.evaluate(actual))
     }
 
     @Test
-    fun missingSignerFailsClosed() {
+    fun differentSourceArtifactFailsClosed() {
         val constraint = HostBuildConstraint(
-            packageName = "com.example.host",
-            versionName = "1.2.3",
-            versionCode = 123,
-            signerSha256 = signer,
+            sourcePackageName = "com.vkontakte.android",
+            sourceVersionName = "10.2",
+            sourceVersionCode = 62837,
+            sourceApkSha256 = sourceHash,
+            derivedApplicationId = "com.vknofeelings.app",
         )
         val actual = HostBuildIdentity(
-            packageName = "com.example.host",
-            versionName = "1.2.3",
-            versionCode = 123,
-            signerSha256 = null,
+            sourcePackageName = "com.vkontakte.android",
+            sourceVersionName = "10.2",
+            sourceVersionCode = 62837,
+            sourceApkSha256 = "b".repeat(64),
+            derivedApplicationId = "com.vknofeelings.app",
         )
 
         val result = constraint.evaluate(actual)
         assertTrue(result is CompatibilityResult.Incompatible)
-        assertEquals(listOf("signer"), (result as CompatibilityResult.Incompatible).mismatches)
+        assertEquals(
+            listOf("sourceApkSha256"),
+            (result as CompatibilityResult.Incompatible).mismatches,
+        )
     }
 }
