@@ -49,6 +49,7 @@ object VkIdPkce {
             return CallbackResult.Failure("redirect_uri_mismatch")
         }
         val values = parseQuery(uri.rawQuery.orEmpty())
+            ?: return CallbackResult.Failure("duplicate_or_invalid_query_parameter")
         val returnedState = values["state"].orEmpty()
         if (!MessageDigest.isEqual(returnedState.toByteArray(StandardCharsets.UTF_8), expectedState.toByteArray(StandardCharsets.UTF_8))) {
             return CallbackResult.Failure("state_mismatch")
@@ -66,10 +67,19 @@ object VkIdPkce {
 
     private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8.name()).replace("+", "%20")
 
-    private fun parseQuery(query: String): Map<String, String> = query.split("&").mapNotNull { part ->
-        val separator = part.indexOf('=')
-        if (separator < 0) return@mapNotNull null
-        URLDecoder.decode(part.substring(0, separator), StandardCharsets.UTF_8.name()) to
-            URLDecoder.decode(part.substring(separator + 1), StandardCharsets.UTF_8.name())
-    }.toMap()
+    private fun parseQuery(query: String): Map<String, String>? {
+        val result = linkedMapOf<String, String>()
+        return runCatching {
+            query.split("&").forEach { part ->
+                if (part.isBlank()) return@forEach
+                val separator = part.indexOf('=')
+                if (separator <= 0) return null
+                val key = URLDecoder.decode(part.substring(0, separator), StandardCharsets.UTF_8.name())
+                val value = URLDecoder.decode(part.substring(separator + 1), StandardCharsets.UTF_8.name())
+                if (key.isBlank() || result.containsKey(key)) return null
+                result[key] = value
+            }
+            result
+        }.getOrNull()
+    }
 }
