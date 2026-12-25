@@ -62,6 +62,7 @@ private fun YagodkaRoot() {
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var selectedPeerId by remember { mutableLongStateOf(0L) }
+    var selectedUserId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
     var useWebLogin by remember { mutableStateOf(false) }
     var showCommunitiesWeb by remember { mutableStateOf(false) }
@@ -238,13 +239,14 @@ private fun YagodkaRoot() {
                         onAuthStateChanged = { authRevision++ }
                     )
                 }
-                YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) })
+                YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) }, onOpenUser = { userId -> selectedUserId = userId; navigate(YagodkaPage.USER_PROFILE) })
+                YagodkaPage.USER_PROFILE -> YagodkaNativeUserProfileScreen(userId = selectedUserId, authRevision = authRevision, onBack = ::goBack)
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/video", pageTitle = "Видео")
                 YagodkaPage.MUSIC -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/audio", pageTitle = "Музыка")
                 YagodkaPage.MEDIA -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/clips", pageTitle = "Клипы")
                 YagodkaPage.NOTIFICATIONS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/notifications", pageTitle = "Уведомления")
-                YagodkaPage.SEARCH -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/search", pageTitle = "Поиск")
+                YagodkaPage.SEARCH -> YagodkaNativeUserSearchScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) }, onOpenUser = { userId -> selectedUserId = userId; navigate(YagodkaPage.USER_PROFILE) })
                 YagodkaPage.WALL -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/id0?section=wall", pageTitle = "Стена")
                 YagodkaPage.BOOKMARKS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/bookmarks", pageTitle = "Закладки")
                 YagodkaPage.GIFTS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/gifts", pageTitle = "Подарки")

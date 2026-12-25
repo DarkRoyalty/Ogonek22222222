@@ -485,7 +485,8 @@ private fun NativeInfoRow(label: String, value: String) {
 @Composable
 fun YagodkaNativeFriendsScreen(
     authRevision: Int,
-    onSignIn: () -> Unit
+    onSignIn: () -> Unit,
+    onOpenUser: (Long) -> Unit
 ) {
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val friendsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.FriendsUseCase>()
@@ -616,7 +617,7 @@ fun YagodkaNativeFriendsScreen(
                             Modifier.fillMaxWidth().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(modifier = Modifier.fillMaxWidth().clickable { onOpenUser(friend.id) }, verticalAlignment = Alignment.CenterVertically) {
                                 Box(
                                     Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF35152E)),
                                     contentAlignment = Alignment.Center
@@ -1018,6 +1019,131 @@ fun YagodkaNativeCommunitiesScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpenUser: (Long) -> Unit) {
+    val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val usersUseCase = koinInject<dev.meloda.fast.domain.UsersDirectoryUseCase>()
+    var query by remember { mutableStateOf("") }
+    var users by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkUser>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var revision by remember { mutableIntStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
+    var hasMore by remember { mutableStateOf(false) }
+    val pageSize = 30
+
+    LaunchedEffect(authRevision, revision, page) {
+        val normalizedQuery = query.trim()
+        if (!hasNativeSession || normalizedQuery.isBlank()) { users = emptyList(); loading = false; return@LaunchedEffect }
+        error = null
+        loading = true
+        usersUseCase.search(normalizedQuery, pageSize, page * pageSize).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure -> error = "Не удалось выполнить поиск пользователей: $failure"; loading = false },
+                success = { result ->
+                    users = if (page == 0) result else (users + result).distinctBy { it.id }
+                    hasMore = result.size == pageSize
+                    loading = false
+                }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Text("Поиск пользователей", Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        if (!hasNativeSession) NativeAuthRequired(onSignIn) else {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f), singleLine = true, placeholder = { Text("Имя или фамилия") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = { page = 0; hasMore = false; revision++ }, enabled = query.isNotBlank() && !loading, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) { Text("Найти") }
+            }
+            when {
+                loading && users.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
+                error != null && users.isEmpty() -> NativeError(error!!) { page = 0; revision++ }
+                users.isEmpty() && query.isNotBlank() && !loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Пользователи не найдены.", color = NativeMuted) }
+                users.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Введите имя или фамилию для поиска.", color = NativeMuted) }
+                else -> LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(users, key = { it.id }) { user ->
+                        Surface(Modifier.fillMaxWidth().clickable { onOpenUser(user.id) }, color = NativeCard, shape = RoundedCornerShape(14.dp)) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
+                                    Text((user.firstName.firstOrNull()?.toString() ?: "") + (user.lastName.firstOrNull()?.toString() ?: ""), color = NativePink, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(user.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text("ID: ${user.id}", color = NativeMuted, fontSize = 11.sp)
+                                }
+                                Text(if (user.onlineStatus.isOnline()) "В сети" else " ", color = Color(0xFF7ED9A4), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    item {
+                        when {
+                            loading -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), color = NativePink) }
+                            error != null -> TextButton(onClick = { revision++ }, modifier = Modifier.fillMaxWidth()) { Text("Ошибка загрузки. Повторить", color = NativePink) }
+                            hasMore -> OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) { Text("Загрузить ещё", color = NativePink) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun YagodkaNativeUserProfileScreen(userId: Long, authRevision: Int, onBack: () -> Unit) {
+    val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val loadUser = koinInject<dev.meloda.fast.domain.LoadUserByIdUseCase>()
+    var user by remember(userId, authRevision) { mutableStateOf<dev.meloda.fast.model.api.domain.VkUser?>(null) }
+    var loading by remember(userId, authRevision) { mutableStateOf(false) }
+    var error by remember(userId, authRevision) { mutableStateOf<String?>(null) }
+    var reload by remember(userId) { mutableIntStateOf(0) }
+
+    LaunchedEffect(userId, authRevision, reload) {
+        user = null; error = null
+        if (!hasNativeSession || userId <= 0L) return@LaunchedEffect
+        loadUser(userId).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure -> error = "Не удалось загрузить профиль: $failure"; loading = false },
+                success = { result -> user = result; loading = false }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = NativeWhite) }
+            Text("Профиль пользователя", color = NativeWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        when {
+            !hasNativeSession -> NativeAuthRequired(onBack)
+            loading && user == null -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
+            error != null && user == null -> NativeError(error!!) { reload++ }
+            user != null -> {
+                val profile = requireNotNull(user)
+                Box(Modifier.size(88.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
+                    Text((profile.firstName.firstOrNull()?.toString() ?: "") + (profile.lastName.firstOrNull()?.toString() ?: ""), color = NativePink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(profile.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text("VK ID: ${profile.id}", color = NativeMuted, fontSize = 12.sp)
+                Surface(Modifier.fillMaxWidth(), color = NativeCard, shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NativeInfoRow("Статус", if (profile.onlineStatus.isOnline()) "В сети" else "Не в сети")
+                        profile.birthday?.takeIf(String::isNotBlank)?.let { NativeInfoRow("Дата рождения", it) }
+                        profile.lastSeenStatus?.takeIf(String::isNotBlank)?.let { NativeInfoRow("Последняя активность", it) }
+                        Text("Отображаются только поля, которые VK разрешил вернуть для этого профиля.", color = NativeMuted, fontSize = 11.sp)
+                    }
+                }
+                OutlinedButton(onClick = { reload++ }, enabled = !loading) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(7.dp)); Text("Обновить профиль") }
+            }
+            else -> Text("Профиль недоступен.", color = NativeMuted)
         }
     }
 }
