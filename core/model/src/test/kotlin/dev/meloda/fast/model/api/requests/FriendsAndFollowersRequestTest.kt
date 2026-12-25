@@ -24,6 +24,26 @@ class FriendsAndFollowersRequestTest {
     }
 
     @Test
+    fun mutualFriendsRequestMapsBothUsersAndPagination() {
+        val request = FriendsGetMutualRequest(
+            sourceUid = 12L,
+            targetUid = 34L,
+            count = 40,
+            offset = 80
+        )
+
+        assertEquals("12", request.map["source_uid"])
+        assertEquals("34", request.map["target_uid"])
+        assertEquals("40", request.map["count"])
+        assertEquals("80", request.map["offset"])
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun mutualFriendsRequestRejectsSameMissingIdentity() {
+        FriendsGetMutualRequest(sourceUid = 0L, targetUid = 34L)
+    }
+
+    @Test
     fun followersRequestUsesPaginationAndProfileFields() {
         val request = UsersGetFollowersRequest(
             userId = 42L,
