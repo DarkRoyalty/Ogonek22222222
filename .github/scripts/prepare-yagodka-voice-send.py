@@ -48,6 +48,11 @@ patch(
 
     suspend fun saveMessageFile(file: String) = AccountRequestContext.withAccount(sessionContext.activeAccountId) { filesService.save(mapOf("file" to file)) }
 
+}""",
+    """    suspend fun uploadFile(url: String, file: MultipartBody.Part) = filesService.upload(url, file)
+
+    suspend fun saveMessageFile(file: String) = AccountRequestContext.withAccount(sessionContext.activeAccountId) { filesService.save(mapOf("file" to file)) }
+
     /** Uploads a VK audio_message and returns the attachment ready for messages.send. */
     suspend fun uploadVoiceMessage(peerId: Long, file: File): VkAudioMessageDomain =
         withContext(Dispatchers.IO) {
@@ -71,50 +76,6 @@ patch(
             val saved = AccountRequestContext.withAccount(accountId) {
                 filesService.save(mapOf("file" to uploadToken))
             }.requireSuccess().requireResponse()
-
-            saved.voiceMessage?.toDomain()
-                ?: throw IOException("VK не вернул audio_message после сохранения.")
-        }
-
-    private fun <T : Any> ApiResult<T, RestApiError>.requireSuccess(): T =
-        when (this) {
-            is ApiResult.Success -> value
-            is ApiResult.Failure.NetworkFailure ->
-                throw IOException("Сетевая ошибка при загрузке голосового сообщения.", error)
-            is ApiResult.Failure.UnknownFailure ->
-                throw IOException("Неизвестная ошибка VK API.", error)
-            is ApiResult.Failure.HttpFailure ->
-                throw IOException("HTTP $code при загрузке голосового сообщения: $error")
-            is ApiResult.Failure.ApiFailure ->
-                throw IOException("Ошибка VK API: $error")
-        }
-
-}""",
-    """    suspend fun uploadFile(url: String, file: MultipartBody.Part) = filesService.upload(url, file)
-
-    suspend fun saveMessageFile(file: String) = filesService.save(mapOf("file" to file))
-
-    /** Uploads a VK audio_message and returns the attachment ready for messages.send. */
-    suspend fun uploadVoiceMessage(peerId: Long, file: File): VkAudioMessageDomain =
-        withContext(Dispatchers.IO) {
-            require(file.isFile && file.length() > 0L) { "Голосовой файл пуст или недоступен." }
-
-            val uploadServer = filesService.getUploadServer(
-                mapOf("peer_id" to peerId.toString(), "type" to "audio_message")
-            ).requireSuccess().requireResponse()
-
-            val part = MultipartBody.Part.createFormData(
-                "file",
-                file.name,
-                file.asRequestBody("audio/ogg".toMediaType())
-            )
-            val uploaded = filesService.upload(uploadServer.uploadUrl, part).requireSuccess()
-            val uploadToken = uploaded.file
-                ?: throw IOException(uploaded.error ?: "VK не принял голосовой файл.")
-
-            val saved = filesService.save(mapOf("file" to uploadToken))
-                .requireSuccess()
-                .requireResponse()
 
             saved.voiceMessage?.toDomain()
                 ?: throw IOException("VK не вернул audio_message после сохранения.")
