@@ -14,6 +14,11 @@ class GroupsUseCaseImpl(private val repository: GroupsRepository) : GroupsUseCas
         emit(repository.getMembers(groupId, count, offset).mapToState())
     }
 
+    override fun isMember(groupId: Long, userId: Long): Flow<State<Boolean>> = flow {
+        emit(State.Loading)
+        emit(repository.isMember(groupId, userId).mapToState())
+    }
+
     override fun search(query: String, count: Int, offset: Int, type: String?): Flow<State<List<VkGroupDomain>>> = flow {
         emit(State.Loading)
         emit(repository.search(query, count, offset, type).mapToState())
