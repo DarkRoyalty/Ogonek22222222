@@ -16,6 +16,7 @@ import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.ConvosGetRequest
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.mapApiResult
@@ -54,7 +55,7 @@ class ConvosRepositoryImpl(
             startMessageId = null
         )
 
-        convosService.getConvos(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { convosService.getConvos(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -122,7 +123,7 @@ class ConvosRepositoryImpl(
             fields?.let { this["fields"] = it }
         }
 
-        convosService.getConvosById(requestParams).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { convosService.getConvosById(requestParams) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -192,7 +193,7 @@ class ConvosRepositoryImpl(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val accountCache = entityCache.bindToActiveAccount()
-        convosService.archive(mapOf("peer_id" to peerId.toString())).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { convosService.archive(mapOf("peer_id" to peerId.toString())) }.mapApiResult(
             successMapper = { apiResponse ->
                 val result = apiResponse.requireResponse()
                 launch(Dispatchers.IO) { accountCache.updateArchived(peerId, true) }
@@ -206,7 +207,7 @@ class ConvosRepositoryImpl(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val accountCache = entityCache.bindToActiveAccount()
-        convosService.unarchive(mapOf("peer_id" to peerId.toString())).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { convosService.unarchive(mapOf("peer_id" to peerId.toString())) }.mapApiResult(
             successMapper = { apiResponse ->
                 val result = apiResponse.requireResponse()
                 launch(Dispatchers.IO) { accountCache.updateArchived(peerId, false) }
