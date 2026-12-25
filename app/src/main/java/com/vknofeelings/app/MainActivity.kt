@@ -170,7 +170,13 @@ private fun YagodkaRoot() {
                     onOpen = ::navigate
                 )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
-                YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
+                YagodkaPage.COMMUNITIES -> YagodkaNativeCommunitiesScreen(
+                    authRevision = authRevision,
+                    onBack = ::goBack,
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onOpenWebGroups = { navigate(YagodkaPage.COMMUNITIES_WEB) }
+                )
+                YagodkaPage.COMMUNITIES_WEB -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества VK")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
                 YagodkaPage.AUTH_DIAGNOSTICS -> YagodkaAuthDiagnosticsScreen(
