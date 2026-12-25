@@ -69,7 +69,7 @@ fun VkWebLoginScreen(
                 }
 
                 override fun onConsoleMessage(message: ConsoleMessage): Boolean {
-                    YagodkaDiagnostics.record("WEBVIEW_JS", "Console level=${message.messageLevel()} source=${message.sourceId().substringAfterLast('/')} line=${message.lineNumber()}; content omitted")
+                    YagodkaDiagnostics.recordUrl("WEBVIEW_JS", "Console level=${message.messageLevel()} source", message.sourceId()); YagodkaDiagnostics.record("WEBVIEW_JS", "Console line=${message.lineNumber()}; message content and URL parameters omitted")
                     return true
                 }
             }
