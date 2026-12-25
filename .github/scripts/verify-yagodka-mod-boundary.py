@@ -92,13 +92,16 @@ for relative, required_plugin in yagodka_build_files.items():
     if "fast.android." in build_text or "libs.plugins.fast" in build_text:
         raise SystemExit(f"{relative} still applies a Fast Messenger build convention")
 
-convention_source = root / "build-logic/convention/src/main/kotlin/YagodkaAndroidLibraryConventionPlugin.kt"
+convention_source = root / "yagodka-build-logic/convention/src/main/kotlin/YagodkaAndroidLibraryConventionPlugin.kt"
 if not convention_source.is_file():
     raise SystemExit("Independent YAGODKA Android library conventions are missing")
 convention_text = convention_source.read_text(encoding="utf-8")
 if "dev.meloda.fast" in convention_text:
     raise SystemExit("YAGODKA build conventions must not import Fast Messenger build helpers")
-convention_build = (root / "build-logic/convention/build.gradle.kts").read_text(encoding="utf-8")
+convention_build = (root / "yagodka-build-logic/convention/build.gradle.kts").read_text(encoding="utf-8")
+root_settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
+if 'includeBuild("yagodka-build-logic")' not in root_settings:
+    raise SystemExit("YAGODKA build logic must be included independently from Fast build logic")
 for plugin_id in ("yagodka.android.library", "yagodka.android.library.compose"):
     if plugin_id not in convention_build:
         raise SystemExit(f"YAGODKA build convention is not registered: {plugin_id}")
