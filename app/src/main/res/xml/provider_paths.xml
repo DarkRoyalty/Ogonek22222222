@@ -3,4 +3,5 @@
     <files-path
         name="crash_logs"
         path="crashlogs/" />
+    <cache-path name="diagnostics" path="diagnostics/" />
 </paths>
