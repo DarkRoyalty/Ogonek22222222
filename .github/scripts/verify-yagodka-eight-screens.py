@@ -42,9 +42,9 @@ screens = {
         "app/src/main/java/com/vknofeelings/app/ui/YagodkaScreens.kt",
         ("fun YagodkaSettingsScreen(", "Голосовые сообщения", "Настройки"),
     ),
-    "08 Friends and VK website login": (
-        "app/src/main/java/com/vknofeelings/app/MainActivity.kt",
-        ('initialUrl = "https://vk.com/friends"', "YagodkaPage.FRIENDS", "YagodkaPage.AUTH"),
+    "08 Native friends and VK website login fallback": (
+        "app/src/main/java/com/vknofeelings/app/ui/YagodkaNativeScreens.kt",
+        ("fun YagodkaNativeFriendsScreen(", "friendsUseCase.getFriends(", "FRIENDS_NATIVE"),
     ),
 }
 
@@ -57,6 +57,10 @@ for label, (relative, anchors) in screens.items():
 
 main = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
 web = read("app/src/main/java/com/vknofeelings/app/VkWebLoginScreen.kt")
+if "YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(" not in main:
+    missing.append("Friends route must use the native friends screen")
+if "YagodkaPage.MESSAGES_WEB" not in main or "https://vk.com/im" not in main:
+    missing.append("Official VK messages WebView fallback must remain available")
 web_session = read("app/src/main/java/com/vknofeelings/app/VkWebSessionManager.kt")
 theme = read("app/src/main/java/com/vknofeelings/app/ui/NoFeelingsTheme.kt")
 voice_template = root / ".github/templates/voice-studio/dev/meloda/yagodka/voice"
