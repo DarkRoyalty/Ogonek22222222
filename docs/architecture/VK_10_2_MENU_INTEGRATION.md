@@ -48,7 +48,7 @@ Keep original VK menu entries and their handlers intact. Do not add a VK Clips e
 ## Remaining verification before any APK patch
 
 - Resolve the exact runtime resource ID for `vk_left_menu`.
-- Trace `xsna.svb0.c(Class, int, boolean)` and the final host navigation dispatcher.
+- Decompile `xsna.svb0.c(jhg0, int, boolean): Class` and trace the resulting class into the final host fragment/activity dispatcher.
 - Identify the lifecycle owner and a safe, supported adapter registration point.
 - Validate the packaging/build process and signing compatibility.
 
