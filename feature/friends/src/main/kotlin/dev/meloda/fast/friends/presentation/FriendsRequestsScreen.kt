@@ -75,12 +75,39 @@ fun FriendsRequestsScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(state.users, key = { it.userId }) { user ->
-                    FriendItem(
-                        friend = user,
-                        maxLines = 2,
-                        onPhotoClicked = onPhotoClicked,
-                        onMessageClicked = onMessageClicked
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FriendItem(
+                            friend = user,
+                            maxLines = 2,
+                            onPhotoClicked = onPhotoClicked,
+                            onMessageClicked = onMessageClicked
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 78.dp, end = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            when (state.mode) {
+                                FriendsRequestsMode.INCOMING -> {
+                                    OutlinedButton(onClick = { viewModel.onAcceptRequest(user.userId) }) {
+                                        Text("Принять")
+                                    }
+                                    OutlinedButton(onClick = { viewModel.onDismissRequest(user.userId) }) {
+                                        Text("Отклонить")
+                                    }
+                                }
+                                FriendsRequestsMode.OUTGOING -> {
+                                    OutlinedButton(onClick = { viewModel.onDismissRequest(user.userId) }) {
+                                        Text("Отменить заявку")
+                                    }
+                                }
+                                FriendsRequestsMode.SUGGESTIONS -> {
+                                    OutlinedButton(onClick = { viewModel.onAcceptRequest(user.userId) }) {
+                                        Text("Добавить")
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 item { Spacer(Modifier.height(12.dp)) }
             }
