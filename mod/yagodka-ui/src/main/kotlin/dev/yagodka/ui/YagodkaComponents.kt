@@ -21,8 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.background
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,19 +80,23 @@ fun YagodkaGradientButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = YagodkaColors.AccentPink,
-            contentColor = Color.White,
-            disabledContainerColor = YagodkaColors.SurfaceRaised,
-            disabledContentColor = YagodkaColors.TextSecondary
-        )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                brush = YagodkaColors.AccentGradient,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 18.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text, fontWeight = FontWeight.Bold)
+        Text(
+            text = text,
+            color = Color.White.copy(alpha = if (enabled) 1f else 0.55f),
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
