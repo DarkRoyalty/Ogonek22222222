@@ -28,6 +28,7 @@ data class VkGroupData(
         photo50 = photo50,
         photo100 = photo100,
         photo200 = photo200,
-        membersCount = membersCount
+        membersCount = membersCount,
+        isMember = isMember?.let { it == 1 }
     )
 }
