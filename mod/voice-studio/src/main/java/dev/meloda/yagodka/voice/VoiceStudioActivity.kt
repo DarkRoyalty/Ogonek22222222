@@ -1,6 +1,7 @@
 package dev.meloda.yagodka.voice
 
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -55,6 +56,9 @@ class VoiceStudioActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Explicit same-package launch intent for a verified host adapter. */
+        fun createIntent(context: Context): Intent = Intent(context, VoiceStudioActivity::class.java)
+
         const val EXTRA_CONVERSATION_ID = "dev.meloda.yagodka.voice.extra.CONVERSATION_ID"
         const val EXTRA_AUDIO_URI = "dev.meloda.yagodka.voice.extra.AUDIO_URI"
     }
