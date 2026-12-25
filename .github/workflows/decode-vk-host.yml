@@ -51,6 +51,15 @@ jobs:
           python - <<'PY'
           import zipfile
           p = "work/vk-host.apk"
+          if not zipfile.is_zipfile(p):
+              with open(p, "rb") as f: sample = f.read(500)
+              raise SystemExit("APK URL returned a web page or non-APK response; first bytes: " + repr(sample[:160]))
+          with zipfile.ZipFile(p) as z:
+              if z.testzip(): raise SystemExit("APK ZIP integrity failure")
+          PY
+          python - <<'PY'
+          import zipfile
+          p = "work/vk-host.apk"
           if not zipfile.is_zipfile(p): raise SystemExit("Downloaded file is not a valid APK/ZIP")
           with zipfile.ZipFile(p) as z:
               bad = z.testzip()
