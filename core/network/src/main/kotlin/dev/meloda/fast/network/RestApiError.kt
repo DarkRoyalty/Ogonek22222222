@@ -8,10 +8,12 @@ data class RestApiError(
 //    @Json(name = "code") val code: Int?,
 //    @Json(name = "message") val message: String?,
     @Json(name = "error_code") val errorCode: Int,
-    @Json(name = "error_msg") val errorMsg: String
+    @Json(name = "error_msg") val errorMsg: String,
+    @Json(name = "error_subcode") val errorSubcode: Int? = null
 ) {
     fun toDomain(): RestApiErrorDomain = RestApiErrorDomain(
         code = errorCode,
-        message = errorMsg
+        message = errorMsg,
+        subcode = errorSubcode
     )
 }
