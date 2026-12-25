@@ -16,6 +16,7 @@ sealed class State<out T> {
         data class ApiError(
             val errorCode: VkErrorCode,
             val errorMessage: String,
+            val errorSubcode: Int? = null,
         ) : Error()
 
         data object ConnectionError : Error()
@@ -66,7 +67,7 @@ fun OAuthErrorDomain?.toStateApiError(): State.Error {
 
 fun RestApiErrorDomain?.toStateApiError(): State.Error = when (this) {
     null -> State.Error.ConnectionError
-    else -> State.Error.ApiError(VkErrorCode.parse(code), message)
+    else -> State.Error.ApiError(VkErrorCode.parse(code), message, subcode)
 }
 
 fun <T : Any> ApiResult<T, OAuthErrorDomain>.asState() = when (this) {
