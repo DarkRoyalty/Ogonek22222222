@@ -494,6 +494,9 @@ fun YagodkaNativeFriendsScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val friendActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
+    val friendActionErrors = remember { mutableStateMapOf<Long, String>() }
 
     LaunchedEffect(hasNativeSession, authRevision, reload, directoryMode) {
         friends = emptyList()
@@ -597,30 +600,93 @@ fun YagodkaNativeFriendsScreen(
                         color = NativeCard,
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Row(
+                        Column(
                             Modifier.fillMaxWidth().padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(
-                                Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF35152E)),
-                                contentAlignment = Alignment.Center
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF35152E)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        (friend.firstName.firstOrNull()?.toString() ?: "") +
+                                            (friend.lastName.firstOrNull()?.toString() ?: ""),
+                                        color = NativePink,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text(friend.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text("ID: ${friend.id}", color = NativeMuted, fontSize = 11.sp)
+                                }
                                 Text(
-                                    (friend.firstName.firstOrNull()?.toString() ?: "") +
-                                        (friend.lastName.firstOrNull()?.toString() ?: ""),
-                                    color = NativePink,
-                                    fontWeight = FontWeight.Bold
+                                    if (friend.onlineStatus.isOnline()) "В сети" else "Не в сети",
+                                    color = if (friend.onlineStatus.isOnline()) Color(0xFF7ED9A4) else NativeMuted,
+                                    fontSize = 11.sp
                                 )
                             }
-                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text(friend.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
-                                Text("ID: ${friend.id}", color = NativeMuted, fontSize = 11.sp)
+                            if (directoryMode != "friends") {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (directoryMode == "incoming") {
+                                        Button(
+                                            enabled = friendActionLoading[friend.id] != true,
+                                            onClick = {
+                                                scope.launch {
+                                                    friendActionLoading[friend.id] = true
+                                                    friendActionErrors.remove(friend.id)
+                                                    friendsUseCase.addFriend(friend.id).collect { actionState ->
+                                                        actionState.processState(
+                                                            error = { failure -> friendActionErrors[friend.id] = "Не удалось принять заявку: $failure" },
+                                                            success = { friends = friends.filterNot { it.id == friend.id } }
+                                                        )
+                                                    }
+                                                    friendActionLoading.remove(friend.id)
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                                        ) { Text("Принять") }
+                                    }
+                                    if (directoryMode == "suggestions") {
+                                        Button(
+                                            enabled = friendActionLoading[friend.id] != true,
+                                            onClick = {
+                                                scope.launch {
+                                                    friendActionLoading[friend.id] = true
+                                                    friendActionErrors.remove(friend.id)
+                                                    friendsUseCase.addFriend(friend.id).collect { actionState ->
+                                                        actionState.processState(
+                                                            error = { failure -> friendActionErrors[friend.id] = "Не удалось добавить: $failure" },
+                                                            success = { friends = friends.filterNot { it.id == friend.id } }
+                                                        )
+                                                    }
+                                                    friendActionLoading.remove(friend.id)
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = NativePink)
+                                        ) { Text("Добавить") }
+                                    }
+                                    if (directoryMode == "incoming" || directoryMode == "outgoing") {
+                                        OutlinedButton(
+                                            enabled = friendActionLoading[friend.id] != true,
+                                            onClick = {
+                                                scope.launch {
+                                                    friendActionLoading[friend.id] = true
+                                                    friendActionErrors.remove(friend.id)
+                                                    friendsUseCase.deleteFriend(friend.id).collect { actionState ->
+                                                        actionState.processState(
+                                                            error = { failure -> friendActionErrors[friend.id] = if (directoryMode == "incoming") "Не удалось отклонить: $failure" else "Не удалось отменить: $failure" },
+                                                            success = { friends = friends.filterNot { it.id == friend.id } }
+                                                        )
+                                                    }
+                                                    friendActionLoading.remove(friend.id)
+                                                }
+                                            }
+                                        ) { Text(if (directoryMode == "incoming") "Отклонить" else "Отменить") }
+                                    }
+                                }
+                                friendActionErrors[friend.id]?.let { Text(it, color = Color(0xFFFF8A9B), fontSize = 11.sp) }
                             }
-                            Text(
-                                if (friend.onlineStatus.isOnline()) "В сети" else "Не в сети",
-                                color = if (friend.onlineStatus.isOnline()) Color(0xFF7ED9A4) else NativeMuted,
-                                fontSize = 11.sp
-                            )
                         }
                     }
                 }
