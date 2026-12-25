@@ -1,6 +1,6 @@
 package dev.meloda.fast.data
 
-import dev.meloda.fast.data.UserConfig.userId
+import dev.meloda.fast.data.UserConfig.currentUserId
 import dev.meloda.fast.model.api.domain.VkContactDomain
 import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
@@ -23,7 +23,7 @@ object VkMemoryCache {
     private val convos = HashMap<Pair<Long, Long>, VkConvo>()
     private val contacts = HashMap<Pair<Long, Long>, VkContactDomain>()
 
-    private fun scoped(id: Long): Pair<Long, Long> = userId to id
+    private fun scoped(id: Long): Pair<Long, Long> = currentUserId to id
 
     @Synchronized
     fun clear() {
