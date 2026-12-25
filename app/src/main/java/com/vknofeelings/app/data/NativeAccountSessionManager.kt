@@ -2,6 +2,7 @@ package com.vknofeelings.app.data
 
 import android.content.Context
 import android.content.Intent
+import dev.meloda.fast.data.AccountSessionContext
 import dev.meloda.fast.data.SessionVault
 import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
@@ -24,7 +25,8 @@ class NativeAccountSessionManager(
     private val sessionRestorer: FastMessengerSessionRestorer,
     private val accountsRepository: AccountsRepository,
     private val sessionVault: SessionVault,
-    private val cacheCleaner: AccountCacheCleaner
+    private val cacheCleaner: AccountCacheCleaner,
+    private val accountSessionContext: AccountSessionContext
 ) {
     private val appContext = context.applicationContext
 
@@ -38,7 +40,7 @@ class NativeAccountSessionManager(
 
     suspend fun switchTo(accountId: Long): Boolean {
         require(accountId > 0L) { "accountId must be positive" }
-        val previousAccountId = UserConfig.currentUserId
+        val previousAccountId = accountSessionContext.activeAccountId
         YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch requested; targetIdPresent=${accountId > 0L}")
         stopLongPoll()
         if (previousAccountId != accountId) cacheCleaner.clearAll()
@@ -68,6 +70,7 @@ class NativeAccountSessionManager(
             accountsRepository.clearLegacyCredentials(accountId)
         }
 
+        accountSessionContext.clear(accountId.takeIf { it > 0L })
         UserConfig.clear()
         YagodkaDiagnostics.record("NATIVE_SESSION", "Native session logged out; savedCredentialsRemoved=$removeSavedCredentials")
     }
