@@ -69,6 +69,18 @@ if not module_build.is_file():
 settings = (root / "settings.gradle.kts").read_text(encoding="utf-8")
 if 'include(":mod:voice-studio")' not in settings:
     raise SystemExit("Voice Studio module is not registered in settings.gradle.kts.")
+if 'include(":mod:yagodka-ui")' not in settings:
+    raise SystemExit("YAGODKA UI module is not registered in settings.gradle.kts.")
+ui_root = root / "mod/yagodka-ui/src/main/kotlin/dev/yagodka/ui"
+ui_files = (
+    "YagodkaTheme.kt",
+    "YagodkaComponents.kt",
+    "YagodkaSettingsCatalog.kt",
+    "YagodkaSettingsOverview.kt",
+)
+missing_ui = [name for name in ui_files if not (ui_root / name).is_file()]
+if missing_ui:
+    raise SystemExit(f"YAGODKA UI extension source pool is incomplete: {missing_ui}")
 
 workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
 for forbidden in (
@@ -91,4 +103,4 @@ for path in root.rglob("*"):
 if blocked:
     raise SystemExit(f"Proprietary binaries/signing files must not be committed: {blocked}")
 
-print("YAGODKA MOD boundary OK: original VK remains host; VK ID replacement and standalone-client packaging are not active; Voice Studio source pool is present; no APK/DEX/signing binaries are tracked.")
+print("YAGODKA MOD boundary OK: original VK remains host; VK ID replacement and standalone-client packaging are not active; Voice Studio and YAGODKA UI source pools are present; no APK/DEX/signing binaries are tracked.")
