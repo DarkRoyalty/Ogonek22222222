@@ -127,15 +127,39 @@ class AccountOwnedEntityCache(
 
         private suspend fun enrichConvos(convos: List<VkConvo>): List<VkConvo> {
             if (convos.isEmpty() || !isStillActive()) return emptyList()
-            val userIds = convos.mapNotNull { it.id.takeIf { id -> id > 0L } }.distinct()
-            val groupIds = convos.mapNotNull { it.id.takeIf { id -> id < 0L }?.let(::abs) }.distinct()
+            val lastMessageIds = convos.mapNotNull { it.lastMessageId }.distinct()
+            val lastMessages = if (lastMessageIds.isEmpty()) emptyList() else {
+                messageDao.getByIds(accountId, lastMessageIds).map { it.asExternalModel() }
+            }
+            val userIds = (
+                convos.mapNotNull { it.id.takeIf { id -> id > 0L } } +
+                    lastMessages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id > 0L }, it.actionMemberId?.takeIf { id -> id > 0L }) }
+                ).distinct()
+            val groupIds = (
+                convos.mapNotNull { it.id.takeIf { id -> id < 0L }?.let(::abs) } +
+                    lastMessages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id < 0L }?.let(::abs), it.actionMemberId?.takeIf { id -> id < 0L }?.let(::abs)) }
+                ).distinct()
             val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
             val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
             if (!isStillActive()) return emptyList()
             VkMemoryCache.appendUsers(users.values.toList())
             VkMemoryCache.appendGroups(groups.values.toList())
+            val enrichedMessages = lastMessages.map { message ->
+                message.copy(
+                    user = users[message.fromId],
+                    group = groups[abs(message.fromId)],
+                    actionUser = message.actionMemberId?.let(users::get),
+                    actionGroup = message.actionMemberId?.let { groups[abs(it)] }
+                )
+            }
+            VkMemoryCache.appendMessages(enrichedMessages)
+            val messagesById = enrichedMessages.associateBy { it.id }
             val enrichedConvos = convos.map { convo ->
-                convo.copy(user = users[convo.id], group = groups[abs(convo.id)])
+                convo.copy(
+                    user = users[convo.id],
+                    group = groups[abs(convo.id)],
+                    lastMessage = convo.lastMessageId?.let(messagesById::get)
+                )
             }
             VkMemoryCache.appendConvos(enrichedConvos)
             return enrichedConvos
