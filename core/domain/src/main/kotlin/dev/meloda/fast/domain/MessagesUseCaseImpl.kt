@@ -22,6 +22,9 @@ class MessagesUseCaseImpl(
         repository.storeMessages(messages)
     }
 
+    override suspend fun getCachedHistory(convoId: Long, count: Int, offset: Int): MessagesHistoryInfo =
+        repository.getCachedHistory(convoId, count, offset)
+
     override fun getMessagesHistory(
         convoId: Long,
         count: Int?,
