@@ -19,6 +19,9 @@ class ConvoUseCaseImpl(
         repository.storeConvos(convos)
     }
 
+    override suspend fun getCachedConvos(count: Int, offset: Int): List<VkConvo> =
+        withContext(Dispatchers.IO) { repository.getCachedConvos(count, offset) }
+
     override fun getConvos(
         count: Int?,
         offset: Int?,
