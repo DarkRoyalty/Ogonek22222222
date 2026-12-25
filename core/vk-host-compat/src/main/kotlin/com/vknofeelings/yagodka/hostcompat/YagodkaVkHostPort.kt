@@ -23,9 +23,15 @@ interface YagodkaVkHostPort {
 }
 
 /** Stable YAGODKA entry identifiers for a host menu/drawer adapter. */
-enum class YagodkaHostEntry {
-    SETTINGS,
-    VOICE_STUDIO,
+enum class YagodkaHostEntry(val stableId: String) {
+    SETTINGS("yagodka.settings"),
+    VOICE_STUDIO("yagodka.voice_studio");
+
+    companion object {
+        /** Unknown host identifiers deliberately remain unclaimed by YAGODKA. */
+        fun fromStableId(value: String?): YagodkaHostEntry? =
+            entries.firstOrNull { it.stableId == value }
+    }
 }
 
 /** Describes an entry; the host decides where its native menu should display it. */
@@ -43,6 +49,24 @@ object YagodkaHostMenu {
 
 /** Pure routing contract so host menu integration can be tested independently. */
 object YagodkaHostMenuDispatcher {
+    /**
+     * Resolve only identifiers explicitly owned by YAGODKA. All other VK
+     * identifiers must be sent to the original host dispatcher unchanged.
+     */
+    fun dispatchStableIdOrOriginal(
+        stableId: String?,
+        onOpenSettings: () -> Unit,
+        onOpenVoiceStudio: () -> Unit,
+        onOriginalEntry: () -> Unit,
+    ) {
+        dispatchOrOriginal(
+            entry = YagodkaHostEntry.fromStableId(stableId),
+            onOpenSettings = onOpenSettings,
+            onOpenVoiceStudio = onOpenVoiceStudio,
+            onOriginalEntry = onOriginalEntry,
+        )
+    }
+
     fun dispatch(
         entry: YagodkaHostEntry,
         onOpenSettings: () -> Unit,
