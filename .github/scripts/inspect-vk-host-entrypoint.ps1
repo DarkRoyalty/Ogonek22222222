@@ -71,7 +71,8 @@ if (-not (Test-Path -LiteralPath $JadxBat)) {
 }
 
 $Decoded = Join-Path $Out "apktool"
-$Sources = Join-Path $Out "jadx"
+$MenuSources = Join-Path $Out "jadx-menulist"
+$MainSources = Join-Path $Out "jadx-mainactivity"
 $Report = Join-Path $Out "host-entrypoint-evidence.txt"
 $EvidenceZip = Join-Path $Out "host-entrypoint-evidence.zip"
 
@@ -79,9 +80,11 @@ Write-Host "Decoding manifest/resources with Apktool..."
 & java -jar $ApktoolJar d -f $Apk -o $Decoded
 if ($LASTEXITCODE -ne 0) { throw "Apktool failed with exit code $LASTEXITCODE" }
 
-Write-Host "Decompiling DEX with JADX (this can take several minutes)..."
-& $JadxBat -d $Sources --show-bad-code $Apk
-if ($LASTEXITCODE -ne 0) { throw "JADX failed with exit code $LASTEXITCODE" }
+Write-Host "Decompiling only the two audited host classes with JADX..."
+& $JadxBat -d $MenuSources --single-class "com.vkontakte.android.ui.widget.MenuListView" --show-bad-code $Apk
+if ($LASTEXITCODE -ne 0) { throw "JADX MenuListView decompilation failed with exit code $LASTEXITCODE" }
+& $JadxBat -d $MainSources --single-class "com.vkontakte.android.MainActivity" --show-bad-code $Apk
+if ($LASTEXITCODE -ne 0) { throw "JADX MainActivity decompilation failed with exit code $LASTEXITCODE" }
 
 $Lines = [System.Collections.Generic.List[string]]::new()
 $Lines.Add("VK host entry-point evidence")
@@ -91,8 +94,10 @@ $Lines.Add("Apktool: $ApktoolVersion (SHA-256 verified)")
 $Lines.Add("")
 $Lines.Add("=== MenuListView source matches ===")
 
-$SourceRoot = Join-Path $Sources "sources"
-$MenuMatches = Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Filter "*MenuListView*.java" -ErrorAction SilentlyContinue
+$MenuSourceRoot = Join-Path $MenuSources "sources"
+$MainSourceRoot = Join-Path $MainSources "sources"
+$MenuMatches = Get-ChildItem -LiteralPath $MenuSourceRoot -Recurse -File -Filter "*MenuListView*.java" -ErrorAction SilentlyContinue
+$MainMatches = Get-ChildItem -LiteralPath $MainSourceRoot -Recurse -File -Filter "MainActivity.java" -ErrorAction SilentlyContinue
 foreach ($File in $MenuMatches) {
     $Lines.Add("")
     $Lines.Add("--- $($File.FullName) ---")
@@ -101,10 +106,13 @@ foreach ($File in $MenuMatches) {
 
 $Lines.Add("")
 $Lines.Add("=== References to MenuListView / getMenuInflater ===")
-$ReferenceMatches = Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Filter "*.java" |
-    Select-String -Pattern "MenuListView|getMenuInflater\(\)|onOptionsItemSelected|onNavigationItemSelected" |
-    Select-Object -First 250
-foreach ($Match in $ReferenceMatches) {
+$SmaliRoots = Get-ChildItem -LiteralPath $Decoded -Directory -Filter "smali*" -ErrorAction SilentlyContinue
+$ReferenceMatches = foreach ($SmaliRoot in $SmaliRoots) {
+    Get-ChildItem -LiteralPath $SmaliRoot.FullName -Recurse -File -Filter "*.smali" |
+        Select-String -Pattern "Lcom/vkontakte/android/ui/widget/MenuListView;|MenuListView|getMenuInflater|onNavigationItemSelected|onOptionsItemSelected" |
+        Select-Object -First 500
+}
+foreach ($Match in ($ReferenceMatches | Select-Object -First 500)) {
     $Lines.Add("$($Match.Path):$($Match.LineNumber): $($Match.Line.Trim())")
 }
 
@@ -135,10 +143,7 @@ Copy-Item -LiteralPath $Report -Destination $Evidence
 if (Test-Path -LiteralPath $MenuRoot) {
     Copy-Item -LiteralPath $MenuRoot -Destination (Join-Path $Evidence "res-menu") -Recurse -Force
 }
-$MainActivity = Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Filter "MainActivity.java" -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match "com.vkontakte.android" } |
-    Select-Object -First 1
-if ($MainActivity) {
+foreach ($MainActivity in $MainMatches) {
     Copy-Item -LiteralPath $MainActivity.FullName -Destination $Evidence
 }
 foreach ($File in $MenuMatches) {
@@ -150,7 +155,7 @@ if (Test-Path -LiteralPath $ManifestPath) {
 if (Test-Path -LiteralPath $EvidenceZip) {
     Remove-Item -LiteralPath $EvidenceZip -Force
 }
-Compress-Archive -LiteralPath (Join-Path $Evidence "*") -DestinationPath $EvidenceZip -Force
+Compress-Archive -Path (Join-Path $Evidence "*") -DestinationPath $EvidenceZip -Force
 
 Write-Host ""
 Write-Host "Inspection completed."
