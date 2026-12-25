@@ -82,7 +82,7 @@ fun AccountVkMessageEntity.asExternalModel(): VkMessage =
         updateTime = updateTime, isImportant = isImportant, forwardIds = forwardIds,
         attachments = attachments, replyMessageId = replyMessageId, geoType = geoType,
         pinnedAt = pinnedAt, isPinned = isPinned, isDeleted = isDeleted, isSpam = isSpam
-    ).asExternalModel()
+    ).asExternalModel().copy(isSpam = isSpam)
 
 fun AccountVkGroupEntity.asExternalModel(): VkGroupDomain = VkGroupDomain(
     id = id, name = name, screenName = screenName, photo50 = photo50,
