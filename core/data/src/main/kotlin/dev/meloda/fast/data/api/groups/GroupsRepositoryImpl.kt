@@ -5,6 +5,7 @@ import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.data.VkMemoryCache
 import dev.meloda.fast.model.api.data.VkUserData
+import dev.meloda.fast.model.api.requests.GroupsGetByIdRequest
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.GroupsGetMembersRequest
@@ -22,6 +23,15 @@ class GroupsRepositoryImpl(
     private val service: GroupsService,
     private val entityCache: AccountOwnedEntityCache
 ) : GroupsRepository {
+
+    override suspend fun getByIds(groupIds: List<String>): ApiResult<List<VkGroupDomain>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = GroupsGetByIdRequest(groupIds, "members_count,verified,description")
+        AccountRequestContext.withAccount(accountId) { service.getById(request.map) }.mapApiResult(
+            successMapper = { response -> response.requireResponse().map { it.mapToDomain() } },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
 
     override suspend fun getMembers(
         groupId: Long,
