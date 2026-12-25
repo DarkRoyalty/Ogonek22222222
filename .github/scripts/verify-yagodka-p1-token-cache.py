@@ -67,8 +67,11 @@ memory_cache = source("core/data/src/main/kotlin/dev/meloda/fast/data/VkMemoryCa
 if "AccountSessionContext.processActiveAccountId" not in memory_cache:
     raise RuntimeError("In-memory cache is not partitioned by canonical active account identity.")
 
-if "sessionProvider.getAccessToken()" not in interceptor:
-    raise RuntimeError("API interceptor is not using the native session provider.")
+if (
+    "request.tag(AccountRequestTag::class.java)" not in interceptor
+    or "sessionProvider.getAccessToken(accountId)" not in interceptor
+):
+    raise RuntimeError("API interceptor is not resolving the token for the originating account.")
 if "sessionProvider.getAccessToken()" not in long_poll:
     raise RuntimeError("Long Poll is not using the same native session provider.")
 if "trustedHash = null" not in user_config or "exchangeToken = null" not in user_config:
