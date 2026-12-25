@@ -18,6 +18,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -61,9 +62,10 @@ private fun YagodkaRoot() {
     val activity = LocalContext.current as MainActivity
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
-    var selectedPeerId by remember { mutableLongStateOf(0L) }
+    var selectedPeerId by rememberSaveable { mutableLongStateOf(0L) }
     var selectedUserId by remember { mutableLongStateOf(0L) }
-    var selectedPeerTitle by remember { mutableStateOf("Переписка") }
+    var selectedPeerTitle by rememberSaveable { mutableStateOf("Переписка") }
+    var lastMessagesUrl by rememberSaveable { mutableStateOf("https://vk.com/im") }
     var useWebLogin by remember { mutableStateOf(false) }
     var showCommunitiesWeb by remember { mutableStateOf(false) }
     val sessionManager = koinInject<NativeAccountSessionManager>()
@@ -161,14 +163,16 @@ private fun YagodkaRoot() {
                 YagodkaPage.MESSAGES -> VkWebLoginScreen(
                     onBack = ::goBack,
                     onSessionChanged = { authRevision++ },
-                    initialUrl = "https://vk.com/im",
-                    pageTitle = "Сообщения VK"
+                    initialUrl = lastMessagesUrl,
+                    pageTitle = "Сообщения VK",
+                    onUrlChanged = { url -> if (url.startsWith("https://vk.com/") || url.startsWith("https://m.vk.com/") || url.startsWith("https://vk.ru/")) lastMessagesUrl = url }
                 )
                 YagodkaPage.CHAT -> VkWebLoginScreen(
                     onBack = ::goBack,
                     onSessionChanged = { authRevision++ },
-                    initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
-                    pageTitle = if (selectedPeerId != 0L) selectedPeerTitle else "Сообщения VK"
+                    initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else lastMessagesUrl,
+                    pageTitle = if (selectedPeerId != 0L) selectedPeerTitle else "Сообщения VK",
+                    onUrlChanged = { url -> if (url.startsWith("https://vk.com/") || url.startsWith("https://m.vk.com/") || url.startsWith("https://vk.ru/")) lastMessagesUrl = url }
                 )
                 YagodkaPage.PROFILE -> YagodkaNativeProfileScreen(
                     authRevision = authRevision,

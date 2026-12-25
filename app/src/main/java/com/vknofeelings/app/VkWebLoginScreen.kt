@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,7 +44,8 @@ fun VkWebLoginScreen(
     onBack: () -> Unit,
     initialUrl: String = "https://vk.com/login",
     pageTitle: String = "VK",
-    onSessionChanged: () -> Unit = {}
+    onSessionChanged: () -> Unit = {},
+    onUrlChanged: (String) -> Unit = {}
 ) {
     var showLogoutConfirmation by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
@@ -97,6 +99,7 @@ fun VkWebLoginScreen(
                     loadError = null
                     YagodkaDiagnostics.recordUrl("WEBVIEW", "Page finished", url)
                     YagodkaDiagnostics.record("WEBVIEW", "Page titlePresent=${!view.title.isNullOrBlank()} canGoBack=${view.canGoBack()}")
+                    if (url != null && isAllowedVkUrl(url)) onUrlChanged(url)
                     VkWebSessionManager.persist()
                     onSessionChanged()
                 }
@@ -148,6 +151,7 @@ fun VkWebLoginScreen(
     DisposableEffect(webView) {
         onDispose {
             webView.stopLoading()
+            VkWebSessionManager.persist()
             webView.destroy()
         }
     }
@@ -188,6 +192,9 @@ fun VkWebLoginScreen(
                     }) { Icon(Icons.Default.ArrowBack, contentDescription = "Назад") }
                 },
                 actions = {
+                    IconButton(onClick = { loadError = null; isLoading = true; webView.reload() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showLogoutConfirmation = true }) {
                         Icon(Icons.Default.Logout, contentDescription = "Выйти из VK")
                     }

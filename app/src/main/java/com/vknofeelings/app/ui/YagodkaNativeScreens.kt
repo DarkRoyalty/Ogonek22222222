@@ -1199,7 +1199,6 @@ fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpe
 }
 
 @Composable
-@Composable
 fun YagodkaNativeUserProfileScreen(userId: Long, authRevision: Int, onBack: () -> Unit) {
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val loadUser = koinInject<dev.meloda.fast.domain.LoadUserByIdUseCase>()
