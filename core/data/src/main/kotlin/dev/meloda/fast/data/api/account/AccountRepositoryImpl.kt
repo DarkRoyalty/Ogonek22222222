@@ -1,5 +1,7 @@
 package dev.meloda.fast.data.api.account
 
+import dev.meloda.fast.data.AccountSessionContext
+import dev.meloda.fast.network.AccountRequestContext
 import android.os.Build
 import dev.meloda.fast.model.api.asInt
 import dev.meloda.fast.network.RestApiErrorDomain
@@ -10,35 +12,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class AccountRepositoryImpl(
-    private val service: AccountService
+    private val service: AccountService,
+    private val sessionContext: AccountSessionContext
 ) : AccountRepository {
 
     override suspend fun setOnline(
         accessToken: String?,
         voip: Boolean
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        service.setOnline(
+        AccountRequestContext.withAccount(sessionContext.activeAccountId) { service.setOnline(
             mutableMapOf(
                 "voip" to voip.asInt().toString()
             ).apply {
                 accessToken?.let { this["access_token"] = it }
             }
-        ).mapApiDefault()
+        ) }.mapApiDefault()
     }
 
     override suspend fun setOffline(
         accessToken: String?
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        service.setOffline(
+        AccountRequestContext.withAccount(sessionContext.activeAccountId) { service.setOffline(
             accessToken?.let { mapOf("access_token" to it) } ?: emptyMap()
-        ).mapApiDefault()
+        ) }.mapApiDefault()
     }
 
     override suspend fun registerDevice(
         token: String,
         deviceId: String
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        service.registerDevice(
+        AccountRequestContext.withAccount(sessionContext.activeAccountId) { service.registerDevice(
             mapOf(
                 "token" to token,
                 "pushes_granted" to "1",
@@ -49,18 +52,18 @@ class AccountRepositoryImpl(
                 "device_id" to deviceId,
                 "system_version" to Build.VERSION.RELEASE
             )
-        ).mapApiDefault()
+        ) }.mapApiDefault()
     }
 
     override suspend fun setSilenceMode(
         peerId: Long,
         timeSeconds: Int
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        service.setSilenceMode(
+        AccountRequestContext.withAccount(sessionContext.activeAccountId) { service.setSilenceMode(
             mapOf(
                 "peer_id" to peerId.toString(),
                 "time" to timeSeconds.toString()
             )
-        ).mapApiDefault()
+        ) }.mapApiDefault()
     }
 }
