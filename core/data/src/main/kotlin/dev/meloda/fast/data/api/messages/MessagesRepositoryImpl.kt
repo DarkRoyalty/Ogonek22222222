@@ -231,6 +231,7 @@ class MessagesRepositoryImpl(
         cmId: Long
     ): ApiResult<List<VkAttachmentHistoryMessage>, RestApiErrorDomain> =
         withContext(Dispatchers.IO) {
+            val accountCache = entityCache.bindToActiveAccount()
             val requestModel = MessagesGetHistoryAttachmentsRequest(
                 peerId = peerId,
                 extended = true,
@@ -255,8 +256,8 @@ class MessagesRepositoryImpl(
                     VkMemoryCache.appendContacts(contactsList)
 
                     launch(Dispatchers.IO) {
-                        entityCache.storeUsers(profilesList)
-                        entityCache.storeGroups(groupsList)
+                        accountCache.storeUsers(profilesList)
+                        accountCache.storeGroups(groupsList)
                     }
 
                     response.items.map(VkAttachmentHistoryMessageData::toDomain)
@@ -271,7 +272,6 @@ class MessagesRepositoryImpl(
         userIds: List<Long>?,
         title: String?
     ): ApiResult<Long, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesCreateChatRequest(
             userIds = userIds,
             title = title
