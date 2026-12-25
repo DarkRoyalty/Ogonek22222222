@@ -50,7 +50,7 @@ The source APK identity and derived YAGODKA identity are deliberately separate. 
 | Voice Studio | YAGODKA runtime | Existing YAGODKA feature; integration pending |
 | Privacy and backup | YAGODKA runtime | Existing/planned components; audit required |
 | Diagnostics and stability | YAGODKA runtime | Existing/planned components; audit required |
-| VK Music and VK Video | Excluded | Not part of this port |
+| VK Music and VK Video | Included | Keep and implement as separate YAGODKA host features |
 
 ## Fail-closed integration rules
 
