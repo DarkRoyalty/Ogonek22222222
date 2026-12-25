@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class GroupsUseCaseImpl(private val repository: GroupsRepository) : GroupsUseCase {
+    override fun getByIds(groupIds: List<String>): Flow<State<List<VkGroupDomain>>> = flow {
+        emit(State.Loading)
+        emit(repository.getByIds(groupIds).mapToState())
+    }
+
     override fun getMembers(groupId: Long, count: Int, offset: Int): Flow<State<List<VkUser>>> = flow {
         emit(State.Loading)
         emit(repository.getMembers(groupId, count, offset).mapToState())
