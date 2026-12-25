@@ -16,7 +16,7 @@ main = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
 for token in ("fun YagodkaNativeProfileScreen(", "UserConfig.userId", "YagodkaPage.FULL_PROFILE", "YagodkaPage.FRIENDS", "NativeAuthRequired"):
     if token not in profile:
         raise SystemExit("Profile screen missing route/state marker: " + token)
-for token in ("YagodkaPage.PROFILE ->", "YagodkaPage.FULL_PROFILE ->", "YagodkaPage.FRIENDS ->", 'initialUrl = "https://vk.com/id0"', 'initialUrl = "https://vk.com/friends"'):
+for token in ("YagodkaPage.PROFILE ->", "YagodkaPage.FULL_PROFILE ->", "YagodkaPage.FRIENDS ->", 'initialUrl = "https://vk.com/id0"', "YagodkaNativeFriendsScreen("):
     if token not in main:
         raise SystemExit("Main navigation missing profile route: " + token)
 if "VK Видео" in profile or "YagodkaPage.VIDEO" in profile:
