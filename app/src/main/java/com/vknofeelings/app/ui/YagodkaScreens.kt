@@ -100,8 +100,8 @@ fun YagodkaHomeScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     QuickTile("Сообщества", Icons.Default.Groups, Modifier.weight(1f)) { onOpen(YagodkaPage.COMMUNITIES) }
-                    QuickTile("Музыка", Icons.Default.MusicNote, Modifier.weight(1f)) { onOpen(YagodkaPage.MUSIC) }
-                    QuickTile("Медиа", Icons.Default.PlayCircleOutline, Modifier.weight(1f)) { onOpen(YagodkaPage.MEDIA) }
+                    QuickTile("Уведомления", Icons.Default.NotificationsNone, Modifier.weight(1f)) { onOpen(YagodkaPage.NOTIFICATIONS) }
+                    QuickTile("Поиск", Icons.Default.Search, Modifier.weight(1f)) { onOpen(YagodkaPage.SEARCH) }
                 }
             }
         }
@@ -178,8 +178,6 @@ fun YagodkaProfileScreen(onSignIn: () -> Unit, onOpen: (YagodkaPage) -> Unit) {
         item { Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = Pink)) { Text("Подключить VK") } }
         item { ProfileRow("Друзья", Icons.Default.PeopleAlt) { onOpen(YagodkaPage.FRIENDS) } }
         item { ProfileRow("Фотографии", Icons.Default.PhotoLibrary) { onOpen(YagodkaPage.PHOTOS) } }
-        item { ProfileRow("Музыка", Icons.Default.MusicNote) { onOpen(YagodkaPage.MUSIC) } }
-        item { ProfileRow("Видео", Icons.Default.VideoLibrary) { onOpen(YagodkaPage.VIDEO) } }
         item { ProfileRow("Подписки", Icons.Default.Groups) { onOpen(YagodkaPage.COMMUNITIES) } }
     }
 }
@@ -229,15 +227,11 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
                 }
             }
         }
-        item { Text("МЕДИА И КОНТЕНТ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        item { Text("ФОТО И СОХРАНЁННОЕ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ServiceTile("Фотографии", Icons.Default.PhotoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.PHOTOS) }
-                    ServiceTile("Музыка", Icons.Default.MusicNote, Modifier.weight(1f)) { onOpen(YagodkaPage.MUSIC) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ServiceTile("Видео", Icons.Default.VideoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.VIDEO) }
                     ServiceTile("Закладки", Icons.Default.BookmarkBorder, Modifier.weight(1f)) { onOpen(YagodkaPage.BOOKMARKS) }
                 }
             }
