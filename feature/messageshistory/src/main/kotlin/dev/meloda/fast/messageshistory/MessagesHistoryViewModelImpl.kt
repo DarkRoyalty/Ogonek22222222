@@ -839,31 +839,20 @@ class MessagesHistoryViewModelImpl(
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = { error ->
-                    if (offset == 0) {
-                        viewModelScope.launch {
-                            val cached = messagesUseCase.getCachedHistory(
-                                convoId = screenState.value.convoId,
-                                count = MESSAGES_LOAD_COUNT,
-                                offset = offset
+                    viewModelScope.launch {
+                        val cached = convoUseCase.getCachedConvosByIds(listOf(screenState.value.convoId))
+                        val convo = cached.firstOrNull()
+                        if (convo == null) {
+                            handleError(error)
+                        } else {
+                            val title = convo.extractTitle(
+                                useContactName = AppSettings.General.useContactNames,
+                                resources = resourceProvider.resources
                             )
-                            if (cached.messages.isEmpty()) {
-                                handleError(error)
-                            } else {
-                                messages.emit(cached.messages.sorted())
-                                imagesToPreload.setValue {
-                                    cached.messages.mapNotNull { it.extractAvatar().extractUrl() }
-                                }
-                                screenState.setValue { old ->
-                                    old.copy(
-                                        isPaginationExhausted = true
-                                    )
-                                }
-                                canPaginate.setValue { false }
-                                syncUiMessages()
+                            screenState.setValue { old ->
+                                old.copy(convo = convo, title = title, avatar = convo.extractAvatar())
                             }
                         }
-                    } else {
-                        handleError(error)
                     }
                 },
                 success = { response ->
@@ -932,7 +921,30 @@ class MessagesHistoryViewModelImpl(
             offset = offset,
         ).listenValue(viewModelScope) { state ->
             state.processState(
-                error = ::handleError,
+                error = { error ->
+                    if (offset == 0) {
+                        viewModelScope.launch {
+                            val cached = messagesUseCase.getCachedHistory(
+                                convoId = screenState.value.convoId,
+                                count = MESSAGES_LOAD_COUNT,
+                                offset = offset
+                            )
+                            if (cached.messages.isEmpty()) {
+                                handleError(error)
+                            } else {
+                                messages.emit(cached.messages.sorted())
+                                imagesToPreload.setValue {
+                                    cached.messages.mapNotNull { it.extractAvatar().extractUrl() }
+                                }
+                                screenState.setValue { old -> old.copy(isPaginationExhausted = true) }
+                                canPaginate.setValue { false }
+                                syncUiMessages()
+                            }
+                        }
+                    } else {
+                        handleError(error)
+                    }
+                },
                 success = { response ->
                     val messages = response.messages
                     val fullMessages = if (offset == 0) {
