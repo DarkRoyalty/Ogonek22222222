@@ -6,6 +6,11 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
+import android.net.http.SslError
+import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -45,6 +50,7 @@ fun VkWebLoginScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val webView = remember(context) {
         WebView(context).apply {
+            YagodkaDiagnostics.recordUrl("WEBVIEW", "Create WebView initial URL", initialUrl)
             VkWebSessionManager.configure(this)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -54,13 +60,27 @@ fun VkWebLoginScreen(
             settings.allowContentAccess = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.safeBrowsingEnabled = true
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView, newProgress: Int) {
+                    if (newProgress == 0 || newProgress == 25 || newProgress == 50 || newProgress == 75 || newProgress == 100) {
+                        YagodkaDiagnostics.record("WEBVIEW", "Load progress=$newProgress titlePresent=${!view.title.isNullOrBlank()}")
+                    }
+                }
+
+                override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                    YagodkaDiagnostics.record("WEBVIEW_JS", "Console level=${message.messageLevel()} source=${message.sourceId().substringAfterLast('/')} line=${message.lineNumber()}; content omitted")
+                    return true
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    YagodkaDiagnostics.recordUrl("WEBVIEW_NAV", "Navigation request mainFrame=${request.isForMainFrame}", request.url.toString())
                     if (isAllowedVkUrl(request.url.toString())) return false
                     if (request.isForMainFrame) {
                         isLoading = false
                         val host = request.url.host ?: "неизвестный адрес"
                         loadError = "VK перенаправил страницу на адрес вне разрешённых доменов ($host). Переход остановлен для безопасности."
+                        YagodkaDiagnostics.record("WEBVIEW_SECURITY", "Blocked external main-frame navigation host=$host")
                     }
                     return true
                 }
@@ -68,11 +88,14 @@ fun VkWebLoginScreen(
                 override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                     isLoading = true
                     loadError = null
+                    YagodkaDiagnostics.recordUrl("WEBVIEW", "Page started", url)
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     isLoading = false
                     loadError = null
+                    YagodkaDiagnostics.recordUrl("WEBVIEW", "Page finished", url)
+                    YagodkaDiagnostics.record("WEBVIEW", "Page titlePresent=${!view.title.isNullOrBlank()} canGoBack=${view.canGoBack()}")
                     VkWebSessionManager.persist()
                     onSessionChanged()
                 }
@@ -85,6 +108,7 @@ fun VkWebLoginScreen(
                     if (!request.isForMainFrame) return
                     isLoading = false
                     loadError = "Не удалось загрузить страницу VK (код ${error.errorCode}): ${error.description}."
+                    YagodkaDiagnostics.record("WEBVIEW_ERROR", "Main-frame load error code=${error.errorCode} category=${error.description}")
                 }
 
                 override fun onReceivedHttpError(
@@ -95,6 +119,7 @@ fun VkWebLoginScreen(
                     if (!request.isForMainFrame) return
                     isLoading = false
                     loadError = "VK вернул HTTP ${errorResponse.statusCode}. Попробуйте обновить страницу."
+                    YagodkaDiagnostics.recordUrl("WEBVIEW_HTTP", "HTTP ${errorResponse.statusCode} mainFrame=${request.isForMainFrame}", request.url.toString())
                 }
             }
             loadUrl(if (isAllowedVkUrl(initialUrl)) initialUrl else "https://vk.com/login")
