@@ -56,6 +56,16 @@ Keep the existing source as the source pool during migration, but do not package
 
 Do not port the standalone YAGODKA implementations of login, profile, feed, messaging, music, video, account management or API clients into the host. The original VK versions own those functions.
 
+## YAGODKA UI extension module
+
+The first host-independent visual layer now lives in `mod/yagodka-ui`:
+- centralized YAGODKA palette tokens for the deep plum background, glass surfaces, pink-violet accent gradient, borders and text;
+- a dark Material 3 color scheme with explicit readable foreground colors;
+- reusable `YagodkaTheme`, `YagodkaBackdrop` and `YagodkaGlassSurface` composables;
+- no VK account, navigation, networking or data dependencies.
+
+This is the canonical visual foundation for subsequent YAGODKA-owned screens. It is not yet applied to the original VK resources or screens. CI builds Debug and Release variants of this module together with Voice Studio; a successful AAR build validates the extension source only, not a rebuilt VK APK.
+
 ## Voice Studio integration contract
 
 Voice Studio must remain YAGODKA-owned and isolated from the host's internal message implementation:
