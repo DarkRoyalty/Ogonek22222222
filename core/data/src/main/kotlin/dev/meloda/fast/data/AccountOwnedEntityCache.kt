@@ -34,6 +34,12 @@ class AccountOwnedEntityCache(
     suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> = bindToActiveAccount().getConvos(limit, offset)
     suspend fun getConvosByIds(ids: List<Long>): List<VkConvo> = bindToActiveAccount().getConvosByIds(ids)
     suspend fun getMessages(peerId: Long, limit: Int, offset: Int = 0): List<VkMessage> = bindToActiveAccount().getMessages(peerId, limit, offset)
+    suspend fun updateReadIncoming(peerId: Long, cmId: Long, unreadCount: Int) = bindToActiveAccount().updateReadIncoming(peerId, cmId, unreadCount)
+    suspend fun updateReadOutgoing(peerId: Long, cmId: Long, unreadCount: Int) = bindToActiveAccount().updateReadOutgoing(peerId, cmId, unreadCount)
+    suspend fun updateArchived(peerId: Long, archived: Boolean) = bindToActiveAccount().updateArchived(peerId, archived)
+    suspend fun updateMessageDeleted(peerId: Long, cmId: Long, deleted: Boolean) = bindToActiveAccount().updateMessageDeleted(peerId, cmId, deleted)
+    suspend fun updateMessageImportant(peerId: Long, cmId: Long, important: Boolean) = bindToActiveAccount().updateMessageImportant(peerId, cmId, important)
+    suspend fun updateMessageSpam(peerId: Long, cmId: Long, spam: Boolean) = bindToActiveAccount().updateMessageSpam(peerId, cmId, spam)
 
     inner class AccountScope internal constructor(private val accountId: Long) {
         suspend fun storeConvos(values: List<VkConvo>) {
@@ -50,6 +56,30 @@ class AccountOwnedEntityCache(
 
         suspend fun storeGroups(values: List<VkGroupDomain>) {
             if (isStillActive() && values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
+
+        suspend fun updateReadIncoming(peerId: Long, cmId: Long, unreadCount: Int) {
+            if (isStillActive()) convoDao.updateReadIncoming(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+        }
+
+        suspend fun updateReadOutgoing(peerId: Long, cmId: Long, unreadCount: Int) {
+            if (isStillActive()) convoDao.updateReadOutgoing(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+        }
+
+        suspend fun updateArchived(peerId: Long, archived: Boolean) {
+            if (isStillActive()) convoDao.updateArchived(accountId, peerId, archived)
+        }
+
+        suspend fun updateMessageDeleted(peerId: Long, cmId: Long, deleted: Boolean) {
+            if (isStillActive()) messageDao.updateDeleted(accountId, peerId, cmId, deleted)
+        }
+
+        suspend fun updateMessageImportant(peerId: Long, cmId: Long, important: Boolean) {
+            if (isStillActive()) messageDao.updateImportant(accountId, peerId, cmId, important)
+        }
+
+        suspend fun updateMessageSpam(peerId: Long, cmId: Long, spam: Boolean) {
+            if (isStillActive()) messageDao.updateSpam(accountId, peerId, cmId, spam)
         }
 
         suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> {
