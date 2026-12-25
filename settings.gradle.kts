@@ -25,3 +25,5 @@ include(":core:yagodka-runtime")
 include(":core:vk-host-compat")
 include(":mod:yagodka-ui")
 include(":mod:voice-studio")
+
+include(":yagodka-preview")
