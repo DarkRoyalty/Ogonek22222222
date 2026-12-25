@@ -11,6 +11,9 @@ import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.GroupsGetMembersRequest
 import dev.meloda.fast.model.api.requests.GroupsIsMemberRequest
 import dev.meloda.fast.model.api.requests.GroupsSearchRequest
+import dev.meloda.fast.model.api.requests.GroupsJoinRequest
+import dev.meloda.fast.model.api.requests.GroupsLeaveRequest
+import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiResult
@@ -63,6 +66,19 @@ class GroupsRepositoryImpl(
             successMapper = { response -> response.requireResponse() == 1 },
             errorMapper = { error -> error?.toDomain() }
         )
+    }
+
+
+    override suspend fun join(groupId: Long): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = GroupsJoinRequest(groupId)
+        AccountRequestContext.withAccount(accountId) { service.join(request.map) }.mapApiDefault()
+    }
+
+    override suspend fun leave(groupId: Long): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = GroupsLeaveRequest(groupId)
+        AccountRequestContext.withAccount(accountId) { service.leave(request.map) }.mapApiDefault()
     }
 
     override suspend fun search(
