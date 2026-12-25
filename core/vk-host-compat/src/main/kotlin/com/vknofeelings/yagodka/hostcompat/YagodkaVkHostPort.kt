@@ -14,6 +14,12 @@ interface YagodkaVkHostPort {
 
     /** Called after the user returns a recording from Voice Studio. */
     fun onVoiceStudioResult(result: VoiceStudioResult)
+
+    /** Host-owned routing for a selected YAGODKA settings category. */
+    fun onYagodkaSettingsCategorySelected(categoryId: String) = Unit
+
+    /** Must open the original VK settings destination, not a replacement. */
+    fun onOpenOriginalVkSettings() = Unit
 }
 
 /** Stable YAGODKA entry identifiers for a host menu/drawer adapter. */
