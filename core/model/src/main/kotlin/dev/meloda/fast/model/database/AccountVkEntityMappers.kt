@@ -1,0 +1,42 @@
+package dev.meloda.fast.model.database
+
+import dev.meloda.fast.model.api.domain.VkConvo
+import dev.meloda.fast.model.api.domain.VkGroupDomain
+import dev.meloda.fast.model.api.domain.VkMessage
+import dev.meloda.fast.model.api.domain.VkUser
+
+fun VkConvo.asAccountEntity(accountId: Long): AccountVkConvoEntity {
+    require(accountId > 0L)
+    return AccountVkConvoEntity(
+        accountId, id, localId, ownerId, title, photo50, photo100, photo200, isPhantom,
+        lastCmId, inReadCmId, outReadCmId, inRead, outRead, lastMessageId, unreadCount,
+        membersCount, canChangePin, canChangeInfo, majorId, minorId, pinnedMessageId,
+        peerType.value, isArchived
+    )
+}
+
+fun VkMessage.asAccountEntity(accountId: Long): AccountVkMessageEntity {
+    require(accountId > 0L)
+    return AccountVkMessageEntity(
+        accountId, id, cmId, text, isOut, peerId, fromId, date, randomId, action?.value,
+        actionMemberId, actionText, actionCmId, actionMessage, updateTime, isImportant,
+        forwards.orEmpty().map(VkMessage::id), emptyList(), replyMessage?.id, geoType,
+        pinnedAt, isPinned, isDeleted, isSpam
+    )
+}
+
+fun VkUser.asAccountEntity(accountId: Long): AccountVkUserEntity {
+    require(accountId > 0L)
+    return AccountVkUserEntity(
+        accountId, id, firstName, lastName, onlineStatus.isOnline(), onlineStatus.isMobile(),
+        onlineStatus.appId, lastSeen, lastSeenStatus, birthday, photo50, photo100, photo200,
+        photo400Orig
+    )
+}
+
+fun VkGroupDomain.asAccountEntity(accountId: Long): AccountVkGroupEntity {
+    require(accountId > 0L)
+    return AccountVkGroupEntity(
+        accountId, id, name, screenName, photo50, photo100, photo200, membersCount
+    )
+}
