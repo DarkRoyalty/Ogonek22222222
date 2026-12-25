@@ -205,6 +205,12 @@ private fun YagodkaRoot() {
                     onOpen = ::navigate,
                     onSessionChanged = { authRevision++ }
                 )
+                YagodkaPage.SUBSCRIPTIONS -> YagodkaNativeSubscriptionsScreen(
+                    authRevision = authRevision,
+                    onSignIn = { navigate(YagodkaPage.AUTH) },
+                    onBack = ::goBack,
+                    onOpenUser = { userId -> selectedUserId = userId; navigate(YagodkaPage.USER_PROFILE) }
+                )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
                 YagodkaPage.COMMUNITIES -> if (showCommunitiesWeb) {
                     VkWebLoginScreen(

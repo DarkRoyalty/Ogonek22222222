@@ -78,6 +78,7 @@ fun YagodkaNativeProfileScreen(
                 Text("Открыть профиль VK")
             }
             OutlinedButton(onClick = { onOpen(YagodkaPage.FRIENDS) }) { Text("Друзья") }
+            OutlinedButton(onClick = { onOpen(YagodkaPage.SUBSCRIPTIONS) }) { Text("Подписки и сообщества") }
         }
 
         if (savedAccountIds.isNotEmpty()) {
@@ -1100,10 +1101,63 @@ fun YagodkaNativeUserSearchScreen(authRevision: Int, onSignIn: () -> Unit, onOpe
 fun YagodkaNativeUserProfileScreen(userId: Long, authRevision: Int, onBack: () -> Unit) {
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val loadUser = koinInject<dev.meloda.fast.domain.LoadUserByIdUseCase>()
+    val friendsUseCase = koinInject<dev.meloda.fast.domain.FriendsUseCase>()
+    val scope = rememberCoroutineScope()
     var user by remember(userId, authRevision) { mutableStateOf<dev.meloda.fast.model.api.domain.VkUser?>(null) }
     var loading by remember(userId, authRevision) { mutableStateOf(false) }
     var error by remember(userId, authRevision) { mutableStateOf<String?>(null) }
     var reload by remember(userId) { mutableIntStateOf(0) }
+    var friendStatus by remember(userId, authRevision) { mutableStateOf<Int?>(null) }
+    var friendStatusLoading by remember(userId, authRevision) { mutableStateOf(false) }
+    var friendActionLoading by remember(userId, authRevision) { mutableStateOf(false) }
+    var friendActionError by remember(userId, authRevision) { mutableStateOf<String?>(null) }
+    var friendActionMessage by remember(userId, authRevision) { mutableStateOf<String?>(null) }
+    var friendStatusRevision by remember(userId) { mutableIntStateOf(0) }
+
+    LaunchedEffect(userId, authRevision, friendStatusRevision, user?.id) {
+        if (!hasNativeSession || user == null || userId <= 0L) return@LaunchedEffect
+        friendStatusLoading = true
+        friendsUseCase.areFriends(listOf(userId)).collect { state ->
+            state.processState(
+                loading = { friendStatusLoading = true },
+                error = { failure ->
+                    friendActionError = "Не удалось проверить связь с пользователем: $failure"
+                    friendStatusLoading = false
+                },
+                success = { statuses ->
+                    friendStatus = statuses.firstOrNull { it.userId == userId }?.status
+                    friendStatusLoading = false
+                }
+            )
+        }
+    }
+
+    fun performFriendAction() {
+        val currentStatus = friendStatus ?: return
+        if (friendActionLoading) return
+        scope.launch {
+            friendActionLoading = true
+            friendActionError = null
+            friendActionMessage = null
+            val operation = if (currentStatus == 0 || currentStatus == 2) friendsUseCase.addFriend(userId) else friendsUseCase.deleteFriend(userId)
+            operation.collect { state ->
+                state.processState(
+                    loading = { friendActionLoading = true },
+                    error = { failure -> friendActionError = "VK не выполнил действие: $failure"; friendActionLoading = false },
+                    success = {
+                        friendActionMessage = when (currentStatus) {
+                            0 -> "Заявка отправлена или добавление подтверждено VK."
+                            1 -> "Исходящая заявка отменена."
+                            2 -> "Заявка принята."
+                            else -> "Пользователь удалён из друзей."
+                        }
+                        friendActionLoading = false
+                        friendStatusRevision++
+                    }
+                )
+            }
+        }
+    }
 
     LaunchedEffect(userId, authRevision, reload) {
         user = null; error = null
@@ -1138,12 +1192,141 @@ fun YagodkaNativeUserProfileScreen(userId: Long, authRevision: Int, onBack: () -
                         NativeInfoRow("Статус", if (profile.onlineStatus.isOnline()) "В сети" else "Не в сети")
                         profile.birthday?.takeIf(String::isNotBlank)?.let { NativeInfoRow("Дата рождения", it) }
                         profile.lastSeenStatus?.takeIf(String::isNotBlank)?.let { NativeInfoRow("Последняя активность", it) }
+                        NativeInfoRow("Связь", when (friendStatus) {
+                            0 -> "Не в друзьях"
+                            1 -> "Заявка отправлена"
+                            2 -> "Входящая заявка"
+                            3 -> "В друзьях"
+                            else -> if (friendStatusLoading) "Проверяем…" else "Статус недоступен"
+                        })
                         Text("Отображаются только поля, которые VK разрешил вернуть для этого профиля.", color = NativeMuted, fontSize = 11.sp)
                     }
                 }
-                OutlinedButton(onClick = { reload++ }, enabled = !loading) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(7.dp)); Text("Обновить профиль") }
+                Button(
+                    onClick = ::performFriendAction,
+                    enabled = friendStatus != null && !friendStatusLoading && !friendActionLoading,
+                    colors = ButtonDefaults.buttonColors(containerColor = NativePink),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (friendActionLoading || friendStatusLoading) CircularProgressIndicator(Modifier.size(16.dp), color = NativeWhite, strokeWidth = 2.dp)
+                    else Text(when (friendStatus) {
+                        0 -> "Добавить в друзья"
+                        1 -> "Отменить заявку"
+                        2 -> "Принять заявку"
+                        3 -> "Удалить из друзей"
+                        else -> "Проверить статус"
+                    })
+                }
+                friendActionMessage?.let { Text(it, color = Color(0xFF8FE0B1), fontSize = 12.sp) }
+                friendActionError?.let { Text(it, color = Color(0xFFFF8A9B), fontSize = 12.sp) }
+                OutlinedButton(onClick = { reload++; friendStatusRevision++ }, enabled = !loading && !friendActionLoading) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(7.dp)); Text("Обновить профиль") }
             }
             else -> Text("Профиль недоступен.", color = NativeMuted)
+        }
+    }
+}
+
+
+@Composable
+fun YagodkaNativeSubscriptionsScreen(authRevision: Int, onSignIn: () -> Unit, onBack: () -> Unit, onOpenUser: (Long) -> Unit) {
+    val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() && UserConfig.userId > 0L }
+    val usersUseCase = koinInject<dev.meloda.fast.domain.UsersDirectoryUseCase>()
+    val loadUsers = koinInject<dev.meloda.fast.domain.LoadUsersByIdsUseCase>()
+    val groupsUseCase = koinInject<dev.meloda.fast.domain.GroupsUseCase>()
+    val scope = rememberCoroutineScope()
+    var people by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkUser>>(emptyList()) }
+    var groups by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkGroupDomain>>(emptyList()) }
+    var userCount by remember { mutableIntStateOf(0) }
+    var groupCount by remember { mutableIntStateOf(0) }
+    var selectedTab by remember { mutableStateOf("people") }
+    var loading by remember { mutableStateOf(false) }
+    var detailsLoading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var detailsError by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(authRevision, reload) {
+        people = emptyList(); groups = emptyList(); error = null; detailsError = null
+        if (!hasNativeSession) return@LaunchedEffect
+        loading = true
+        usersUseCase.getSubscriptions(userId = UserConfig.userId, count = 100, offset = 0).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure -> error = "Не удалось загрузить подписки: $failure"; loading = false },
+                success = { result ->
+                    userCount = result.usersCount
+                    groupCount = result.groupsCount
+                    loading = false
+                    detailsLoading = result.userIds.isNotEmpty() || result.groupIds.isNotEmpty()
+                    scope.launch {
+                        try {
+                            if (result.userIds.isNotEmpty()) loadUsers(result.userIds).collect { item ->
+                                item.processState(loading = {}, error = { failure -> detailsError = "Не удалось загрузить профили подписок: $failure" }, success = { people = it })
+                            }
+                            if (result.groupIds.isNotEmpty()) groupsUseCase.getByIds(result.groupIds.map { it.toString() }).collect { item ->
+                                item.processState(loading = {}, error = { failure -> detailsError = "Не удалось загрузить сообщества подписок: $failure" }, success = { groups = it })
+                            }
+                        } catch (failure: Exception) {
+                            detailsError = "Ошибка загрузки подписок: ${failure.message ?: "сеть недоступна"}"
+                        } finally { detailsLoading = false }
+                    }
+                }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = NativeWhite) }
+            Column(Modifier.weight(1f)) {
+                Text("Подписки", color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Люди и сообщества из VK", color = NativeMuted, fontSize = 11.sp)
+            }
+            IconButton(onClick = { reload++ }, enabled = hasNativeSession && !loading && !detailsLoading) { Icon(Icons.Default.Refresh, null, tint = NativePink) }
+        }
+        if (!hasNativeSession) NativeAuthRequired(onSignIn) else {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { selectedTab = "people" }, modifier = Modifier.weight(1f)) { Text("Люди · $userCount", color = if (selectedTab == "people") NativePink else NativeMuted) }
+                TextButton(onClick = { selectedTab = "groups" }, modifier = Modifier.weight(1f)) { Text("Сообщества · $groupCount", color = if (selectedTab == "groups") NativePink else NativeMuted) }
+            }
+            when {
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
+                error != null -> NativeError(error!!) { reload++ }
+                selectedTab == "people" && people.isEmpty() && detailsLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
+                selectedTab == "groups" && groups.isEmpty() && detailsLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NativePink) }
+                selectedTab == "people" && people.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Подписок на пользователей нет или они скрыты настройками приватности.", color = NativeMuted) }
+                selectedTab == "groups" && groups.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Подписок на сообщества нет или они скрыты настройками приватности.", color = NativeMuted) }
+                selectedTab == "people" -> LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(people, key = { it.id }) { person ->
+                        Surface(Modifier.fillMaxWidth().clickable { onOpenUser(person.id) }, color = NativeCard, shape = RoundedCornerShape(14.dp)) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
+                                    Text((person.firstName.firstOrNull()?.toString() ?: "") + (person.lastName.firstOrNull()?.toString() ?: ""), color = NativePink, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text(person.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text("ID: ${person.id}", color = NativeMuted, fontSize = 11.sp)
+                                }
+                                Text(if (person.onlineStatus.isOnline()) "В сети" else "", color = Color(0xFF7ED9A4), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+                else -> LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(groups, key = { it.id }) { group ->
+                        Surface(color = NativeCard, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = NativePink) }
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text(group.name, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text("@${group.screenName} · ${group.membersCount ?: 0} участников", color = NativeMuted, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            detailsError?.let { Text(it, Modifier.fillMaxWidth().padding(12.dp), color = Color(0xFFFF8A9B), fontSize = 11.sp) }
         }
     }
 }
