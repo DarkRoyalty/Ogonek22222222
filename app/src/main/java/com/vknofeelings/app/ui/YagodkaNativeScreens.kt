@@ -227,7 +227,7 @@ fun YagodkaNativeMessagesScreen(
                 NativeAuthRequired(onSignIn)
                 OutlinedButton(onClick = onOpenWebMessages) { Text("Открыть сообщения VK") }
             }
-            loading && friends.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            loading && conversations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = NativePink)
             }
             error != null -> Column(
@@ -235,7 +235,7 @@ fun YagodkaNativeMessagesScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                NativeError(error!!) { page = 0; hasMore = false; reload++ }
+                NativeError(error!!) { reload++ }
                 Button(
                     onClick = onOpenWebMessages,
                     colors = ButtonDefaults.buttonColors(containerColor = NativePink)
