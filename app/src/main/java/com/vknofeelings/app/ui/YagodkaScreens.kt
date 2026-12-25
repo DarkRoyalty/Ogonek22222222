@@ -227,11 +227,15 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
                 }
             }
         }
-        item { Text("ФОТО И СОХРАНЁННОЕ", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        item { Text("ФОТО, МУЗЫКА И ВИДЕО", color = PinkSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ServiceTile("Фотографии", Icons.Default.PhotoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.PHOTOS) }
+                    ServiceTile("Музыка", Icons.Default.MusicNote, Modifier.weight(1f)) { onOpen(YagodkaPage.MUSIC) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Видео", Icons.Default.VideoLibrary, Modifier.weight(1f)) { onOpen(YagodkaPage.VIDEO) }
                     ServiceTile("Закладки", Icons.Default.BookmarkBorder, Modifier.weight(1f)) { onOpen(YagodkaPage.BOOKMARKS) }
                 }
             }
