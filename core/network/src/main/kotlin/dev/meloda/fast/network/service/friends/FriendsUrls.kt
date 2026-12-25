@@ -7,4 +7,6 @@ object FriendsUrls {
  const val GET_MUTUAL="${AppConstants.URL_API}/friends.getMutual"
  const val GET_REQUESTS="${AppConstants.URL_API}/friends.getRequests"
  const val GET_SUGGESTIONS="${AppConstants.URL_API}/friends.getSuggestions"
+ const val ADD="${AppConstants.URL_API}/friends.add"
+ const val DELETE="${AppConstants.URL_API}/friends.delete"
 }
