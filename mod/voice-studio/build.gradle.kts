@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.meloda.yagodka.voice"
+    namespace = "com.vknofeelings.yagodka.voice"
 }
 
 dependencies {
