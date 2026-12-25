@@ -838,7 +838,35 @@ class MessagesHistoryViewModelImpl(
             fields = VkConstants.ALL_FIELDS
         ).listenValue(viewModelScope) { state ->
             state.processState(
-                error = ::handleError,
+                error = { error ->
+                    if (offset == 0) {
+                        viewModelScope.launch {
+                            val cached = messagesUseCase.getCachedHistory(
+                                convoId = screenState.value.convoId,
+                                count = MESSAGES_LOAD_COUNT,
+                                offset = offset
+                            )
+                            if (cached.messages.isEmpty()) {
+                                handleError(error)
+                            } else {
+                                messages.emit(cached.messages.sorted())
+                                imagesToPreload.setValue {
+                                    cached.messages.mapNotNull { it.extractAvatar().extractUrl() }
+                                }
+                                screenState.setValue { old ->
+                                    old.copy(
+                                        error = null,
+                                        isPaginationExhausted = true
+                                    )
+                                }
+                                canPaginate.setValue { false }
+                                syncUiMessages()
+                            }
+                        }
+                    } else {
+                        handleError(error)
+                    }
+                },
                 success = { response ->
                     val convo = response.firstOrNull() ?: return@listenValue
                     val title = convo.extractTitle(
