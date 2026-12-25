@@ -146,6 +146,140 @@ fun YagodkaNativeProfileScreen(
     }
 }
 
+
+@Composable
+fun YagodkaNativeFriendsScreen(
+    authRevision: Int,
+    onBack: () -> Unit,
+    onSignIn: () -> Unit,
+    onOpenWebFriends: () -> Unit
+) {
+    val hasSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val friendsUseCase = koinInject<dev.meloda.fast.domain.FriendsUseCase>()
+    var friends by remember(authRevision) { mutableStateOf<List<VkUser>>(emptyList()) }
+    var loading by remember(authRevision) { mutableStateOf(false) }
+    var error by remember(authRevision) { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    var onlineOnly by remember { mutableStateOf(false) }
+
+    LaunchedEffect(authRevision, hasSession, reload) {
+        friends = emptyList()
+        error = null
+        if (!hasSession) return@LaunchedEffect
+        friendsUseCase.getFriends(order = "hints", count = 100, offset = 0).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    error = "Не удалось загрузить друзей через friends.get: $failure"
+                    loading = false
+                },
+                success = { result ->
+                    friends = result
+                    loading = false
+                },
+                idle = {}
+            )
+        }
+    }
+
+    val visibleFriends = remember(friends, query, onlineOnly) {
+        friends.filter { user ->
+            val matchesQuery = query.isBlank() || user.fullName.contains(query, ignoreCase = true) ||
+                user.id.toString().contains(query)
+            matchesQuery && (!onlineOnly || user.onlineStatus.isOnline())
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Назад", tint = NativePink)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("Друзья", color = NativeWhite, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text(if (hasSession) "${friends.size} загружено" else "Подключите аккаунт VK", color = NativeMuted, fontSize = 12.sp)
+            }
+            IconButton(onClick = { reload++ }, enabled = hasSession && !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Обновить", tint = NativePink)
+            }
+        }
+        if (!hasSession) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                NativeAuthRequired(onSignIn)
+                OutlinedButton(onClick = onOpenWebFriends) { Text("Открыть друзей VK") }
+            }
+        } else {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                singleLine = true,
+                label = { Text("Поиск по имени или ID") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = NativeWhite,
+                    unfocusedTextColor = NativeWhite,
+                    focusedBorderColor = NativePink,
+                    unfocusedBorderColor = Color(0xFF60445B),
+                    focusedLabelColor = NativePink,
+                    unfocusedLabelColor = NativeMuted,
+                    cursorColor = NativePink
+                )
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !onlineOnly, onClick = { onlineOnly = false }, label = { Text("Все") })
+                FilterChip(selected = onlineOnly, onClick = { onlineOnly = true }, label = { Text("В сети") })
+            }
+            when {
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = NativePink)
+                }
+                error != null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NativeError(error!!) { reload++ }
+                    OutlinedButton(onClick = onOpenWebFriends) { Text("Открыть список на VK") }
+                }
+                visibleFriends.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (friends.isEmpty()) "VK не вернул друзей для этой сессии." else "Ничего не найдено.",
+                        color = NativeMuted
+                    )
+                }
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    items(visibleFriends, key = { it.id }) { user ->
+                        Surface(color = NativeCard, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
+                                    val photo = user.photo200 ?: user.photo100 ?: user.photo50
+                                    if (photo != null) {
+                                        AsyncImage(model = photo, contentDescription = "Фото ${user.fullName}", modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                                    } else {
+                                        Icon(Icons.Default.Person, null, tint = NativePink)
+                                    }
+                                }
+                                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(user.fullName.ifBlank { "Пользователь VK" }, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text("ID: ${user.id}", color = NativeMuted, fontSize = 11.sp)
+                                }
+                                Text(
+                                    if (user.onlineStatus.isOnline()) "В сети" else "Не в сети",
+                                    color = if (user.onlineStatus.isOnline()) Color(0xFF69D99A) else NativeMuted,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private data class NativeConversation(
     val peerId: Long,
     val title: String,
