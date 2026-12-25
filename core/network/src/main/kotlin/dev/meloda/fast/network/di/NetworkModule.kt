@@ -1,7 +1,5 @@
 package dev.meloda.fast.network.di
 
-import com.chuckerteam.chucker.api.ChuckerCollector
-import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.slack.eithernet.integration.retrofit.ApiResultCallAdapterFactory
 import com.slack.eithernet.integration.retrofit.ApiResultConverterFactory
 import com.squareup.moshi.Moshi
@@ -9,6 +7,7 @@ import dev.meloda.fast.common.AppConstants
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.logger.FastLogger
 import dev.meloda.fast.network.AccountBoundCallFactory
+import dev.meloda.fast.network.BuildConfig
 import dev.meloda.fast.network.JsonConverter
 import dev.meloda.fast.network.MoshiConverter
 import dev.meloda.fast.network.OAuthResultCallFactory
@@ -44,8 +43,6 @@ import java.util.concurrent.TimeUnit
 val networkModule = module {
     single { Moshi.Builder().build() }
     singleOf(::MoshiConverter) bind JsonConverter::class
-    single { ChuckerCollector(get()) }
-    single { ChuckerInterceptor.Builder(get()).collector(get()).build() }
     singleOf(::VersionInterceptor)
     singleOf(::LanguageInterceptor)
     singleOf(::Error14HandlingInterceptor)
@@ -108,14 +105,30 @@ private fun Scope.buildHttpClient(forAuth: Boolean): OkHttpClient {
         .addInterceptor(get<Error14HandlingInterceptor>())
         .addInterceptor(get<VersionInterceptor>())
         .addInterceptor(get<LanguageInterceptor>())
-        .addInterceptor(get<ChuckerInterceptor>())
         .followRedirects(true)
         .followSslRedirects(true)
         .addInterceptor(
-            HttpLoggingInterceptor().apply {
-                redactQueryParams("access_token")
-                level =
-                    HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
+            // Never attach network logging to Release or authentication/OAuth clients.
+            // Auth requests may contain passwords and client secrets in their query/body.
+            .apply {
+                if (BuildConfig.DEBUG && !forAuth) {
+                    val loggingInterceptor = HttpLoggingInterceptor()
+                    loggingInterceptor.redactHeader("Authorization")
+                    loggingInterceptor.redactQueryParams(
+                        "access_token",
+                        "password",
+                        "client_secret",
+                        "trusted_hash",
+                        "exchange_token",
+                        "fast_token",
+                        "key",
+                        "token"
+                    )
+                    loggingInterceptor.level =
+                        HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]
+                    addInterceptor(loggingInterceptor)
+                }
+                this
             }
         )
         .build()
