@@ -38,6 +38,7 @@ class AccountBoundCallFactoryTest {
         call.execute().close()
 
         assertEquals(101L, observedAccountId)
+        assertNull(AccountRequestContext.currentAccountId())
     }
 
     @Test
