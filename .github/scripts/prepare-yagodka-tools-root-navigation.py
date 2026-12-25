@@ -13,6 +13,7 @@ if canonical_entry.is_file():
     raise SystemExit(0)
 
 
+
 def read(relative: str) -> str:
     path = root / relative
     if not path.is_file():

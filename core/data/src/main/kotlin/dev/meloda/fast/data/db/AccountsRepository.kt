@@ -9,4 +9,6 @@ interface AccountsRepository {
     suspend fun getAccountById(userId: Long): AccountEntity?
 
     suspend fun storeAccounts(accounts: List<AccountEntity>)
+
+    suspend fun clearLegacyCredentials(userId: Long)
 }

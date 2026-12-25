@@ -5,6 +5,14 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# The canonical YAGODKA profile is implemented in com.vknofeelings.app.
+# These legacy Kate-style passes target the retired Fast Messenger profile
+# screen and are intentionally not run against the canonical application.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger profile pass for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def read(relative: str) -> str:
     return (root / relative).read_text(encoding="utf-8")

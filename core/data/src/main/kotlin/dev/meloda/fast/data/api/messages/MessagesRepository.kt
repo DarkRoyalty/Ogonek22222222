@@ -13,6 +13,7 @@ import dev.meloda.fast.network.RestApiErrorDomain
 interface MessagesRepository {
 
     suspend fun storeMessages(messages: List<VkMessage>)
+    suspend fun getCachedHistory(peerId: Long, count: Int, offset: Int = 0): MessagesHistoryInfo
 
     suspend fun getHistory(
         convoId: Long,

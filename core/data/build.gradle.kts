@@ -17,4 +17,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.eithernet)
     implementation(libs.koin.android)
+
+    testImplementation(libs.junit)
 }

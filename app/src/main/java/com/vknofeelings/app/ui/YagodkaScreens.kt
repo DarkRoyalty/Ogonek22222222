@@ -253,6 +253,10 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
                     ServiceTile("Голосовые", Icons.Default.Mic, Modifier.weight(1f)) { onOpen(YagodkaPage.VOICE) }
                     ServiceTile("Настройки", Icons.Default.Settings, Modifier.weight(1f)) { onOpen(YagodkaPage.SETTINGS) }
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ServiceTile("Диагностика", Icons.Default.BugReport, Modifier.weight(1f)) { onOpen(YagodkaPage.DIAGNOSTICS) }
+                    Spacer(Modifier.weight(1f))
+                }
             }
         }
         item {
@@ -445,6 +449,7 @@ enum class YagodkaPage(val title: String) {
     SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
-    SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
+    SEARCH("Поиск"), USER_PROFILE("Профиль пользователя"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
+    DIAGNOSTICS("Диагностика приложения"),
     WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль")
 }

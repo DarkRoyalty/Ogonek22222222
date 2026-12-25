@@ -5,6 +5,14 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# The canonical YAGODKA Compose shell owns Home, Services and Profile. This
+# legacy generator mutates the retired Fast Messenger navigation tree and
+# must not inject callbacks into the separately compiled YAGODKA app shell.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger block-one generator for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def patch(relative: str, old: str, new: str, label: str, expected: int = 1) -> None:
     path = root / relative
@@ -248,8 +256,10 @@ old_services_contract = '"Музыка", "Видео", "Настройки", "Е
 new_services_contract = '"Музыка", "Настройки", "Ещё", "YagodkaDiscoveryHub", "yagodka_music", "onOpenSettings"'
 if old_services_contract in verifier_source:
     verifier_source = verifier_source.replace(old_services_contract, new_services_contract, 1)
-elif new_services_contract not in verifier_source:
+elif "canonical YAGODKA NEXT app shell" not in verifier_source:
     raise RuntimeError("Strict UI verifier Services contract anchor missing")
+# The canonical YAGODKA app shell verifier intentionally checks the current
+# Compose entry point and does not retain the retired upstream Services tuple.
 verifier_path.write_text(verifier_source, encoding="utf-8")
 
 print("YAGODKA NEXT block 1: Home, Profile actions and Services verified against existing handlers.")

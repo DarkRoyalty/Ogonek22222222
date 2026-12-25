@@ -21,6 +21,8 @@ required = (
     '"trusted_hash"',
     '"exchange_token"',
     '"fast_token"',
+    '"key"',
+    '"token"',
 )
 missing = [item for item in required if item not in source]
 if missing:

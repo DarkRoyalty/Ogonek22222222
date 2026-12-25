@@ -2,13 +2,14 @@ package dev.meloda.fast.data.api.users
 
 import com.slack.eithernet.ApiResult
 import dev.meloda.fast.data.VkMemoryCache
-import dev.meloda.fast.database.dao.UserDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
-import dev.meloda.fast.model.api.domain.asEntity
 import dev.meloda.fast.model.api.requests.UsersGetRequest
-import dev.meloda.fast.model.database.VkUserEntity
-import dev.meloda.fast.model.database.asExternalModel
+import dev.meloda.fast.model.api.requests.UsersSearchRequest
+import dev.meloda.fast.model.api.requests.UsersGetSubscriptionsRequest
+import dev.meloda.fast.model.api.domain.VkSubscriptions
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiResult
 import dev.meloda.fast.network.service.users.UsersService
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 class UsersRepositoryImpl(
     private val service: UsersService,
-    private val dao: UserDao
+    private val entityCache: AccountOwnedEntityCache
 ) : UsersRepository {
 
     override suspend fun get(
@@ -26,23 +27,24 @@ class UsersRepositoryImpl(
         fields: String?,
         nomCase: String?
     ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = UsersGetRequest(
             userIds = userIds,
             fields = fields,
             nomCase = nomCase
         )
 
-        service.get(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { service.get(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
                 val users = response.map(VkUserData::mapToDomain)
 
                 launch(Dispatchers.IO) {
-                    storeUsers(users)
+                    accountCache.storeUsers(users)
                 }
 
-                VkMemoryCache.appendUsers(users)
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
 
                 users
             },
@@ -52,13 +54,66 @@ class UsersRepositoryImpl(
         )
     }
 
+    override suspend fun search(
+        query: String,
+        count: Int,
+        offset: Int,
+        online: Boolean?,
+        hasPhoto: Boolean?
+    ): ApiResult<List<VkUser>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
+        val request = UsersSearchRequest(
+            query = query,
+            count = count,
+            offset = offset,
+            fields = dev.meloda.fast.common.VkConstants.USER_FIELDS,
+            online = online,
+            hasPhoto = hasPhoto
+        )
+        AccountRequestContext.withAccount(accountCache.accountId) { service.search(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val users = response.requireResponse().items.map(VkUserData::mapToDomain)
+                launch(Dispatchers.IO) { accountCache.storeUsers(users) }
+                VkMemoryCache.appendUsers(accountCache.accountId, users)
+                users
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+    override suspend fun getSubscriptions(
+        userId: Long?,
+        count: Int,
+        offset: Int
+    ): ApiResult<VkSubscriptions, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = UsersGetSubscriptionsRequest(
+            userId = userId,
+            count = count,
+            offset = offset,
+            fields = dev.meloda.fast.common.VkConstants.USER_FIELDS
+        )
+        AccountRequestContext.withAccount(accountId) { service.getSubscriptions(request.map) }.mapApiResult(
+            successMapper = { response ->
+                val data = response.requireResponse()
+                VkSubscriptions(
+                    userIds = data.users?.items.orEmpty(),
+                    groupIds = data.groups?.items.orEmpty(),
+                    usersCount = data.users?.count ?: 0,
+                    groupsCount = data.groups?.count ?: 0
+                )
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
     override suspend fun getLocalUsers(
         userIds: List<Long>
     ): List<VkUser> = withContext(Dispatchers.IO) {
-        dao.getAllByIds(userIds).map(VkUserEntity::asExternalModel)
+        entityCache.getUsers(userIds)
     }
 
     override suspend fun storeUsers(users: List<VkUser>) {
-        dao.insertAll(users.map(VkUser::asEntity))
+        entityCache.storeUsers(users)
     }
 }

@@ -38,14 +38,16 @@ patch(impl_file,
         peerId: Long,
         cmId: Long
     ): ApiResult<MessagesGetReadPeersResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        messagesService.getMessageReadPeers(
-            mapOf(
-                "peer_id" to peerId.toString(),
-                "cmid" to cmId.toString(),
-                "extended" to "1",
-                "fields" to VkConstants.USER_FIELDS
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) {
+            messagesService.getMessageReadPeers(
+                mapOf(
+                    "peer_id" to peerId.toString(),
+                    "cmid" to cmId.toString(),
+                    "extended" to "1",
+                    "fields" to VkConstants.USER_FIELDS
+                )
             )
-        ).mapApiDefault()
+        }.mapApiDefault()
     }
 }""",
     """    override suspend fun getMessageReadPeers(

@@ -3,9 +3,10 @@ package dev.meloda.fast.service
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import android.util.Log
 import dev.meloda.fast.common.extensions.createTimerFlow
-import dev.meloda.fast.data.UserConfig
+import dev.meloda.fast.data.AccountSessionContext
+import dev.meloda.fast.data.AccountLifecycleCoordinator
+import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.processState
 import dev.meloda.fast.domain.AccountUseCase
 import dev.meloda.fast.logger.FastLogger
@@ -14,7 +15,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -39,9 +42,18 @@ class OnlineService : Service() {
     private val coroutineScope = CoroutineScope(coroutineContext)
 
     private val useCase: AccountUseCase by inject()
+    private val sessionProvider: FastMessengerSessionProvider by inject()
+    private val accountSessionContext: AccountSessionContext by inject()
+    private val lifecycleCoordinator: AccountLifecycleCoordinator by inject()
+    @Volatile private var pollingAccountId: Long = AccountSessionContext.NO_ACCOUNT
 
     private var timerJob: Job? = null
     private var onlineJob: Job? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        _runningState.value = true
+    }
 
     override fun onBind(intent: Intent?): IBinder? {
         logger.debug(this::class, "STATE: onBind(): intent: $intent")
@@ -50,6 +62,11 @@ class OnlineService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (startId > 1) return START_STICKY
+        pollingAccountId = accountSessionContext.activeAccountId
+        if (pollingAccountId <= 0L) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
 
         logger.debug(
             this::class,
@@ -72,44 +89,43 @@ class OnlineService : Service() {
 
     private fun setOnline() {
         if (onlineJob != null) return
+        val accountId = pollingAccountId
+        if (accountId <= 0L) return
 
-        logger.debug(this::class, "setOnline()")
-
+        logger.debug(this::class, "setOnline(): accountId=$accountId")
         onlineJob = coroutineScope.launch {
-            val token = UserConfig.fastToken ?: UserConfig.accessToken
-
-            if (token.isBlank()) {
-                logger.debug(this::class, "setOnline(): token is empty")
-                return@launch
+            lifecycleCoordinator.withAccountAccess(
+                accountId = accountId,
+                isAccountActive = { accountSessionContext.activeAccountId == accountId }
+            ) {
+                val token = sessionProvider.getAccessToken(accountId)?.value
+                if (token.isNullOrBlank()) {
+                    logger.debug(this@OnlineService::class, "setOnline(): account session token unavailable")
+                    return@withAccountAccess
+                }
+                useCase.setOnline(voip = false, accessToken = token).collect { state ->
+                    state.processState(
+                        error = { error -> logger.error(this@OnlineService::class, "setOnline(): ERROR: $error") },
+                        success = { response -> logger.debug(this@OnlineService::class, "setOnline(): response: $response") }
+                    )
+                }
             }
-
-            useCase.setOnline(
-                voip = false,
-                accessToken = token
-            ).onEach { state ->
-                state.processState(
-                    error = { error ->
-                        logger.error(this@OnlineService::class, "setOnline(): ERROR: $error")
-                    },
-                    success = { response ->
-                        logger.debug(this@OnlineService::class, "setOnline(): response: $response")
-                    }
-                )
-            }.collect()
-
         }.also { coroutine -> coroutine.invokeOnCompletion { onlineJob = null } }
     }
 
     override fun onDestroy() {
         logger.debug(this::class, "onDestroy()")
 
-        timerJob?.cancel("OnlineService destroyed")
-        onlineJob?.cancel("OnlineService destroyed")
+        timerJob?.cancel()
+        onlineJob?.cancel()
 
+        _runningState.value = false
         super.onDestroy()
     }
 
     companion object {
+        private val _runningState = MutableStateFlow(false)
+        val runningState: StateFlow<Boolean> = _runningState.asStateFlow()
         private const val TAG = "OnlineService"
         private const val STATE_TAG = "OnlineServiceState"
     }

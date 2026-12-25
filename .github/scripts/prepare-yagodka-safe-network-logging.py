@@ -72,7 +72,9 @@ replace_once(
                     "client_secret",
                     "trusted_hash",
                     "exchange_token",
-                    "fast_token"
+                    "fast_token",
+                    "key",
+                    "token"
                 )
                 loggingInterceptor.level =
                     HttpLoggingInterceptor.Level.entries[AppSettings.Debug.networkLogLevel.ordinal]

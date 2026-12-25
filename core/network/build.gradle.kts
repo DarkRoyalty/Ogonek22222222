@@ -18,6 +18,7 @@ dependencies {
     api(projects.core.logger)
 
     implementation(libs.moshi.kotlin)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.koin.android)
 
     debugImplementation(libs.chucker)
@@ -36,4 +37,6 @@ dependencies {
     implementation(libs.logging.interceptor)
 
     implementation(libs.guava)
+
+    testImplementation(libs.junit)
 }

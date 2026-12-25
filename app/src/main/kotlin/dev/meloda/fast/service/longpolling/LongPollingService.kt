@@ -15,7 +15,8 @@ import dev.meloda.fast.common.LongPollController
 import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.common.extensions.listenValue
 import dev.meloda.fast.common.model.LongPollState
-import dev.meloda.fast.data.UserConfig
+import dev.meloda.fast.data.AccountSessionContext
+import dev.meloda.fast.data.FastMessengerSessionProvider
 import dev.meloda.fast.data.processState
 import dev.meloda.fast.datastore.AppSettings
 import dev.meloda.fast.domain.LongPollEventsHandler
@@ -33,6 +34,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
 import kotlin.coroutines.CoroutineContext
@@ -44,6 +48,9 @@ class LongPollingService : Service() {
     private val logger: FastLogger by inject()
 
     private val longPollController: LongPollController by inject()
+    private val sessionProvider: FastMessengerSessionProvider by inject()
+    private val accountSessionContext: AccountSessionContext by inject()
+    @Volatile private var pollingAccountId: Long = AccountSessionContext.NO_ACCOUNT
 
     private val job = SupervisorJob()
 
@@ -67,6 +74,7 @@ class LongPollingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        _runningState.value = true
         logger.debug(this::class, "STATE: onCreate()")
     }
 
@@ -84,6 +92,12 @@ class LongPollingService : Service() {
                 .format("$inBackground", "$flags", "$startId", "$this")
         )
 
+        pollingAccountId = accountSessionContext.activeAccountId
+        if (pollingAccountId <= 0L) {
+            logger.debug(this::class, "Long Poll start ignored: no active native account")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         startJob()
 
         val openCategorySettingsIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -152,7 +166,8 @@ class LongPollingService : Service() {
                 else LongPollState.InApp
             )
 
-            if (UserConfig.accessToken.isEmpty()) {
+            ensureAccountUnchanged()
+            if (sessionProvider.getAccessToken(pollingAccountId) == null) {
                 throw NoAccessTokenException()
             }
 
@@ -165,6 +180,7 @@ class LongPollingService : Service() {
             var failCount = 0
 
             while (job.isActive) {
+                ensureAccountUnchanged()
                 if (lastUpdatesResponse == null) {
                     failCount++
                     serverInfo = getServerInfo()
@@ -202,6 +218,7 @@ class LongPollingService : Service() {
                             if (updates == null) {
                                 failCount++
                             } else {
+                                ensureAccountUnchanged()
                                 parseUpdates(updates)
                             }
 
@@ -213,7 +230,14 @@ class LongPollingService : Service() {
         }
     }
 
+    private fun ensureAccountUnchanged() {
+        if (pollingAccountId <= 0L || accountSessionContext.activeAccountId != pollingAccountId) {
+            throw AccountChangedException()
+        }
+    }
+
     private suspend fun getServerInfo(): VkLongPollData? = suspendCancellableCoroutine {
+        ensureAccountUnchanged()
         longPollUseCase.getLongPollServer(
             needPts = true,
             version = VkConstants.LP_VERSION
@@ -234,6 +258,7 @@ class LongPollingService : Service() {
     private suspend fun getUpdatesResponse(
         server: VkLongPollData
     ): LongPollUpdates? = suspendCancellableCoroutine {
+        ensureAccountUnchanged()
         longPollUseCase.getLongPollUpdates(
             serverUrl = "https://${server.server}",
             key = server.key,
@@ -257,15 +282,32 @@ class LongPollingService : Service() {
 
     private suspend fun parseUpdates(updates: List<List<Any>>) {
         val parsedUpdates = updates.flatMap { updatesParser.parseNextUpdate(it) }
-        eventsHandler.handleEvents(parsedUpdates)
+        ensureAccountUnchanged()
+        eventsHandler.handleEvents(parsedUpdates, pollingAccountId)
     }
 
     private fun handleError(throwable: Throwable) {
         logger.error(this::class, "CoroutineException", throwable)
 
-        if (throwable !is NoAccessTokenException) {
-            throwable.printStackTrace()
+        if (throwable is AccountChangedException) {
+            currentJob?.cancel()
+            currentJob = null
+            longPollController.updateCurrentState(LongPollState.Stopped)
+            stopSelf()
+            return
         }
+
+        if (throwable is NoAccessTokenException) {
+            // Missing credentials are a terminal state, not a transient network
+            // failure. Do not schedule an endless retry loop without a session.
+            currentJob?.cancel()
+            currentJob = null
+            longPollController.updateCurrentState(LongPollState.Stopped)
+            stopSelf()
+            return
+        }
+
+        throwable.printStackTrace()
 
         coroutineScope.launch {
             delay(5.seconds)
@@ -284,6 +326,7 @@ class LongPollingService : Service() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        _runningState.value = false
         super.onDestroy()
     }
 
@@ -293,6 +336,9 @@ class LongPollingService : Service() {
     }
 
     companion object {
+        private val _runningState = MutableStateFlow(false)
+        val runningState: StateFlow<Boolean> = _runningState.asStateFlow()
+
         const val TAG = "LongPollTask"
 
         private const val STATE_TAG = "LongPollServiceState"
@@ -305,3 +351,4 @@ class LongPollingService : Service() {
 
 private data class LongPollException(override val message: String) : Throwable()
 private class NoAccessTokenException : Throwable()
+private class AccountChangedException : Throwable()

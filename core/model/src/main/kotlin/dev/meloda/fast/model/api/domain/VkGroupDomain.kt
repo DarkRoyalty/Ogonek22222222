@@ -9,7 +9,8 @@ data class VkGroupDomain(
     val photo50: String?,
     val photo100: String?,
     val photo200: String?,
-    val membersCount: Int?
+    val membersCount: Int?,
+    val isMember: Boolean? = null
 ) {
 
     override fun toString() = name.trim()

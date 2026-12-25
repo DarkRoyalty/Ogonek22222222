@@ -15,4 +15,7 @@ abstract class AccountDao : EntityDao<AccountEntity> {
 
     @Query("DELETE FROM accounts WHERE userId = :userId")
     abstract suspend fun deleteById(userId: Long)
+
+    @Query("UPDATE accounts SET accessToken = '', fastToken = NULL, trustedHash = NULL, exchangeToken = NULL WHERE userId = :userId")
+    abstract suspend fun clearLegacyCredentials(userId: Long)
 }

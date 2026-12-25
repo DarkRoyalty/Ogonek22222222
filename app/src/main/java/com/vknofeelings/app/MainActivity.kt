@@ -1,6 +1,6 @@
 package com.vknofeelings.app
 
-import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,12 +19,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import com.vknofeelings.app.data.FastMessengerSessionRestorer
-import dev.meloda.fast.service.longpolling.LongPollingService
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.vknofeelings.app.data.NativeAccountSessionManager
+import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import dev.meloda.fast.data.UserConfig
-import org.koin.androidx.compose.koinInject
+import org.koin.compose.koinInject
 import com.vknofeelings.app.ui.*
 
 private data class YagodkaNavItem(
@@ -33,40 +33,62 @@ private data class YagodkaNavItem(
 )
 
 class MainActivity : ComponentActivity() {
+    var oauthCallback by mutableStateOf<Uri?>(null)
+        private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        YagodkaDiagnostics.initialize(applicationContext)
+        YagodkaDiagnostics.record("LIFECYCLE", "MainActivity onCreate; savedState=${savedInstanceState != null}")
+        oauthCallback = intent?.data
         setContent { NoFeelingsTheme { YagodkaRoot() } }
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        YagodkaDiagnostics.recordUrl("OAUTH", "Incoming app link", intent.data?.toString())
+        oauthCallback = intent.data
+    }
+
+    fun clearOAuthCallback() {
+        oauthCallback = null
+    }
 }
 
 @Composable
 private fun YagodkaRoot() {
+    val activity = LocalContext.current as MainActivity
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var selectedPeerId by remember { mutableLongStateOf(0L) }
+    var selectedUserId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
-    val context = LocalContext.current
-    val sessionRestorer = koinInject<FastMessengerSessionRestorer>()
+    var useWebLogin by remember { mutableStateOf(false) }
+    var showCommunitiesWeb by remember { mutableStateOf(false) }
+    val sessionManager = koinInject<NativeAccountSessionManager>()
     var authRevision by remember { mutableIntStateOf(0) }
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
 
 
-    LaunchedEffect(sessionRestorer) {
-        if (sessionRestorer.restore()) {
-            authRevision++
-            // Resume the original Fast Messenger Long Poll runtime after restoring
-            // a previously persisted account; no new credential is created here.
-            context.startService(Intent(context, LongPollingService::class.java))
+    LaunchedEffect(sessionManager) {
+        if (sessionManager.restoreActive()) authRevision++
+    }
+
+    LaunchedEffect(activity.oauthCallback) {
+        if (activity.oauthCallback != null) {
+            page = YagodkaPage.AUTH
+            useWebLogin = false
         }
     }
 
-
     fun navigate(target: YagodkaPage) {
+        YagodkaDiagnostics.record("NAV", "Navigate ${page.name} -> ${target.name}")
         if (target != page) {
             history.add(page)
             page = target
+            if (target == YagodkaPage.AUTH) useWebLogin = false
+            if (target == YagodkaPage.COMMUNITIES) showCommunitiesWeb = false
         }
     }
 
@@ -75,7 +97,7 @@ private fun YagodkaRoot() {
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.CHAT,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -133,21 +155,7 @@ private fun YagodkaRoot() {
                     initialUrl = if (selectedPeerId != 0L) "https://vk.com/im?sel=$selectedPeerId" else "https://vk.com/im",
                     pageTitle = "Сообщения VK"
                 )
-                YagodkaPage.MESSAGES -> VkWebLoginScreen(
-                    onBack = ::goBack,
-                    onSessionChanged = { authRevision++ },
-                    initialUrl = "https://vk.com/im",
-                    pageTitle = "Сообщения VK"
-                )
-                YagodkaPage.CHAT -> if (selectedPeerId != 0L) {
-                    YagodkaNativeChatScreen(
-                        peerId = selectedPeerId,
-                        title = selectedPeerTitle,
-                        authRevision = authRevision,
-                        onBack = ::goBack,
-                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
-                    )
-                } else {
+                YagodkaPage.MESSAGES -> if (hasLegacySession) {
                     YagodkaNativeMessagesScreen(
                         authRevision = authRevision,
                         onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) },
@@ -155,31 +163,90 @@ private fun YagodkaRoot() {
                         onOpenConversation = { peerId, title ->
                             selectedPeerId = peerId
                             selectedPeerTitle = title
+                            navigate(YagodkaPage.CHAT)
                         }
+                    )
+                } else {
+                    // The official VK website is the working fallback when no native API session exists.
+                    // It stays inside the Messages tab and never promotes WebView cookies to API tokens.
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im",
+                        pageTitle = "Сообщения VK"
+                    )
+                }
+                YagodkaPage.CHAT -> if (hasLegacySession && selectedPeerId != 0L) {
+                    YagodkaNativeChatScreen(
+                        peerId = selectedPeerId,
+                        title = selectedPeerTitle,
+                        authRevision = authRevision,
+                        onBack = ::goBack,
+                        onOpenWebMessages = { navigate(YagodkaPage.MESSAGES_WEB) }
+                    )
+                } else if (selectedPeerId != 0L) {
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im?sel=$selectedPeerId",
+                        pageTitle = selectedPeerTitle
+                    )
+                } else {
+                    VkWebLoginScreen(
+                        onBack = ::goBack,
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/im",
+                        pageTitle = "Сообщения VK"
                     )
                 }
                 YagodkaPage.PROFILE -> YagodkaNativeProfileScreen(
                     authRevision = authRevision,
                     onSignIn = { navigate(YagodkaPage.AUTH) },
-                    onOpen = ::navigate
-                )
-                YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
-                YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
-                YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
-                YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
-                YagodkaPage.AUTH -> VkWebLoginScreen(
-                    onBack = ::goBack,
-                    initialUrl = "https://vk.com/login",
-                    pageTitle = "Вход в VK",
+                    onOpen = ::navigate,
                     onSessionChanged = { authRevision++ }
                 )
-                YagodkaPage.FRIENDS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/friends", pageTitle = "Друзья")
+                YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
+                YagodkaPage.COMMUNITIES -> if (showCommunitiesWeb) {
+                    VkWebLoginScreen(
+                        onBack = { showCommunitiesWeb = false },
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/groups",
+                        pageTitle = "Сообщества VK"
+                    )
+                } else {
+                    YagodkaNativeCommunitiesScreen(
+                        authRevision = authRevision,
+                        onSignIn = { navigate(YagodkaPage.AUTH) },
+                        onOpenWeb = { showCommunitiesWeb = true }
+                    )
+                }
+                YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
+                YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.DIAGNOSTICS -> YagodkaDiagnosticsScreen(onBack = ::goBack)
+                YagodkaPage.AUTH -> if (useWebLogin) {
+                    VkWebLoginScreen(
+                        onBack = { useWebLogin = false },
+                        initialUrl = "https://vk.com/login",
+                        pageTitle = "Вход в VK",
+                        onSessionChanged = { authRevision++ }
+                    )
+                } else {
+                    VkIdLoginScreen(
+                        callbackUri = activity.oauthCallback,
+                        onCallbackHandled = activity::clearOAuthCallback,
+                        onBack = ::goBack,
+                        onUseWebLogin = { useWebLogin = true },
+                        onAuthStateChanged = { authRevision++ }
+                    )
+                }
+                YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) }, onOpenUser = { userId -> selectedUserId = userId; navigate(YagodkaPage.USER_PROFILE) })
+                YagodkaPage.USER_PROFILE -> YagodkaNativeUserProfileScreen(userId = selectedUserId, authRevision = authRevision, onBack = ::goBack)
                 YagodkaPage.PHOTOS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/albums", pageTitle = "Фотографии")
                 YagodkaPage.VIDEO -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/video", pageTitle = "Видео")
                 YagodkaPage.MUSIC -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/audio", pageTitle = "Музыка")
                 YagodkaPage.MEDIA -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/clips", pageTitle = "Клипы")
                 YagodkaPage.NOTIFICATIONS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/notifications", pageTitle = "Уведомления")
-                YagodkaPage.SEARCH -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/search", pageTitle = "Поиск")
+                YagodkaPage.SEARCH -> YagodkaNativeUserSearchScreen(authRevision = authRevision, onSignIn = { navigate(YagodkaPage.AUTH) }, onOpenUser = { userId -> selectedUserId = userId; navigate(YagodkaPage.USER_PROFILE) })
                 YagodkaPage.WALL -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/id0?section=wall", pageTitle = "Стена")
                 YagodkaPage.BOOKMARKS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/bookmarks", pageTitle = "Закладки")
                 YagodkaPage.GIFTS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/gifts", pageTitle = "Подарки")

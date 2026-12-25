@@ -323,7 +323,26 @@ class ConvosViewModel(
         ).listenValue(viewModelScope) { state ->
             state.processState(
                 error = { error ->
-                    screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    if (offset == 0) {
+                        viewModelScope.launch {
+                            val cached = convoUseCase.getCachedConvos(LOAD_COUNT, offset)
+                            if (cached.isEmpty()) {
+                                screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                            } else {
+                                replaceConvos(cached)
+                                screenState.updateValue {
+                                    copy(
+                                        error = null,
+                                        canPaginate = false,
+                                        isPaginationExhausted = true
+                                    )
+                                }
+                                syncUiConvos()
+                            }
+                        }
+                    } else {
+                        screenState.updateValue { copy(error = VkUtils.parseError(error)) }
+                    }
                 },
                 success = { response ->
                     val newConvos = if (offset == 0) {

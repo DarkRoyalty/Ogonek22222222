@@ -23,24 +23,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:label="VK ID OAuth callback">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vk54994063" android:host="vk.ru" android:path="/blank.html" />
+            </intent-filter>
         </activity>
-        <service
-            android:name="dev.meloda.fast.service.longpolling.LongPollingService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <activity
-            android:name="dev.meloda.fast.presentation.CrashActivity"
-            android:exported="false"
-            android:process=":error_handler"
-            android:theme="@style/AppTheme" />
+        <service android:name="dev.meloda.fast.service.longpolling.LongPollingService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <activity android:name="dev.meloda.fast.presentation.CrashActivity" android:exported="false" android:process=":error_handler" android:theme="@style/AppTheme" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
             android:exported="false"
             android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/provider_paths" />
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths" />
         </provider>
     </application>
 </manifest>

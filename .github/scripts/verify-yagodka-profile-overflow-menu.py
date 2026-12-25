@@ -5,6 +5,14 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "vendor/fast-messenger")
 
+# The canonical YAGODKA profile is implemented in com.vknofeelings.app.
+# These legacy Kate-style passes target the retired Fast Messenger profile
+# screen and are intentionally not run against the canonical application.
+canonical_entry = root / "app/src/main/java/com/vknofeelings/app/MainActivity.kt"
+if canonical_entry.is_file():
+    print("Skipping retired Fast Messenger profile pass for canonical YAGODKA.")
+    raise SystemExit(0)
+
 
 def read(relative: str) -> str:
     path = root / relative
@@ -84,9 +92,9 @@ main_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/MainScreen.
 if "navController.navigate(YagodkaSystems)" not in main_screen:
     raise SystemExit("Profile block action does not navigate to the local privacy center.")
 
-root_screen = read("app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt")
-if 'composable("yagodka_tools")' not in root_screen:
-    raise SystemExit("YAGODKA Tools Hub root destination is missing.")
+main_activity = read("app/src/main/java/com/vknofeelings/app/MainActivity.kt")
+if "YagodkaPage.SERVICES ->" not in main_activity or "YagodkaPage.SETTINGS ->" not in main_activity:
+    raise SystemExit("Canonical YAGODKA app shell is missing Services or Settings destinations.")
 
 settings = read("feature/settings/src/main/kotlin/dev/meloda/fast/settings/SettingsViewModel.kt")
 if "SettingsDialog.LogOut" not in settings or "accountsRepository.storeAccounts" not in settings:

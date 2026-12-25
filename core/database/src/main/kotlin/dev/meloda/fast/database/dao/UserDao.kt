@@ -7,6 +7,9 @@ import dev.meloda.fast.model.database.VkUserEntity
 @Dao
 abstract class UserDao : EntityDao<VkUserEntity> {
 
+    @Query("DELETE FROM users")
+    abstract suspend fun clearAll()
+
     @Query("SELECT * FROM users")
     abstract suspend fun getAll(): List<VkUserEntity>
 

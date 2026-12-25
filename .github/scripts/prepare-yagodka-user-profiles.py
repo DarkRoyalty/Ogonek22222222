@@ -143,8 +143,8 @@ screen = "feature/profile/src/main/kotlin/dev/meloda/fast/profile/presentation/P
 patch_all(screen, "    onMessageClicked: () -> Unit = {},\n",
       "    onMessageClicked: (Long) -> Unit = {},\n    onBack: () -> Unit = {},\n    onRetry: () -> Unit = {},\n", "profile route args")
 patch(screen,
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
-      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenPrivacy)\n",
+      "    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onBack, onRetry, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenPrivacy)\n",
       "profile screen call")
 patch(screen, "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }",
       "            item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked, onBack) }", "profile cover")
@@ -220,8 +220,18 @@ patch(nav, "            onMessageClicked = onMessageClicked,\n            onScro
 rootFriends = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/RootFriendsScreen.kt"
 patch(rootFriends, "    onMessageClicked: (userid: Long) -> Unit,\n    onScrolledToTop: () -> Unit,",
       "    onMessageClicked: (userid: Long) -> Unit,\n    onProfileClicked: (userid: Long) -> Unit = {},\n    onScrolledToTop: () -> Unit,", "friends route profile callback")
-patch(rootFriends, "                onMessageClicked = onMessageClicked,\n                setCanScrollBackward =",
-      "                onMessageClicked = onMessageClicked,\n                onProfileClicked = onProfileClicked,\n                setCanScrollBackward =", "friends pager callback")
+# RootFriendsScreen is normalized by earlier UI generators; preserve its current indentation.
+root_friends_path = root / rootFriends
+root_friends_source = root_friends_path.read_text(encoding="utf-8")
+root_friends_source, pager_callback_count = re.subn(
+    r"(?m)^(\s*)onMessageClicked = onMessageClicked,\n(\s*)setCanScrollBackward =",
+    lambda match: match.group(1) + "onMessageClicked = onMessageClicked,\n" + match.group(2) + "onProfileClicked = onProfileClicked,\n" + match.group(2) + "setCanScrollBackward =",
+    root_friends_source,
+    count=1
+)
+if pager_callback_count == 0 and "onProfileClicked = onProfileClicked" not in root_friends_source:
+    raise RuntimeError(f"{rootFriends}: friends pager callback anchor missing")
+root_friends_path.write_text(root_friends_source, encoding="utf-8")
 friendsScreen = "feature/friends/src/main/kotlin/dev/meloda/fast/friends/presentation/FriendsScreen.kt"
 patch(friendsScreen, "    onMessageClicked: (userid: Long) -> Unit = {},\n",
       "    onMessageClicked: (userid: Long) -> Unit = {},\n    onProfileClicked: (userid: Long) -> Unit = {},\n", "friends screen callback")

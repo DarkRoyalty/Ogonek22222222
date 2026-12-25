@@ -15,20 +15,29 @@ value class FastMessengerAccessToken private constructor(val value: String) {
 }
 
 /**
- * Supplies credentials only for the Fast Messenger messaging data layer.
+ * Resolves credentials for an explicit account identity.
+ * The no-argument method is retained only for old call sites during migration.
  */
 fun interface FastMessengerSessionProvider {
     fun getAccessToken(): FastMessengerAccessToken?
+
+    /** Must never fall back to whichever account happens to be active now. */
+    fun getAccessToken(accountId: Long): FastMessengerAccessToken? = null
 }
 
-/**
- * Adapter for the existing legacy session holder.
- *
- * It does not create, refresh, or obtain credentials. With legacy auth disabled,
- * this returns null unless a separately approved authentication flow populates
- * UserConfig.accessToken.
- */
-class UserConfigFastMessengerSessionProvider : FastMessengerSessionProvider {
-    override fun getAccessToken(): FastMessengerAccessToken? =
-        FastMessengerAccessToken.from(UserConfig.accessToken)
+/** Resolves legacy credentials only from the encrypted vault entry for that account. */
+class VaultFastMessengerSessionProvider(
+    private val sessionVault: SessionVault,
+    private val accountSessionContext: AccountSessionContext
+) : FastMessengerSessionProvider {
+    override fun getAccessToken(): FastMessengerAccessToken? {
+        val accountId = accountSessionContext.activeAccountId
+        if (accountId <= 0L) return null
+        return getAccessToken(accountId)
+    }
+
+    override fun getAccessToken(accountId: Long): FastMessengerAccessToken? {
+        if (accountId <= 0L) return null
+        return FastMessengerAccessToken.from(sessionVault.read(accountId)?.accessToken)
+    }
 }

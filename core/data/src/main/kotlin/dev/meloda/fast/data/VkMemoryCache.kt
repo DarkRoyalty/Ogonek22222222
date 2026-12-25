@@ -1,6 +1,5 @@
 package dev.meloda.fast.data
 
-import dev.meloda.fast.data.UserConfig.userId
 import dev.meloda.fast.model.api.domain.VkContactDomain
 import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
@@ -8,113 +7,170 @@ import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
 import kotlin.math.abs
 
+/**
+ * In-memory cache partitioned by the currently authenticated VK account.
+ *
+ * Numeric VK entity IDs are not globally unique across account contexts in
+ * this application: conversation IDs and message IDs in particular can
+ * collide. Pairing every key with the account ID prevents accidental reuse
+ * after account switching. Persistent Room caches are migrated separately.
+ */
 object VkMemoryCache {
+    private val users = HashMap<Pair<Long, Long>, VkUser>()
+    private val groups = HashMap<Pair<Long, Long>, VkGroupDomain>()
+    private val messages = HashMap<Pair<Long, Long>, VkMessage>()
+    private val convos = HashMap<Pair<Long, Long>, VkConvo>()
+    private val contacts = HashMap<Pair<Long, Long>, VkContactDomain>()
 
-    private val users: HashMap<Long, VkUser> = hashMapOf()
-    private val groups: HashMap<Long, VkGroupDomain> = hashMapOf()
-    private val messages: HashMap<Long, VkMessage> = hashMapOf()
-    private val convos: HashMap<Long, VkConvo> = hashMapOf()
-    private val contacts: HashMap<Long, VkContactDomain> = hashMapOf()
+    private fun scoped(id: Long): Pair<Long, Long>? = AccountSessionContext.processActiveAccountId
+        .takeIf { it > 0L }
+        ?.let { it to id }
 
-    fun appendUsers(users: List<VkUser>) {
-        users.forEach { user -> VkMemoryCache.users[user.id] = user }
+    private fun scoped(accountId: Long, id: Long): Pair<Long, Long> {
+        require(accountId > 0L) { "accountId must be positive" }
+        return accountId to id
     }
 
-    fun appendGroups(groups: List<VkGroupDomain>) {
-        groups.forEach { group -> VkMemoryCache.groups[abs(group.id)] = group }
+    @Synchronized
+    fun clear() {
+        users.clear()
+        groups.clear()
+        messages.clear()
+        convos.clear()
+        contacts.clear()
     }
 
-    fun appendMessages(messages: List<VkMessage>) {
-        messages.forEach { message -> VkMemoryCache.messages[message.id] = message }
+    @Synchronized
+    fun clearAccount(accountId: Long) {
+        users.keys.removeAll { it.first == accountId }
+        groups.keys.removeAll { it.first == accountId }
+        messages.keys.removeAll { it.first == accountId }
+        convos.keys.removeAll { it.first == accountId }
+        contacts.keys.removeAll { it.first == accountId }
     }
 
-    fun appendConvos(convos: List<VkConvo>) {
-        convos.forEach { convo ->
-            VkMemoryCache.convos[convo.id] = convo
-        }
+    @Synchronized
+    fun appendUsers(values: List<VkUser>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendUsers(accountId, values)
     }
 
-    fun appendContacts(contacts: List<VkContactDomain>) {
-        contacts.forEach { contact -> VkMemoryCache[contact.userId] = contact }
+    @Synchronized
+    fun appendUsers(accountId: Long, values: List<VkUser>) {
+        values.forEach { users[scoped(accountId, it.id)] = it }
     }
 
-    operator fun set(userid: Long, user: VkUser) {
-        users[userId] = user
+    @Synchronized
+    fun appendGroups(values: List<VkGroupDomain>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendGroups(accountId, values)
     }
 
-    operator fun set(groupId: Long, group: VkGroupDomain) {
-        groups[groupId] = group
+    @Synchronized
+    fun appendGroups(accountId: Long, values: List<VkGroupDomain>) {
+        values.forEach { groups[scoped(accountId, abs(it.id))] = it }
     }
 
-    operator fun set(messageId: Long, message: VkMessage) {
-        messages[messageId] = message
+    @Synchronized
+    fun appendMessages(values: List<VkMessage>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendMessages(accountId, values)
     }
 
-    operator fun set(convoId: Long, convo: VkConvo) {
-        convos[convoId] = convo
+    @Synchronized
+    fun appendMessages(accountId: Long, values: List<VkMessage>) {
+        values.forEach { messages[scoped(accountId, it.id)] = it }
     }
 
-    operator fun set(contactId: Long, contact: VkContactDomain) {
-        contacts[contactId] = contact
+    @Synchronized
+    fun appendConvos(values: List<VkConvo>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendConvos(accountId, values)
     }
 
-    fun getUser(id: Long): VkUser? {
-        return getUsers(id).firstOrNull()
+    @Synchronized
+    fun appendConvos(accountId: Long, values: List<VkConvo>) {
+        values.forEach { convos[scoped(accountId, it.id)] = it }
     }
 
-    fun getUsers(vararg ids: Long): List<VkUser> {
-        return getUsers(ids.toList())
+    @Synchronized
+    fun appendContacts(values: List<VkContactDomain>) {
+        val accountId = AccountSessionContext.processActiveAccountId
+        if (accountId > 0L) appendContacts(accountId, values)
     }
 
-    fun getUsers(ids: List<Long>): List<VkUser> {
-        return ids.mapNotNull { id -> users[id] }
+    @Synchronized
+    fun appendContacts(accountId: Long, values: List<VkContactDomain>) {
+        values.forEach { contacts[scoped(accountId, it.userId)] = it }
     }
 
-    fun getGroup(id: Long): VkGroupDomain? {
-        return getGroups(id).firstOrNull()
-    }
+    @Synchronized
+    operator fun set(userid: Long, user: VkUser) { scoped(userid)?.let { users[it] = user } }
 
-    fun getGroups(vararg ids: Long): List<VkGroupDomain> {
-        return getGroups(ids.toList())
-    }
+    @Synchronized
+    fun putUser(accountId: Long, id: Long, user: VkUser) { users[scoped(accountId, id)] = user }
 
-    fun getGroups(ids: List<Long>): List<VkGroupDomain> {
-        return ids.mapNotNull { id -> groups[id] }
-    }
+    @Synchronized
+    operator fun set(groupId: Long, group: VkGroupDomain) { scoped(abs(groupId))?.let { groups[it] = group } }
 
-    fun getMessage(id: Long): VkMessage? {
-        return getMessages(id).firstOrNull()
-    }
+    @Synchronized
+    fun putGroup(accountId: Long, id: Long, group: VkGroupDomain) { groups[scoped(accountId, id)] = group }
 
-    fun getMessages(vararg ids: Long): List<VkMessage> {
-        return getMessages(ids.toList())
-    }
+    @Synchronized
+    operator fun set(messageId: Long, message: VkMessage) { scoped(messageId)?.let { messages[it] = message } }
 
-    fun getMessages(ids: List<Long>): List<VkMessage> {
-        return ids.mapNotNull { id -> messages[id] }
-    }
+    @Synchronized
+    fun putMessage(accountId: Long, id: Long, message: VkMessage) { messages[scoped(accountId, id)] = message }
 
-    fun getConvo(id: Long): VkConvo? {
-        return getConvos(id).firstOrNull()
-    }
+    @Synchronized
+    operator fun set(convoId: Long, convo: VkConvo) { scoped(convoId)?.let { convos[it] = convo } }
 
-    fun getConvos(vararg ids: Long): List<VkConvo> {
-        return getConvos(ids.toList())
-    }
+    @Synchronized
+    fun putConvo(accountId: Long, id: Long, convo: VkConvo) { convos[scoped(accountId, id)] = convo }
 
-    fun getConvos(ids: List<Long>): List<VkConvo> {
-        return ids.mapNotNull { id -> convos[id] }
-    }
+    @Synchronized
+    operator fun set(contactId: Long, contact: VkContactDomain) { scoped(contactId)?.let { contacts[it] = contact } }
 
-    fun getContact(id: Long): VkContactDomain? {
-        return getContacts(id).firstOrNull()
-    }
+    @Synchronized
+    fun putContact(accountId: Long, id: Long, contact: VkContactDomain) { contacts[scoped(accountId, id)] = contact }
 
-    fun getContacts(vararg ids: Long): List<VkContactDomain> {
-        return getContacts(ids.toList())
-    }
+    @Synchronized
+    fun getUser(id: Long): VkUser? = scoped(id)?.let(users::get)
 
-    fun getContacts(ids: List<Long>): List<VkContactDomain> {
-        return ids.mapNotNull { id -> contacts[id] }
-    }
+    fun getUsers(vararg ids: Long): List<VkUser> = getUsers(ids.toList())
+
+    @Synchronized
+    fun getUsers(ids: List<Long>): List<VkUser> = ids.mapNotNull { scoped(it)?.let(users::get) }
+
+    @Synchronized
+    fun getGroup(id: Long): VkGroupDomain? = scoped(abs(id))?.let(groups::get)
+
+    fun getGroups(vararg ids: Long): List<VkGroupDomain> = getGroups(ids.toList())
+
+    @Synchronized
+    fun getGroups(ids: List<Long>): List<VkGroupDomain> = ids.mapNotNull { scoped(abs(it))?.let(groups::get) }
+
+    @Synchronized
+    fun getMessage(id: Long): VkMessage? = scoped(id)?.let(messages::get)
+
+    fun getMessages(vararg ids: Long): List<VkMessage> = getMessages(ids.toList())
+
+    @Synchronized
+    fun getMessages(ids: List<Long>): List<VkMessage> = ids.mapNotNull { scoped(it)?.let(messages::get) }
+
+    @Synchronized
+    fun getConvo(id: Long): VkConvo? = scoped(id)?.let(convos::get)
+
+    fun getConvos(vararg ids: Long): List<VkConvo> = getConvos(ids.toList())
+
+    @Synchronized
+    fun getConvos(ids: List<Long>): List<VkConvo> = ids.mapNotNull { scoped(it)?.let(convos::get) }
+
+    @Synchronized
+    fun getContact(id: Long): VkContactDomain? = scoped(id)?.let(contacts::get)
+
+    fun getContacts(vararg ids: Long): List<VkContactDomain> = getContacts(ids.toList())
+
+    @Synchronized
+    fun getContacts(ids: List<Long>): List<VkContactDomain> = ids.mapNotNull { scoped(it)?.let(contacts::get) }
 }

@@ -105,6 +105,11 @@ fun FriendsRoute(
                 titleResId = R.string.title_friends_online,
                 unselectedIconResId = null,
                 selectedIconResId = null
+            ),
+            TabItem(
+                titleResId = null,
+                unselectedIconResId = null,
+                selectedIconResId = null
             )
         )
     }
@@ -216,6 +221,7 @@ fun FriendsRoute(
                     containerColor = Color.Transparent
                 ) {
                     tabItems.forEachIndexed { index, item ->
+                        val titleResId = item.titleResId
                         Tab(
                             selected = index == selectedTabIndex,
                             onClick = {
@@ -224,8 +230,10 @@ fun FriendsRoute(
                                 }
                             },
                             text = {
-                                item.titleResId?.let { resId ->
-                                    Text(text = stringResource(id = resId))
+                                if (titleResId != null) {
+                                    Text(text = stringResource(id = titleResId))
+                                } else {
+                                    Text(text = "Заявки")
                                 }
                             }
                         )
@@ -238,16 +246,23 @@ fun FriendsRoute(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { index ->
-            FriendsScreen(
-                viewModel = if (index == 0) friendsViewModel else onlineFriendsViewModel,
-                orderType = orderType,
-                padding = padding,
-                tabIndex = index,
-                onPhotoClicked = onPhotoClicked,
-                onMessageClicked = onMessageClicked,
-                setCanScrollBackward = { canScrollBackward = it },
-                onScrolledToTop = onScrolledToTop
-            )
+            when (index) {
+                0, 1 -> FriendsScreen(
+                    viewModel = if (index == 0) friendsViewModel else onlineFriendsViewModel,
+                    orderType = orderType,
+                    padding = padding,
+                    tabIndex = index,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked,
+                    setCanScrollBackward = { canScrollBackward = it },
+                    onScrolledToTop = onScrolledToTop
+                )
+                else -> FriendsRequestsScreen(
+                    viewModel = friendsViewModel,
+                    onPhotoClicked = onPhotoClicked,
+                    onMessageClicked = onMessageClicked
+                )
+            }
         }
     }
 }

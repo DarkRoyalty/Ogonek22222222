@@ -5,10 +5,7 @@ import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.VkGroupsMap
 import dev.meloda.fast.data.VkMemoryCache
 import dev.meloda.fast.data.VkUsersMap
-import dev.meloda.fast.database.dao.ConvoDao
-import dev.meloda.fast.database.dao.GroupDao
-import dev.meloda.fast.database.dao.MessageDao
-import dev.meloda.fast.database.dao.UserDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.api.data.VkAttachmentHistoryMessageData
 import dev.meloda.fast.model.api.data.VkChatData
 import dev.meloda.fast.model.api.data.VkContactData
@@ -21,7 +18,6 @@ import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
-import dev.meloda.fast.model.api.domain.asEntity
 import dev.meloda.fast.model.api.requests.MessagesCreateChatRequest
 import dev.meloda.fast.model.api.requests.MessagesDeleteRequest
 import dev.meloda.fast.model.api.requests.MessagesEditRequest
@@ -39,6 +35,7 @@ import dev.meloda.fast.model.api.requests.MessagesUnpinMessageRequest
 import dev.meloda.fast.model.api.responses.MessagesGetConvoMembersResponse
 import dev.meloda.fast.model.api.responses.MessagesGetReadPeersResponse
 import dev.meloda.fast.model.api.responses.MessagesSendResponse
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.mapApiResult
@@ -49,10 +46,7 @@ import kotlinx.coroutines.withContext
 
 class MessagesRepositoryImpl(
     private val messagesService: MessagesService,
-    private val messageDao: MessageDao,
-    private val userDao: UserDao,
-    private val groupDao: GroupDao,
-    private val convoDao: ConvoDao
+    private val entityCache: AccountOwnedEntityCache
 ) : MessagesRepository {
 
     override suspend fun getHistory(
@@ -60,6 +54,7 @@ class MessagesRepositoryImpl(
         offset: Int?,
         count: Int?
     ): ApiResult<MessagesHistoryInfo, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesGetHistoryRequest(
             count = count,
             offset = offset,
@@ -70,7 +65,7 @@ class MessagesRepositoryImpl(
             fields = VkConstants.ALL_FIELDS
         )
 
-        messagesService.getHistory(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getHistory(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -81,9 +76,9 @@ class MessagesRepositoryImpl(
                 val usersMap = VkUsersMap.forUsers(profilesList)
                 val groupsMap = VkGroupsMap.forGroups(groupsList)
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 val messages = response.items.map { item ->
                     item.asDomain().let { message ->
@@ -100,7 +95,7 @@ class MessagesRepositoryImpl(
                                     actionGroup = groupsMap.messageActionGroup(replyMessage),
                                 )
                             }
-                        ).also { VkMemoryCache[message.id] = it }
+                        ).also { VkMemoryCache.putMessage(accountCache.accountId, message.id, it) }
                     }
                 }
 
@@ -111,15 +106,15 @@ class MessagesRepositoryImpl(
                             convo.copy(
                                 user = usersMap.convoUser(convo),
                                 group = groupsMap.convoGroup(convo)
-                            ).also { VkMemoryCache[convo.id] = it }
+                            ).also { VkMemoryCache.putConvo(accountCache.accountId, convo.id, it) }
                         }
                 }
 
                 launch(Dispatchers.IO) {
-                    convoDao.insertAll(convos.map(VkConvo::asEntity))
-                    messageDao.insertAll(messages.map(VkMessage::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    accountCache.storeConvos(convos)
+                    accountCache.storeMessages(messages)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
                 MessagesHistoryInfo(
@@ -141,6 +136,7 @@ class MessagesRepositoryImpl(
         extended: Boolean?,
         fields: String?
     ): ApiResult<List<VkMessage>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesGetByIdRequest(
             peerCmIds = peerCmIds,
             peerId = peerId,
@@ -150,7 +146,7 @@ class MessagesRepositoryImpl(
             fields = fields
         )
 
-        messagesService.getById(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getById(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
@@ -181,14 +177,14 @@ class MessagesRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    messageDao.insertAll(domainMessages.map(VkMessage::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    accountCache.storeMessages(domainMessages)
+                    accountCache.storeUsers(profilesList)
+                    accountCache.storeGroups(groupsList)
                 }
 
-                VkMemoryCache.appendUsers(profilesList)
-                VkMemoryCache.appendGroups(groupsList)
-                VkMemoryCache.appendContacts(contactsList)
+                VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                 domainMessages
             },
@@ -213,7 +209,7 @@ class MessagesRepositoryImpl(
             formatData = formatData
         )
 
-        messagesService.send(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.send(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun markAsRead(
@@ -225,7 +221,7 @@ class MessagesRepositoryImpl(
             startMessageId = startMessageId
         )
 
-        messagesService.markAsRead(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.markAsRead(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getHistoryAttachments(
@@ -236,6 +232,7 @@ class MessagesRepositoryImpl(
         cmId: Long
     ): ApiResult<List<VkAttachmentHistoryMessage>, RestApiErrorDomain> =
         withContext(Dispatchers.IO) {
+            val accountCache = entityCache.bindToActiveAccount()
             val requestModel = MessagesGetHistoryAttachmentsRequest(
                 peerId = peerId,
                 extended = true,
@@ -247,7 +244,7 @@ class MessagesRepositoryImpl(
                 fields = VkConstants.ALL_FIELDS
             )
 
-            messagesService.getHistoryAttachments(requestModel.map).mapApiResult(
+            AccountRequestContext.withAccount(accountCache.accountId) { messagesService.getHistoryAttachments(requestModel.map) }.mapApiResult(
                 successMapper = { apiResponse ->
                     val response = apiResponse.requireResponse()
 
@@ -255,13 +252,13 @@ class MessagesRepositoryImpl(
                     val groupsList = response.groups.orEmpty().map(VkGroupData::mapToDomain)
                     val contactsList = response.contacts.orEmpty().map(VkContactData::mapToDomain)
 
-                    VkMemoryCache.appendUsers(profilesList)
-                    VkMemoryCache.appendGroups(groupsList)
-                    VkMemoryCache.appendContacts(contactsList)
+                    VkMemoryCache.appendUsers(accountCache.accountId, profilesList)
+                    VkMemoryCache.appendGroups(accountCache.accountId, groupsList)
+                    VkMemoryCache.appendContacts(accountCache.accountId, contactsList)
 
                     launch(Dispatchers.IO) {
-                        userDao.insertAll(profilesList.map(VkUser::asEntity))
-                        groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                        accountCache.storeUsers(profilesList)
+                        accountCache.storeGroups(groupsList)
                     }
 
                     response.items.map(VkAttachmentHistoryMessageData::toDomain)
@@ -281,7 +278,7 @@ class MessagesRepositoryImpl(
             title = title
         )
 
-        messagesService.createChat(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.createChat(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 apiResponse.requireResponse().chatId
             },
@@ -300,7 +297,7 @@ class MessagesRepositoryImpl(
             cmId = cmId
         )
 
-        messagesService.pin(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.pin(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 apiResponse.requireResponse().asDomain()
             },
@@ -312,7 +309,7 @@ class MessagesRepositoryImpl(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val requestModel = MessagesUnpinMessageRequest(peerId = peerId)
-        messagesService.unpin(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.unpin(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun markAsImportant(
@@ -321,13 +318,20 @@ class MessagesRepositoryImpl(
         cmIds: List<Long>?,
         important: Boolean
     ): ApiResult<List<Long>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesMarkAsImportantRequest(
             messagesIds = messageIds.orEmpty(),
             important = important
         )
-        messagesService.markAsImportant(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { messagesService.markAsImportant(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
-                apiResponse.requireResponse().marked.map { it.cmId }
+                val markedCmIds = apiResponse.requireResponse().marked.map { it.cmId }
+                launch(Dispatchers.IO) {
+                    markedCmIds.forEach { cmId ->
+                        accountCache.updateMessageImportant(peerId, cmId, important)
+                    }
+                }
+                markedCmIds
             },
             errorMapper = { error -> error?.toDomain() }
         )
@@ -347,12 +351,18 @@ class MessagesRepositoryImpl(
             isSpam = spam,
             deleteForAll = deleteForAll
         )
-        messagesService.delete(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.delete(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun storeMessages(messages: List<VkMessage>) {
-        messageDao.insertAll(messages.map(VkMessage::asEntity))
+        entityCache.storeMessages(messages)
     }
+
+    override suspend fun getCachedHistory(peerId: Long, count: Int, offset: Int): MessagesHistoryInfo =
+        MessagesHistoryInfo(
+            messages = entityCache.getMessages(peerId, count, offset),
+            convos = entityCache.getConvosByIds(listOf(peerId))
+        )
 
     override suspend fun edit(
         peerId: Long,
@@ -379,7 +389,7 @@ class MessagesRepositoryImpl(
             keepForwardedMessages = keepForwardedMessages
         )
 
-        messagesService.edit(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.edit(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getChat(
@@ -391,7 +401,7 @@ class MessagesRepositoryImpl(
             fields = fields
         )
 
-        messagesService.getChat(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.getChat(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getConvoMembers(
@@ -410,7 +420,7 @@ class MessagesRepositoryImpl(
                 fields = fields
             )
 
-            messagesService.getConvoMembers(requestModel.map).mapApiDefault()
+            AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.getConvoMembers(requestModel.map) }.mapApiDefault()
         }
 
     override suspend fun removeChatUser(
@@ -422,20 +432,22 @@ class MessagesRepositoryImpl(
             memberId = memberId
         )
 
-        messagesService.removeChatUser(requestModel.map).mapApiDefault()
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.removeChatUser(requestModel.map) }.mapApiDefault()
     }
 
     override suspend fun getMessageReadPeers(
         peerId: Long,
         cmId: Long
     ): ApiResult<MessagesGetReadPeersResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        messagesService.getMessageReadPeers(
-            mapOf(
-                "peer_id" to peerId.toString(),
-                "cmid" to cmId.toString(),
-                "extended" to "1",
-                "fields" to VkConstants.USER_FIELDS
+        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) {
+            messagesService.getMessageReadPeers(
+                mapOf(
+                    "peer_id" to peerId.toString(),
+                    "cmid" to cmId.toString(),
+                    "extended" to "1",
+                    "fields" to VkConstants.USER_FIELDS
+                )
             )
-        ).mapApiDefault()
+        }.mapApiDefault()
     }
 }

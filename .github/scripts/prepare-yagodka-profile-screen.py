@@ -61,8 +61,9 @@ fun ProfileRoute(
     onOpenSubscriptions: () -> Unit = {},
     onOpenBirthdays: () -> Unit = {},
     onOpenTools: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {}
 ) {
-    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools)
+    ProfileScreen(screenState, onSettingsButtonClicked, onPhotoClicked, onMessageClicked, onOpenFriends, onOpenPhotos, onOpenMusic, onOpenSubscriptions, onOpenBirthdays, onOpenTools, onOpenPrivacy)
 }
 
 @Composable
@@ -76,7 +77,8 @@ fun ProfileScreen(
     onOpenMusic: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {},
     onOpenBirthdays: () -> Unit = {},
-    onOpenTools: () -> Unit = {}
+    onOpenTools: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {}
 ) {
     val newsfeedService = koinInject<NewsfeedService>()
     val coroutineScope = rememberCoroutineScope()
@@ -115,6 +117,20 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item { ProfileCover(screenState, { showAppInfo = true }, onPhotoClicked) }
+
+            item {
+                YagodkaPanel(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable(onClick = onOpenPrivacy),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Приватность и безопасность", color = MainText, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        Text("›", color = Pink, fontSize = 20.sp)
+                    }
+                }
+            }
 
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

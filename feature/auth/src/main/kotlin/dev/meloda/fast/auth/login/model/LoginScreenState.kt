@@ -12,7 +12,10 @@ data class LoginScreenState(
     val passwordError: Boolean,
     val passwordVisible: Boolean,
 
-    val dialog: LoginDialog?
+    val dialog: LoginDialog?,
+    val authStage: String = "",
+    val authStageError: String? = null,
+    val authDiagnosticsReport: String = ""
 ) {
 
     companion object {
