@@ -5,24 +5,34 @@ import androidx.activity.result.ActivityResultLauncher
 import dev.meloda.yagodka.voice.VoiceStudioContract
 import dev.meloda.yagodka.voice.VoiceStudioHostBridge
 import dev.meloda.yagodka.voice.VoiceStudioHostBridgeRegistry
+import dev.yagodka.ui.YagodkaSettingsContract
 
 /**
- * Lifecycle-aware bridge to the YAGODKA Voice Studio Activity.
+ * Lifecycle-aware bridge to the YAGODKA settings and Voice Studio Activities.
  *
- * Create this in the host Activity's onCreate, before it reaches STARTED.
- * The original VK host remains responsible for its own navigation and message
- * composer; this adapter only returns a content URI and conversation ID.
+ * Register from the host Activity's onCreate, before it reaches STARTED.
+ * VK remains responsible for its own navigation, authentication and composer.
  */
 class YagodkaVkHostAdapter private constructor(
     private val host: YagodkaVkHostPort,
     private val bridge: VoiceStudioHostBridge,
-    private val launcher: ActivityResultLauncher<Unit>,
+    private val voiceStudioLauncher: ActivityResultLauncher<Unit>,
+    private val settingsLauncher: ActivityResultLauncher<Unit>,
 ) {
     fun openVoiceStudio() {
-        launcher.launch(Unit)
+        voiceStudioLauncher.launch(Unit)
     }
 
-    /** Route a selected YAGODKA menu item without replacing host navigation. */
+    fun openYagodkaSettings() {
+        settingsLauncher.launch(Unit)
+    }
+
+    /** Default menu routing opens the YAGODKA settings surface or Voice Studio. */
+    fun onMenuEntrySelected(entry: YagodkaHostEntry) {
+        onMenuEntrySelected(entry, ::openYagodkaSettings)
+    }
+
+    /** Allows the host to override only the settings destination when required. */
     fun onMenuEntrySelected(
         entry: YagodkaHostEntry,
         onOpenSettings: () -> Unit,
@@ -49,10 +59,25 @@ class YagodkaVkHostAdapter private constructor(
             }
             VoiceStudioHostBridgeRegistry.install(bridge)
 
-            val launcher = activity.registerForActivityResult(VoiceStudioContract()) { result ->
-                if (result != null) host.onVoiceStudioResult(result)
-            }
-            return YagodkaVkHostAdapter(host, bridge, launcher)
+            val voiceStudioLauncher =
+                activity.registerForActivityResult(VoiceStudioContract()) { result ->
+                    if (result != null) host.onVoiceStudioResult(result)
+                }
+            val settingsLauncher =
+                activity.registerForActivityResult(YagodkaSettingsContract()) { categoryId ->
+                    when (categoryId) {
+                        null -> Unit
+                        "voice_studio" -> voiceStudioLauncher.launch(Unit)
+                        "vk_original" -> host.onOpenOriginalVkSettings()
+                        else -> host.onYagodkaSettingsCategorySelected(categoryId)
+                    }
+                }
+            return YagodkaVkHostAdapter(
+                host = host,
+                bridge = bridge,
+                voiceStudioLauncher = voiceStudioLauncher,
+                settingsLauncher = settingsLauncher,
+            )
         }
     }
 }
