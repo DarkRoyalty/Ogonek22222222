@@ -1,6 +1,10 @@
 package dev.meloda.fast.data
 
 import dev.meloda.fast.database.dao.AccountScopedCacheDao
+import dev.meloda.fast.database.dao.AccountVkConvoDao
+import dev.meloda.fast.database.dao.AccountVkMessageDao
+import dev.meloda.fast.database.dao.AccountVkUserDao
+import dev.meloda.fast.database.dao.AccountVkGroupDao
 import dev.meloda.fast.database.dao.ConvoDao
 import dev.meloda.fast.database.dao.GroupDao
 import dev.meloda.fast.database.dao.MessageDao
@@ -18,7 +22,11 @@ class AccountCacheCleaner(
     private val messageDao: MessageDao,
     private val userDao: UserDao,
     private val groupDao: GroupDao,
-    private val accountScopedCacheDao: AccountScopedCacheDao
+    private val accountScopedCacheDao: AccountScopedCacheDao,
+    private val accountVkConvoDao: AccountVkConvoDao,
+    private val accountVkMessageDao: AccountVkMessageDao,
+    private val accountVkUserDao: AccountVkUserDao,
+    private val accountVkGroupDao: AccountVkGroupDao
 ) {
     suspend fun clearForAccountSwitch(previousAccountId: Long?) = withContext(Dispatchers.IO) {
         clearLegacyTables()
@@ -33,6 +41,10 @@ class AccountCacheCleaner(
         clearLegacyTables()
         if (accountId != null && accountId > 0L) {
             accountScopedCacheDao.clearAccount(accountId)
+            accountVkConvoDao.clearAccount(accountId)
+            accountVkMessageDao.clearAccount(accountId)
+            accountVkUserDao.clearAccount(accountId)
+            accountVkGroupDao.clearAccount(accountId)
             VkMemoryCache.clearAccount(accountId)
         } else {
             VkMemoryCache.clear()
