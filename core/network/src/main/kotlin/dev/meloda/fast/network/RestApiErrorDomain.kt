@@ -2,5 +2,6 @@ package dev.meloda.fast.network
 
 data class RestApiErrorDomain(
     val code: Int,
-    val message: String
+    val message: String,
+    val subcode: Int? = null
 )
