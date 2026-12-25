@@ -4,12 +4,11 @@ import com.slack.eithernet.ApiResult
 import com.slack.eithernet.successOrElse
 import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.VkMemoryCache
-import dev.meloda.fast.database.dao.UserDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.FriendsInfo
 import dev.meloda.fast.model.api.data.VkContactData
 import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
-import dev.meloda.fast.model.api.domain.asEntity
 import dev.meloda.fast.model.api.requests.GetFriendsRequest
 import dev.meloda.fast.model.api.requests.GetOnlineFriendsRequest
 import dev.meloda.fast.network.RestApiErrorDomain
@@ -22,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 class FriendsRepositoryImpl(
     private val service: FriendsService,
-    private val dao: UserDao
+    private val entityCache: AccountOwnedEntityCache
 ) : FriendsRepository {
 
     override suspend fun getAllFriends(
@@ -85,6 +84,6 @@ class FriendsRepositoryImpl(
     }
 
     override suspend fun storeUsers(users: List<VkUser>) = withContext(Dispatchers.IO) {
-        dao.insertAll(users.map(VkUser::asEntity))
+        entityCache.storeUsers(users)
     }
 }
