@@ -60,3 +60,31 @@ fun AccountVkUserEntity.asExternalModel(): VkUser = VkUser(
     lastSeenStatus = lastSeenStatus,
     birthday = birthday
 )
+
+fun AccountVkConvoEntity.asExternalModel(): VkConvo =
+    VkConvoEntity(
+        id = id, localId = localId, ownerId = ownerId, title = title,
+        photo50 = photo50, photo100 = photo100, photo200 = photo200,
+        isPhantom = isPhantom, lastCmId = lastCmId, inReadCmId = inReadCmId,
+        outReadCmId = outReadCmId, inRead = inRead, outRead = outRead,
+        lastMessageId = lastMessageId, unreadCount = unreadCount,
+        membersCount = membersCount, canChangePin = canChangePin,
+        canChangeInfo = canChangeInfo, majorId = majorId, minorId = minorId,
+        pinnedMessageId = pinnedMessageId, peerType = peerType, isArchived = isArchived
+    ).asExternalModel()
+
+fun AccountVkMessageEntity.asExternalModel(): VkMessage =
+    VkMessageEntity(
+        id = id, cmId = cmId, text = text, isOut = isOut, peerId = peerId,
+        fromId = fromId, date = date, randomId = randomId, action = action,
+        actionMemberId = actionMemberId, actionText = actionText,
+        actionCmId = actionCmId, actionMessage = actionMessage,
+        updateTime = updateTime, isImportant = isImportant, forwardIds = forwardIds,
+        attachments = attachments, replyMessageId = replyMessageId, geoType = geoType,
+        pinnedAt = pinnedAt, isPinned = isPinned, isDeleted = isDeleted, isSpam = isSpam
+    ).asExternalModel()
+
+fun AccountVkGroupEntity.asExternalModel(): VkGroupDomain = VkGroupDomain(
+    id = id, name = name, screenName = screenName, photo50 = photo50,
+    photo100 = photo100, photo200 = photo200, membersCount = membersCount
+)
