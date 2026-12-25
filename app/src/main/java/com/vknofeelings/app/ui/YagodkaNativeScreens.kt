@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -20,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.domain.LoadUserByIdUseCase
+import dev.meloda.fast.domain.LoadMyGroupsUseCase
+import dev.meloda.fast.model.api.domain.VkGroupDomain
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -271,6 +274,135 @@ fun YagodkaNativeFriendsScreen(
                                     color = if (user.onlineStatus.isOnline()) Color(0xFF69D99A) else NativeMuted,
                                     fontSize = 11.sp
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun YagodkaNativeCommunitiesScreen(
+    authRevision: Int,
+    onBack: () -> Unit,
+    onSignIn: () -> Unit,
+    onOpenWebGroups: () -> Unit
+) {
+    val hasSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val loadMyGroups = koinInject<LoadMyGroupsUseCase>()
+    var groups by remember(authRevision) { mutableStateOf<List<VkGroupDomain>>(emptyList()) }
+    var loading by remember(authRevision) { mutableStateOf(false) }
+    var error by remember(authRevision) { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+
+    LaunchedEffect(authRevision, hasSession, reload) {
+        groups = emptyList()
+        error = null
+        if (!hasSession) return@LaunchedEffect
+        loadMyGroups(count = 100, offset = 0).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    error = "Не удалось загрузить сообщества через groups.get: $failure"
+                    loading = false
+                },
+                success = { result ->
+                    groups = result
+                    loading = false
+                },
+                idle = {}
+            )
+        }
+    }
+
+    val visibleGroups = remember(groups, query) {
+        groups.filter { group ->
+            query.isBlank() || group.name.contains(query, ignoreCase = true) ||
+                group.screenName.contains(query, ignoreCase = true) ||
+                group.id.toString().contains(query)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Назад", tint = NativePink)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("Сообщества", color = NativeWhite, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text(if (hasSession) "${groups.size} загружено" else "Подключите аккаунт VK", color = NativeMuted, fontSize = 12.sp)
+            }
+            IconButton(onClick = { reload++ }, enabled = hasSession && !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Обновить", tint = NativePink)
+            }
+        }
+        if (!hasSession) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                NativeAuthRequired(onSignIn)
+                OutlinedButton(onClick = onOpenWebGroups) { Text("Открыть сообщества VK") }
+            }
+        } else {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                singleLine = true,
+                label = { Text("Поиск по названию или ID") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = NativeWhite,
+                    unfocusedTextColor = NativeWhite,
+                    focusedBorderColor = NativePink,
+                    unfocusedBorderColor = Color(0xFF60445B),
+                    focusedLabelColor = NativePink,
+                    unfocusedLabelColor = NativeMuted,
+                    cursorColor = NativePink
+                )
+            )
+            when {
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = NativePink)
+                }
+                error != null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NativeError(error!!) { reload++ }
+                    OutlinedButton(onClick = onOpenWebGroups) { Text("Открыть сообщества VK") }
+                }
+                visibleGroups.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Text(if (groups.isEmpty()) "VK не вернул сообщества для этой сессии." else "Ничего не найдено.", color = NativeMuted)
+                }
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(visibleGroups, key = { it.id }) { group ->
+                        Surface(color = NativeCard, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
+                                    val photo = group.photo200 ?: group.photo100 ?: group.photo50
+                                    if (photo != null) {
+                                        AsyncImage(model = photo, contentDescription = "Аватар сообщества ${group.name}", modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(15.dp)), contentScale = ContentScale.Crop)
+                                    } else {
+                                        Icon(Icons.Default.Groups, null, tint = NativePink)
+                                    }
+                                }
+                                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(group.name, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        buildString {
+                                            append("vk.com/")
+                                            append(group.screenName)
+                                            group.membersCount?.let { append(" · "); append(it); append(" участников") }
+                                        },
+                                        color = NativeMuted,
+                                        fontSize = 11.sp
+                                    )
+                                }
                             }
                         }
                     }
