@@ -957,7 +957,8 @@ fun YagodkaNativeCommunitiesScreen(
                                                 groupActionLoading.remove(group.id)
                                             }
                                         }
-                                    }                                ) {
+                                    }
+                                ) {
                                     if (groupActionLoading[group.id] == true) {
                                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     } else {
