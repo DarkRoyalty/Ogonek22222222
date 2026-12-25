@@ -11,5 +11,5 @@ interface GroupsRepository {
     suspend fun isMember(groupId: Long, userId: Long): ApiResult<Boolean, RestApiErrorDomain>
     suspend fun join(groupId: Long): ApiResult<Int, RestApiErrorDomain>
     suspend fun leave(groupId: Long): ApiResult<Int, RestApiErrorDomain>
-    suspend fun search(query: String, count: Int, offset: Int, type: String?): ApiResult<List<VkGroupDomain>, RestApiErrorDomain>
+    suspend fun search(query: String, count: Int, offset: Int, type: String?, cityId: Long? = null, countryId: Long? = null): ApiResult<List<VkGroupDomain>, RestApiErrorDomain>
 }

@@ -35,8 +35,8 @@ class GroupsUseCaseImpl(private val repository: GroupsRepository) : GroupsUseCas
         emit(repository.leave(groupId).mapToState())
     }
 
-    override fun search(query: String, count: Int, offset: Int, type: String?): Flow<State<List<VkGroupDomain>>> = flow {
+    override fun search(query: String, count: Int, offset: Int, type: String?, cityId: Long?, countryId: Long?): Flow<State<List<VkGroupDomain>>> = flow {
         emit(State.Loading)
-        emit(repository.search(query, count, offset, type).mapToState())
+        emit(repository.search(query, count, offset, type, cityId, countryId).mapToState())
     }
 }

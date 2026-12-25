@@ -11,5 +11,5 @@ interface GroupsUseCase {
     fun isMember(groupId: Long, userId: Long): Flow<State<Boolean>>
     fun join(groupId: Long): Flow<State<Int>>
     fun leave(groupId: Long): Flow<State<Int>>
-    fun search(query: String, count: Int = 30, offset: Int = 0, type: String? = null): Flow<State<List<VkGroupDomain>>>
+    fun search(query: String, count: Int = 30, offset: Int = 0, type: String? = null, cityId: Long? = null, countryId: Long? = null): Flow<State<List<VkGroupDomain>>>
 }

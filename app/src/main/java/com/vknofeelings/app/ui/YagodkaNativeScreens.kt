@@ -734,6 +734,10 @@ fun YagodkaNativeCommunitiesScreen(
     val groupsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.GroupsUseCase>()
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
+    var selectedGroupType by remember { mutableStateOf<String?>(null) }
+    var cityIdInput by remember { mutableStateOf("") }
+    var countryIdInput by remember { mutableStateOf("") }
+    var filterError by remember { mutableStateOf<String?>(null) }
     var groups by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkGroupDomain>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -784,7 +788,7 @@ fun YagodkaNativeCommunitiesScreen(
             "groups.search started page=$searchPage queryLength=${query.trim().length}"
         )
         try {
-            groupsUseCase.search(query.trim(), count = 40, offset = searchPage * 40).collect { state ->
+            groupsUseCase.search(\n                query = query.trim(), count = 40, offset = searchPage * 40,\n                type = selectedGroupType, cityId = cityIdInput.toLongOrNull(), countryId = countryIdInput.toLongOrNull()\n            ).collect { state ->
                 state.processState(
                     loading = { loading = true },
                     error = { failure ->
@@ -840,10 +844,54 @@ fun YagodkaNativeCommunitiesScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
                 IconButton(
-                    onClick = { searchRevision++ },
+                    onClick = {
+                        val city = cityIdInput.trim().takeIf(String::isNotEmpty)?.toLongOrNull()
+                        val country = countryIdInput.trim().takeIf(String::isNotEmpty)?.toLongOrNull()
+                        val invalid = (cityIdInput.isNotBlank() && (city == null || city <= 0L)) ||
+                            (countryIdInput.isNotBlank() && (country == null || country <= 0L))
+                        if (invalid) {
+                            filterError = "ID города и страны должны быть положительными числами."
+                        } else {
+                            filterError = null
+                            searchPage = 0
+                            searchRevision++
+                        }
+                    },
                     enabled = query.isNotBlank() && !loading
                 ) { Icon(Icons.Default.Search, "Найти", tint = NativePink) }
             }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                listOf("Все" to null, "Группы" to "group", "Публичные" to "page", "События" to "event").forEach { (label, value) ->
+                    TextButton(onClick = { selectedGroupType = value }) {
+                        Text(label, color = if (selectedGroupType == value) NativePink else NativeMuted, fontSize = 11.sp)
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = cityIdInput,
+                    onValueChange = { cityIdInput = it.filter(Char::isDigit) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("ID города") },
+                    shape = RoundedCornerShape(14.dp)
+                )
+                OutlinedTextField(
+                    value = countryIdInput,
+                    onValueChange = { countryIdInput = it.filter(Char::isDigit) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("ID страны") },
+                    shape = RoundedCornerShape(14.dp)
+                )
+            }
+            filterError?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = Color(0xFFFF8A9B), fontSize = 11.sp) }
             when {
                 loading && groups.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = NativePink)

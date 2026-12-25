@@ -85,10 +85,12 @@ class GroupsRepositoryImpl(
         query: String,
         count: Int,
         offset: Int,
-        type: String?
+        type: String?,
+        cityId: Long?,
+        countryId: Long?
     ): ApiResult<List<VkGroupDomain>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
         val accountId = entityCache.bindToActiveAccount().accountId
-        val request = GroupsSearchRequest(query = query, count = count, offset = offset, type = type)
+        val request = GroupsSearchRequest(query = query, count = count, offset = offset, type = type, cityId = cityId, countryId = countryId)
         AccountRequestContext.withAccount(accountId) { service.search(request.map) }.mapApiResult(
             successMapper = { response ->
                 response.requireResponse().items.map { it.mapToDomain() }
