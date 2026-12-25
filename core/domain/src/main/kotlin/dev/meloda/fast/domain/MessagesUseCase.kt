@@ -12,6 +12,7 @@ interface MessagesUseCase : BaseUseCase {
 
     suspend fun storeMessage(message: VkMessage)
     suspend fun storeMessages(messages: List<VkMessage>)
+    suspend fun getCachedHistory(convoId: Long, count: Int, offset: Int = 0): MessagesHistoryInfo
 
     fun getMessagesHistory(
         convoId: Long,
