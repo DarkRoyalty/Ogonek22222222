@@ -6,6 +6,7 @@ import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.UsersGetRequest
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiResult
 import dev.meloda.fast.network.service.users.UsersService
@@ -30,7 +31,7 @@ class UsersRepositoryImpl(
             nomCase = nomCase
         )
 
-        service.get(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { service.get(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
