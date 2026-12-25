@@ -11,6 +11,8 @@ import dev.meloda.fast.data.api.convos.ConvosRepositoryImpl
 import dev.meloda.fast.data.api.files.FilesRepository
 import dev.meloda.fast.data.api.friends.FriendsRepository
 import dev.meloda.fast.data.api.friends.FriendsRepositoryImpl
+import dev.meloda.fast.data.api.groups.GroupsRepository
+import dev.meloda.fast.data.api.groups.GroupsRepositoryImpl
 import dev.meloda.fast.data.api.longpoll.LongPollRepository
 import dev.meloda.fast.data.api.longpoll.LongPollRepositoryImpl
 import dev.meloda.fast.data.api.messages.MessagesRepository
@@ -60,6 +62,7 @@ val dataModule = module {
     singleOf(::AccountsRepositoryImpl) bind AccountsRepository::class
 
     singleOf(::FriendsRepositoryImpl) bind FriendsRepository::class
+    singleOf(::GroupsRepositoryImpl) bind GroupsRepository::class
 
     singleOf(::UserConfigFastMessengerSessionProvider) bind FastMessengerSessionProvider::class
 
