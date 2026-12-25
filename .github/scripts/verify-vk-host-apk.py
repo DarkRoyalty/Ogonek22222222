@@ -86,7 +86,7 @@ def main() -> int:
         missing = sorted(required - names)
         dex_files = sorted(
             name for name in names
-            if re.fullmatch(r"classes(?:[2-9][0-9]*)?\.dex", name)
+            if re.fullmatch(r"classes(?:[0-9]+)?\.dex", name)
         )
         if missing or not dex_files:
             raise SystemExit(f"APK structure is incomplete; missing={missing}, dex_files={dex_files}")
