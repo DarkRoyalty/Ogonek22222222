@@ -10,7 +10,7 @@ on:
       expected_version_code:
         description: 'Expected VK versionCode'
         required: true
-        default: '63229'
+        default: '62837'
         type: string
   push:
     branches: [main]
@@ -39,8 +39,8 @@ jobs:
           java-version: "17"
       - name: Download exact VK APK
         env:
-          VK_APK_URL: ${{ github.event.inputs.apk_url || 'https://trashbox.ru/files30/2785310/com.vkontakte.android_63229_rs.apk/' }}
-          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '63229' }}
+          VK_APK_URL: ${{ github.event.inputs.apk_url || 'https://drive.google.com/uc?export=download&id=13aZ9wowav6oIG8K-Z-gLeSNztk09nsxs' }}
+          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '62837' }}
         shell: bash
         run: |
           set -euo pipefail
