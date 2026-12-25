@@ -13,5 +13,7 @@ interface FriendsRepository {
     suspend fun getFollowers(userId: Long?, count: Int, offset: Int): ApiResult<List<VkUser>, RestApiErrorDomain>
     suspend fun areFriends(userIds: List<Long>): ApiResult<List<FriendStatus>, RestApiErrorDomain>
     suspend fun getMutual(sourceUid: Long, targetUid: Long, count: Int, offset: Int): ApiResult<List<Long>, RestApiErrorDomain>
+    suspend fun getRequests(count: Int, offset: Int, outgoing: Boolean): ApiResult<List<VkUser>, RestApiErrorDomain>
+    suspend fun getSuggestions(count: Int, offset: Int, filter: String?): ApiResult<List<VkUser>, RestApiErrorDomain>
     suspend fun storeUsers(users: List<VkUser>)
 }
