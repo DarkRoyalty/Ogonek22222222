@@ -17,6 +17,8 @@ manager = source("app/src/main/java/com/vknofeelings/app/data/NativeAccountSessi
 cleaner = source("core/data/src/main/kotlin/dev/meloda/fast/data/AccountCacheCleaner.kt")
 memory = source("core/data/src/main/kotlin/dev/meloda/fast/data/VkMemoryCache.kt")
 interceptor = source("core/data/src/main/kotlin/dev/meloda/fast/data/AccessTokenInterceptor.kt")
+request_context = source("core/network/src/main/kotlin/dev/meloda/fast/network/AccountRequestContext.kt")
+request_provider_module = source("core/data/src/main/kotlin/dev/meloda/fast/data/di/DataModule.kt")
 long_poll = source("app/src/main/kotlin/dev/meloda/fast/service/longpolling/LongPollingService.kt")
 user_config = source("core/data/src/main/kotlin/dev/meloda/fast/data/UserConfig.kt")
 entity = source("core/model/src/main/kotlin/dev/meloda/fast/model/database/AccountEntity.kt")
@@ -72,6 +74,19 @@ if (
     or "sessionProvider.getAccessToken(accountId)" not in interceptor
 ):
     raise RuntimeError("API interceptor is not resolving the token for the originating account.")
+for item in ("asContextElement", "withContext(accountId.asContextElement(originatingAccountId))"):
+    if item not in request_context:
+        raise RuntimeError(f"Coroutine request identity propagation missing: {item}")
+if "AccountRequestContext.currentAccountId()" not in request_provider_module:
+    raise RuntimeError("Retrofit request identity provider ignores the originating coroutine account.")
+for path in (
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/users/UsersRepositoryImpl.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/friends/FriendsRepositoryImpl.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/convos/ConvosRepositoryImpl.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+):
+    if "AccountRequestContext.withAccount(" not in source(path):
+        raise RuntimeError(f"Repository API calls are not bound to their originating account: {path}")
 if "sessionProvider.getAccessToken(pollingAccountId)" not in long_poll:
     raise RuntimeError("Long Poll is not resolving credentials for its captured account.")
 if "sessionProvider.getAccessToken(accountId)" not in source("app/src/main/kotlin/dev/meloda/fast/service/OnlineService.kt"):
