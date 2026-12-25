@@ -172,8 +172,8 @@ jobs:
       - name: Polish YAGODKA NEXT Media Hub screen
         run: python3 .github/scripts/prepare-yagodka-media-visual-polish.py .
 
-      - name: Remove VK Video catalog from YAGODKA Media Hub
-        run: python3 .github/scripts/prepare-yagodka-remove-vk-video.py .
+      - name: Verify VK Video remains enabled and VK Clips are excluded
+        run: python3 .github/scripts/verify-yagodka-media-scope.py .
 
       - name: Install incoming and outgoing VK friend request center
         run: python3 .github/scripts/prepare-yagodka-friend-requests.py .
