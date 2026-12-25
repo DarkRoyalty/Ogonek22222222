@@ -145,3 +145,15 @@ A local, read-only inspection of the newly attached APK's binary manifest and DE
 - SHA-256 matches the pinned baseline and ZIP integrity passes.
 
 This is structural metadata only. It does not identify a documented extension API or justify patching private VK lifecycle/navigation methods. The host's `VKApplication` and `MainActivity` remain untouched until a supported, narrowly scoped integration point is established. APK signer verification still runs through the separate Android SDK intake verifier; the previously audited signer fingerprint remains the expected baseline.
+
+
+## Voice Studio host Activity and handoff contract
+
+The isolated Voice Studio AAR now contributes a non-exported `VoiceStudioActivity` and a narrowly scoped `VoiceStudioHostBridge`:
+- The host may launch the Activity explicitly from within the same package.
+- The bridge can supply conversation IDs and display titles only; it has no authentication/session API.
+- When a recording is selected, the Activity returns a read-only `content://` URI and conversation ID through the standard Android Activity Result contract.
+- A FileProvider exposes only the app-private `voice-studio/` directory.
+- If the host bridge is not installed, the conversation handoff action is unavailable; local recording, preview and export remain usable.
+
+This is a prepared integration seam, not proof that the original VK UI already launches the Activity. The original host navigation still requires a verified, permitted entry point; no private VK methods are called by this module.
