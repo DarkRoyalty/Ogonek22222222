@@ -64,6 +64,11 @@
 - The same click-family pattern also exists in `MenuListView$e` and `MenuListView$h`; their listener methods call the same route resolver, so this is not an isolated helper reference.
 - `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself evidence of a navigation callback.
 - `setExpansion(float)` controls menu presentation/expansion behavior.
+- The adapter is `MenuListView$j`. Its `getItemCount()` and `getItemViewType()` read from the list returned by `MenuListView.c()`; `onBindViewHolder()` binds each row through the VK row model/view-holder layer.
+- `onCreateViewHolder()` selects among several native row-holder classes (`MenuListView$m`, `$l`, `$e`, `$h`, `$i`, and `$g`). The menu is therefore a heterogeneous RecyclerView, not a simple list of text labels.
+- `MenuListView.c()` constructs a mixed row list containing native menu-item-backed rows and synthetic section/auxiliary rows. `e(boolean)` rebuilds that list after inflating/filtering the native menu, then notifies the adapter.
+
+This identifies the menu's actual composition seam: the row list and its typed adapter. It is an internal implementation detail, not a documented extension API. A future patch must not replace the list wholesale or bypass the original row holders and listeners.
 
 ## Resolved route and navigation chain
 
