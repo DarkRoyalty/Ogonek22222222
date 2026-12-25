@@ -112,9 +112,18 @@ These values are a historical baseline, not proof that the original APK bytes ar
 - Run device tests for authentication, accounts, messaging, push, deep links, media and Voice Studio.
 - Produce a local derivative APK only after legal and technical checks pass.
 
-## Current validation status
+## APK intake and current validation status
+
+The original APK is a local-only input. Put it in an ignored directory such as `local-input/` and run:
+
+```powershell
+python .github/scripts/verify-vk-host-apk.py --apk .\\local-input\\com.vkontakte.android_62837_rs.apk --report .\\local-input\\vk-host-report.json
+```
+
+The intake verifier checks ZIP integrity, package, version, version code, SHA-256, multidex inventory, native ABIs and the APK signer using Android SDK tools. Its defaults pin the audited baseline (`com.vkontakte.android`, `10.2`, `62837` and the previously recorded APK/signer hashes). Do not override a mismatch merely to make a different APK pass; audit a new host build first.
 
 - Static audits of the original VK and Akane APKs exist in the documentation.
-- The exact original VK APK is not currently present in the user's Library inventory available to this session; the Akane APK and a prior standalone YAGODKA debug APK are present.
-- No host patcher, Voice Studio extension AAR, host DEX/resource patch, or derivative VK APK has been produced.
-- The latest standalone build workflow failed in the selective-backup generator because it expected a music-queue field that is not part of the backup schema. That unrelated generator has been corrected separately; its next CI run must verify the fix.
+- The exact original VK APK is not currently present in the accessible Library inventory; the historical audit is not a substitute for the APK bytes.
+- The old standalone-client workflow has been archived and is no longer the active build. CI now validates the host-mod architecture boundary and the Voice Studio source pool instead of packaging a second VK client.
+- No host patcher, extracted Voice Studio extension AAR, host DEX/resource patch, or derivative VK APK has been produced yet.
+- The next implementation step is to separate the Voice Studio UI/recording pipeline from Fast Messenger-specific dependencies, then integrate it against the verified APK build.
