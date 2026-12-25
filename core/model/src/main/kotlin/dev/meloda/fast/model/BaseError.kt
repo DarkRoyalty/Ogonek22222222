@@ -11,6 +11,7 @@ sealed class BaseError {
     data object InternalError : BaseError()
     data object UnknownError : BaseError()
     data object MessagesAccessDenied : BaseError()
+    data object PermissionDenied : BaseError()
 
     data class SimpleError(val message: String) : BaseError()
 }
