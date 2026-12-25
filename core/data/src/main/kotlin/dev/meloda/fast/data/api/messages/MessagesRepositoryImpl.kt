@@ -317,13 +317,20 @@ class MessagesRepositoryImpl(
         cmIds: List<Long>?,
         important: Boolean
     ): ApiResult<List<Long>, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountCache = entityCache.bindToActiveAccount()
         val requestModel = MessagesMarkAsImportantRequest(
             messagesIds = messageIds.orEmpty(),
             important = important
         )
         messagesService.markAsImportant(requestModel.map).mapApiResult(
             successMapper = { apiResponse ->
-                apiResponse.requireResponse().marked.map { it.cmId }
+                val markedCmIds = apiResponse.requireResponse().marked.map { it.cmId }
+                launch(Dispatchers.IO) {
+                    markedCmIds.forEach { cmId ->
+                        accountCache.updateMessageImportant(peerId, cmId, important)
+                    }
+                }
+                markedCmIds
             },
             errorMapper = { error -> error?.toDomain() }
         )
