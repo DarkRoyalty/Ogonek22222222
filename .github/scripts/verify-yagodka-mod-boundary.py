@@ -39,7 +39,7 @@ require_file(
     ),
 )
 
-voice_root = root / ".github/templates/voice-studio/dev/meloda/yagodka/voice"
+voice_root = root / "mod/voice-studio/src/main/java/dev/meloda/yagodka/voice"
 voice_files = (
     "VoiceStudioPanel.kt",
     "VoiceRecorder.kt",
@@ -48,10 +48,18 @@ voice_files = (
     "VoiceStudioPreferences.kt",
     "PcmAudioProcessor.kt",
     "OggOpusWriter.kt",
+    "VoiceStudioConversation.kt",
 )
 missing_voice = [name for name in voice_files if not (voice_root / name).is_file()]
 if missing_voice:
-    raise SystemExit(f"YAGODKA Voice Studio source pool is incomplete: {missing_voice}")
+    raise SystemExit(f"Isolated YAGODKA Voice Studio module is incomplete: {missing_voice}")
+
+for source in voice_root.glob("*.kt"):
+    content = source.read_text(encoding="utf-8")
+    forbidden = ("dev.meloda.fast.", "ConvoUseCase", "VkConvo", "ConvosFilter", "koinInject")
+    found = [marker for marker in forbidden if marker in content]
+    if found:
+        raise SystemExit(f"{source.name} still depends on standalone-client internals: {found}")
 
 workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
 for forbidden in (
