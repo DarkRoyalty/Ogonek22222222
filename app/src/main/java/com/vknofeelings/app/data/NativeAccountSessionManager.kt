@@ -54,14 +54,14 @@ class NativeAccountSessionManager(
             YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch restored successfully")
             startLongPoll()
             true
+        } else {
+            // If the requested account could not be restored, recover the previous
+            // active account rather than leaving the app in a half-switched state.
+            if (previousAccountId > 0L && sessionRestorer.restore(previousAccountId)) {
+                startLongPoll()
+            }
+            false
         }
-
-        // If the requested account could not be restored, recover the previous
-        // active account rather than leaving the app in a half-switched state.
-        if (previousAccountId > 0L && sessionRestorer.restore(previousAccountId)) {
-            startLongPoll()
-        }
-        false
     }
 
     suspend fun logout(removeSavedCredentials: Boolean = false) = lifecycleCoordinator.withLifecycleLock {
