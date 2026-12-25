@@ -32,6 +32,36 @@ class YagodkaHostMenuDispatcherTest {
     }
 
     @Test
+    fun unknownHostEntryFallsThroughToOriginalVkDispatcher() {
+        var settingsOpened = false
+        var voiceStudioOpened = false
+        var originalVkOpened = false
+
+        YagodkaHostMenuDispatcher.dispatchOrOriginal(
+            entry = null,
+            onOpenSettings = { settingsOpened = true },
+            onOpenVoiceStudio = { voiceStudioOpened = true },
+            onOriginalEntry = { originalVkOpened = true },
+        )
+
+        assertEquals(false, settingsOpened)
+        assertEquals(false, voiceStudioOpened)
+        assertEquals(true, originalVkOpened)
+    }
+
+    @Test
+    fun recognizedYagodkaEntryDoesNotInvokeOriginalVkDispatcher() {
+        var originalVkOpened = false
+        YagodkaHostMenuDispatcher.dispatchOrOriginal(
+            entry = YagodkaHostEntry.VOICE_STUDIO,
+            onOpenSettings = {},
+            onOpenVoiceStudio = {},
+            onOriginalEntry = { originalVkOpened = true },
+        )
+        assertEquals(false, originalVkOpened)
+    }
+
+    @Test
     fun voiceStudioEntryRoutesToVoiceStudioCallback() {
         var settingsOpened = false
         var voiceStudioOpened = false
