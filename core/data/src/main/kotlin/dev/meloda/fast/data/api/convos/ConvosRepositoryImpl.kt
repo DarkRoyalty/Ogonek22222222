@@ -5,10 +5,7 @@ import dev.meloda.fast.common.VkConstants
 import dev.meloda.fast.data.VkGroupsMap
 import dev.meloda.fast.data.VkMemoryCache
 import dev.meloda.fast.data.VkUsersMap
-import dev.meloda.fast.database.dao.ConvoDao
-import dev.meloda.fast.database.dao.GroupDao
-import dev.meloda.fast.database.dao.MessageDao
-import dev.meloda.fast.database.dao.UserDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.model.ConvosFilter
 import dev.meloda.fast.model.api.data.VkContactData
 import dev.meloda.fast.model.api.data.VkGroupData
@@ -18,7 +15,6 @@ import dev.meloda.fast.model.api.domain.VkConvo
 import dev.meloda.fast.model.api.domain.VkGroupDomain
 import dev.meloda.fast.model.api.domain.VkMessage
 import dev.meloda.fast.model.api.domain.VkUser
-import dev.meloda.fast.model.api.domain.asEntity
 import dev.meloda.fast.model.api.requests.ConvosGetRequest
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
@@ -30,14 +26,11 @@ import kotlinx.coroutines.withContext
 
 class ConvosRepositoryImpl(
     private val convosService: ConvosService,
-    private val messageDao: MessageDao,
-    private val userDao: UserDao,
-    private val groupDao: GroupDao,
-    private val convoDao: ConvoDao
+    private val entityCache: AccountOwnedEntityCache
 ) : ConvosRepository {
 
     override suspend fun storeConvos(convos: List<VkConvo>) {
-        convoDao.insertAll(convos.map(VkConvo::asEntity))
+        entityCache.storeConvos(convos)
     }
 
     override suspend fun getConvos(
@@ -95,10 +88,10 @@ class ConvosRepositoryImpl(
                 val messages = convos.mapNotNull(VkConvo::lastMessage)
 
                 launch(Dispatchers.IO) {
-                    convoDao.insertAll(convos.map(VkConvo::asEntity))
-                    messageDao.insertAll(messages.map(VkMessage::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    entityCache.storeConvos(convos)
+                    entityCache.storeMessages(messages)
+                    entityCache.storeUsers(profilesList)
+                    entityCache.storeGroups(groupsList)
                 }
 
                 convos
@@ -146,9 +139,9 @@ class ConvosRepositoryImpl(
                 }
 
                 launch(Dispatchers.IO) {
-                    convoDao.insertAll(convos.map(VkConvo::asEntity))
-                    userDao.insertAll(profilesList.map(VkUser::asEntity))
-                    groupDao.insertAll(groupsList.map(VkGroupDomain::asEntity))
+                    entityCache.storeConvos(convos)
+                    entityCache.storeUsers(profilesList)
+                    entityCache.storeGroups(groupsList)
                 }
 
                 convos
