@@ -513,6 +513,7 @@ fun YagodkaNativeFriendsScreen(
             "outgoing" -> "friends.getRequests outgoing"
             "suggestions" -> "friends.getSuggestions"
             "followers" -> "users.getFollowers"
+            "online" -> "friends.get order=online"
             else -> "friends.get"
         }
         YagodkaDiagnostics.record("FRIENDS_NATIVE", "$modeTitle started")
@@ -521,6 +522,7 @@ fun YagodkaNativeFriendsScreen(
             "outgoing" -> friendsUseCase.getRequests(count = pageSize, offset = page * pageSize, outgoing = true)
             "suggestions" -> friendsUseCase.getSuggestions(count = 50, offset = page * 50, filter = "mutual")
             "followers" -> friendsUseCase.getFollowers(userId = UserConfig.userId.takeIf { it > 0L }, count = pageSize, offset = page * pageSize)
+            "online" -> friendsUseCase.getFriends(order = "online", count = pageSize, offset = page * pageSize)
             else -> friendsUseCase.getFriends(order = "hints", count = pageSize, offset = page * pageSize)
         }
         requestFlow.collect { state ->
@@ -553,6 +555,7 @@ fun YagodkaNativeFriendsScreen(
                         "outgoing" -> "Исходящие заявки"
                         "suggestions" -> "Рекомендации"
                         "followers" -> "Подписчики"
+                        "online" -> "Друзья онлайн"
                         else -> "Друзья"
                     },
                     color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold
@@ -573,7 +576,8 @@ fun YagodkaNativeFriendsScreen(
                     "incoming" to "Входящие",
                     "outgoing" to "Исходящие",
                     "suggestions" to "Советы",
-                    "followers" to "Подписчики"
+                    "followers" to "Подписчики",
+                    "online" to "В сети"
                 ).forEach { (mode, label) ->
                     TextButton(
                         onClick = { if (directoryMode != mode) { directoryMode = mode; page = 0; hasMore = false } },
