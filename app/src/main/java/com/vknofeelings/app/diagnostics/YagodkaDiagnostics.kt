@@ -2,6 +2,8 @@ package com.vknofeelings.app.diagnostics
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import java.util.concurrent.atomic.AtomicBoolean
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -17,13 +19,21 @@ object YagodkaDiagnostics {
     private const val MAX_BYTES = 2 * 1024 * 1024
     private val lock = Any()
     @Volatile private var appContext: Context? = null
+    private val crashHandlerInstalled = AtomicBoolean(false)
     private val timeFormat = ThreadLocal.withInitial {
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     }
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
-        record("APP", "Diagnostic journal initialized")
+        record("APP", "Diagnostic journal initialized; sdk=" + Build.VERSION.SDK_INT + "; release=" + Build.VERSION.RELEASE + "; device=" + Build.MANUFACTURER + "/" + Build.MODEL)
+        if (crashHandlerInstalled.compareAndSet(false, true)) {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+                recordException("FATAL", "Uncaught exception on " + thread.name, error)
+                previous?.uncaughtException(thread, error)
+            }
+        }
     }
 
     fun record(area: String, message: String) {
