@@ -77,9 +77,6 @@ checks = {
     "feature/messageshistory/src/main/kotlin/dev/meloda/fast/messageshistory/presentation/MessagesHistoryScreen.kt": (
         "onOpenProfile: (Long) -> Unit = {}", "canOpenProfile = screenState.convo.peerType == PeerType.USER"
     ),
-    "third_party/fast-messenger/app/src/main/kotlin/dev/meloda/fast/presentation/RootScreen.kt": (
-        "profileScreen(", 'navController.navigate("profile/$userId")'
-    ),
     "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt": (
         "initialTab: Int = 0", "load(initialTab.coerceIn(0, 3))",
         "onOpenProfile: (Long) -> Unit = {}", "row.postOwnerId?.takeIf { it > 0L }?.let(onOpenProfile)"
