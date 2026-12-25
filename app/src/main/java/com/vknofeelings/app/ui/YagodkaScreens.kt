@@ -178,6 +178,8 @@ fun YagodkaProfileScreen(onSignIn: () -> Unit, onOpen: (YagodkaPage) -> Unit) {
         item { Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = Pink)) { Text("Подключить VK") } }
         item { ProfileRow("Друзья", Icons.Default.PeopleAlt) { onOpen(YagodkaPage.FRIENDS) } }
         item { ProfileRow("Фотографии", Icons.Default.PhotoLibrary) { onOpen(YagodkaPage.PHOTOS) } }
+        item { ProfileRow("Музыка", Icons.Default.MusicNote) { onOpen(YagodkaPage.MUSIC) } }
+        item { ProfileRow("Видео", Icons.Default.VideoLibrary) { onOpen(YagodkaPage.VIDEO) } }
         item { ProfileRow("Подписки", Icons.Default.Groups) { onOpen(YagodkaPage.COMMUNITIES) } }
     }
 }
