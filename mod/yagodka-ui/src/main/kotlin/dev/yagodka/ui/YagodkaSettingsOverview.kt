@@ -22,10 +22,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun YagodkaSettingsOverview(
     onCategorySelected: (YagodkaSettingCategory) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    localSettings: YagodkaLocalSettings = YagodkaLocalSettings(),
+    onLocalSettingsChanged: (YagodkaLocalSettings) -> Unit = {}
 ) {
     YagodkaTheme {
-        YagodkaBackdrop(modifier = modifier) {
+        YagodkaBackdrop(modifier = modifier, showGlow = localSettings.showBackdropGlow) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -47,6 +49,32 @@ fun YagodkaSettingsOverview(
                         title = "Voice Studio",
                         summary = "Запись и обработка голосовых сообщений",
                         onClick = { onCategorySelected(YagodkaSettingsCatalog.categories.first { it.id == "voice_studio" }) }
+                    )
+                }
+                YagodkaSettingsGroup(title = "Интерфейс") {
+                    YagodkaSettingRow(
+                        title = "Компактный список диалогов",
+                        summary = "Предпочтение для списков YAGODKA",
+                        checked = localSettings.compactDialogs,
+                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(compactDialogs = it)) }
+                    )
+                    YagodkaSettingRow(
+                        title = "Свечение фона",
+                        summary = "Верхний розово-фиолетовый ореол",
+                        checked = localSettings.showBackdropGlow,
+                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(showBackdropGlow = it)) }
+                    )
+                    YagodkaSettingRow(
+                        title = "Уменьшить анимации",
+                        summary = "Предпочтение для анимированных элементов YAGODKA",
+                        checked = localSettings.reduceMotion,
+                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(reduceMotion = it)) }
+                    )
+                    YagodkaSettingRow(
+                        title = "Скрывать текст уведомлений",
+                        summary = "Локальная настройка приватности интерфейса YAGODKA",
+                        checked = localSettings.hideMessagePreview,
+                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(hideMessagePreview = it)) }
                     )
                 }
                 YagodkaSettingsGroup(title = "Дополнительные настройки") {
