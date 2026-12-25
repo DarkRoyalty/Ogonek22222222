@@ -27,6 +27,8 @@ object YagodkaFeatureCatalog {
         FeatureDescriptor("screen.friends", "Друзья", FeatureCategory.PROFILE),
         FeatureDescriptor("screen.friends.web", "Друзья VK", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.photos", "Фотографии", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.music", "Музыка", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.video", "Видео", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.voice", "Голосовое сообщение", FeatureCategory.VOICE),
         FeatureDescriptor("screen.settings", "Настройки", FeatureCategory.APPEARANCE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.search", "Поиск", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
@@ -66,6 +68,8 @@ object YagodkaFeatureCatalog {
         YagodkaPage.FRIENDS -> "screen.friends"
         YagodkaPage.FRIENDS_WEB -> "screen.friends.web"
         YagodkaPage.PHOTOS -> "screen.photos"
+        YagodkaPage.MUSIC -> "screen.music"
+        YagodkaPage.VIDEO -> "screen.video"
         YagodkaPage.VOICE -> "screen.voice"
         YagodkaPage.SETTINGS -> "screen.settings"
         YagodkaPage.SEARCH -> "screen.search"
@@ -77,8 +81,6 @@ object YagodkaFeatureCatalog {
         YagodkaPage.GIFTS -> "screen.gifts"
         YagodkaPage.ANSWERS -> "screen.answers"
         YagodkaPage.FULL_PROFILE -> "screen.full-profile"
-        YagodkaPage.MEDIA,
-        YagodkaPage.MUSIC,
-        YagodkaPage.VIDEO -> null
+        YagodkaPage.MEDIA -> null
     }
 }
