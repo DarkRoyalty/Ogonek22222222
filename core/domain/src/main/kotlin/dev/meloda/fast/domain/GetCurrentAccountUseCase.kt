@@ -11,8 +11,8 @@ class GetCurrentAccountUseCase(
     private val accountSessionContext: AccountSessionContext
 ) {
     suspend operator fun invoke(): AccountEntity? = withContext(Dispatchers.IO) {
-        accountSessionContext.activeAccountId
+        val accountId = accountSessionContext.activeAccountId
             .takeIf { it > 0L }
-            ?.let(accountsRepository::getAccountById)
+        if (accountId == null) null else accountsRepository.getAccountById(accountId)
     }
 }
