@@ -442,7 +442,7 @@ private fun EmptyPanel(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
 
 enum class YagodkaPage(val title: String) {
     HOME("Главная"), FEED("Лента"), MESSAGES("Сообщения"), MESSAGES_WEB("Сообщения VK"), PROFILE("Профиль"),
-    SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"),
+    SERVICES("Сервисы"), COMMUNITIES("Сообщества"), FRIENDS("Друзья"), FRIENDS_WEB("Друзья VK"),
     PHOTOS("Фотографии"), VIDEO("Видео"), MUSIC("Музыка"), MEDIA("Медиа"),
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
     SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
