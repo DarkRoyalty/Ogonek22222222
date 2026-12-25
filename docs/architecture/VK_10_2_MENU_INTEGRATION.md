@@ -13,14 +13,38 @@
 - 19,922 ZIP entries and 21 DEX files.
 - `AndroidManifest.xml` and `resources.arsc` are present.
 - Dedicated left-menu resource: `res/menu/vk_left_menu.xml`.
-- The left-menu resource contains 30 `item` entries. Every item references its own icon, ID and title resource.
-- Parsed the binary XML attributes and confirmed all 30 item ID values (hex, in XML order):
-  `0x7f0b1d74`, `0x7f0b1d66`, `0x7f0b1d72`, `0x7f0b1d7e`, `0x7f0b1d67`,
-  `0x7f0b1d69`, `0x7f0b1d79`, `0x7f0b1d53`, `0x7f0b1d84`, `0x7f0b1d88`,
-  `0x7f0b1d5b`, `0x7f0b1d83`, `0x7f0b1d6e`, `0x7f0b1d7a`, `0x7f0b1d61`,
-  `0x7f0b1d68`, `0x7f0b1d64`, `0x7f0b1d65`, `0x7f0b1d52`, `0x7f0b1d60`,
-  `0x7f0b1d78`, `0x7f0b1d70`, `0x7f0b1d8b`, `0x7f0b1d6f`, `0x7f0b1d62`,
-  `0x7f0b1d50`, `0x7f0b1d85`, `0x7f0b1d57`, `0x7f0b1d8a`, `0x7f0b1d7f`.
+- Resolved runtime resource ID from `resources.arsc`: `R.menu.vk_left_menu = 0x7f10003a`.
+- The left-menu resource contains 30 `item` entries. Parsed their ID values and resource names (XML order):
+  - `menu_newsfeed` — `0x7f0b1d74`
+  - `menu_feedback` — `0x7f0b1d66`
+  - `menu_messages` — `0x7f0b1d72`
+  - `menu_search` — `0x7f0b1d7e`
+  - `menu_friends` — `0x7f0b1d67`
+  - `menu_groups` — `0x7f0b1d69`
+  - `menu_photos` — `0x7f0b1d79`
+  - `menu_audios` — `0x7f0b1d53`
+  - `menu_superapp` — `0x7f0b1d84`
+  - `menu_videos` — `0x7f0b1d88`
+  - `menu_clips` — `0x7f0b1d5b`
+  - `menu_stickers` — `0x7f0b1d83`
+  - `menu_lives` — `0x7f0b1d6e`
+  - `menu_podcasts` — `0x7f0b1d7a`
+  - `menu_events` — `0x7f0b1d61`
+  - `menu_games` — `0x7f0b1d68`
+  - `menu_fave` — `0x7f0b1d64`
+  - `menu_feed_likes` — `0x7f0b1d65`
+  - `menu_archive` — `0x7f0b1d52`
+  - `menu_documents` — `0x7f0b1d60`
+  - `menu_payments` — `0x7f0b1d78`
+  - `menu_market_orders` — `0x7f0b1d70`
+  - `menu_wishlist` — `0x7f0b1d8b`
+  - `menu_market` — `0x7f0b1d6f`
+  - `menu_expert_card` — `0x7f0b1d62`
+  - `menu_ads_easy_promote` — `0x7f0b1d50`
+  - `menu_support` — `0x7f0b1d85`
+  - `menu_bugs` — `0x7f0b1d57`
+  - `menu_vk_pay` — `0x7f0b1d8a`
+  - `menu_settings` — `0x7f0b1d7f`
 - Related layouts: `res/layout/left_menu_item.xml`, `left_menu_item2.xml`, `left_menu_item_me.xml`, plus responsive variants.
 - Related colors: `color_list_left_menu_icons.xml` and `color_list_left_menu_text.xml`.
 
@@ -67,9 +91,10 @@ The route resolver is defined in `classes12.dex` as `xsna.svb0`.
    - `DebugTabsFragment`
    - `SuperAppFragment`
    - It also contains a `ClipsOwnerSwipeFragment` destination. This is an existing VK route in the original resolver, not an instruction to add a Clips entry to YAGODKA.
-3. For the standard fragment route, `d(...)` calls `xsna.svb0.e(jhg0, Class, Bundle, boolean)`.
-4. `e(...)` creates a `xsna.lkg0` navigation entry, invokes its context preparation method, and then calls the abstract host method `jhg0.D(Class, Bundle, boolean)`.
-5. The host base `jhg0` is extended through `ei71` and `ox7`. Concrete host implementations include `pig0` and `aig0`. Their matching `D(Class, Bundle, boolean)` methods continue into their respective fragment-navigation paths:
+3. The same resolver references the typed `MenuItemUiData` entries (including `PROFILE`, `FRIENDS`, `VK_CALLS`, `PHOTOS`, `VIDEOS`, `AUDIOS`, `VK_APPS`, `CLIPS`, `GAMES`, `FAVES`, `FEED_LIKES`, `PAYMENTS`, `SUPPORT`, `DOCUMENTS`, `STICKERS`, `EVENTS`, `DEBUG`, `SEARCH`, and others). These enum references confirm the route-selection layer is coupled to VK's own menu model. A complete item-ID-to-fragment table still requires control-flow reconstruction.
+4. For the standard fragment route, `d(...)` calls `xsna.svb0.e(jhg0, Class, Bundle, boolean)`.
+5. `e(...)` creates a `xsna.lkg0` navigation entry, invokes its context preparation method, and then calls the abstract host method `jhg0.D(Class, Bundle, boolean)`.
+6. The host base `jhg0` is extended through `ei71` and `ox7`. Concrete host implementations include `pig0` and `aig0`. Their matching `D(Class, Bundle, boolean)` methods continue into their respective fragment-navigation paths:
    - `pig0.D` prepares a `pig0$d` navigation operation, updates the host's fragment/back-stack state under its lock, coordinates the sliding pane, and calls the host's follow-up navigation method.
    - `aig0.D` creates a `FragmentEntry` and forwards it to `aig0.J0(...)`.
 
@@ -79,7 +104,7 @@ This confirms the architectural boundary: the menu click does not directly start
 
 - The DEX was inspected with a structural parser and instruction-reference analysis, not a full source decompiler. Obfuscated control flow has not been reconstructed statement-by-statement.
 - The complete integer menu-ID-to-destination mapping has not yet been enumerated. The destination class set above is confirmed from class constants in the resolver, but should not be treated as a finished menu-item mapping table.
-- The exact runtime resource integer for `vk_left_menu` and the precise safe lifecycle hook for registering an added entry are still unverified.
+- The exact safe lifecycle hook for registering an added entry is still unverified.
 - The analysis establishes the original navigation chain; it does not establish a supported public extension API for injecting new menu rows into this proprietary APK.
 
 ## Integration decision
@@ -96,8 +121,6 @@ The resolver's existing Music, Music Offline and Video destinations are part of 
 
 ## Remaining verification before any APK patch
 
-- Resolve the exact runtime resource ID for `vk_left_menu`.
-- Enumerate the relevant menu item IDs and their route mapping from the binary menu resource and resolver control flow.
 - Identify a safe, supported way to add YAGODKA rows without replacing original listeners or depending on brittle offsets. If no supported extension seam exists, stop before patching rather than modifying arbitrary DEX instructions.
 - Validate the packaging/build process and signing compatibility.
 
