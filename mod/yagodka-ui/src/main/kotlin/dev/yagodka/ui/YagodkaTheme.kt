@@ -76,13 +76,14 @@ fun YagodkaTheme(content: @Composable () -> Unit) {
 @Composable
 fun YagodkaBackdrop(
     modifier: Modifier = Modifier,
+    showGlow: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(YagodkaColors.Background)
-            .background(YagodkaColors.TopGlow),
+            .then(if (showGlow) Modifier.background(YagodkaColors.TopGlow) else Modifier),
         content = content
     )
 }
