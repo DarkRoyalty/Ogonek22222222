@@ -11,6 +11,8 @@ import dev.meloda.fast.domain.FriendsUseCase
 import dev.meloda.fast.domain.LoadUsersByIdsUseCase
 import dev.meloda.fast.domain.util.asPresentation
 import dev.meloda.fast.friends.model.FriendsScreenState
+import dev.meloda.fast.friends.model.FriendsRequestsMode
+import dev.meloda.fast.friends.model.FriendsRequestsState
 import dev.meloda.fast.model.BaseError
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.network.VkErrorCode
@@ -25,6 +27,8 @@ interface FriendsViewModel {
     val imagesToPreload: StateFlow<List<String>>
     val currentOffset: StateFlow<Int>
     val canPaginate: StateFlow<Boolean>
+    val requestsState: StateFlow<FriendsRequestsState>
+    fun onRequestsModeChanged(mode: FriendsRequestsMode)
 
     fun onPaginationConditionsMet()
 
@@ -46,6 +50,8 @@ abstract class BaseFriendsViewModelImpl : ViewModel(), FriendsViewModel {
     override val imagesToPreload = MutableStateFlow<List<String>>(emptyList())
     override val currentOffset = MutableStateFlow(0)
     override val canPaginate = MutableStateFlow(false)
+    override val requestsState = MutableStateFlow(FriendsRequestsState())
+    protected val requestUsers = MutableStateFlow<List<VkUser>>(emptyList())
 
     protected val friends = MutableStateFlow<List<VkUser>>(emptyList())
 
@@ -125,8 +131,9 @@ abstract class BaseFriendsViewModelImpl : ViewModel(), FriendsViewModel {
             convo.asPresentation(useContactNames)
         }
 
-        screenState.setValue { old ->
-            old.copy(friends = uiFriends)
+        screenState.setValue { old -> old.copy(friends = uiFriends) }
+        requestsState.update { old ->
+            old.copy(users = requestUsers.value.map { it.asPresentation(useContactNames) })
         }
     }
 
@@ -143,6 +150,34 @@ class FriendsViewModelImpl(
     init {
         userSettings.useContactNames.listenValue(viewModelScope, ::updateFriendsNames)
         loadFriends()
+    }
+
+    override fun onRequestsModeChanged(mode: FriendsRequestsMode) {
+        if (requestsState.value.mode == mode && requestsState.value.users.isNotEmpty()) return
+        requestsState.update { it.copy(mode = mode, isLoading = true, errorMessage = null) }
+        val requestFlow = when (mode) {
+            FriendsRequestsMode.INCOMING -> friendsUseCase.getRequests(50, 0, false)
+            FriendsRequestsMode.OUTGOING -> friendsUseCase.getRequests(50, 0, true)
+            FriendsRequestsMode.SUGGESTIONS -> friendsUseCase.getSuggestions(50, 0, "mutual")
+        }
+        requestFlow.listenValue(viewModelScope) { state ->
+            state.processState(
+                error = { failure ->
+                    requestsState.update { it.copy(isLoading = false, errorMessage = failure.toString()) }
+                },
+                success = { users ->
+                    requestUsers.value = users
+                    requestsState.update {
+                        it.copy(
+                            users = users.map { user -> user.asPresentation(userSettings.useContactNames.value) },
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
+                }
+            )
+            if (state.isLoading()) requestsState.update { it.copy(isLoading = true) }
+        }
     }
 
     override fun loadFriends(offset: Int) {
