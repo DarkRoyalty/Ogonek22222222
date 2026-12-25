@@ -84,6 +84,9 @@ for path in (
     "core/data/src/main/kotlin/dev/meloda/fast/data/api/friends/FriendsRepositoryImpl.kt",
     "core/data/src/main/kotlin/dev/meloda/fast/data/api/convos/ConvosRepositoryImpl.kt",
     "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/photos/PhotosRepository.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/files/FilesRepository.kt",
+    "core/data/src/main/kotlin/dev/meloda/fast/data/api/account/AccountRepositoryImpl.kt",
 ):
     if "AccountRequestContext.withAccount(" not in source(path):
         raise RuntimeError(f"Repository API calls are not bound to their originating account: {path}")
