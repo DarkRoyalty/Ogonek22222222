@@ -698,6 +698,15 @@ fun YagodkaNativeFriendsScreen(
                         }
                     }
                 }
+                item {
+                    if (hasMore && !loading) {
+                        OutlinedButton(onClick = { page++ }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Загрузить ещё", color = NativePink)
+                        }
+                    } else if (page > 0 && !hasMore) {
+                        Text("Это весь доступный список.", color = NativeMuted, fontSize = 11.sp)
+                    }
+                }
             }
         }
     }
