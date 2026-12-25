@@ -26,6 +26,10 @@ class AccountOwnedEntityCache(
     private val groupDao: AccountVkGroupDao
 ) {
     fun bindToActiveAccount(): AccountScope = AccountScope(activeAccountId())
+    fun bindToAccount(accountId: Long): AccountScope {
+        require(accountId > 0L) { "accountId must be positive" }
+        return AccountScope(accountId)
+    }
 
     suspend fun storeConvos(values: List<VkConvo>) = bindToActiveAccount().storeConvos(values)
     suspend fun storeMessages(values: List<VkMessage>) = bindToActiveAccount().storeMessages(values)
@@ -47,6 +51,22 @@ class AccountOwnedEntityCache(
             lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
                 if (values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
             }
+        }
+
+        suspend fun storeMessage(value: VkMessage) = storeMessages(listOf(value))
+
+        suspend fun isActive(): Boolean = lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) { true } ?: false
+
+        suspend fun updateLastCmId(peerId: Long, cmId: Long) {
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) { convoDao.updateLastCmId(accountId, peerId, cmId) }
+        }
+
+        suspend fun updateMajorId(peerId: Long, majorId: Int) {
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) { convoDao.updateMajorId(accountId, peerId, majorId) }
+        }
+
+        suspend fun updateMinorId(peerId: Long, minorId: Int) {
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) { convoDao.updateMinorId(accountId, peerId, minorId) }
         }
 
         suspend fun storeMessages(values: List<VkMessage>) {

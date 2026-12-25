@@ -1,7 +1,6 @@
 package dev.meloda.fast.domain
 
-import dev.meloda.fast.database.dao.ConvoDao
-import dev.meloda.fast.database.dao.MessageDao
+import dev.meloda.fast.data.AccountOwnedEntityCache
 import dev.meloda.fast.logger.FastLogger
 import dev.meloda.fast.model.InteractionType
 import dev.meloda.fast.model.LongPollEvent
@@ -21,8 +20,7 @@ class LongPollEventsHandler(
     private val logger: FastLogger,
     private val convoUseCase: ConvoUseCase,
     private val messagesUseCase: MessagesUseCase,
-    private val convoDao: ConvoDao,
-    private val messageDao: MessageDao,
+    private val entityCache: AccountOwnedEntityCache,
 ) {
     private val job = SupervisorJob()
 
@@ -38,26 +36,29 @@ class LongPollEventsHandler(
 
     private val listenersMap: EventListenerMap = mutableMapOf()
 
-    fun handleEvents(events: List<LongPollParsedEvent>) {
+    fun handleEvents(events: List<LongPollParsedEvent>, accountId: Long) {
+        if (accountId <= 0L || events.isEmpty()) return
+        val accountCache = entityCache.bindToAccount(accountId)
         coroutineScope.launch {
-            // TODO: 30.05.2026, Danil Nikolaev: switch to interactors or something else
             withContext(Dispatchers.IO) {
-                events.forEach { handleNextEvent(it) }
+                events.forEach { event ->
+                    if (accountCache.isActive()) handleNextEvent(event, accountCache)
+                }
             }
         }
     }
 
-    private suspend fun handleNextEvent(event: LongPollParsedEvent) {
+    private suspend fun handleNextEvent(
+        event: LongPollParsedEvent,
+        accountCache: AccountOwnedEntityCache.AccountScope
+    ) {
         when (event) {
             is LongPollParsedEvent.AudioMessageListened -> {
 
             }
 
             is LongPollParsedEvent.ChatArchived -> {
-                val affectedRows = convoDao.updateIsArchived(
-                    convoId = event.convo.id,
-                    isArchived = event.convo.isArchived
-                )
+                val affectedRows = accountCache.updateArchived(event.convo.id, event.convo.isArchived)
 
                 logger.debug(
                     this::class,
@@ -66,10 +67,7 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.ChatCleared -> {
-                val affectedRows = convoDao.updateLastCmId(
-                    convoId = event.peerId,
-                    cmId = event.toCmId
-                )
+                val affectedRows = accountCache.updateLastCmId(event.peerId, event.toCmId)
 
                 logger.debug(
                     this::class,
@@ -78,10 +76,7 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.ChatMajorChanged -> {
-                val affectedRows = convoDao.updateMajorId(
-                    convoId = event.peerId,
-                    majorId = event.majorId
-                )
+                val affectedRows = accountCache.updateMajorId(event.peerId, event.majorId)
 
                 logger.debug(
                     this::class,
@@ -90,10 +85,7 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.ChatMinorChanged -> {
-                val affectedRows = convoDao.updateMinorId(
-                    convoId = event.peerId,
-                    minorId = event.minorId
-                )
+                val affectedRows = accountCache.updateMinorId(event.peerId, event.minorId)
 
                 logger.debug(
                     this::class,
@@ -114,17 +106,13 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.MessageCacheClear -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MESSAGE_CACHE_CLEAR, event)
             }
 
             is LongPollParsedEvent.MessageDeleted -> {
-                val affectedRows = messageDao.markAsDeleted(
-                    convoId = event.peerId,
-                    cmId = event.cmId,
-                    isDeleted = true
-                )
+                val affectedRows = accountCache.updateMessageDeleted(event.peerId, event.cmId, true)
 
                 logger.debug(
                     this::class,
@@ -135,17 +123,13 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.MessageEdited -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MESSAGE_EDITED, event)
             }
 
             is LongPollParsedEvent.MessageMarkedAsImportant -> {
-                val affectedRows = messageDao.markAsImportant(
-                    convoId = event.peerId,
-                    cmId = event.cmId,
-                    isImportant = event.marked
-                )
+                val affectedRows = accountCache.updateMessageImportant(event.peerId, event.cmId, event.marked)
 
                 logger.debug(
                     this::class,
@@ -156,17 +140,13 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.MessageMarkedAsNotSpam -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MARKED_AS_NOT_SPAM, event)
             }
 
             is LongPollParsedEvent.MessageMarkedAsSpam -> {
-                val affectedRows = messageDao.markAsSpam(
-                    convoId = event.peerId,
-                    cmId = event.cmId,
-                    isSpam = true
-                )
+                val affectedRows = accountCache.updateMessageSpam(event.peerId, event.cmId, true)
 
                 logger.debug(
                     this::class,
@@ -177,29 +157,25 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.MessageRestored -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MESSAGE_RESTORED, event)
             }
 
             is LongPollParsedEvent.MessageUpdated -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MESSAGE_UPDATED, event)
             }
 
             is LongPollParsedEvent.MessageNew -> {
-                messagesUseCase.storeMessage(event.message)
+                accountCache.storeMessage(event.message)
 
                 emitEvent(LongPollEvent.MESSAGE_NEW, event)
             }
 
             is LongPollParsedEvent.IncomingMessageRead -> {
-                val affectedRows = convoDao.updateReadIncoming(
-                    convoId = event.peerId,
-                    cmId = event.cmId,
-                    unreadCount = event.unreadCount
-                )
+                val affectedRows = accountCache.updateReadIncoming(event.peerId, event.cmId, event.unreadCount)
 
                 logger.debug(
                     this::class,
@@ -210,11 +186,7 @@ class LongPollEventsHandler(
             }
 
             is LongPollParsedEvent.OutgoingMessageRead -> {
-                val affectedRows = convoDao.updateReadOutgoing(
-                    convoId = event.peerId,
-                    cmId = event.cmId,
-                    unreadCount = event.unreadCount
-                )
+                val affectedRows = accountCache.updateReadOutgoing(event.peerId, event.cmId, event.unreadCount)
 
                 logger.debug(
                     this::class,

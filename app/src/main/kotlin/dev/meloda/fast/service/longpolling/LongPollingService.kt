@@ -282,7 +282,8 @@ class LongPollingService : Service() {
 
     private suspend fun parseUpdates(updates: List<List<Any>>) {
         val parsedUpdates = updates.flatMap { updatesParser.parseNextUpdate(it) }
-        eventsHandler.handleEvents(parsedUpdates)
+        ensureAccountUnchanged()
+        eventsHandler.handleEvents(parsedUpdates, pollingAccountId)
     }
 
     private fun handleError(throwable: Throwable) {

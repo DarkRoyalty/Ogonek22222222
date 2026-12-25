@@ -29,6 +29,15 @@ interface AccountVkConvoDao {
     @Query("UPDATE account_convos SET isArchived = :archived WHERE accountId = :accountId AND id = :peerId")
     suspend fun updateArchived(accountId: Long, peerId: Long, archived: Boolean): Int
 
+    @Query("UPDATE account_convos SET lastCmId = :cmId WHERE accountId = :accountId AND id = :peerId")
+    suspend fun updateLastCmId(accountId: Long, peerId: Long, cmId: Long): Int
+
+    @Query("UPDATE account_convos SET majorId = :majorId WHERE accountId = :accountId AND id = :peerId")
+    suspend fun updateMajorId(accountId: Long, peerId: Long, majorId: Int): Int
+
+    @Query("UPDATE account_convos SET minorId = :minorId WHERE accountId = :accountId AND id = :peerId")
+    suspend fun updateMinorId(accountId: Long, peerId: Long, minorId: Int): Int
+
     @Query("DELETE FROM account_convos WHERE accountId = :accountId")
     suspend fun clearAccount(accountId: Long): Int
 }
