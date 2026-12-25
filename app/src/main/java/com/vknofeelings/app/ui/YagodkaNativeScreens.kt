@@ -559,7 +559,7 @@ fun YagodkaNativeFriendsScreen(
                 )
                 Text("Нативный VK API · друзья и рекомендации", color = NativeMuted, fontSize = 12.sp)
             }
-            IconButton(onClick = { reload++ }, enabled = hasNativeSession && !loading) {
+            IconButton(onClick = { page = 0; hasMore = false; reload++ }, enabled = hasNativeSession && !loading) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
             }
         }
