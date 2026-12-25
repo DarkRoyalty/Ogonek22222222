@@ -22,6 +22,14 @@ fun VkErrorView(
             )
         }
 
+        BaseError.MessagesAccessDenied -> {
+            ErrorView(
+                modifier = modifier,
+                text = "VK не предоставил этому приложению доступ к сообщениям. Переписка и действия с сообщениями пока недоступны. Остальные функции приложения можно использовать дальше.",
+                buttonText = null
+            )
+        }
+
         is BaseError.SimpleError -> {
             ErrorView(
                 modifier = modifier,
