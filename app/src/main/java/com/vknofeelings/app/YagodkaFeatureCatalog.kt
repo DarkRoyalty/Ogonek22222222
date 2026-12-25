@@ -41,7 +41,7 @@ object YagodkaFeatureCatalog {
     )
 
     fun createRegistry(): FeatureRegistry = FeatureRegistry().apply {
-        descriptors.forEach(::register)
+        descriptors.forEach { register(it) }
     }
 
     fun isRegistered(registry: FeatureRegistry, page: YagodkaPage): Boolean =
