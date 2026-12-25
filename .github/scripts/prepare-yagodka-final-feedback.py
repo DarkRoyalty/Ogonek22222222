@@ -374,8 +374,8 @@ patch_once(
 )
 patch_once(
     "core/data/src/main/kotlin/dev/meloda/fast/data/api/messages/MessagesRepositoryImpl.kt",
-    "            formatData = formatData\n        )\n\n        messagesService.send",
-    "            formatData = formatData,\n            stickerId = stickerId\n        )\n\n        messagesService.send",
+    "            formatData = formatData\n        )\n\n        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.send",
+    "            formatData = formatData,\n            stickerId = stickerId\n        )\n\n        AccountRequestContext.withAccount(entityCache.bindToActiveAccount().accountId) { messagesService.send",
     "repository sticker send request"
 )
 
