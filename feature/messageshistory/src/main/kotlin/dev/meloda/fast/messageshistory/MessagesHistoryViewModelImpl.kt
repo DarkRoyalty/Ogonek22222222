@@ -855,7 +855,6 @@ class MessagesHistoryViewModelImpl(
                                 }
                                 screenState.setValue { old ->
                                     old.copy(
-                                        error = null,
                                         isPaginationExhausted = true
                                     )
                                 }
