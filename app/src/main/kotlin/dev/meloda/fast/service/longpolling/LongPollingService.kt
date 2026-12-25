@@ -167,7 +167,7 @@ class LongPollingService : Service() {
             )
 
             ensureAccountUnchanged()
-            if (sessionProvider.getAccessToken() == null) {
+            if (sessionProvider.getAccessToken(pollingAccountId) == null) {
                 throw NoAccessTokenException()
             }
 
