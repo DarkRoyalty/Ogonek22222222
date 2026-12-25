@@ -130,3 +130,18 @@ The intake verifier checks ZIP integrity, package, version, version code, SHA-25
 - CI compiles Debug and Release AAR variants for the isolated Voice Studio module. This validates the extension module, not a modified VK APK.
 - No host patcher, host DEX/resource patch, or derivative VK APK has been produced yet.
 - The next implementation step is to finish SDK-level manifest/signature verification, produce a local host inventory, and select only supported integration points for YAGODKA UI/Voice Studio. The current Voice Studio CI failure is a dependency-catalog issue (`androidx.activity:activity-compose` has no version); it is being corrected before any host packaging work.
+
+
+## Supplied APK manifest and DEX inventory
+
+A local, read-only inspection of the newly attached APK's binary manifest and DEX headers established:
+- Package/version: `com.vkontakte.android`, `10.2` (`62837`).
+- Manifest SDK levels: minSdk `28`, targetSdk `36`, compileSdk `36`.
+- Application class: `com.vkontakte.android.VKApplication`.
+- Main activity referenced by the manifest: `com.vkontakte.android.MainActivity`.
+- Component inventory: 175 activities, 38 activity aliases, 77 services, 58 receivers and 18 providers.
+- DEX inventory: 21 files, 235,072 class definitions in total.
+- Native ABIs: `arm64-v8a` and `armeabi-v7a`.
+- SHA-256 matches the pinned baseline and ZIP integrity passes.
+
+This is structural metadata only. It does not identify a documented extension API or justify patching private VK lifecycle/navigation methods. The host's `VKApplication` and `MainActivity` remain untouched until a supported, narrowly scoped integration point is established. APK signer verification still runs through the separate Android SDK intake verifier; the previously audited signer fingerprint remains the expected baseline.
