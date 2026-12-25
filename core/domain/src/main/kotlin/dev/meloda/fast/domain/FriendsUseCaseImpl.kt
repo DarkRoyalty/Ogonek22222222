@@ -40,6 +40,16 @@ class FriendsUseCaseImpl(private val repository: FriendsRepository) : FriendsUse
         emit(repository.getMutual(sourceUid, targetUid, count, offset).mapToState())
     }
 
+    override fun getRequests(count: Int, offset: Int, outgoing: Boolean): Flow<State<List<VkUser>>> = flow {
+        emit(State.Loading)
+        emit(repository.getRequests(count, offset, outgoing).mapToState())
+    }
+
+    override fun getSuggestions(count: Int, offset: Int, filter: String?): Flow<State<List<VkUser>>> = flow {
+        emit(State.Loading)
+        emit(repository.getSuggestions(count, offset, filter).mapToState())
+    }
+
     override suspend fun storeUsers(users: List<VkUser>) {
         repository.storeUsers(users)
     }
