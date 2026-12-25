@@ -11,6 +11,7 @@ import dev.meloda.fast.model.api.data.VkUserData
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.model.api.requests.GetFriendsRequest
 import dev.meloda.fast.model.api.requests.GetOnlineFriendsRequest
+import dev.meloda.fast.network.AccountRequestContext
 import dev.meloda.fast.network.RestApiErrorDomain
 import dev.meloda.fast.network.mapApiDefault
 import dev.meloda.fast.network.mapApiResult
@@ -55,7 +56,7 @@ class FriendsRepositoryImpl(
             fields = VkConstants.USER_FIELDS,
             extended = true
         )
-        service.getFriends(requestModel.map).mapApiResult(
+        AccountRequestContext.withAccount(accountCache.accountId) { service.getFriends(requestModel.map) }.mapApiResult(
             successMapper = { apiResponse ->
                 val response = apiResponse.requireResponse()
 
