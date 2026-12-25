@@ -1,43 +1,32 @@
 #!/usr/bin/env python3
-"""Install Voice Studio directly into the canonical VK client app module."""
+"""Validate the isolated Voice Studio library; never inject it into a standalone VK client."""
 from pathlib import Path
 import sys
 
-root = Path(sys.argv[1]).resolve()
-repo_root = Path(__file__).resolve().parents[2]
-source_root = repo_root / ".github/templates/voice-studio"
-target_root = root / "app/src/main/kotlin/dev/meloda/yagodka/voice"
-target_root.mkdir(parents=True, exist_ok=True)
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+source_root = root / "mod/voice-studio/src/main/java/dev/meloda/yagodka/voice"
+required = {
+    "VoiceStudioPanel.kt",
+    "VoiceRecorder.kt",
+    "VoiceConfigStore.kt",
+    "VoiceRecordingProfile.kt",
+    "VoiceStudioPreferences.kt",
+    "PcmAudioProcessor.kt",
+    "OggOpusWriter.kt",
+    "VoiceStudioConversation.kt",
+}
+present = {path.name for path in source_root.glob("*.kt")}
+missing = sorted(required - present)
+if missing:
+    raise SystemExit(f"Isolated Voice Studio library is incomplete: {missing}")
 
-sources = sorted(source_root.rglob("*.kt"))
-if len(sources) != 7:
-    raise RuntimeError(f"Expected 7 Voice Studio Kotlin sources, found {len(sources)}")
-
-for source in sources:
-    content = source.read_text(encoding="utf-8")
+for path in source_root.glob("*.kt"):
+    content = path.read_text(encoding="utf-8")
     if not content.startswith("package dev.meloda.yagodka.voice"):
-        raise RuntimeError(f"Unexpected package declaration in {source.name}")
-    (target_root / source.name).write_text(content, encoding="utf-8")
+        raise SystemExit(f"Unexpected package declaration in {path.name}")
+    forbidden = ("dev.meloda.fast.", "ConvoUseCase", "VkConvo", "koinInject")
+    found = [marker for marker in forbidden if marker in content]
+    if found:
+        raise SystemExit(f"{path.name} still depends on host/client internals: {found}")
 
-gradle = root / "app/build.gradle.kts"
-gradle_text = gradle.read_text(encoding="utf-8")
-dependency = '    implementation("io.github.jaredmdobson:concentus:1.0.2")'
-if dependency not in gradle_text:
-    marker = "dependencies {"
-    if gradle_text.count(marker) != 1:
-        raise RuntimeError("Cannot locate app dependencies block")
-    gradle_text = gradle_text.replace(marker, marker + "\n" + dependency, 1)
-    gradle.write_text(gradle_text, encoding="utf-8")
-
-manifest = root / "app/src/main/AndroidManifest.xml"
-manifest_text = manifest.read_text(encoding="utf-8")
-permission = '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
-if permission not in manifest_text:
-    marker = "<manifest "
-    index = manifest_text.find(">", manifest_text.find(marker))
-    if index < 0:
-        raise RuntimeError("Cannot locate manifest root element")
-    manifest_text = manifest_text[:index + 1] + "\n    " + permission + manifest_text[index + 1:]
-    manifest.write_text(manifest_text, encoding="utf-8")
-
-print("Voice Studio installed inside :app; no standalone Gradle module is used.")
+print("Host-independent Voice Studio library source set verified; no app injection or Fast Messenger auth/data dependency.")
