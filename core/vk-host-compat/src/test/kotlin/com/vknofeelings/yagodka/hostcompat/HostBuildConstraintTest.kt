@@ -28,6 +28,15 @@ class HostBuildConstraintTest {
     }
 
     @Test
+    fun auditedVkBaselineUsesSeparateYagodkaApplicationId() {
+        val identity = KnownHostBuilds.originalVk10_2("com.vknofeelings.app")
+
+        assertEquals("com.vkontakte.android", identity.sourcePackageName)
+        assertEquals(62837L, identity.sourceVersionCode)
+        assertEquals("com.vknofeelings.app", identity.derivedApplicationId)
+    }
+
+    @Test
     fun differentSourceArtifactFailsClosed() {
         val constraint = HostBuildConstraint(
             sourcePackageName = "com.vkontakte.android",
