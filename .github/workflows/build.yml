@@ -49,6 +49,17 @@ jobs:
       - name: Build isolated YAGODKA extension AAR variants
         run: ./gradlew :mod:voice-studio:testDebugUnitTest :mod:voice-studio:assembleDebug :mod:voice-studio:assembleRelease :mod:yagodka-ui:assembleDebug :mod:yagodka-ui:assembleRelease :core:vk-host-compat:testDebugUnitTest :core:vk-host-compat:assembleDebug :core:vk-host-compat:assembleRelease --stacktrace
 
+      - name: Build standalone YAGODKA preview APK
+        run: ./gradlew :yagodka-preview:assembleDebug --stacktrace
+
+      - name: Upload standalone YAGODKA preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YAGODKA-preview-apk-${{ github.run_number }}
+          path: yagodka-preview/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Assemble extension artifact bundle
         shell: bash
         run: |
