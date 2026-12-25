@@ -191,12 +191,28 @@ class ConvosRepositoryImpl(
     override suspend fun archive(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        convosService.archive(mapOf("peer_id" to peerId.toString())).mapApiDefault()
+        val accountCache = entityCache.bindToActiveAccount()
+        convosService.archive(mapOf("peer_id" to peerId.toString())).mapApiResult(
+            successMapper = { apiResponse ->
+                val result = apiResponse.requireResponse()
+                launch(Dispatchers.IO) { accountCache.updateArchived(peerId, true) }
+                result
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
     }
 
     override suspend fun unarchive(
         peerId: Long
     ): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
-        convosService.unarchive(mapOf("peer_id" to peerId.toString())).mapApiDefault()
+        val accountCache = entityCache.bindToActiveAccount()
+        convosService.unarchive(mapOf("peer_id" to peerId.toString())).mapApiResult(
+            successMapper = { apiResponse ->
+                val result = apiResponse.requireResponse()
+                launch(Dispatchers.IO) { accountCache.updateArchived(peerId, false) }
+                result
+            },
+            errorMapper = { error -> error?.toDomain() }
+        )
     }
 }
