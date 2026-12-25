@@ -105,12 +105,15 @@ if media.is_file():
         failures.append("Media Hub must retain Photos, VK Video and Music tabs")
     if "service.getMyVideos(" not in source or "loadMoreVideos(" not in source:
         failures.append("Media Hub must retain VK Video catalog loading and pagination")
-    if "fun YagodkaMusicCenterScreen()" not in source or "2 -> YagodkaMusicCenterScreen()" not in source:
-        failures.append("Media Hub must retain the YAGODKA Music Center")
+    if "2 -> YagodkaMusicCenterScreen()" not in source:
+        failures.append("Media Hub must retain the YAGODKA Music Center route")
     if "YagodkaMusicQueueStore" not in source:
         failures.append("Media Hub must retain the local music queue store")
     if '"Клипы"' in source or '"VK Клипы"' in source:
         failures.append("VK Clips must not be exposed as a Media Hub tab")
+music_screen = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaMusicCenterScreen.kt"
+if not music_screen.is_file() or "fun YagodkaMusicCenterScreen()" not in music_screen.read_text(encoding="utf-8"):
+    failures.append("YAGODKA Music Center implementation is missing")
 discovery = root / "app/src/main/kotlin/dev/meloda/fast/presentation/YagodkaDiscoveryScreen.kt"
 if discovery.is_file():
     source = discovery.read_text(encoding="utf-8")
