@@ -27,7 +27,6 @@ patch(
     var restoreSettingsSelected by remember { mutableStateOf(true) }
     var restoreConversationsSelected by remember { mutableStateOf(true) }
     var restoreFavoritesSelected by remember { mutableStateOf(true) }
-    var restoreMusicQueueSelected by remember { mutableStateOf(true) }
 '''
 )
 patch(
@@ -37,7 +36,6 @@ patch(
                     restoreSettingsSelected = true
                     restoreConversationsSelected = true
                     restoreFavoritesSelected = true
-                    restoreMusicQueueSelected = true
 '''
 )
 patch(
@@ -56,10 +54,6 @@ patch(
                         Checkbox(checked = restoreFavoritesSelected, onCheckedChange = { restoreFavoritesSelected = it })
                         Text("Избранное (" + backup.favorites.size + ")")
                     }
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = restoreMusicQueueSelected, onCheckedChange = { restoreMusicQueueSelected = it })
-                        Text("Музыкальная очередь (" + backup.musicQueue.size + ")")
-                    }
 '''
 )
 patch(
@@ -72,12 +66,6 @@ patch(
 '''                        favoritesStore.replaceAll(backup.favorites)
 ''',
 '''                        if (restoreFavoritesSelected) favoritesStore.replaceAll(backup.favorites)
-'''
-)
-patch(
-'''                        musicQueueStore.replaceAll(backup.musicQueue)
-''',
-'''                        if (restoreMusicQueueSelected) musicQueueStore.replaceAll(backup.musicQueue)
 '''
 )
 path.write_text(source, encoding="utf-8")
