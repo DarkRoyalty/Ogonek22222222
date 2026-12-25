@@ -64,6 +64,7 @@ private fun YagodkaRoot() {
     var selectedPeerId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
     var useWebLogin by remember { mutableStateOf(false) }
+    var showCommunitiesWeb by remember { mutableStateOf(false) }
     val sessionManager = koinInject<NativeAccountSessionManager>()
     var authRevision by remember { mutableIntStateOf(0) }
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
@@ -86,6 +87,7 @@ private fun YagodkaRoot() {
             history.add(page)
             page = target
             if (target == YagodkaPage.AUTH) useWebLogin = false
+            if (target == YagodkaPage.COMMUNITIES) showCommunitiesWeb = false
         }
     }
 
@@ -94,7 +96,7 @@ private fun YagodkaRoot() {
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.CHAT, YagodkaPage.COMMUNITIES,
+        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.CHAT,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
@@ -203,7 +205,20 @@ private fun YagodkaRoot() {
                     onSessionChanged = { authRevision++ }
                 )
                 YagodkaPage.SERVICES -> YagodkaServicesScreen(onOpen = ::navigate)
-                YagodkaPage.COMMUNITIES -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества")
+                YagodkaPage.COMMUNITIES -> if (showCommunitiesWeb) {
+                    VkWebLoginScreen(
+                        onBack = { showCommunitiesWeb = false },
+                        onSessionChanged = { authRevision++ },
+                        initialUrl = "https://vk.com/groups",
+                        pageTitle = "Сообщества VK"
+                    )
+                } else {
+                    YagodkaNativeCommunitiesScreen(
+                        authRevision = authRevision,
+                        onSignIn = { navigate(YagodkaPage.AUTH) },
+                        onOpenWeb = { showCommunitiesWeb = true }
+                    )
+                }
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
                 YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
                 YagodkaPage.DIAGNOSTICS -> YagodkaDiagnosticsScreen(onBack = ::goBack)
