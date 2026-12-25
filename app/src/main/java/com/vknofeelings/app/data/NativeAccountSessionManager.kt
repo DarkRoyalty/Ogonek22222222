@@ -9,6 +9,7 @@ import dev.meloda.fast.data.AccountCacheCleaner
 import dev.meloda.fast.data.UserConfig
 import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.service.longpolling.LongPollingService
+import dev.meloda.fast.service.OnlineService
 import com.vknofeelings.app.diagnostics.YagodkaDiagnostics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -44,7 +45,7 @@ class NativeAccountSessionManager(
         require(accountId > 0L) { "accountId must be positive" }
         val previousAccountId = accountSessionContext.activeAccountId
         YagodkaDiagnostics.record("NATIVE_SESSION", "Account switch requested; targetIdPresent=${accountId > 0L}")
-        stopLongPoll()
+        stopBackgroundServices()
 
         val restored = sessionRestorer.restore(accountId)
         if (restored) {
@@ -66,7 +67,7 @@ class NativeAccountSessionManager(
 
     suspend fun logout(removeSavedCredentials: Boolean = false) = lifecycleCoordinator.withLifecycleLock {
         val accountId = accountSessionContext.activeAccountId
-        stopLongPoll()
+        stopBackgroundServices()
         cacheCleaner.clearAll(accountId.takeIf { it > 0L })
 
         if (removeSavedCredentials && accountId > 0L) {
@@ -98,6 +99,20 @@ class NativeAccountSessionManager(
     private fun startLongPoll() {
         YagodkaDiagnostics.record("LONG_POLL", "Start Long Poll service requested")
         appContext.startService(Intent(appContext, LongPollingService::class.java))
+    }
+
+    private suspend fun stopBackgroundServices() {
+        stopLongPoll()
+        stopOnlineService()
+    }
+
+    private suspend fun stopOnlineService() {
+        appContext.stopService(Intent(appContext, OnlineService::class.java))
+        val stopped = withTimeoutOrNull(5_000L) {
+            OnlineService.runningState.first { isRunning -> !isRunning }
+            true
+        } ?: false
+        check(stopped) { "Online service did not stop; refusing to switch account credentials" }
     }
 
     private suspend fun stopLongPoll() {

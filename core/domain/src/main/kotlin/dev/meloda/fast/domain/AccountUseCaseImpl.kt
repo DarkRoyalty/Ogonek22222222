@@ -16,7 +16,7 @@ class AccountUseCaseImpl(
     ): Flow<State<Int>> = flow {
         emit(State.Loading)
 
-        val newState = repository.setOnline(voip = voip).mapToState()
+        val newState = repository.setOnline(accessToken = accessToken, voip = voip).mapToState()
         emit(newState)
     }
 
@@ -25,7 +25,7 @@ class AccountUseCaseImpl(
     ): Flow<State<Int>> = flow {
         emit(State.Loading)
 
-        val newState = repository.setOffline().mapToState()
+        val newState = repository.setOffline(accessToken = accessToken).mapToState()
         emit(newState)
     }
 
