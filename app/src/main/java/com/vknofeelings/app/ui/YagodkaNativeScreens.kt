@@ -832,13 +832,16 @@ fun YagodkaNativeCommunitiesScreen(
                                             scope.launch {
                                                 groupMembersLoading[group.id] = true
                                                 groupMembersErrors.remove(group.id)
-                                                groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
-                                                    membersState.processState(
-                                                        error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
-                                                        success = { members -> groupMembers[group.id] = members }
-                                                    )
+                                                try {
+                                                    groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
+                                                        membersState.processState(
+                                                            error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
+                                                            success = { members -> groupMembers[group.id] = members }
+                                                        )
+                                                    }
+                                                } finally {
+                                                    groupMembersLoading.remove(group.id)
                                                 }
-                                                groupMembersLoading.remove(group.id)
                                             }
                                         }
                                     }
@@ -852,11 +855,34 @@ fun YagodkaNativeCommunitiesScreen(
                                             strokeWidth = 2.dp,
                                             color = NativePink
                                         )
-                                        groupMembersErrors[group.id] != null -> Text(
-                                            groupMembersErrors[group.id] ?: "",
-                                            color = Color(0xFFFF8A9B),
-                                            fontSize = 11.sp
-                                        )
+                                        groupMembersErrors[group.id] != null -> Column(
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                groupMembersErrors[group.id] ?: "",
+                                                color = Color(0xFFFF8A9B),
+                                                fontSize = 11.sp
+                                            )
+                                            TextButton(
+                                                enabled = groupMembersLoading[group.id] != true,
+                                                onClick = {
+                                                    scope.launch {
+                                                        groupMembersLoading[group.id] = true
+                                                        groupMembersErrors.remove(group.id)
+                                                        try {
+                                                            groupsUseCase.getMembers(group.id, count = 10, offset = 0).collect { membersState ->
+                                                                membersState.processState(
+                                                                    error = { failure -> groupMembersErrors[group.id] = "Не удалось загрузить участников: $failure" },
+                                                                    success = { members -> groupMembers[group.id] = members }
+                                                                )
+                                                            }
+                                                        } finally {
+                                                            groupMembersLoading.remove(group.id)
+                                                        }
+                                                    }
+                                                }
+                                            ) { Text("Повторить", color = NativePink) }
+                                        }
                                         groupMembers[group.id].orEmpty().isEmpty() -> Text(
                                             "Список участников пока пуст или недоступен.",
                                             color = NativeMuted,
