@@ -14,11 +14,12 @@ import kotlin.math.abs
 
 /**
  * Typed persistence boundary for native feature caches.
- * A request binds once to its initiating account; a late response from an old
- * account is discarded instead of being written into the newly active account.
+ * Each operation is serialized against account lifecycle transitions, so its
+ * account check and Room operation form one critical section.
  */
 class AccountOwnedEntityCache(
     private val sessionContext: AccountSessionContext,
+    private val lifecycleCoordinator: AccountLifecycleCoordinator,
     private val convoDao: AccountVkConvoDao,
     private val messageDao: AccountVkMessageDao,
     private val userDao: AccountVkUserDao,
@@ -43,90 +44,113 @@ class AccountOwnedEntityCache(
 
     inner class AccountScope internal constructor(private val accountId: Long) {
         suspend fun storeConvos(values: List<VkConvo>) {
-            if (isStillActive() && values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                if (values.isNotEmpty()) convoDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            }
         }
 
         suspend fun storeMessages(values: List<VkMessage>) {
-            if (isStillActive() && values.isNotEmpty()) messageDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                if (values.isNotEmpty()) messageDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            }
         }
 
         suspend fun storeUsers(values: List<VkUser>) {
-            if (isStillActive() && values.isNotEmpty()) userDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                if (values.isNotEmpty()) userDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            }
         }
 
         suspend fun storeGroups(values: List<VkGroupDomain>) {
-            if (isStillActive() && values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                if (values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+            }
         }
 
         suspend fun updateReadIncoming(peerId: Long, cmId: Long, unreadCount: Int) {
-            if (isStillActive()) convoDao.updateReadIncoming(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                convoDao.updateReadIncoming(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+            }
         }
 
         suspend fun updateReadOutgoing(peerId: Long, cmId: Long, unreadCount: Int) {
-            if (isStillActive()) convoDao.updateReadOutgoing(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                convoDao.updateReadOutgoing(accountId, peerId, cmId, unreadCount.coerceAtLeast(0))
+            }
         }
 
         suspend fun updateArchived(peerId: Long, archived: Boolean) {
-            if (isStillActive()) convoDao.updateArchived(accountId, peerId, archived)
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                convoDao.updateArchived(accountId, peerId, archived)
+            }
         }
 
         suspend fun updateMessageDeleted(peerId: Long, cmId: Long, deleted: Boolean) {
-            if (isStillActive()) messageDao.updateDeleted(accountId, peerId, cmId, deleted)
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                messageDao.updateDeleted(accountId, peerId, cmId, deleted)
+            }
         }
 
         suspend fun updateMessageImportant(peerId: Long, cmId: Long, important: Boolean) {
-            if (isStillActive()) messageDao.updateImportant(accountId, peerId, cmId, important)
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                messageDao.updateImportant(accountId, peerId, cmId, important)
+            }
         }
 
         suspend fun updateMessageSpam(peerId: Long, cmId: Long, spam: Boolean) {
-            if (isStillActive()) messageDao.updateSpam(accountId, peerId, cmId, spam)
+            lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                messageDao.updateSpam(accountId, peerId, cmId, spam)
+            }
         }
 
         suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> {
             require(limit >= 0 && offset >= 0)
-            if (!isStillActive()) return emptyList()
-            val convos = convoDao.getPage(accountId, limit, offset).map { it.asExternalModel() }
-            return enrichConvos(convos)
+            return lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                val convos = convoDao.getPage(accountId, limit, offset).map { it.asExternalModel() }
+                enrichConvos(convos)
+            } ?: emptyList()
         }
 
         suspend fun getConvosByIds(ids: List<Long>): List<VkConvo> {
-            if (ids.isEmpty() || !isStillActive()) return emptyList()
-            val convos = convoDao.getByIds(accountId, ids).map { it.asExternalModel() }
-            return enrichConvos(convos)
+            if (ids.isEmpty()) return emptyList()
+            return lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                val convos = convoDao.getByIds(accountId, ids).map { it.asExternalModel() }
+                enrichConvos(convos)
+            } ?: emptyList()
         }
 
         suspend fun getMessages(peerId: Long, limit: Int, offset: Int = 0): List<VkMessage> {
             require(limit >= 0 && offset >= 0)
-            if (!isStillActive()) return emptyList()
-            val messages = messageDao.getHistoryPage(accountId, peerId, limit, offset).map { it.asExternalModel() }
-            if (!isStillActive()) return emptyList()
-            val userIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id > 0L }, it.actionMemberId?.takeIf { id -> id > 0L }) }.distinct()
-            val groupIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id < 0L }?.let(::abs), it.actionMemberId?.takeIf { id -> id < 0L }?.let(::abs)) }.distinct()
-            val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
-            val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
-            if (!isStillActive()) return emptyList()
-            VkMemoryCache.appendUsers(users.values.toList())
-            VkMemoryCache.appendGroups(groups.values.toList())
-            val enrichedMessages = messages.map { message ->
-                message.copy(
-                    user = users[message.fromId],
-                    group = groups[abs(message.fromId)],
-                    actionUser = message.actionMemberId?.let(users::get),
-                    actionGroup = message.actionMemberId?.let { groups[abs(it)] }
-                )
-            }
-            VkMemoryCache.appendMessages(enrichedMessages)
-            return enrichedMessages
+            return lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                val messages = messageDao.getHistoryPage(accountId, peerId, limit, offset).map { it.asExternalModel() }
+                val userIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id > 0L }, it.actionMemberId?.takeIf { id -> id > 0L }) }.distinct()
+                val groupIds = messages.flatMap { listOfNotNull(it.fromId.takeIf { id -> id < 0L }?.let(::abs), it.actionMemberId?.takeIf { id -> id < 0L }?.let(::abs)) }.distinct()
+                val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
+                val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
+                VkMemoryCache.appendUsers(users.values.toList())
+                VkMemoryCache.appendGroups(groups.values.toList())
+                val enrichedMessages = messages.map { message ->
+                    message.copy(
+                        user = users[message.fromId],
+                        group = groups[abs(message.fromId)],
+                        actionUser = message.actionMemberId?.let(users::get),
+                        actionGroup = message.actionMemberId?.let { groups[abs(it)] }
+                    )
+                }
+                VkMemoryCache.appendMessages(enrichedMessages)
+                enrichedMessages
+            } ?: emptyList()
         }
 
         suspend fun getUsers(ids: List<Long>): List<VkUser> {
-            if (ids.isEmpty() || !isStillActive()) return emptyList()
-            return userDao.getByIds(accountId, ids).map { it.asExternalModel() }
+            if (ids.isEmpty()) return emptyList()
+            return lifecycleCoordinator.withAccountAccess(accountId, ::isStillActive) {
+                userDao.getByIds(accountId, ids).map { it.asExternalModel() }
+            } ?: emptyList()
         }
 
-
         private suspend fun enrichConvos(convos: List<VkConvo>): List<VkConvo> {
-            if (convos.isEmpty() || !isStillActive()) return emptyList()
+            if (convos.isEmpty()) return emptyList()
             val lastMessageIds = convos.mapNotNull { it.lastMessageId }.distinct()
             val lastMessages = if (lastMessageIds.isEmpty()) emptyList() else {
                 messageDao.getByIds(accountId, lastMessageIds).map { it.asExternalModel() }
@@ -141,7 +165,6 @@ class AccountOwnedEntityCache(
                 ).distinct()
             val users = userDao.getByIds(accountId, userIds).map { it.asExternalModel() }.associateBy { it.id }
             val groups = groupDao.getByIds(accountId, groupIds).map { it.asExternalModel() }.associateBy { it.id }
-            if (!isStillActive()) return emptyList()
             VkMemoryCache.appendUsers(users.values.toList())
             VkMemoryCache.appendGroups(groups.values.toList())
             val enrichedMessages = lastMessages.map { message ->
