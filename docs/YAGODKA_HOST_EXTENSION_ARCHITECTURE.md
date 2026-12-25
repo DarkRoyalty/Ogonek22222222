@@ -1,6 +1,6 @@
 # YAGODKA MOD — original VK host architecture
 
-Status: architecture decision updated; the standalone YAGODKA client is no longer the target product. No modified VK APK has been produced yet.
+Status: architecture decision updated; the standalone YAGODKA client is no longer the target product. The exact original VK 10.2 APK has now been attached in the active work session; no modified VK APK has been produced yet.
 
 ## Product decision
 
@@ -123,10 +123,10 @@ python .github/scripts/verify-vk-host-apk.py --apk .\\local-input\\com.vkontakte
 The intake verifier checks ZIP integrity, package, version, version code, SHA-256, multidex inventory, native ABIs and the APK signer using Android SDK tools. Its defaults pin the audited baseline (`com.vkontakte.android`, `10.2`, `62837` and the previously recorded APK/signer hashes). Do not override a mismatch merely to make a different APK pass; audit a new host build first.
 
 - Static audits of the original VK and Akane APKs exist in the documentation.
-- The exact original VK APK is not currently present in the accessible Library inventory; the historical audit is not a substitute for the APK bytes.
+- The exact original VK APK has been supplied in the current work session. Its SHA-256 matches the pinned baseline and its ZIP integrity check passes. Android SDK manifest/signature verification and host inventory are still pending.
 - The old standalone-client workflow has been archived and is no longer the active build. CI now validates the host-mod architecture boundary and the Voice Studio source pool instead of packaging a second VK client.
 - Voice Studio now has a dedicated Android library module at `mod/voice-studio`; its UI receives conversation data through a host-neutral callback rather than importing Fast Messenger's `ConvoUseCase` or VK conversation model.
 - Voice capture settings now use a dedicated YAGODKA SharedPreferences namespace rather than Fast Messenger `AppSettings`.
 - CI compiles Debug and Release AAR variants for the isolated Voice Studio module. This validates the extension module, not a modified VK APK.
 - No host patcher, host DEX/resource patch, or derivative VK APK has been produced yet.
-- The next implementation step is to validate the module build, define the minimal host bridge for the exact APK, and integrate the YAGODKA UI/Voice Studio against the verified host build.
+- The next implementation step is to finish SDK-level manifest/signature verification, produce a local host inventory, and select only supported integration points for YAGODKA UI/Voice Studio. The current Voice Studio CI failure is a dependency-catalog issue (`androidx.activity:activity-compose` has no version); it is being corrected before any host packaging work.
