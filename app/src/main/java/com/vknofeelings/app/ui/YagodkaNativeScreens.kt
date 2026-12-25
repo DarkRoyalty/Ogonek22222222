@@ -18,6 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import dev.meloda.fast.model.api.domain.VkUser
+import dev.meloda.fast.domain.LoadUserByIdUseCase
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,22 +50,93 @@ fun YagodkaNativeProfileScreen(
     onOpen: (YagodkaPage) -> Unit
 ) {
     val hasLegacySession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val userId = remember(authRevision) { UserConfig.userId.takeIf { it > 0L } }
+    val loadUserById = koinInject<LoadUserByIdUseCase>()
+    var profile by remember(authRevision) { mutableStateOf<VkUser?>(null) }
+    var loading by remember(authRevision) { mutableStateOf(false) }
+    var error by remember(authRevision) { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(userId, authRevision, reload) {
+        profile = null
+        error = null
+        if (!hasLegacySession) return@LaunchedEffect
+        if (userId == null) {
+            error = "Сессия найдена, но VK не вернул ID пользователя. Переподключите аккаунт."
+            return@LaunchedEffect
+        }
+        loadUserById(userId).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    error = "Не удалось получить профиль через users.get: $failure"
+                    loading = false
+                },
+                success = { user ->
+                    profile = user
+                    if (user == null) error = "VK не вернул профиль для текущего пользователя."
+                    loading = false
+                },
+                idle = {}
+            )
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().background(NativeBackground).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Профиль", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Профиль", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            IconButton(onClick = { reload++ }, enabled = hasLegacySession && !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Обновить профиль", tint = NativePink)
+            }
+        }
         if (!hasLegacySession) {
             NativeAuthRequired(onSignIn)
         } else {
             Box(
-                Modifier.size(92.dp).clip(CircleShape).background(NativeCard),
+                Modifier.size(112.dp).clip(CircleShape).background(NativeCard),
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.Default.Person, null, tint = NativePink, modifier = Modifier.size(48.dp)) }
-            Text("Профиль VK", color = NativeWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("ID: \${UserConfig.userId.takeIf { it > 0L }?.toString() ?: "—"}", color = NativeMuted, fontSize = 13.sp)
-            Text("Данные профиля открываются на официальном сайте VK.", color = NativeMuted, fontSize = 12.sp)
+            ) {
+                val photoUrl = profile?.photo400Orig ?: profile?.photo200 ?: profile?.photo100 ?: profile?.photo50
+                if (photoUrl != null) {
+                    AsyncImage(
+                        model = photoUrl,
+                        contentDescription = "Фото профиля VK",
+                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(Icons.Default.Person, null, tint = NativePink, modifier = Modifier.size(54.dp))
+                }
+            }
+            Text(
+                profile?.fullName?.takeIf(String::isNotBlank) ?: "Профиль VK",
+                color = NativeWhite,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text("ID: ${userId?.toString() ?: "—"}", color = NativeMuted, fontSize = 13.sp)
+            when {
+                loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(color = NativePink, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Text("Загружаем профиль через VK API…", color = NativeMuted, fontSize = 12.sp)
+                }
+                error != null -> Text(error.orEmpty(), color = Color(0xFFFFB8D5), fontSize = 12.sp, lineHeight = 17.sp)
+                profile != null -> Text(
+                    if (profile!!.onlineStatus.isOnline()) "Сейчас в сети" else "Не в сети",
+                    color = if (profile!!.onlineStatus.isOnline()) Color(0xFF69D99A) else NativeMuted,
+                    fontSize = 12.sp
+                )
+            }
+            Text(
+                "Имя, фотография и онлайн-статус загружаются официальным методом users.get. Остальные сведения доступны только если VK вернёт их для этой сессии.",
+                color = NativeMuted,
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
             Button(onClick = { onOpen(YagodkaPage.FULL_PROFILE) }, colors = ButtonDefaults.buttonColors(containerColor = NativePink)) {
                 Text("Открыть профиль VK")
             }
