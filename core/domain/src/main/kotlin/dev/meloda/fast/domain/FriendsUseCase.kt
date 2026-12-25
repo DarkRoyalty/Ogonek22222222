@@ -2,6 +2,7 @@ package dev.meloda.fast.domain
 
 import dev.meloda.fast.data.State
 import dev.meloda.fast.model.FriendsInfo
+import dev.meloda.fast.model.FriendStatus
 import dev.meloda.fast.model.api.domain.VkUser
 import kotlinx.coroutines.flow.Flow
 
@@ -23,6 +24,10 @@ interface FriendsUseCase {
         count: Int?,
         offset: Int?
     ): Flow<State<List<Long>>>
+
+    fun getFollowers(userId: Long?, count: Int, offset: Int): Flow<State<List<VkUser>>>
+
+    fun areFriends(userIds: List<Long>): Flow<State<List<FriendStatus>>>
 
     suspend fun storeUsers(users: List<VkUser>)
 }
