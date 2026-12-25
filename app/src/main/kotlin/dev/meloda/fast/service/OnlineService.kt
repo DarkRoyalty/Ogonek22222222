@@ -116,8 +116,8 @@ class OnlineService : Service() {
     override fun onDestroy() {
         logger.debug(this::class, "onDestroy()")
 
-        timerJob?.cancel("OnlineService destroyed")
-        onlineJob?.cancel("OnlineService destroyed")
+        timerJob?.cancel()
+        onlineJob?.cancel()
 
         _runningState.value = false
         super.onDestroy()
