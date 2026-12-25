@@ -637,11 +637,14 @@ fun YagodkaNativeCommunitiesScreen(
 ) {
     val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
     val groupsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.GroupsUseCase>()
+    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var groups by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkGroupDomain>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searchRevision by remember { mutableIntStateOf(0) }
+    val groupActionLoading = remember { mutableStateMapOf<Long, Boolean>() }
+    val groupActionErrors = remember { mutableStateMapOf<Long, String>() }
 
     LaunchedEffect(hasNativeSession, authRevision, searchRevision) {
         if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
@@ -721,11 +724,67 @@ fun YagodkaNativeCommunitiesScreen(
                             color = NativeCard,
                             shape = RoundedCornerShape(15.dp)
                         ) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(group.name, color = NativeWhite, fontWeight = FontWeight.SemiBold)
                                 Text("vk.com/${group.screenName}", color = NativePink, fontSize = 12.sp)
                                 group.membersCount?.let {
                                     Text("${it} участников", color = NativeMuted, fontSize = 11.sp)
+                                }
+                                OutlinedButton(
+                                    enabled = groupActionLoading[group.id] != true,
+                                    onClick = {
+                                        if (groupActionLoading[group.id] == true) return@OutlinedButton
+                                        scope.launch {
+                                            groupActionLoading[group.id] = true
+                                            groupActionErrors.remove(group.id)
+                                            var isMember = group.isMember
+                                            if (isMember == null && UserConfig.userId > 0L) {
+                                                groupsUseCase.isMember(group.id, UserConfig.userId).collect { membershipState ->
+                                                    membershipState.processState(
+                                                        error = { failure -> groupActionErrors[group.id] = "Не удалось проверить подписку: $failure" },
+                                                        success = { value -> isMember = value }
+                                                    )
+                                                }
+                                            }
+                                            if (isMember == null) {
+                                                groupActionErrors[group.id] = "Не удалось определить статус участия. Повторите попытку."
+                                                groupActionLoading.remove(group.id)
+                                                return@launch
+                                            }
+                                            val joining = !isMember!!
+                                            val operation = if (joining) groupsUseCase.join(group.id) else groupsUseCase.leave(group.id)
+                                            operation.collect { actionState ->
+                                                actionState.processState(
+                                                    error = { failure ->
+                                                        groupActionErrors[group.id] = if (joining)
+                                                            "Не удалось вступить: $failure" else "Не удалось выйти: $failure"
+                                                    },
+                                                    success = {
+                                                        groups = groups.map { current ->
+                                                            if (current.id == group.id) current.copy(
+                                                                isMember = joining,
+                                                                membersCount = current.membersCount?.let { count ->
+                                                                    if (joining) count + 1 else (count - 1).coerceAtLeast(0)
+                                                                }
+                                                            ) else current
+                                                        }
+                                                        groupActionErrors.remove(group.id)
+                                                        YagodkaDiagnostics.record("GROUPS_NATIVE", "membership changed groupId=${group.id} joined=$joining")
+                                                    }
+                                                )
+                                            }
+                                            groupActionLoading.remove(group.id)
+                                        }
+                                    }
+                                ) {
+                                    if (groupActionLoading[group.id] == true) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Text(if (group.isMember == true) "Выйти из сообщества" else "Вступить в сообщество")
+                                    }
+                                }
+                                groupActionErrors[group.id]?.let {
+                                    Text(it, color = Color(0xFFFF8A9B), fontSize = 11.sp)
                                 }
                             }
                         }
