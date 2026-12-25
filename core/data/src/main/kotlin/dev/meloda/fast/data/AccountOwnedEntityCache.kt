@@ -30,6 +30,8 @@ class AccountOwnedEntityCache(
     suspend fun storeUsers(values: List<VkUser>) = bindToActiveAccount().storeUsers(values)
     suspend fun storeGroups(values: List<VkGroupDomain>) = bindToActiveAccount().storeGroups(values)
     suspend fun getUsers(ids: List<Long>): List<VkUser> = bindToActiveAccount().getUsers(ids)
+    suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> = bindToActiveAccount().getConvos(limit, offset)
+    suspend fun getMessages(peerId: Long, limit: Int, offset: Int = 0): List<VkMessage> = bindToActiveAccount().getMessages(peerId, limit, offset)
 
     inner class AccountScope internal constructor(private val accountId: Long) {
         suspend fun storeConvos(values: List<VkConvo>) {
@@ -46,6 +48,18 @@ class AccountOwnedEntityCache(
 
         suspend fun storeGroups(values: List<VkGroupDomain>) {
             if (isStillActive() && values.isNotEmpty()) groupDao.upsertAll(values.map { it.asAccountEntity(accountId) })
+        }
+
+        suspend fun getConvos(limit: Int, offset: Int = 0): List<VkConvo> {
+            require(limit >= 0 && offset >= 0)
+            if (!isStillActive()) return emptyList()
+            return convoDao.getPage(accountId, limit, offset).map { it.asExternalModel() }
+        }
+
+        suspend fun getMessages(peerId: Long, limit: Int, offset: Int = 0): List<VkMessage> {
+            require(limit >= 0 && offset >= 0)
+            if (!isStillActive()) return emptyList()
+            return messageDao.getHistoryPage(accountId, peerId, limit, offset).map { it.asExternalModel() }
         }
 
         suspend fun getUsers(ids: List<Long>): List<VkUser> {
