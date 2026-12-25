@@ -1,7 +1,7 @@
 package com.vknofeelings.yagodka.hostcompat
 
-import dev.meloda.yagodka.voice.VoiceStudioConversation
-import dev.meloda.yagodka.voice.VoiceStudioResult
+import com.vknofeelings.yagodka.voice.VoiceStudioConversation
+import com.vknofeelings.yagodka.voice.VoiceStudioResult
 
 /**
  * The only host-facing port required by YAGODKA.
