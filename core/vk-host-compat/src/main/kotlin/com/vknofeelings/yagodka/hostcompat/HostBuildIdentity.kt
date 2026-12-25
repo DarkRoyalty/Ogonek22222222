@@ -1,22 +1,25 @@
 package com.vknofeelings.yagodka.hostcompat
 
 /**
- * Identity of a host build supplied by a trusted build/runtime integration.
+ * Provenance of the VK host artifact used as the base for a YAGODKA build.
  *
- * Certificate fingerprints are SHA-256 hex strings without separators. They are
- * identifiers only: this module does not extract, spoof, or replace certificates.
+ * The source APK fingerprint is distinct from the derived YAGODKA package name
+ * and signing identity. A modified app must use its own application ID and key;
+ * this model never treats the original VK signer as a key to copy or impersonate.
  */
 data class HostBuildIdentity(
-    val packageName: String,
-    val versionName: String,
-    val versionCode: Long,
-    val signerSha256: String?,
+    val sourcePackageName: String,
+    val sourceVersionName: String,
+    val sourceVersionCode: Long,
+    val sourceApkSha256: String,
+    val derivedApplicationId: String,
 ) {
     init {
-        require(packageName.isNotBlank())
-        require(versionName.isNotBlank())
-        require(versionCode >= 0)
-        require(signerSha256 == null || SHA256_PATTERN.matches(signerSha256))
+        require(sourcePackageName.isNotBlank())
+        require(sourceVersionName.isNotBlank())
+        require(sourceVersionCode >= 0)
+        require(SHA256_PATTERN.matches(sourceApkSha256))
+        require(derivedApplicationId.isNotBlank())
     }
 
     companion object {
@@ -24,25 +27,33 @@ data class HostBuildIdentity(
     }
 }
 
+/**
+ * Exact-source constraint. Unknown or changed source APKs fail closed.
+ */
 data class HostBuildConstraint(
-    val packageName: String,
-    val versionName: String,
-    val versionCode: Long,
-    val signerSha256: String,
+    val sourcePackageName: String,
+    val sourceVersionName: String,
+    val sourceVersionCode: Long,
+    val sourceApkSha256: String,
+    val derivedApplicationId: String,
 ) {
     init {
-        require(packageName.isNotBlank())
-        require(versionName.isNotBlank())
-        require(versionCode >= 0)
-        require(Regex("[A-Fa-f0-9]{64}").matches(signerSha256))
+        require(sourcePackageName.isNotBlank())
+        require(sourceVersionName.isNotBlank())
+        require(sourceVersionCode >= 0)
+        require(Regex("[A-Fa-f0-9]{64}").matches(sourceApkSha256))
+        require(derivedApplicationId.isNotBlank())
     }
 
     fun evaluate(actual: HostBuildIdentity): CompatibilityResult {
         val mismatches = buildList {
-            if (actual.packageName != packageName) add("package")
-            if (actual.versionName != versionName) add("versionName")
-            if (actual.versionCode != versionCode) add("versionCode")
-            if (!actual.signerSha256.equals(signerSha256, ignoreCase = true)) add("signer")
+            if (actual.sourcePackageName != sourcePackageName) add("sourcePackage")
+            if (actual.sourceVersionName != sourceVersionName) add("sourceVersionName")
+            if (actual.sourceVersionCode != sourceVersionCode) add("sourceVersionCode")
+            if (!actual.sourceApkSha256.equals(sourceApkSha256, ignoreCase = true)) {
+                add("sourceApkSha256")
+            }
+            if (actual.derivedApplicationId != derivedApplicationId) add("derivedApplicationId")
         }
         return if (mismatches.isEmpty()) {
             CompatibilityResult.Compatible
