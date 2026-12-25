@@ -4,7 +4,6 @@ import com.vknofeelings.app.ui.YagodkaPage
 import com.vknofeelings.yagodka.runtime.FeatureAvailability
 import com.vknofeelings.yagodka.runtime.FeatureCategory
 import com.vknofeelings.yagodka.runtime.FeatureDescriptor
-import com.vknofeelings.yagodka.runtime.FeatureAvailability
 import com.vknofeelings.yagodka.runtime.FeatureRegistry
 
 /**
