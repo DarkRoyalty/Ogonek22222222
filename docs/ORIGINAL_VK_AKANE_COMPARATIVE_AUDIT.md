@@ -27,10 +27,11 @@ Do not copy Akane/VK DEX, native libraries, resources, app-specific assets, sign
 - Manifest minSdk/targetSdk/compileSdk: 28 / 36 / 36
 - Manifest component counts: 175 activities, 38 activity-aliases, 77 services, 58 receivers, 18 providers, 100 uses-permission and 4 uses-permission-sdk-23 declarations
 - Application class: `com.vkontakte.android.VKApplication`
+- APK Signing Scheme v2/v3 certificate SHA-256: `057d974412032066f1b5edb1fdb550f71854189815c806b27c4d486fb4f1ef32`
 - Native libraries: 93 (47 arm64-v8a, 46 armeabi-v7a)
 - Asset entries: 1,384
 
-The original APK's binary manifest has now been decoded. Its package, version, SDK levels, application class and component counts are recorded above. The signing certificate and signature lineage have not yet been decoded; do not assume update compatibility from package name alone.
+The original APK's binary manifest has now been decoded. Its package, version, SDK levels, application class and component counts are recorded above. The original VK and Akane signing certificates are different. Akane's certificate fingerprint is recorded below. A package/signature change means the Akane APK is not an update to the original VK installation; validate installation, login redirects, push, backup and deep links independently.
 
 ### Akane supplied from the user's Library
 
@@ -48,7 +49,9 @@ The original APK's binary manifest has now been decoded. Its package, version, S
 - Native libraries: 90 (45 arm64-v8a, 45 armeabi-v7a)
 - Resource entries: 15,573
 - Asset entries: 1,377
+- Manifest minSdk/targetSdk/compileSdk: 24 / 37 / 36
 - Manifest inventory from the prior decoded audit: 243 activities, 418 activity-aliases, 74 services, 60 receivers, 22 providers, 81 uses-permission and 4 uses-permission-sdk-23 declarations.
+- APK Signing Scheme v2/v3 certificate SHA-256: `4f40730c96091960343fd0f90b0b9815b8a2c7fb6d426d186c7e8bd2a7008ef2`.
 
 The Akane APK's manifest identifies the VK Application class as its application class. This is strong structural evidence that Akane is integrated into the VK app lifecycle rather than being a fully separate social client.
 
