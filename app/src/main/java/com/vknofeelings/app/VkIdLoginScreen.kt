@@ -41,6 +41,14 @@ fun VkIdLoginScreen(
     var busy by remember { mutableStateOf(false) }
     var signedInUserId by remember { mutableStateOf<Long?>(null) }
 
+    LaunchedEffect(Unit) {
+        val migratedUserId = com.vknofeelings.app.data.vk.VkIdLegacySessionMigrator(context, sessionVault).migrateIfPresent()
+        if (migratedUserId != null) {
+            signedInUserId = migratedUserId
+            status = "Существующая OAuth-сессия из сборки 1090 перенесена в новое защищённое хранилище."
+        }
+    }
+
     LaunchedEffect(callbackUri) {
         val uri = callbackUri ?: return@LaunchedEffect
         busy = true
