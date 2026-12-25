@@ -30,6 +30,16 @@ class YagodkaLocalSettingsStore(context: Context) {
         cacheLimitMb = preferences.getInt(KEY_CACHE_LIMIT, 512).coerceIn(MIN_CACHE_MB, MAX_CACHE_MB),
     )
 
+    fun write(settings: YagodkaLocalSettings) {
+        preferences.edit()
+            .putBoolean(KEY_COMPACT_DIALOGS, settings.compactDialogs)
+            .putBoolean(KEY_BACKDROP_GLOW, settings.showBackdropGlow)
+            .putBoolean(KEY_REDUCE_MOTION, settings.reduceMotion)
+            .putBoolean(KEY_HIDE_PREVIEW, settings.hideMessagePreview)
+            .putInt(KEY_CACHE_LIMIT, settings.cacheLimitMb.coerceIn(MIN_CACHE_MB, MAX_CACHE_MB))
+            .apply()
+    }
+
     fun setCompactDialogs(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_COMPACT_DIALOGS, enabled).apply()
     }
