@@ -30,6 +30,7 @@ import dev.meloda.fast.data.db.AccountsRepository
 import dev.meloda.fast.data.db.AccountsRepositoryImpl
 import dev.meloda.fast.database.di.databaseModule
 import dev.meloda.fast.datastore.di.dataStoreModule
+import dev.meloda.fast.network.AccountRequestIdentityProvider
 import dev.meloda.fast.network.di.networkModule
 import okhttp3.Interceptor
 import org.koin.android.ext.koin.androidContext
@@ -51,6 +52,7 @@ val dataModule = module {
     singleOf(::AccountLifecycleCoordinator)
     singleOf(::AccountScopedCacheStore)
     singleOf(::AccountSessionContext)
+    single<AccountRequestIdentityProvider> {\n        AccountRequestIdentityProvider {\n            get<AccountSessionContext>().activeAccountId.takeIf { it > 0L }\n        }\n    }
 
     singleOf(::AudiosRepository)
 
