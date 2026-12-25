@@ -70,7 +70,7 @@ jobs:
           PY
       - name: Decode APK with Apktool
         env:
-          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '63229' }}
+          EXPECTED_VERSION_CODE: ${{ github.event.inputs.expected_version_code || '62837' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -91,7 +91,7 @@ jobs:
                   if line.strip().startswith('versionCode:'):
                       version = line.split(':', 1)[1].strip().strip("\\'\\\"")
                       break
-          expected = os.environ.get('EXPECTED_VERSION_CODE', '63229')
+          expected = os.environ.get('EXPECTED_VERSION_CODE', '62837')
           print(f'Host package={package}; versionCode={version or "unresolved"}; expected={expected}')
           if package != 'com.vkontakte.android': raise SystemExit('Unexpected host package')
           if version != expected: raise SystemExit(f'Wrong VK APK version: expected {expected}, got {version or "unresolved"}')
