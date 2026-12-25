@@ -29,11 +29,51 @@
 - Constructor signature: `MenuListView.<init>(NavigationDelegateActivity, pig0)`. It creates a RecyclerView, installs its adapter and invokes `e(boolean)`.
 - `MenuListView.e(boolean)` is the menu-inflation/preparation method. It obtains `VKActivity.getMenuInflater()`, calls `MenuInflater.inflate(...)`, processes menu items, changes/removes some entries, collects visible items and notifies the adapter.
 - `MenuListView.d(int)` returns a `MenuItem` matching an ID; it calls `MenuItem.getItemId()`. It is a lookup helper, not the click handler.
-- Inner class `MenuListView$i` has an `onClick()` method. Its DEX instructions call `MenuItem.getItemId()` and then a static helper `xsna.svb0.c(Class, int, boolean)`. This identifies the row-click path's immediate handoff, but the helper's behavior and final navigation dispatcher have not yet been resolved.
+- Inner class `MenuListView$i` has an `onClick()` method. Its DEX instructions call `MenuItem.getItemId()` and then `xsna.svb0.c(jhg0, int, boolean)`.
+- The same click-family pattern also exists in `MenuListView$e` and `MenuListView$h`; their listener methods call the same route resolver, so this is not an isolated helper reference.
 - `setCurrentItemId(int)` updates the RecyclerView adapter; it is not itself evidence of a navigation callback.
 - `setExpansion(float)` controls menu presentation/expansion behavior.
 
-Some host methods are obfuscated. The above is based on class-data and DEX instruction/reference inspection, not a full source decompilation. Do not infer the final route from obfuscated names alone.
+## Resolved route and navigation chain
+
+The route resolver is defined in `classes12.dex` as `xsna.svb0`.
+
+1. `xsna.svb0.c(jhg0, int, boolean): Class` is a short forwarding method. Its DEX body delegates to `xsna.svb0.d(jhg0, int, boolean, Bundle, int)`, supplying a null Bundle and a default integer argument.
+2. `xsna.svb0.d(...): Class` contains the large route-selection body. Confirmed `const-class` destinations include:
+   - `UserProfileFragment`
+   - `FriendsCatalogFragment`
+   - `VoipCallServiceFragment`
+   - `ProfileMainPhotosFragment`
+   - `VideoCatalogFragment`
+   - `MusicCatalogFragment` and `MusicOfflineCatalogFragment`
+   - `AppsCatalogFragment`
+   - `FavesFragment`
+   - `MoneyTransfersFragment`
+   - `HelpFragment`
+   - `DocumentsViewFragment`
+   - `StickersCatalogFragment`
+   - `HomeFragment2`
+   - `SettingsListFragment`
+   - `EventsAppFragment`
+   - `BirthdaysListFragment`
+   - `StoryArchiveFragment`
+   - `DebugTabsFragment`
+   - `SuperAppFragment`
+   - It also contains a `ClipsOwnerSwipeFragment` destination. This is an existing VK route in the original resolver, not an instruction to add a Clips entry to YAGODKA.
+3. For the standard fragment route, `d(...)` calls `xsna.svb0.e(jhg0, Class, Bundle, boolean)`.
+4. `e(...)` creates a `xsna.lkg0` navigation entry, invokes its context preparation method, and then calls the abstract host method `jhg0.D(Class, Bundle, boolean)`.
+5. The host base `jhg0` is extended through `ei71` and `ox7`. Concrete host implementations include `pig0` and `aig0`. Their matching `D(Class, Bundle, boolean)` methods continue into their respective fragment-navigation paths:
+   - `pig0.D` prepares a `pig0$d` navigation operation, updates the host's fragment/back-stack state under its lock, coordinates the sliding pane, and calls the host's follow-up navigation method.
+   - `aig0.D` creates a `FragmentEntry` and forwards it to `aig0.J0(...)`.
+
+This confirms the architectural boundary: the menu click does not directly start an arbitrary Activity. It resolves a fragment class and hands the destination to the original VK navigation host, which owns fragment-stack and presentation behavior.
+
+### Limits of this reverse-engineering pass
+
+- The DEX was inspected with a structural parser and instruction-reference analysis, not a full source decompiler. Obfuscated control flow has not been reconstructed statement-by-statement.
+- The complete integer menu-ID-to-destination mapping has not yet been enumerated. The destination class set above is confirmed from class constants in the resolver, but should not be treated as a finished menu-item mapping table.
+- The exact runtime resource integer for `vk_left_menu` and the precise safe lifecycle hook for registering an added entry are still unverified.
+- The analysis establishes the original navigation chain; it does not establish a supported public extension API for injecting new menu rows into this proprietary APK.
 
 ## Integration decision
 
@@ -45,11 +85,13 @@ Proposed YAGODKA entries:
 
 Keep original VK menu entries and their handlers intact. Do not add a VK Clips entry or alter the Clips surface. Voice Studio must receive only the host-provided conversation list and return a selected result through the existing host adapter contract.
 
+The resolver's existing Music, Music Offline and Video destinations are part of the original VK application and must remain untouched. This project does not add a YAGODKA music/video replacement.
+
 ## Remaining verification before any APK patch
 
 - Resolve the exact runtime resource ID for `vk_left_menu`.
-- Decompile `xsna.svb0.c(jhg0, int, boolean): Class` and trace the resulting class into the final host fragment/activity dispatcher.
-- Identify the lifecycle owner and a safe, supported adapter registration point.
+- Enumerate the relevant menu item IDs and their route mapping from the binary menu resource and resolver control flow.
+- Identify a safe, supported way to add YAGODKA rows without replacing original listeners or depending on brittle offsets. If no supported extension seam exists, stop before patching rather than modifying arbitrary DEX instructions.
 - Validate the packaging/build process and signing compatibility.
 
 Do not patch the APK based only on the resource name or a partial call path.
