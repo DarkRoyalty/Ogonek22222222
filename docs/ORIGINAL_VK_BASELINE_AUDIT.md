@@ -65,7 +65,7 @@ A separately signed YAGODKA package cannot assume access to integrations that ar
 - Keep routine work on `main`, consistent with the project's established workflow; do not replace the current architecture until the compatibility map and build strategy are reviewed.
 
 ### Required additional reference
-The exact Akane APK/build used for comparison is not attached to this audit session. If the user supplies it, compare package structure and high-level modification surfaces, not proprietary implementation code or assets.
+The exact Akane APK `akane.56800046.apk` has now been recovered from the user's Library and compared structurally with the original VK APK. See `docs/ORIGINAL_VK_AKANE_COMPARATIVE_AUDIT.md` for hashes, DEX descriptor counts, namespace inventory, architectural findings and remaining limitations. The original VK binary manifest and signing metadata are still pending decoding. Compare package structure and high-level modification surfaces only; do not copy proprietary implementation code or assets.
 
 ## Acceptance criteria
 
