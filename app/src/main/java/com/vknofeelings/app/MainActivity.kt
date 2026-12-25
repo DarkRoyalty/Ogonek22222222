@@ -28,7 +28,6 @@ import dev.meloda.fast.service.longpolling.LongPollingService
 import dev.meloda.fast.data.UserConfig
 import org.koin.androidx.compose.koinInject
 import com.vknofeelings.app.ui.*
-import com.vknofeelings.yagodka.runtime.FeatureRegistry
 
 private data class YagodkaNavItem(
     val page: YagodkaPage,
