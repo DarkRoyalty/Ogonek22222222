@@ -587,3 +587,111 @@ fun YagodkaNativeFriendsScreen(
         }
     }
 }
+
+
+@Composable
+fun YagodkaNativeCommunitiesScreen(
+    authRevision: Int,
+    onSignIn: () -> Unit,
+    onOpenWeb: () -> Unit
+) {
+    val hasNativeSession = remember(authRevision) { UserConfig.accessToken.isNotBlank() }
+    val groupsUseCase = org.koin.compose.koinInject<dev.meloda.fast.domain.GroupsUseCase>()
+    var query by remember { mutableStateOf("") }
+    var groups by remember { mutableStateOf<List<dev.meloda.fast.model.api.domain.VkGroupDomain>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var searchRevision by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(hasNativeSession, authRevision, searchRevision) {
+        if (!hasNativeSession || searchRevision == 0 || query.isBlank()) return@LaunchedEffect
+        groups = emptyList()
+        error = null
+        loading = true
+        YagodkaDiagnostics.record("GROUPS_NATIVE", "groups.search started queryLength=${query.trim().length}")
+        groupsUseCase.search(query.trim(), count = 40, offset = 0).collect { state ->
+            state.processState(
+                loading = { loading = true },
+                error = { failure ->
+                    YagodkaDiagnostics.record("GROUPS_NATIVE_ERROR", "groups.search failed: $failure")
+                    error = "Не удалось выполнить поиск сообществ: $failure"
+                    loading = false
+                },
+                success = { result ->
+                    YagodkaDiagnostics.record("GROUPS_NATIVE", "groups.search succeeded count=${result.size}")
+                    groups = result
+                    loading = false
+                }
+            )
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(NativeBackground)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Сообщества", color = NativeWhite, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("Нативный поиск VK · groups.search", color = NativeMuted, fontSize = 12.sp)
+            }
+            TextButton(onClick = onOpenWeb) { Text("VK", color = NativePink) }
+        }
+        if (!hasNativeSession) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                NativeAuthRequired(onSignIn)
+                OutlinedButton(onClick = onOpenWeb, modifier = Modifier.fillMaxWidth()) { Text("Открыть сообщества VK") }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text("Название сообщества") },
+                    shape = RoundedCornerShape(16.dp)
+                )
+                IconButton(
+                    onClick = { searchRevision++ },
+                    enabled = query.isNotBlank() && !loading
+                ) { Icon(Icons.Default.Search, "Найти", tint = NativePink) }
+            }
+            when {
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = NativePink)
+                }
+                error != null -> NativeError(error!!) { searchRevision++ }
+                groups.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (searchRevision == 0) "Введите название сообщества для поиска." else "Сообщества не найдены.",
+                        color = NativeMuted
+                    )
+                }
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(groups, key = { it.id }) { group ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = NativeCard,
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(group.name, color = NativeWhite, fontWeight = FontWeight.SemiBold)
+                                Text("vk.com/${group.screenName}", color = NativePink, fontSize = 12.sp)
+                                group.membersCount?.let {
+                                    Text("${it} участников", color = NativeMuted, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
