@@ -4,6 +4,7 @@ import com.vknofeelings.app.ui.YagodkaPage
 import com.vknofeelings.yagodka.runtime.FeatureAvailability
 import com.vknofeelings.yagodka.runtime.FeatureCategory
 import com.vknofeelings.yagodka.runtime.FeatureDescriptor
+import com.vknofeelings.yagodka.runtime.FeatureAvailability
 import com.vknofeelings.yagodka.runtime.FeatureRegistry
 
 /**
@@ -16,28 +17,28 @@ import com.vknofeelings.yagodka.runtime.FeatureRegistry
 object YagodkaFeatureCatalog {
     private val descriptors = listOf(
         FeatureDescriptor("screen.home", "Главная", FeatureCategory.NAVIGATION),
-        FeatureDescriptor("screen.feed", "Лента", FeatureCategory.FEED),
-        FeatureDescriptor("screen.messages", "Сообщения", FeatureCategory.MESSAGING),
-        FeatureDescriptor("screen.messages.web", "Сообщения VK", FeatureCategory.MESSAGING),
+        FeatureDescriptor("screen.feed", "Лента", FeatureCategory.FEED, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.messages", "Сообщения", FeatureCategory.MESSAGING, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.messages.web", "Сообщения VK", FeatureCategory.MESSAGING, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.chat", "Переписка", FeatureCategory.MESSAGING),
         FeatureDescriptor("screen.profile", "Профиль", FeatureCategory.PROFILE),
         FeatureDescriptor("screen.services", "Сервисы", FeatureCategory.NAVIGATION),
         FeatureDescriptor("screen.communities", "Сообщества", FeatureCategory.NAVIGATION),
-        FeatureDescriptor("screen.communities.web", "Сообщества VK", FeatureCategory.NAVIGATION),
+        FeatureDescriptor("screen.communities.web", "Сообщества VK", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.friends", "Друзья", FeatureCategory.PROFILE),
-        FeatureDescriptor("screen.friends.web", "Друзья VK", FeatureCategory.PROFILE),
-        FeatureDescriptor("screen.photos", "Фотографии", FeatureCategory.PROFILE),
+        FeatureDescriptor("screen.friends.web", "Друзья VK", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.photos", "Фотографии", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.voice", "Голосовое сообщение", FeatureCategory.VOICE),
         FeatureDescriptor("screen.settings", "Настройки", FeatureCategory.APPEARANCE),
-        FeatureDescriptor("screen.search", "Поиск", FeatureCategory.NAVIGATION),
-        FeatureDescriptor("screen.notifications", "Уведомления", FeatureCategory.NAVIGATION),
-        FeatureDescriptor("screen.auth", "Подключение VK", FeatureCategory.PRIVACY),
+        FeatureDescriptor("screen.search", "Поиск", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.notifications", "Уведомления", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.auth", "Подключение VK", FeatureCategory.PRIVACY, availability = FeatureAvailability.EXPERIMENTAL),
         FeatureDescriptor("screen.auth.diagnostics", "Доступ и разрешения", FeatureCategory.DIAGNOSTICS),
-        FeatureDescriptor("screen.wall", "Стена", FeatureCategory.PROFILE),
-        FeatureDescriptor("screen.bookmarks", "Закладки", FeatureCategory.PROFILE),
-        FeatureDescriptor("screen.gifts", "Подарки", FeatureCategory.PROFILE),
-        FeatureDescriptor("screen.answers", "Ответы", FeatureCategory.NAVIGATION),
-        FeatureDescriptor("screen.full-profile", "Полный профиль", FeatureCategory.PROFILE),
+        FeatureDescriptor("screen.wall", "Стена", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.bookmarks", "Закладки", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.gifts", "Подарки", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.answers", "Ответы", FeatureCategory.NAVIGATION, availability = FeatureAvailability.EXPERIMENTAL),
+        FeatureDescriptor("screen.full-profile", "Полный профиль", FeatureCategory.PROFILE, availability = FeatureAvailability.EXPERIMENTAL),
     )
 
     fun createRegistry(): FeatureRegistry = FeatureRegistry().apply {
@@ -46,6 +47,12 @@ object YagodkaFeatureCatalog {
 
     fun isRegistered(registry: FeatureRegistry, page: YagodkaPage): Boolean =
         featureId(page)?.let(registry::find) != null
+
+    fun availability(registry: FeatureRegistry, page: YagodkaPage): FeatureAvailability? =
+        featureId(page)?.let(registry::find)?.availability
+
+    fun isReady(registry: FeatureRegistry, page: YagodkaPage): Boolean =
+        availability(registry, page) == FeatureAvailability.READY
 
     fun featureId(page: YagodkaPage): String? = when (page) {
         YagodkaPage.HOME -> "screen.home"
