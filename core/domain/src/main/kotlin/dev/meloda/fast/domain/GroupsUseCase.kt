@@ -1,0 +1,11 @@
+package dev.meloda.fast.domain
+
+import dev.meloda.fast.data.State
+import dev.meloda.fast.model.api.domain.VkGroupDomain
+import dev.meloda.fast.model.api.domain.VkUser
+import kotlinx.coroutines.flow.Flow
+
+interface GroupsUseCase {
+    fun getMembers(groupId: Long, count: Int = 100, offset: Int = 0): Flow<State<List<VkUser>>>
+    fun search(query: String, count: Int = 30, offset: Int = 0, type: String? = null): Flow<State<List<VkGroupDomain>>>
+}
