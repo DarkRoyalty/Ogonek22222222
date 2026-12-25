@@ -19,7 +19,7 @@ The supplied official VK APK is the application base. YAGODKA is a narrowly scop
 2. YAGODKA Voice Studio, including its local recording/editing UI and audio-processing pipeline.
 3. The minimal settings/navigation entry points required to open those additions.
 
-The only explicitly excluded original VK surface remains VK Clips. Ordinary VK Video and music are retained from the original host; do not replace them with YAGODKA's standalone media implementations.
+The only requested removal from the original VK UI is the VK Clips left-drawer entry. Ordinary VK Video and music remain from the original host; do not replace them with YAGODKA's standalone media implementations. The current patcher removes only the `menu_clips` XML item and does not remove internal Clips code or other entry points.
 
 ## Authentication decision
 
