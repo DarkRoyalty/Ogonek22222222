@@ -16,6 +16,9 @@ import dev.meloda.fast.model.api.requests.FriendsAreFriendsRequest
 import dev.meloda.fast.model.api.requests.FriendsGetMutualRequest
 import dev.meloda.fast.model.api.requests.FriendsGetRequestsRequest
 import dev.meloda.fast.model.api.requests.FriendsGetSuggestionsRequest
+import dev.meloda.fast.model.api.requests.FriendsAddRequest
+import dev.meloda.fast.model.api.requests.FriendsDeleteRequest
+import dev.meloda.fast.model.api.responses.FriendsDeleteResponse
 import dev.meloda.fast.model.api.requests.UsersGetFollowersRequest
 import dev.meloda.fast.model.api.data.FriendStatusData
 import dev.meloda.fast.network.AccountRequestContext
@@ -113,6 +116,22 @@ class FriendsRepositoryImpl(
                 VkMemoryCache.appendUsers(accountCache.accountId, users)
                 users
             }, errorMapper = { error -> error?.toDomain() }
+        )
+    }
+
+
+    override suspend fun addFriend(userId: Long, text: String?): ApiResult<Int, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = FriendsAddRequest(userId, text)
+        AccountRequestContext.withAccount(accountId) { service.add(request.map) }.mapApiDefault()
+    }
+
+    override suspend fun deleteFriend(userId: Long): ApiResult<FriendsDeleteResponse, RestApiErrorDomain> = withContext(Dispatchers.IO) {
+        val accountId = entityCache.bindToActiveAccount().accountId
+        val request = FriendsDeleteRequest(userId)
+        AccountRequestContext.withAccount(accountId) { service.delete(request.map) }.mapApiResult(
+            successMapper = { response -> response.requireResponse() },
+            errorMapper = { error -> error?.toDomain() }
         )
     }
 
