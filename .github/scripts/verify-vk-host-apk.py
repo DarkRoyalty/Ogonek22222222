@@ -87,7 +87,7 @@ def main() -> int:
         names = set(archive.namelist())
         required = {"AndroidManifest.xml", "resources.arsc"}
         missing = sorted(required - names)
-        dex_names = sorted((n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\\.dex", n)),
+        dex_names = sorted((n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\.dex", n)),
                            key=lambda n: int(re.search(r"[0-9]+", n).group()) if re.search(r"[0-9]+", n) else 1)
         if missing or not dex_names:
             raise SystemExit(f"APK structure incomplete: missing={missing}, dex={dex_names}")
@@ -128,7 +128,7 @@ def main() -> int:
         raise SystemExit(f"Unexpected version code: expected {args.expected_version_code}, got {version_code}")
 
     signer_output = run_tool([apksigner, "verify", "--verbose", "--print-certs", str(apk)])
-    signer_match = re.search(r"Signer #1 certificate SHA-256 digest:\\s*([0-9a-fA-F:]+)", signer_output)
+    signer_match = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", signer_output)
     if not signer_match:
         raise SystemExit("Could not read signer certificate SHA-256 from apksigner output.")
     signer_sha256 = re.sub(r"[^0-9a-fA-F]", "", signer_match.group(1)).lower()
@@ -136,7 +136,7 @@ def main() -> int:
         raise SystemExit(f"Signer certificate mismatch: expected {args.expected_signer_sha256}, got {signer_sha256}")
     schemes = {}
     for scheme in ("v1", "v2", "v3", "v4"):
-        match = re.search(rf"Verified using {scheme} scheme.*?:\\s*(true|false)", signer_output, re.IGNORECASE)
+        match = re.search(rf"Verified using {scheme} scheme.*?:\s*(true|false)", signer_output, re.IGNORECASE)
         if match:
             schemes[scheme] = match.group(1).lower() == "true"
 
