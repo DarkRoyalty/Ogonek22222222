@@ -1,6 +1,6 @@
 # VK 10.2 (62837) + YAGODKA mod integration plan
 
-Status: planning / host input reacquisition required  
+Status: intake identity verified / Smali prototype blocked on local decode toolchain  
 Target branch: `mod/vk-62837-yagodka-prototype`  
 Base commit: `50c043a35d7743d7c824e2e33678de78a4a7d167`
 
@@ -139,13 +139,35 @@ A prototype is not complete until all checks pass:
 - Voice Studio is tested separately before it is enabled in the prototype.
 - CI report records host version/hash, included modules, excluded modules, run IDs and pass/fail results.
 
-## 7. Current blockers / truthful status
+## 7. Intake verification and current blockers / truthful status
 
-- The exact 62837 APK was previously verified and decoded locally, but the current CI workflow has not yet reacquired it successfully.
-- A later Google Drive download attempt failed in Actions; no successful host decode has been produced by the latest run.
-- The previous structural audit is useful for planning but must be regenerated from the exact APK inside the current private build job before patching.
-- No VK-host Smali patch has been committed.
-- No unified VK + YAGODKA APK has been assembled or signed.
-- The existing successful YAGODKA workflow builds isolated AARs and a standalone preview APK only; it is not a host-mod build.
+### Verified private input (2026-12-26)
 
-The next implementation step is to make the private 62837 APK intake reproducible, regenerate the audit report, then implement the Settings vertical slice. Do not mark the prototype as built until a signed, verifiable mod APK artifact exists.
+The exact local APK from the user's ChatGPT Library was materialized into a private working directory and checked without uploading its bytes to GitHub. Results:
+
+- File: `com.vkontakte.android_62837_rs.apk`; size: `210591690` bytes.
+- SHA-256: `8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495`.
+- Binary manifest: package `com.vkontakte.android`, version name `10.2`, version code `62837`, application `com.vkontakte.android.VKApplication`, compile/target SDK 36, min SDK 28.
+- ZIP integrity: PASS; DEX files: 21; all DEX headers valid.
+- APK Signature Scheme v2: signer certificate SHA-256 `057d974412032066f1b5edb1fdb550f71854189815c806b27c4d486fb4f1ef32`; cryptographic signature and APK content digest both verified.
+- No APK bytes, signing key, credentials, or decoded source were committed or uploaded as workflow artifacts.
+
+### Repeatable local intake
+
+`.github/scripts/verify-vk-host-apk.py` is the canonical gate. It checks expected size and SHA-256, ZIP integrity, manifest package/version, DEX headers/count/class definitions, native ABIs, and the signer certificate using Android SDK `apkanalyzer`/`aapt` and `apksigner`. Run it on a trusted local workstation where the APK and Android SDK are available:
+
+```powershell
+$env:YAGODKA_VK_HOST_APK = 'D:\\private\\com.vkontakte.android_62837_rs.apk'
+python .github/scripts/verify-vk-host-apk.py --report .\\private-output\\vk-62837-intake.json
+```
+
+Keep the input APK and generated report in a private local directory; do not commit them. The repository workflow only syntax-checks the intake tools and builds isolated YAGODKA libraries; it does not receive or publish the host APK.
+
+### Remaining implementation blockers
+
+- The active execution container has no Android SDK build-tools, `apksigner`, Apktool, or JADX, and network DNS is unavailable, so official `apksigner`/Apktool/JADX binaries cannot be installed in this session. The v2 signature was independently verified locally using the APK Signing Block and cryptographic verification; the committed repeatable intake gate intentionally uses official Android SDK tools on the developer workstation.
+- The exact APK has not yet been decoded in this active workspace. The earlier structural map is not sufficient to make a safe bytecode patch; exact method bodies, resource IDs, and route semantics must be re-audited from this input.
+- No VK-host Smali patch has been committed. No unified VK + YAGODKA APK has been assembled, signed with a YAGODKA key, or runtime-tested.
+- The existing Actions workflow builds isolated AARs and a standalone preview APK only; a green run is not evidence of a host-mod build.
+
+Next step: run the committed intake gate on the private APK using Android SDK tools, then decode that same hash locally with pinned Apktool/JADX, regenerate a structural-only audit, and implement the Settings → Theme vertical slice. Do not mark the prototype as built until a signed, verifiable mod APK exists.
