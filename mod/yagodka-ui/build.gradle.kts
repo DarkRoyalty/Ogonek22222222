@@ -22,7 +22,7 @@ tasks.register("exportReleaseCompileClasspath") {
             .asFile
         output.parentFile.mkdirs()
         output.writeText(
-            compileClasspath.files.joinToString(java.io.File.pathSeparator) { it.absolutePath }
+            compileClasspath.files.joinToString(System.getProperty("path.separator")) { it.absolutePath }
         )
         println("Exported ${project.path} release compile classpath to ${output.absolutePath}")
     }
