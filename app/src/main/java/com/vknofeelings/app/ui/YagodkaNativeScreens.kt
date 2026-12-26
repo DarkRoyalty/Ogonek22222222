@@ -103,6 +103,14 @@ fun YagodkaNativeProfileScreen(
             NativeAuthRequired(onSignIn)
         } else {
             Box(
+                Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(22.dp))
+                    .background(Brush.linearGradient(listOf(Color(0x66FF4DB8), Color(0x447A2BD9), Color(0x331A101D))))
+                    .border(1.dp, YagodkaVisual.GlassBorder, RoundedCornerShape(22.dp)),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Text("YAGODKA NEXT", Modifier.padding(start = 18.dp), color = Color(0xCCFFFFFF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            }
+            Box(
                 Modifier.size(112.dp).border(2.dp, YagodkaVisual.Accent, CircleShape).padding(4.dp).clip(CircleShape).background(NativeCard),
                 contentAlignment = Alignment.Center
             ) {
