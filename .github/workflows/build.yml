@@ -1,4 +1,4 @@
-name: Build YAGODKA NEXT standalone app
+name: Build and verify YAGODKA NEXT
 
 on:
   push:
@@ -13,9 +13,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  standalone-app:
-    name: Build standalone YAGODKA NEXT APK
+  verify-source:
+    name: Source, generator and architecture checks
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile all Python tooling
+        run: python -m py_compile .github/scripts/*.py
+
+      - name: Test VK Clips resource patcher
+        working-directory: .github/scripts
+        run: python -m unittest -v test_remove_vk_clips_menu_entry.py
+
+      - name: Verify generated Kotlin sources
+        run: python .github/scripts/verify-generated-yagodka-kotlin.py .
+
+      - name: Verify generator pipeline
+        run: python .github/scripts/verify-yagodka-generator-pipeline.py .
+
+      - name: Verify native navigation routes
+        run: python .github/scripts/verify-yagodka-navigation-routes.py .
+
+      - name: Verify native UI and media scope
+        run: |
+          python .github/scripts/verify-yagodka-ui.py .
+          python .github/scripts/verify-yagodka-media-scope.py .
+
+      - name: Verify Voice Studio
+        run: python .github/scripts/verify-yagodka-voice.py .
+
+      - name: Verify privacy and network logging
+        run: python .github/scripts/verify-yagodka-safe-network-logging.py .
+
+      - name: Verify release configuration and signing boundaries
+        run: python .github/scripts/verify-yagodka-signing.py .
+
+  android-build:
+    name: Build all native modules and standalone APK
+    runs-on: ubuntu-latest
+    needs: verify-source
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,32 +74,61 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
-      - name: Validate Python tooling
-        run: python3 -m py_compile .github/scripts/*.py
+      - name: Show Gradle and toolchain versions
+        run: |
+          java -version
+          ./gradlew --version
 
-      - name: Build standalone YAGODKA NEXT debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Validate Gradle project and module graph
+        run: ./gradlew projects --console=plain --info
 
-      - name: Run standalone app unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+      - name: Compile every module for Debug
+        run: ./gradlew assembleDebug --console=plain --info --stacktrace
+
+      - name: Run unit tests across all modules
+        run: ./gradlew testDebugUnitTest --console=plain --info --stacktrace
+
+      - name: Run app unit tests explicitly
+        run: ./gradlew :app:testDebugUnitTest --console=plain --info --stacktrace
+
+      - name: Compile every module for Release
+        run: ./gradlew assembleRelease --console=plain --info --stacktrace
+
+      - name: Run Android lint on the standalone app
+        run: ./gradlew :app:lintDebug --console=plain --info --stacktrace
+
+      - name: Verify standalone APK output
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          mkdir -p dist
+          cp "$APK" dist/YAGODKA-NEXT-debug.apk
+          sha256sum dist/YAGODKA-NEXT-debug.apk | tee dist/SHA256SUMS.txt
+          ls -lh dist/YAGODKA-NEXT-debug.apk
 
       - name: Upload standalone YAGODKA NEXT debug APK
         uses: actions/upload-artifact@v4
         with:
           name: YAGODKA-NEXT-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            dist/YAGODKA-NEXT-debug.apk
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload test reports
+      - name: Upload complete test and lint reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: YAGODKA-NEXT-test-reports-${{ github.run_number }}
+          name: YAGODKA-NEXT-reports-${{ github.run_number }}
           path: |
             **/build/reports/tests/
             **/build/test-results/
+            **/build/reports/lint-results-*.html
+            **/build/reports/lint-results-*.xml
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14
