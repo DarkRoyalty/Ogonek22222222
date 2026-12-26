@@ -54,6 +54,8 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.core.yagodkaRuntime)
     implementation(projects.core.vkHostCompat)
+    implementation(projects.mod.voiceStudio)
+    implementation(projects.mod.yagodkaUi)
 
     implementation(projects.feature.chatmaterials)
     implementation(projects.feature.convos)
