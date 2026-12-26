@@ -7,37 +7,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 
-/**
- * Internal navigation for YAGODKA-owned settings pages.
- *
- * Only categories that belong to the VK host are returned to the host adapter.
- * Appearance is handled inside this module and never replaces VK settings.
- */
+/** Navigation for the reference-shaped YAGODKA settings taxonomy. */
 @Composable
 fun YagodkaSettingsNavigation(
     onHostCategorySelected: (YagodkaSettingCategory) -> Unit,
+    initialCategoryId: String? = null,
+    onOpenVoiceStudio: () -> Unit = {},
 ) {
-    var showingAppearance by rememberSaveable { mutableStateOf(false) }
+    var selectedId by rememberSaveable { mutableStateOf(initialCategoryId) }
+    val selected = YagodkaSettingsCatalog.categories.firstOrNull { it.id == selectedId }
 
-    BackHandler(enabled = showingAppearance) {
-        showingAppearance = false
-    }
+    BackHandler(enabled = selectedId != null) { selectedId = null }
 
-    if (showingAppearance) {
-        YagodkaAppearanceSettingsScreen(
-            onBack = { showingAppearance = false },
-        )
-    } else {
-        YagodkaSettingsHostScreen(
+    when {
+        selected == null -> YagodkaSettingsHostScreen(
             onCategorySelected = { category ->
-                if (category.id == APPEARANCE_CATEGORY_ID) {
-                    showingAppearance = true
-                } else {
-                    onHostCategorySelected(category)
+                when (category.id) {
+                    "voice_studio" -> onOpenVoiceStudio()
+                    "vk_original" -> onHostCategorySelected(category)
+                    else -> selectedId = category.id
                 }
             },
         )
+        selected.id == "appearance" -> YagodkaAppearanceSettingsScreen(onBack = { selectedId = null })
+        else -> YagodkaCategorySettingsScreen(category = selected, onBack = { selectedId = null })
     }
 }
-
-private const val APPEARANCE_CATEGORY_ID = "appearance"
