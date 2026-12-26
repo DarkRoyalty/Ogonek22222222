@@ -506,6 +506,7 @@ fun YagodkaNativeMessagesScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(legacyToken, authRevision, reload) {
         conversations = emptyList()
@@ -537,11 +538,14 @@ fun YagodkaNativeMessagesScreen(
                             unread = convo.unreadCount
                         )
                     }
-                    if (conversations.isEmpty()) error = "VK вернул пустой список диалогов."
                     loading = false
                 }
             )
         }
+    }
+
+    val visibleConversations = remember(conversations, searchQuery) {
+        conversations.filter { it.title.contains(searchQuery, ignoreCase = true) || it.preview.contains(searchQuery, ignoreCase = true) }
     }
 
     Column(Modifier.fillMaxSize().background(NativeBackground)) {
@@ -559,6 +563,26 @@ fun YagodkaNativeMessagesScreen(
             IconButton(onClick = { reload++ }) {
                 Icon(Icons.Default.Refresh, null, tint = NativePink)
             }
+        }
+        if (legacyToken != null) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                singleLine = true,
+                placeholder = { Text("Поиск по диалогам") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = NativeMuted) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = NativeWhite,
+                    unfocusedTextColor = NativeWhite,
+                    focusedBorderColor = NativePink,
+                    unfocusedBorderColor = YagodkaVisual.GlassBorder,
+                    focusedLabelColor = NativePink,
+                    unfocusedLabelColor = NativeMuted,
+                    cursorColor = NativePink
+                ),
+                shape = RoundedCornerShape(18.dp)
+            )
         }
         when {
             legacyToken == null -> Column(
@@ -583,11 +607,17 @@ fun YagodkaNativeMessagesScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = NativePink)
                 ) { Text("Открыть сообщения VK") }
             }
+            visibleConversations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (conversations.isEmpty()) "Диалогов пока нет" else "Ничего не найдено",
+                    color = NativeMuted
+                )
+            }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(conversations, key = { it.peerId }) { item ->
+                items(visibleConversations, key = { it.peerId }) { item ->
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenConversation(item.peerId, item.title) },
                         color = NativeCard,
