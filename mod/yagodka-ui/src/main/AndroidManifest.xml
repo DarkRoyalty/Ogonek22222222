@@ -4,6 +4,6 @@
             android:name="dev.yagodka.ui.YagodkaSettingsActivity"
             android:exported="false"
             android:label="YAGODKA"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
+            android:theme="@style/YagodkaSettingsTheme" />
     </application>
 </manifest>
