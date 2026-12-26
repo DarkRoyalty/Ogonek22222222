@@ -52,13 +52,13 @@ ACTION_SMALI = r""".class public final Ldev/yagodka/host/YagodkaSettingsAction;
     if-eq v1, v2, :feed
     const/4 v2, 0x7
     if-eq v1, v2, :privacy
-    const/4 v2, 0x8
+    const/16 v2, 0x8
     if-eq v1, v2, :network
-    const/4 v2, 0x9
+    const/16 v2, 0x9
     if-eq v1, v2, :backup
-    const/4 v2, 0xa
+    const/16 v2, 0xa
     if-eq v1, v2, :updates
-    const/4 v2, 0xb
+    const/16 v2, 0xb
     if-eq v1, v2, :storage
     const-string v2, "accessibility"
     goto :category
@@ -291,7 +291,7 @@ def row_block(title: str, action: int, icon: int) -> str:
     new-instance v3, Ldev/yagodka/host/YagodkaSettingsAction;
     invoke-virtual {{p0}}, Landroidx/fragment/app/Fragment;->requireContext()Landroid/content/Context;
     move-result-object v4
-    const/4 v5, 0x{action:x}
+    const/16 v5, 0x{action:x}
     invoke-direct {{v3, v4, v5}}, Ldev/yagodka/host/YagodkaSettingsAction;-><init>(Landroid/content/Context;I)V
     const v6, 0x{icon:08x}
     invoke-direct {{v0, v6, v1, v3}}, Lcom/vkontakte/android/fragments/SettingsListFragment$a;-><init>(ILxsna/dz31;Lxsna/klz;)V
