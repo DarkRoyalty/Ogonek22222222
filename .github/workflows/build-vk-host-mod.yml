@@ -7,7 +7,8 @@ on:
     paths:
       - '.github/workflows/build-vk-host-mod.yml'
       - '.github/scripts/audit-vk-settings-list.py'
-      - '.github/scripts/patch-vk-native-settings.py'\n      - '.github/scripts/inventory-vk-apk-size-and-sdk.py'
+      - '.github/scripts/patch-vk-native-settings.py'
+      - '.github/scripts/inventory-vk-apk-size-and-sdk.py'
       - '.github/scripts/flatten-d8-classpath.py'
       - '.github/scripts/merge-vk-host-dex.py'
       - 'mod/yagodka-ui/**'
@@ -81,7 +82,8 @@ jobs:
           set -euo pipefail
           java -jar apktool.jar d -f work/vk-host.apk -o work/vk-decoded
           test -s work/vk-decoded/AndroidManifest.xml
-\n      - name: Inventory APK size contributors and SDK indicators (read-only)
+
+      - name: Inventory APK size contributors and SDK indicators (read-only)
         shell: bash
         run: |
           set -euo pipefail
