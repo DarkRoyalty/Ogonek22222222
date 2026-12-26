@@ -1,4 +1,4 @@
-name: Build VK 10.2 + YAGODKA settings mod
+name: Audit native VK Settings integration point
 
 on:
   push:
@@ -6,11 +6,8 @@ on:
       - mod/vk-62837-yagodka-prototype
     paths:
       - '.github/workflows/build-vk-host-mod.yml'
-      - '.github/scripts/patch-vk-62837-settings.py'
-      - '.github/scripts/merge-vk-host-dex.py'
-      - 'host-mod/**'
+      - '.github/scripts/audit-vk-settings-list.py'
       - 'apktool.jar'
-      - '.github/keys/vk-host-artifact-encryption-public.pem'
   workflow_dispatch:
 
 permissions:
@@ -21,26 +18,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
-      - name: Checkout pinned source
+      - name: Checkout pinned branch
         uses: actions/checkout@v4
         with:
           ref: mod/vk-62837-yagodka-prototype
 
-      - name: Set up JDK
+      - name: Set up Java and Python
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          java-version: '17'
 
       - name: Download and verify exact VK 10.2 host
         shell: bash
@@ -56,193 +47,33 @@ jobs:
           with zipfile.ZipFile(p) as z:
               if z.testzip(): raise SystemExit('APK ZIP integrity failed')
               dex=[n for n in z.namelist() if n=='classes.dex' or (n.startswith('classes') and n.endswith('.dex'))]
-              abis=sorted({n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and len(n.split('/'))>2})
-              print(f'Exact VK host verified: {len(dex)} DEX files; ABIs={abis}')
               if len(dex)!=21: raise SystemExit(f'Expected 21 DEX files, got {len(dex)}')
+              print(f'Exact VK host verified: {len(dex)} DEX files')
           PY
 
-      - name: Decode and apply verified Settings callback patch
+      - name: Decode exact VK host
         shell: bash
         run: |
           set -euo pipefail
           java -jar apktool.jar d -f work/vk-host.apk -o work/vk-decoded
-          python .github/scripts/patch-vk-62837-settings.py --decoded work/vk-decoded
-          grep -q 'YAGODKA SETTINGS INTERCEPT BEGIN' 'work/vk-decoded/smali_classes10/com/vkontakte/android/ui/widget/MenuListView$i.smali'
-          grep -q 'dev.yagodka.host.VkYagodkaSettingsActivity' work/vk-decoded/AndroidManifest.xml
+          test -s work/vk-decoded/AndroidManifest.xml
 
-      - name: Compile minimal native YAGODKA host Activity
+      - name: Extract native SettingsListFragment and adapter candidates
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p work/bridge-classes work/bridge-dex
-          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
-            -d work/bridge-classes \
-            host-mod/src/main/java/dev/yagodka/host/VkYagodkaSettingsActivity.java
-          test -f work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
-          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
-            --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
-            --output work/bridge-dex \
-            work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
-          test -s work/bridge-dex/classes.dex
+          python .github/scripts/audit-vk-settings-list.py --root work/vk-decoded --output work/native-settings-audit.md
+          test -s work/native-settings-audit.md
 
-      - name: Rebuild VK host and append YAGODKA DEX
-        shell: bash
-        run: |
-          set -euo pipefail
-          java -jar apktool.jar b work/vk-decoded -o work/vk-apktool-unsigned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
-            --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
-            --output work/bridge-dex \
-            work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
-          python .github/scripts/merge-vk-host-dex.py \
-            --apk work/vk-apktool-unsigned.apk \
-            --bridge-dex-dir work/bridge-dex \
-            --output work/vk-yagodka-unsigned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging work/vk-yagodka-unsigned.apk > work/unsigned-badging.txt
-          grep -q "package: name='com.vkontakte.android'" work/unsigned-badging.txt
-      - name: Align and sign with the YAGODKA mod key
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p work/signing
-          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > work/signing/mod.keystore
-            SIGNING_KEY_ALIAS="$ANDROID_KEY_ALIAS"
-            SIGNING_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
-            SIGNING_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
-            SIGNING_SOURCE="existing-configured-yagodka-key"
-          else
-            echo "::notice::No complete YAGODKA signing secret set found; generating a dedicated mod key and returning it inside the encrypted private bundle."
-            SIGNING_KEY_ALIAS="yagodka-vk-mod"
-            SIGNING_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
-            SIGNING_KEY_PASSWORD="$SIGNING_KEYSTORE_PASSWORD"
-            SIGNING_SOURCE="new-dedicated-vk-mod-key"
-            keytool -genkeypair -v \
-              -keystore work/signing/mod.keystore \
-              -storetype PKCS12 \
-              -storepass "$SIGNING_KEYSTORE_PASSWORD" \
-              -keypass "$SIGNING_KEY_PASSWORD" \
-              -alias "$SIGNING_KEY_ALIAS" \
-              -keyalg RSA -keysize 3072 -validity 10000 \
-              -dname "CN=YAGODKA VK Mod, OU=YAGODKA, O=YAGODKA" \
-              -noprompt
-          fi
-          echo "SIGNING_KEY_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "SIGNING_KEYSTORE_PASSWORD=$SIGNING_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
-          echo "SIGNING_SOURCE=$SIGNING_SOURCE" >> "$GITHUB_ENV"
-          export SIGNING_KEYSTORE_PASSWORD SIGNING_KEY_PASSWORD
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
-            work/vk-yagodka-unsigned.apk work/vk-yagodka-aligned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
-            --ks work/signing/mod.keystore \
-            --ks-key-alias "$SIGNING_KEY_ALIAS" \
-            --ks-pass env:SIGNING_KEYSTORE_PASSWORD \
-            --key-pass env:SIGNING_KEY_PASSWORD \
-            --out work/vk-yagodka-signed.apk \
-            work/vk-yagodka-aligned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs work/vk-yagodka-signed.apk \
-            | tee work/signature-verification.txt
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 work/vk-yagodka-signed.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging work/vk-yagodka-signed.apk > work/badging.txt
-          head -1 work/badging.txt | tee work/package-verification.txt
-          grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
-          grep -q "versionCode='62837'" work/package-verification.txt
-
-      - name: Install and launch on ARM64 Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        continue-on-error: true
-        with:
-          api-level: 35
-          target: google_apis
-          arch: arm64-v8a
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -noaudio -no-boot-anim
-          script: |
-            set +e
-            mkdir -p work
-            echo "ARM64 emulator smoke test" > work/runtime-report.txt
-            adb install -r work/vk-yagodka-signed.apk > work/runtime-install.log 2>&1
-            INSTALL_STATUS=$?
-            echo "adb_install_exit=$INSTALL_STATUS" >> work/runtime-report.txt
-            if [[ $INSTALL_STATUS -ne 0 ]]; then
-              cat work/runtime-install.log >> work/runtime-report.txt
-              exit 0
-            fi
-            adb shell am start -n com.vkontakte.android/dev.yagodka.host.VkYagodkaSettingsActivity > work/runtime-start.log 2>&1
-            START_STATUS=$?
-            echo "yagodka_activity_start_exit=$START_STATUS" >> work/runtime-report.txt
-            sleep 5
-            adb shell dumpsys activity activities > work/runtime-activities.txt 2>&1
-            if grep -Fq "dev.yagodka.host.VkYagodkaSettingsActivity" work/runtime-activities.txt; then
-              echo "yagodka_activity_resumed_or_present=YES" >> work/runtime-report.txt
-            else
-              echo "yagodka_activity_resumed_or_present=NO" >> work/runtime-report.txt
-            fi
-            adb shell pidof com.vkontakte.android >> work/runtime-report.txt 2>&1
-            cat work/runtime-start.log >> work/runtime-report.txt
-            exit 0
-
-      - name: Prepare encrypted private delivery bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p work/private-bundle
-          cp work/vk-yagodka-signed.apk work/private-bundle/VK-10.2-YAGODKA.apk
-          cp work/signature-verification.txt work/private-bundle/
-          cp work/package-verification.txt work/private-bundle/
-          if [[ -f work/runtime-report.txt ]]; then
-            cp work/runtime-report.txt work/private-bundle/
-          else
-            echo "ARM64 emulator smoke test could not be started by the runner." > work/private-bundle/runtime-report.txt
-          fi
-          cp work/signing/mod.keystore work/private-bundle/VK-YAGODKA-SIGNING-KEY.p12
-          {
-            echo "Alias: $SIGNING_KEY_ALIAS"
-            echo "Keystore password: $SIGNING_KEYSTORE_PASSWORD"
-            echo "Key password: $SIGNING_KEY_PASSWORD"
-            echo "Store type: PKCS12"
-            echo "Keep VK-YAGODKA-SIGNING-KEY.p12 and this file private; future updates must use the same key."
-          } > work/private-bundle/SIGNING-INFO.txt
-          {
-            echo "Host: com.vkontakte.android 10.2 (62837)"
-            echo "Base SHA-256: 8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495"
-            echo "Menu item intercepted: 0x7f0b1d7f"
-            echo "Callback: MenuListView\$i.onClick()V"
-            echo "YAGODKA activity: dev.yagodka.host.VkYagodkaSettingsActivity"
-            echo "Original VK menu routes: unchanged for every other item ID"
-            echo "Signing source: $SIGNING_SOURCE"
-          } > work/private-bundle/BUILD-REPORT.txt
-          (cd work/private-bundle && zip -q -0 ../private-bundle.zip ./*)
-          AES_KEY="$(openssl rand -hex 32)"
-          AES_IV="$(openssl rand -hex 16)"
-          openssl enc -aes-256-cbc -K "$AES_KEY" -iv "$AES_IV" \
-            -in work/private-bundle.zip -out work/private-bundle.enc
-          printf '%s' "$AES_KEY$AES_IV" > work/aes-material.bin
-          openssl pkeyutl -encrypt -pubin \
-            -inkey .github/keys/vk-host-artifact-encryption-public.pem \
-            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
-            -in work/aes-material.bin -out work/private-bundle.key.enc
-          openssl dgst -sha256 -mac HMAC -macopt hexkey:"$AES_KEY" \
-            work/private-bundle.enc | awk '{print $2}' > work/private-bundle.hmac
-
-      - name: Upload encrypted private APK bundle only
+      - name: Upload diagnostic report only
         uses: actions/upload-artifact@v4
         with:
-          name: encrypted-vk-yagodka-mod-${{ github.run_number }}
-          path: |
-            work/private-bundle.enc
-            work/private-bundle.key.enc
-            work/private-bundle.hmac
+          name: vk-native-settings-audit-${{ github.run_number }}
+          path: work/native-settings-audit.md
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
 
-      - name: Cleanup private APK and decoded source
+      - name: Cleanup APK and decoded source
         if: always()
-        run: rm -rf work/vk-host.apk work/vk-decoded work/vk-apktool-unsigned.apk work/vk-yagodka-unsigned.apk work/vk-yagodka-aligned.apk work/vk-yagodka-signed.apk work/signing work/bridge-classes work/bridge-dex work/rebuilt-dex work/merged-dex work/private-bundle work/private-bundle.zip work/aes-material.bin
+        shell: bash
+        run: rm -rf work/vk-host.apk work/vk-decoded
