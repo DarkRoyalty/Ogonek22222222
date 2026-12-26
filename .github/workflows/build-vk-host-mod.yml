@@ -154,6 +154,41 @@ jobs:
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
           grep -q "versionCode='62837'" work/package-verification.txt
 
+      - name: Install and launch on ARM64 Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 35
+          target: google_apis
+          arch: arm64-v8a
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -noaudio -no-boot-anim
+          script: |
+            set +e
+            mkdir -p work
+            echo "ARM64 emulator smoke test" > work/runtime-report.txt
+            adb install -r work/vk-yagodka-signed.apk > work/runtime-install.log 2>&1
+            INSTALL_STATUS=$?
+            echo "adb_install_exit=$INSTALL_STATUS" >> work/runtime-report.txt
+            if [[ $INSTALL_STATUS -ne 0 ]]; then
+              cat work/runtime-install.log >> work/runtime-report.txt
+              exit 0
+            fi
+            adb shell am start -n com.vkontakte.android/dev.yagodka.host.VkYagodkaSettingsActivity > work/runtime-start.log 2>&1
+            START_STATUS=$?
+            echo "yagodka_activity_start_exit=$START_STATUS" >> work/runtime-report.txt
+            sleep 5
+            adb shell dumpsys activity activities > work/runtime-activities.txt 2>&1
+            if grep -Fq "dev.yagodka.host.VkYagodkaSettingsActivity" work/runtime-activities.txt; then
+              echo "yagodka_activity_resumed_or_present=YES" >> work/runtime-report.txt
+            else
+              echo "yagodka_activity_resumed_or_present=NO" >> work/runtime-report.txt
+            fi
+            adb shell pidof com.vkontakte.android >> work/runtime-report.txt 2>&1
+            cat work/runtime-start.log >> work/runtime-report.txt
+            exit 0
+
       - name: Prepare encrypted private delivery bundle
         shell: bash
         run: |
@@ -162,6 +197,11 @@ jobs:
           cp work/vk-yagodka-signed.apk work/private-bundle/VK-10.2-YAGODKA.apk
           cp work/signature-verification.txt work/private-bundle/
           cp work/package-verification.txt work/private-bundle/
+          if [[ -f work/runtime-report.txt ]]; then
+            cp work/runtime-report.txt work/private-bundle/
+          else
+            echo "ARM64 emulator smoke test could not be started by the runner." > work/private-bundle/runtime-report.txt
+          fi
           cp work/signing/mod.keystore work/private-bundle/VK-YAGODKA-SIGNING-KEY.p12
           {
             echo "Alias: $SIGNING_KEY_ALIAS"
