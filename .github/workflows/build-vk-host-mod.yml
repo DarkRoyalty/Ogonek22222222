@@ -9,6 +9,7 @@ on:
       - '.github/scripts/audit-vk-settings-list.py'
       - '.github/scripts/patch-vk-native-settings.py'
       - '.github/scripts/inventory-vk-apk-size-and-sdk.py'
+      - '.github/scripts/audit-vk-sdk-call-sites.py'
       - '.github/scripts/flatten-d8-classpath.py'
       - '.github/scripts/merge-vk-host-dex.py'
       - 'mod/yagodka-ui/**'
@@ -92,6 +93,15 @@ jobs:
             --decoded work/vk-decoded \
             --output work/vk-apk-inventory.md
           cat work/vk-apk-inventory.md
+
+      - name: Audit SDK and advertising call sites (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python .github/scripts/audit-vk-sdk-call-sites.py \
+            --root work/vk-decoded \
+            --output work/vk-sdk-call-sites.md
+          cat work/vk-sdk-call-sites.md
 
       - name: Audit the native SettingsListFragment before patching
         shell: bash
