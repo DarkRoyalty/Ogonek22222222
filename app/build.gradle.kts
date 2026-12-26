@@ -6,13 +6,12 @@ plugins {
 
 android {
     namespace = "com.vknofeelings.app"
-    compileSdk = 37
-    compileSdkMinor = 0
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.vknofeelings.app"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 12
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
