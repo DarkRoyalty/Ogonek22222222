@@ -47,8 +47,14 @@ def main():
         if bridge_name not in names or len(names) != len(original_dex) + 1:
             raise SystemExit(f"DEX append verification failed: {names}")
         bridge_bytes = result.read(bridge_name)
-        if b"dev/yagodka/host/VkYagodkaSettingsActivity" not in bridge_bytes:
-            raise SystemExit("YAGODKA Activity descriptor missing from appended DEX")
+        required = (
+            b"dev/yagodka/ui/YagodkaSettingsActivity",
+            b"dev/yagodka/ui/YagodkaThemeActivity",
+            b"com/vknofeelings/yagodka/voice/VoiceStudioActivity",
+        )
+        missing = [name.decode("ascii") for name in required if name not in bridge_bytes]
+        if missing:
+            raise SystemExit(f"YAGODKA host Activity descriptors missing from appended DEX: {missing}")
     print(f"Preserved {len(original_dex)} original DEX files; appended {bridge_name}")
     print(f"APK output: {args.output} ({args.output.stat().st_size} bytes)")
 
