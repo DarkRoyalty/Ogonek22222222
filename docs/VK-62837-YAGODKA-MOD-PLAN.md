@@ -161,7 +161,13 @@ $env:YAGODKA_VK_HOST_APK = 'D:\\private\\com.vkontakte.android_62837_rs.apk'
 python .github/scripts/verify-vk-host-apk.py --report .\\private-output\\vk-62837-intake.json
 ```
 
-Keep the input APK and generated report in a private local directory; do not commit them. The repository workflow only syntax-checks the intake tools and builds isolated YAGODKA libraries; it does not receive or publish the host APK.
+Keep the input APK and generated report in a private local directory; do not commit them. For the full repeatable local intake plus Apktool decode and structural seam report, run from the repository root:
+
+```powershell
+.\\.github\\scripts\\prepare-vk-62837-private-intake.ps1 -ApkPath 'D:\\private\\com.vkontakte.android_62837_rs.apk' -KeepDecoded
+```
+
+This downloads only pinned Apktool 3.0.3 (SHA-256 checked), verifies the host first, decodes into the user's local AppData private workspace, and emits only a structural seam report. It does not upload the APK or decoded source. The repository workflow only syntax-checks the intake tools and builds isolated YAGODKA libraries; it does not receive or publish the host APK.
 
 ### Remaining implementation blockers
 
