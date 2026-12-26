@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
@@ -117,7 +118,7 @@ private fun YagodkaRoot() {
                 NavigationBar(
                     containerColor = androidx.compose.ui.graphics.Color(0xF20E0810),
                     contentColor = NFText,
-                    tonalElevation = androidx.compose.ui.unit.dp
+                    tonalElevation = 0.dp
                 ) {
                     rootTabs.forEach { item ->
                         NavigationBarItem(
