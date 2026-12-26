@@ -136,6 +136,7 @@ jobs:
           echo "SIGNING_KEYSTORE_PASSWORD=$SIGNING_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
           echo "SIGNING_SOURCE=$SIGNING_SOURCE" >> "$GITHUB_ENV"
+          export SIGNING_KEYSTORE_PASSWORD SIGNING_KEY_PASSWORD
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
             work/vk-yagodka-unsigned.apk work/vk-yagodka-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
