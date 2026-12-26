@@ -53,28 +53,26 @@ fun YagodkaSettingsOverview(
                 }
                 YagodkaSettingsGroup(title = "Интерфейс") {
                     YagodkaSettingRow(
-                        title = "Компактный список диалогов",
-                        summary = "Предпочтение для списков YAGODKA",
-                        checked = localSettings.compactDialogs,
-                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(compactDialogs = it)) }
-                    )
-                    YagodkaSettingRow(
                         title = "Свечение фона",
-                        summary = "Верхний розово-фиолетовый ореол",
+                        summary = "Верхний розово-фиолетовый ореол экранов YAGODKA",
                         checked = localSettings.showBackdropGlow,
                         onCheckedChange = { onLocalSettingsChanged(localSettings.copy(showBackdropGlow = it)) }
                     )
                     YagodkaSettingRow(
                         title = "Уменьшить анимации",
-                        summary = "Предпочтение для анимированных элементов YAGODKA",
+                        summary = "Декоративные анимации экранов YAGODKA",
                         checked = localSettings.reduceMotion,
                         onCheckedChange = { onLocalSettingsChanged(localSettings.copy(reduceMotion = it)) }
                     )
                     YagodkaSettingRow(
+                        title = "Компактный список диалогов",
+                        summary = "Адаптер списка VK ещё не подключён",
+                        enabled = false
+                    )
+                    YagodkaSettingRow(
                         title = "Скрывать текст уведомлений",
-                        summary = "Локальная настройка приватности интерфейса YAGODKA",
-                        checked = localSettings.hideMessagePreview,
-                        onCheckedChange = { onLocalSettingsChanged(localSettings.copy(hideMessagePreview = it)) }
+                        summary = "Для системных уведомлений VK пока нет проверенного адаптера",
+                        enabled = false
                     )
                 }
                 YagodkaSettingsGroup(title = "Дополнительные настройки") {
