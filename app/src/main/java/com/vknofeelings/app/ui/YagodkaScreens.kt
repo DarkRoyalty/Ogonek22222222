@@ -1,3 +1,4 @@
+import android.widget.Toast
 package com.vknofeelings.app.ui
 
 import com.vknofeelings.yagodka.voice.VoiceStudioPanel
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -350,17 +352,22 @@ fun YagodkaAuthScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun YagodkaSettingsScreen() {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Text("Настройки", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-        item { ProfileRow("Оформление", Icons.Default.DarkMode) {} }
-        item { ProfileRow("Уведомления", Icons.Default.Notifications) {} }
-        item { ProfileRow("Приватность", Icons.Default.Lock) {} }
-        item { ProfileRow("Голосовые сообщения", Icons.Default.Mic) {} }
-        item { ProfileRow("Память и данные", Icons.Default.Storage) {} }
-        item { ProfileRow("О приложении", Icons.Default.Info) {} }
-        item { Text("YAGODKA NEXT · интерфейс ранней версии", color = Muted, fontSize = 11.sp) }
-    }
+fun YagodkaSettingsScreen(onOpen: (YagodkaPage) -> Unit) {
+    val context = LocalContext.current
+    dev.yagodka.ui.YagodkaSettingsHostScreen(
+        onCategorySelected = { category ->
+            when (category.id) {
+                "voice_studio" -> onOpen(YagodkaPage.VOICE)
+                "vk_original" -> onOpen(YagodkaPage.VK_SETTINGS)
+                else -> Toast.makeText(
+                    context,
+                    "Раздел «${category.title}» будет подключён к соответствующему модулю.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    )
 }
 
 @Composable
@@ -475,5 +482,5 @@ enum class YagodkaPage(val title: String) {
     VOICE("Голосовое сообщение"), SETTINGS("Настройки"),
     SEARCH("Поиск"), NOTIFICATIONS("Уведомления"), CHAT("Переписка"), AUTH("Подключение VK"),
     WALL("Стена"), BOOKMARKS("Закладки"), GIFTS("Подарки"), ANSWERS("Ответы"), FULL_PROFILE("Полный профиль"),
-    AUTH_DIAGNOSTICS("Доступ и разрешения")
+    AUTH_DIAGNOSTICS("Доступ и разрешения"), VK_SETTINGS("Настройки VK")
 }
