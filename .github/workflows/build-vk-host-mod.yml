@@ -155,7 +155,25 @@ jobs:
               test -s "$f" || { echo "MISSING_INPUT=$f"; exit 20; }
               echo "--- $f"
               sha256sum "$f"
-              jar tf "$f" | grep '\\.class
+              jar tf "$f" | head -8
+            done
+          } > work/d8-diagnostics/toolchain-and-inputs.log 2>&1
+          set +e
+          "$D8" --verbose --min-api 26 --lib "$ANDROID_JAR" --classpath work/d8-classpath.jar --output work/bridge-dex work/bridge-input/yagodka-ui.jar work/bridge-input/voice-studio.jar "$CONCENTUS_JAR" > work/d8-diagnostics/d8.stdout.log 2> work/d8-diagnostics/d8.stderr.log
+          D8_STATUS=$?
+          set -e
+          echo "D8_EXIT_CODE=$D8_STATUS"
+          echo "===== D8 STDOUT ====="
+          cat work/d8-diagnostics/d8.stdout.log
+          echo "===== D8 STDERR ====="
+          cat work/d8-diagnostics/d8.stderr.log
+          echo "===== TOOLCHAIN / INPUTS ====="
+          cat work/d8-diagnostics/toolchain-and-inputs.log
+          if [[ $D8_STATUS -ne 0 ]]; then
+            exit "$D8_STATUS"
+          fi
+          test -s work/bridge-dex/classes.dex
+
       - name: Rebuild VK host and append YAGODKA Activities
         shell: bash
         run: |
