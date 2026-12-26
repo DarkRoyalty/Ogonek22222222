@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""Read-only Smali call-site report for analytics and ad SDK audit."""
+"""Focused read-only report of SDK invoke instructions from non-SDK Smali."""
 from __future__ import annotations
 import argparse
 import re
+from collections import Counter
 from pathlib import Path
 
-RULES = {
+TARGETS = {
     "MyTracker": re.compile(r"Lcom/my/tracker/"),
     "AppMetrica": re.compile(r"Lio/appmetrica/analytics/"),
-    "Firebase Analytics": re.compile(r"Lcom/google/firebase/analytics/|setAnalyticsCollectionEnabled|AnalyticsConnector"),
-    "Crashlytics": re.compile(r"Lcom/google/firebase/crashlytics/|Crashlytics"),
-    "MyTarget / VK Newsfeed ads": re.compile(r"MyTarget|OpenMyTargetAds|ads_mytarget|mytarget"),
-    "Vungle": re.compile(r"Lcom/vungle/ads/|Vungle"),
-    "Yandex Ads": re.compile(r"Lcom/yandex/mobile/ads/|YandexAds|MobileAds"),
-    "Unity Ads": re.compile(r"Lcom/unity3d/ads/|UnityAds"),
+    "Firebase Analytics": re.compile(r"Lcom/google/firebase/analytics/"),
+    "Crashlytics": re.compile(r"Lcom/google/firebase/crashlytics/"),
+    "MyTarget": re.compile(r"Lcom/my/target/|Lcom/mytarget/"),
+    "Vungle": re.compile(r"Lcom/vungle/"),
+    "Yandex Ads": re.compile(r"Lcom/yandex/mobile/ads/"),
+    "Unity Ads": re.compile(r"Lcom/unity3d/ads/"),
 }
-SKIP_PREFIXES = (
-    "com/my/tracker/", "io/appmetrica/analytics/",
-    "com/google/firebase/analytics/", "com/google/firebase/crashlytics/",
-    "com/vungle/ads/", "com/yandex/mobile/ads/", "com/unity3d/ads/",
+APP_MODEL = re.compile(r"OpenMyTargetAds|MyTargetAd")
+INVOKE = re.compile(r"^\s*invoke-\S+\s+\{[^}]*\},\s*(L[^;]+;)->([^\s(]+)(\([^ ]*)")
+CLASS = re.compile(r"^\s*\.class\b.*?(L[^;]+;)")
+METHOD = re.compile(r"^\s*\.method\b.*")
+SDK_PATH = re.compile(
+    r"^smali[^/]*/(?:com/my/tracker/|io/appmetrica/analytics/|"
+    r"com/google/firebase/analytics/|com/google/firebase/crashlytics/|"
+    r"com/my/target/|com/mytarget/|com/vungle/|com/yandex/mobile/ads/|com/unity3d/ads/)"
 )
-INIT_WORDS = re.compile(
-    r"(?i)(<init>|initialize|init|activate|start|register|reportEvent|"
-    r"sendEvent|logEvent|setAnalyticsCollectionEnabled|loadAd|showAd|"
-    r"requestAd|fetchAd|bindAd|OpenMyTargetAds)"
-)
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--root",required=True)
@@ -32,43 +33,53 @@ def main():
     a=ap.parse_args()
     root=Path(a.root)
     rows=[]
+    model_rows=[]
     for p in sorted(root.glob("smali*/**/*.smali")):
         rel=p.relative_to(root).as_posix()
-        if any("/"+prefix in "/"+rel for prefix in SKIP_PREFIXES):
+        if SDK_PATH.search(rel):
             continue
         try: lines=p.read_text(encoding="utf-8",errors="replace").splitlines()
         except OSError: continue
+        owner=""
         method=""
         for n,line in enumerate(lines,1):
-            m=re.match(r"\s*\.method\b.*",line)
-            if m: method=line.strip()
-            for label,pat in RULES.items():
-                if pat.search(line):
-                    if "invoke-" not in line and not INIT_WORDS.search(line):
-                        continue
-                    context=" ".join(x.strip() for x in lines[max(0,n-2):min(len(lines),n+2)])
-                    rows.append((label,rel,n,method,line.strip(),context))
+            cm=CLASS.match(line)
+            if cm: owner=cm.group(1)
+            if METHOD.match(line): method=line.strip()
+            im=INVOKE.match(line)
+            if im:
+                target=im.group(1)+";->"+im.group(2)+im.group(3)
+                for label,pat in TARGETS.items():
+                    if pat.search(im.group(1)+";"):
+                        rows.append((label,rel,n,owner,method,target,line.strip()))
+            if APP_MODEL.search(line):
+                model_rows.append((rel,n,owner,method,line.strip()))
     out=[
-      "# SDK and advertising Smali call-site audit",
+      "# Focused SDK invoke call-site audit",
       "",
-      "Read-only scan. A reference is not proof of execution; inspect control flow and runtime behavior before patching.",
+      "Only invoke instructions from non-SDK Smali callers are listed. Static evidence is not proof the path executes at runtime.",
       "",
-      "| Component | Caller file | Line | Caller method | Matching instruction |",
-      "|---|---|---:|---|---|",
+      "| SDK | Caller file | Line | Caller class | Caller method | Invoked target |",
+      "|---|---|---:|---|---|---|",
     ]
-    for label,path,n,method,line,_ in rows:
+    for label,path,n,owner,method,target,_ in rows:
         safe=lambda s:s.replace("|","\\\\|")
-        out.append(f"| {label} | {path} | {n} | {safe(method)} | {safe(line)} |")
-    out += ["","## Adjacent source context",""]
-    for label,path,n,method,line,context in rows:
-        out.append(f"- **{label}** — {path}:{n} in {method}")
-        out.append(f"  - {context}")
-    out += ["","## Notes","",
-      "- SDK implementation classes are excluded from caller results; SDK references from app/VK code remain.",
-      "- The scan is lexical and does not resolve reflection, DI graph reachability, generated registrars, or runtime feature flags.",
-      "- Firebase Messaging, Crashlytics, account/authentication, feed content, and push components must be preserved unless a separate dependency proof shows otherwise.",
-      "- No source or APK files are modified by this script."]
+        out.append(f"| {label} | {path} | {n} | {safe(owner)} | {safe(method)} | {safe(target)} |")
+    counts=Counter(x[0] for x in rows)
+    out += ["","## Counts by SDK",""]
+    for label in TARGETS:
+        out.append(f"- {label}: {counts[label]} invoke references")
+    out += ["","## MyTarget Newsfeed model references",""]
+    for path,n,owner,method,line in model_rows:
+        out.append(f"- {path}:{n} {owner} {method} — {line}")
+    out += ["","## Interpretation limits","",
+      "- References in generated DI code, registrars, providers, or callbacks may be conditional; inspect call chains before changing them.",
+      "- No call is stubbed or removed by this report.",
+      "- Firebase Messaging and Crashlytics are separate from Firebase Analytics and must remain intact.",
+      "- Ads must be disabled at the ad-card creation/render boundary, not by filtering ordinary feed posts or generic notification models.",
+      "- Reflection, native code, dynamic loading, and server-side configuration are not resolved."]
     Path(a.output).write_text("\n".join(out)+"\n",encoding="utf-8")
-    print(f"Call-site candidates: {len(rows)}")
+    print(f"SDK invoke references: {len(rows)}")
+    print(f"MyTarget model references: {len(model_rows)}")
     print(f"Report: {a.output}")
 if __name__=="__main__": main()
