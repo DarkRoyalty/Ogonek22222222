@@ -111,7 +111,7 @@ jobs:
             --dex-dir work/merged-dex \
             --output work/vk-yagodka-unsigned.apk
 
-      - name: Align and sign with the configured YAGODKA mod key
+      - name: Align and sign with the YAGODKA mod key
         env:
           ANDROID_KEYSTORE_BASE64: \${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -120,26 +120,49 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
-            echo "::error::Configure the existing YAGODKA signing secrets before building the VK host APK."
-            exit 1
-          fi
           mkdir -p work/signing
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > work/signing/mod.keystore
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > work/signing/mod.keystore
+            SIGNING_KEY_ALIAS="$ANDROID_KEY_ALIAS"
+            SIGNING_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+            SIGNING_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
+            SIGNING_SOURCE="existing-configured-yagodka-key"
+          else
+            echo "::notice::No complete YAGODKA signing secret set found; generating a dedicated mod key and returning it inside the encrypted private bundle."
+            SIGNING_KEY_ALIAS="yagodka-vk-mod"
+            SIGNING_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+            SIGNING_KEY_PASSWORD="$SIGNING_KEYSTORE_PASSWORD"
+            SIGNING_SOURCE="new-dedicated-vk-mod-key"
+            keytool -genkeypair -v \
+              -keystore work/signing/mod.keystore \
+              -storetype PKCS12 \
+              -storepass "$SIGNING_KEYSTORE_PASSWORD" \
+              -keypass "$SIGNING_KEY_PASSWORD" \
+              -alias "$SIGNING_KEY_ALIAS" \
+              -keyalg RSA -keysize 3072 -validity 10000 \
+              -dname "CN=YAGODKA VK Mod, OU=YAGODKA, O=YAGODKA" \
+              -noprompt
+          fi
+          echo "SIGNING_KEY_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "SIGNING_KEYSTORE_PASSWORD=$SIGNING_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "SIGNING_SOURCE=$SIGNING_SOURCE" >> "$GITHUB_ENV"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
             work/vk-yagodka-unsigned.apk work/vk-yagodka-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
             --ks work/signing/mod.keystore \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
+            --ks-key-alias "$SIGNING_KEY_ALIAS" \
+            --ks-pass env:SIGNING_KEYSTORE_PASSWORD \
+            --key-pass env:SIGNING_KEY_PASSWORD \
             --out work/vk-yagodka-signed.apk \
             work/vk-yagodka-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs work/vk-yagodka-signed.apk \
             | tee work/signature-verification.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 work/vk-yagodka-signed.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging work/vk-yagodka-signed.apk > work/badging.txt
           head -1 work/badging.txt | tee work/package-verification.txt
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
+          grep -q "versionCode='62837'" work/package-verification.txt
 
       - name: Prepare encrypted private delivery bundle
         shell: bash
@@ -149,6 +172,14 @@ jobs:
           cp work/vk-yagodka-signed.apk work/private-bundle/VK-10.2-YAGODKA.apk
           cp work/signature-verification.txt work/private-bundle/
           cp work/package-verification.txt work/private-bundle/
+          cp work/signing/mod.keystore work/private-bundle/VK-YAGODKA-SIGNING-KEY.p12
+          {
+            echo "Alias: $SIGNING_KEY_ALIAS"
+            echo "Keystore password: $SIGNING_KEYSTORE_PASSWORD"
+            echo "Key password: $SIGNING_KEY_PASSWORD"
+            echo "Store type: PKCS12"
+            echo "Keep VK-YAGODKA-SIGNING-KEY.p12 and this file private; future updates must use the same key."
+          } > work/private-bundle/SIGNING-INFO.txt
           {
             echo "Host: com.vkontakte.android 10.2 (62837)"
             echo "Base SHA-256: 8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495"
@@ -156,7 +187,7 @@ jobs:
             echo "Callback: MenuListView\$i.onClick()V"
             echo "YAGODKA activity: dev.yagodka.host.VkYagodkaSettingsActivity"
             echo "Original VK menu routes: unchanged for every other item ID"
-            echo "Signing: configured YAGODKA mod keystore"
+            echo "Signing source: $SIGNING_SOURCE"
           } > work/private-bundle/BUILD-REPORT.txt
           (cd work/private-bundle && zip -q -0 ../private-bundle.zip ./*)
           AES_KEY="$(openssl rand -hex 32)"
