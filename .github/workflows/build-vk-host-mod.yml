@@ -85,32 +85,21 @@ jobs:
             work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
           test -s work/bridge-dex/classes.dex
 
-      - name: Rebuild VK host and merge DEX
+      - name: Rebuild VK host and append YAGODKA DEX
         shell: bash
         run: |
           set -euo pipefail
           java -jar apktool.jar b work/vk-decoded -o work/vk-apktool-unsigned.apk
-          mkdir -p work/rebuilt-dex work/merged-dex
-          python - <<'PY'
-          import re, zipfile
-          with zipfile.ZipFile('work/vk-apktool-unsigned.apk') as z:
-              for name in z.namelist():
-                  if re.fullmatch(r'classes(?:[0-9]+)?\.dex', name):
-                      with z.open(name) as src, open('work/rebuilt-dex/'+name,'wb') as dst:
-                          dst.write(src.read())
-          PY
-          mapfile -t DEX_INPUTS < <(find work/rebuilt-dex -maxdepth 1 -name 'classes*.dex' -type f | sort -V)
-          test "${#DEX_INPUTS[@]}" -ge 1
           "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
             --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
-            --output work/merged-dex \
-            "${DEX_INPUTS[@]}" \
+            --output work/bridge-dex \
             work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
           python .github/scripts/merge-vk-host-dex.py \
             --apk work/vk-apktool-unsigned.apk \
-            --dex-dir work/merged-dex \
+            --bridge-dex-dir work/bridge-dex \
             --output work/vk-yagodka-unsigned.apk
-
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging work/vk-yagodka-unsigned.apk > work/unsigned-badging.txt
+          grep -q "package: name='com.vkontakte.android'" work/unsigned-badging.txt
       - name: Align and sign with the YAGODKA mod key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
