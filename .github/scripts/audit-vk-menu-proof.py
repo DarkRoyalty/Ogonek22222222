@@ -54,6 +54,10 @@ def main():
                                                "MenuListView$i;", "MenuListView$e;", "MenuListView$h;",
                                                "UsableRecyclerView")):
                 selected, reason = True, "MenuListView listener / adapter wiring"
+            elif path.name == "jqs0.smali":
+                selected, reason = True, "base ViewHolder implementation and click-listener wiring"
+            elif "setOnClickListener" in joined or "MenuListView$i;->onClick" in joined:
+                selected, reason = True, "explicit Android click-listener registration / dispatch"
             elif any(token in joined for token in CALLBACKS):
                 selected, reason = True, "callback construction or registration"
             if selected:
