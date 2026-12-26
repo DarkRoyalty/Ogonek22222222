@@ -100,11 +100,11 @@ jobs:
                           dst.write(src.read())
           PY
           mapfile -t DEX_INPUTS < <(find work/rebuilt-dex -maxdepth 1 -name 'classes*.dex' -type f | sort -V)
-          test "\${#DEX_INPUTS[@]}" -ge 1
+          test "${#DEX_INPUTS[@]}" -ge 1
           "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
             --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
             --output work/merged-dex \
-            "\${DEX_INPUTS[@]}" \
+            "${DEX_INPUTS[@]}" \
             work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
           python .github/scripts/merge-vk-host-dex.py \
             --apk work/vk-apktool-unsigned.apk \
@@ -113,10 +113,10 @@ jobs:
 
       - name: Align and sign with the YAGODKA mod key
         env:
-          ANDROID_KEYSTORE_BASE64: \${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: \${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: \${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -205,7 +205,7 @@ jobs:
       - name: Upload encrypted private APK bundle only
         uses: actions/upload-artifact@v4
         with:
-          name: encrypted-vk-yagodka-mod-\${{ github.run_number }}
+          name: encrypted-vk-yagodka-mod-${{ github.run_number }}
           path: |
             work/private-bundle.enc
             work/private-bundle.key.enc
