@@ -132,8 +132,10 @@ jobs:
             find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\.method .* (d\(|e\()' {} +
           } > work/smali-seam-report.md
           python .github/scripts/audit-vk-smali-seams.py --root work/vk-host-decoded --output work/smali-structure-report.md
+          python .github/scripts/audit-vk-menu-click-path.py --root work/vk-host-decoded --output work/menu-click-path-report.md
           cat work/smali-seam-report.md >> work/decode-report.md
           cat work/smali-structure-report.md >> work/decode-report.md
+          cat work/menu-click-path-report.md >> work/decode-report.md
       - name: Upload non-sensitive decode report only
         uses: actions/upload-artifact@v4
         with:
