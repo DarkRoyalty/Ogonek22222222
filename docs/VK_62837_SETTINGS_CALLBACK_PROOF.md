@@ -31,6 +31,9 @@ The drawer callback proof is useful for understanding how VK opens Settings, but
 - Do not replace the drawer Settings action with a separate Activity.
 - Do not patch `MenuListView$i.onClick()V` to bypass `SettingsListFragment`.
 - Preserve the native route through `svb0.c(...)` / `svb0.d(...)` / `svb0.e(...)`.
-- The required next audit is the complete `SettingsListFragment` class, its adapter/list model, and the concrete row ViewHolder/click routing. Only then choose a minimal append-only adapter hook.
+- The complete native list audit is recorded in VK_62837_NATIVE_SETTINGS_LIST_AUDIT.md.
+- The confirmed append-only insertion point is SettingsListFragment.mr(II)V, immediately before BaseRecyclerFragment.sr(List, boolean), at decoded Smali line 2944.
+- The adapter is SettingsListFragment$e; ordinary rows use native view type 1, model SettingsListFragment$a, and the existing onItemClick callback route.
+- The patcher appends the three YAGODKA rows to the freshly built list before the original adapter submission. It does not replace the drawer callback or native Settings route.
 
-The earlier separate-Activity interception approach has been removed from the working branch. No host APK is currently being built by the VK workflow; it has been replaced with a diagnostic-only SettingsListFragment audit.
+The earlier separate-Activity interception approach and overlay preview module have been removed from the working branch. The current VK workflow builds and tests the native-list patch; its APK result is not accepted until build, signature verification and emulator smoke test finish successfully.
