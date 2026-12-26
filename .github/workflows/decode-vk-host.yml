@@ -136,6 +136,8 @@ jobs:
           cat work/smali-seam-report.md >> work/decode-report.md
           cat work/smali-structure-report.md >> work/decode-report.md
           cat work/menu-click-path-report.md >> work/decode-report.md
+          python .github/scripts/audit-vk-menu-control-flow.py --root work/vk-host-decoded --output work/menu-control-flow-report.md
+          cat work/menu-control-flow-report.md >> work/decode-report.md
       - name: Upload non-sensitive decode report only
         uses: actions/upload-artifact@v4
         with:
