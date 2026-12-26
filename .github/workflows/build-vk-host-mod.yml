@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p work/bridge-classes
+          mkdir -p work/bridge-classes work/bridge-dex
           javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d work/bridge-classes \
             host-mod/src/main/java/dev/yagodka/host/VkYagodkaSettingsActivity.java
