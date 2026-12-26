@@ -3,7 +3,12 @@
         <activity
             android:name="dev.yagodka.ui.YagodkaSettingsActivity"
             android:exported="false"
-            android:label="YAGODKA"
+            android:label="Настройки YAGODKA"
+            android:theme="@style/YagodkaSettingsTheme" />
+        <activity
+            android:name="dev.yagodka.ui.YagodkaThemeActivity"
+            android:exported="false"
+            android:label="Тема оформления"
             android:theme="@style/YagodkaSettingsTheme" />
     </application>
 </manifest>
