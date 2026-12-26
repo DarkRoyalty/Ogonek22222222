@@ -375,6 +375,7 @@ fun VoiceStudioPanel(
             VoiceTab("Запись", VIconKind.Mic, tab == 0, Modifier.weight(1f)) { tab = 0 }
             VoiceTab("Библиотека", VIconKind.List, tab == 1, Modifier.weight(1f)) { tab = 1 }
             VoiceTab("Обработка", VIconKind.Spark, tab == 2, Modifier.weight(1f)) { tab = 2 }
+            VoiceTab("Параметры", VIconKind.Spark, tab == 3, Modifier.weight(1f)) { tab = 3 }
         }
 
         when (tab) {
@@ -645,6 +646,67 @@ fun VoiceStudioPanel(
                         ChipButton("Отмена") { renameFile = null }
                     }
                 }
+            }
+
+            3 -> {
+                Text("Параметры записи", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Профиль задаёт базовую обработку; параметры сохраняются на устройстве и применяются к следующим записям.", color = TextMuted, fontSize = 13.sp)
+                VoicePresets.forEach { preset ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (profile == preset.profile) ChipBg else CardBg)
+                            .clickable {
+                                profile = preset.profile
+                                bitrate = preset.kbps
+                                prefs.profile = preset.profile
+                                prefs.bitrateKbps = preset.kbps
+                            }
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(preset.title, color = TextMain, fontWeight = FontWeight.SemiBold)
+                            Text("${preset.kbps} кбит/с · ${preset.profile.name}", color = TextMuted, fontSize = 12.sp)
+                        }
+                        if (profile == preset.profile) Text("✓", color = Accent, fontSize = 20.sp)
+                    }
+                }
+                Text("Битрейт: $bitrate кбит/с", color = TextMain, fontWeight = FontWeight.Medium)
+                Slider(
+                    value = bitrate.toFloat(),
+                    onValueChange = {
+                        bitrate = it.toInt().coerceIn(48, 128)
+                        prefs.bitrateKbps = bitrate
+                    },
+                    valueRange = 48f..128f,
+                    steps = 9,
+                    colors = voiceSliderColors(),
+                )
+                Text("Обработка сигнала", color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Шумоподавление", color = TextMain)
+                        Text("Системный NoiseSuppressor, если доступен", color = TextMuted, fontSize = 11.sp)
+                    }
+                    Switch(noise, onCheckedChange = { noise = it; prefs.noiseSuppression = it })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Эхоподавление", color = TextMain)
+                        Text("Системный AcousticEchoCanceler", color = TextMuted, fontSize = 11.sp)
+                    }
+                    Switch(echo, onCheckedChange = { echo = it; prefs.echoCancellation = it })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Автоусиление", color = TextMain)
+                        Text("Системный AutomaticGainControl, если доступен", color = TextMuted, fontSize = 11.sp)
+                    }
+                    Switch(agc, onCheckedChange = { agc = it; prefs.automaticGainControl = it })
+                }
+                Text("Эффекты зависят от поддержки Android-устройства. Если системный эффект недоступен, запись продолжится без него.", color = TextMuted, fontSize = 12.sp)
             }
 
             else -> {
