@@ -23,11 +23,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Pink = Color(0xFFE84AAE)
-private val PinkSoft = Color(0xFFFF8BCB)
-private val Card = Color(0xFF1B101D)
-private val Muted = Color(0xFFB49AAF)
-private val White = Color(0xFFFFF4FB)
+private val Pink = YagodkaVisual.Pink
+private val PinkSoft = Color(0xFFFF8CDC)
+private val Card = Color(0xB31A101D)
+private val Muted = YagodkaVisual.Muted
+private val White = YagodkaVisual.Text
 
 @Composable
 fun YagodkaHomeScreen(
@@ -55,10 +55,10 @@ fun YagodkaHomeScreen(
             Surface(
                 color = Card,
                 shape = RoundedCornerShape(24.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF55304B))
+                border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder)
             ) {
                 Column(
-                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF35152E), Card))).padding(18.dp),
+                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0x44FF4DB8), Color(0x337A2BD9), Color(0x101A101D)))).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Text(
@@ -200,9 +200,9 @@ fun YagodkaServicesScreen(onOpen: (YagodkaPage) -> Unit) {
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF211329),
+                color = Color(0xB31A101D),
                 shape = RoundedCornerShape(24.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF75406F))
+                border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder)
             ) {
                 Column(
                     Modifier.background(
