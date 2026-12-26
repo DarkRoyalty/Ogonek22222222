@@ -253,7 +253,6 @@ jobs:
           REPORT=work/runtime-report.txt
           LOGDIR=work/emulator-diagnostics
           echo "runtime_status=NOT_VERIFIED" > "$REPORT"
-          echo "reason=emulator startup has not completed" >> "$REPORT"
           echo "=== SDK / emulator binaries ===" > "$LOGDIR/environment.log"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$LOGDIR/environment.log"
           command -v adb >> "$LOGDIR/environment.log" 2>&1
