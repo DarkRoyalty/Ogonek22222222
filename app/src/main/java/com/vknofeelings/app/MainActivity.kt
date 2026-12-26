@@ -86,7 +86,7 @@ private fun YagodkaRoot() {
         YagodkaPage.FEED, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
-        YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
+        YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS, YagodkaPage.VK_SETTINGS,
         YagodkaPage.ANSWERS, YagodkaPage.FULL_PROFILE
     )
     BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages && !(page == YagodkaPage.AUTH && authWebViewVisible)) { goBack() }
@@ -196,7 +196,7 @@ private fun YagodkaRoot() {
                 )
                 YagodkaPage.COMMUNITIES_WEB -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества VK")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
-                YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.SETTINGS -> YagodkaSettingsScreen(onOpen = ::navigate)
                 YagodkaPage.AUTH_DIAGNOSTICS -> YagodkaAuthDiagnosticsScreen(
                     onBack = ::goBack,
                     authRevision = authRevision
@@ -229,6 +229,7 @@ private fun YagodkaRoot() {
                 YagodkaPage.GIFTS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/gifts", pageTitle = "Подарки")
                 YagodkaPage.ANSWERS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed?section=notifications", pageTitle = "Ответы")
                 YagodkaPage.FULL_PROFILE -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/id0", pageTitle = "Полный профиль")
+                YagodkaPage.VK_SETTINGS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/settings", pageTitle = "Настройки VK")
                     else -> YagodkaGenericScreen(page)
                 }
             }
