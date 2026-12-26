@@ -51,6 +51,7 @@ class MainActivity : FragmentActivity() {
 private fun YagodkaRoot() {
     val featureRegistry = remember { YagodkaFeatureCatalog.createRegistry() }
     var page by remember { mutableStateOf(YagodkaPage.HOME) }
+    var authWebViewVisible by remember { mutableStateOf(false) }
     val history = remember { mutableStateListOf<YagodkaPage>() }
     var selectedPeerId by remember { mutableLongStateOf(0L) }
     var selectedPeerTitle by remember { mutableStateOf("Переписка") }
@@ -82,13 +83,13 @@ private fun YagodkaRoot() {
     }
 
     val webPages = setOf(
-        YagodkaPage.AUTH, YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
+        YagodkaPage.FEED, YagodkaPage.MESSAGES, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
         YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
         YagodkaPage.ANSWERS, YagodkaPage.FULL_PROFILE
     )
-    BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages) { goBack() }
+    BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages && !(page == YagodkaPage.AUTH && authWebViewVisible)) { goBack() }
 
     val rootTabs = remember(page) {
         val secondTab = when (page) {
@@ -184,12 +185,16 @@ private fun YagodkaRoot() {
                     onBack = ::goBack,
                     authRevision = authRevision
                 )
-                YagodkaPage.AUTH -> VkWebLoginScreen(
-                    onBack = ::goBack,
-                    initialUrl = "https://vk.com/login",
-                    pageTitle = "Вход в VK",
-                    onSessionChanged = { authRevision++ }
-                )
+                YagodkaPage.AUTH -> if (authWebViewVisible) {
+                    VkWebLoginScreen(
+                        onBack = { authWebViewVisible = false },
+                        initialUrl = "https://vk.com/login",
+                        pageTitle = "Вход в VK",
+                        onSessionChanged = { authRevision++ }
+                    )
+                } else {
+                    LoginScreen(onVkLogin = { authWebViewVisible = true })
+                }
                 YagodkaPage.FRIENDS -> YagodkaNativeFriendsScreen(
                     authRevision = authRevision,
                     onBack = ::goBack,
