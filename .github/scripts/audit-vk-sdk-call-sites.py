@@ -158,7 +158,7 @@ def main():
         out += ["", "Incoming references to this caller method:", ""]
         # Dalvik method descriptors are indexed by exact owner + name + prototype.
         if body_info:
-            name_match=re.search(r"\\s([^\\s(]+)(\\([^)]*\\).+)$",signature)
+            name_match=re.search(r"\s([^\s(]+)(\([^)]*\).+)$",signature)
             if name_match:
                 key=(owner,name_match.group(1),name_match.group(2))
                 incoming=reverse.get(key,[])
