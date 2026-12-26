@@ -116,7 +116,7 @@ private fun YagodkaRoot() {
                 NavigationBar(
                     containerColor = androidx.compose.ui.graphics.Color(0xF20E0810),
                     contentColor = NFText,
-                    tonalElevation = 0.dp
+                    tonalElevation = androidx.compose.ui.unit.dp
                 ) {
                     rootTabs.forEach { item ->
                         NavigationBarItem(
@@ -139,7 +139,7 @@ private fun YagodkaRoot() {
         containerColor = NFBackground
     ) { padding ->
         YagodkaScreenBackground(Modifier.padding(padding)) {
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.layout.Box(Modifier.then(androidx.compose.foundation.layout.fillMaxSize())) {
                 when (page) {
                 YagodkaPage.HOME -> YagodkaHomeScreen(
                     onOpen = { target -> navigate(target) },
