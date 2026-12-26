@@ -390,6 +390,7 @@ jobs:
           cp work/signature-verification.txt work/private-bundle/
           cp work/package-verification.txt work/private-bundle/
           cp work/native-settings-audit.md work/private-bundle/
+          cp work/vk-sdk-call-sites.md work/private-bundle/
           cp work/vk-apk-inventory.md work/private-bundle/
           cp work/vk-apk-inventory.json work/private-bundle/
           cp work/apk-size-comparison.txt work/private-bundle/
