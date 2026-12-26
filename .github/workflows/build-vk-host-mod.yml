@@ -263,7 +263,7 @@ jobs:
             echo "Note: encrypted GitHub artifact size is not APK size."
           } | tee work/apk-size-comparison.txt
 
-      - name: Launch ARM64 emulator and verify YAGODKA screens
+      - name: Launch x86_64 emulator and verify YAGODKA screens
         id: emulator_smoke
         timeout-minutes: 18
         shell: bash
@@ -381,7 +381,6 @@ jobs:
           cp work/signature-verification.txt work/private-bundle/
           cp work/package-verification.txt work/private-bundle/
           cp work/native-settings-audit.md work/private-bundle/
-          cp work/vk-sdk-call-sites.md work/private-bundle/
           cp work/vk-apk-inventory.md work/private-bundle/
           cp work/vk-apk-inventory.json work/private-bundle/
           cp work/apk-size-comparison.txt work/private-bundle/
@@ -408,7 +407,7 @@ jobs:
             echo "Native insertion: SettingsListFragment.mr(II)V, before BaseRecyclerFragment.sr(List, boolean)"
             echo 'Native row adapter: SettingsListFragment$e / xsna.ars0'
             echo 'Native row model: SettingsListFragment$a / xsna.ars0$a; view type 1'
-            echo "Rows: Настройки YAGODKA; Voice Studio; Тема оформления"
+            echo "Rows: Настройки YAGODKA; Voice Studio; Тема оформления; Внешний вид; Сообщения; Навигация; Лента; Приватность; Сеть; Резервные копии; Обновления; Хранилище; Специальные возможности"
             echo "Drawer route and native SettingsListFragment are preserved"
             echo "Overlay/SYSTEM_ALERT_WINDOW preview is not included"
             echo "Signing source: $SIGNING_SOURCE"
