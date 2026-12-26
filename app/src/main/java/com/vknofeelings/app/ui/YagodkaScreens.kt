@@ -38,75 +38,103 @@ fun YagodkaHomeScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("YAGODKA", color = White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                    Text("NEXT ♡", color = PinkSoft, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = { onOpen(YagodkaPage.SEARCH) }) {
+                    Icon(Icons.Default.CameraAlt, contentDescription = "Камера", tint = White)
                 }
-                IconButton(onClick = { onOpen(YagodkaPage.SEARCH) }) { Icon(Icons.Default.Search, "Поиск", tint = White) }
-                IconButton(onClick = { onOpen(YagodkaPage.NOTIFICATIONS) }) { Icon(Icons.Default.NotificationsNone, "Уведомления", tint = White) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Новости", color = White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Default.ExpandMore, contentDescription = "Выбрать ленту", tint = PinkSoft)
+                    }
+                    Text("Интересное", color = Muted, fontSize = 12.sp)
+                }
+                IconButton(onClick = { onOpen(YagodkaPage.NOTIFICATIONS) }) {
+                    Icon(Icons.Default.NotificationsNone, contentDescription = "Уведомления", tint = White)
+                }
             }
         }
         item {
-            Surface(
-                color = Card,
-                shape = RoundedCornerShape(24.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder)
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0x44FF4DB8), Color(0x337A2BD9), Color(0x101A101D)))).padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+            YagodkaGlassCard(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        when {
-                            hasLegacySession -> "Сессия восстановлена"
-                            hasWebSession -> "Вход на сайте VK найден"
-                            else -> "Добро пожаловать"
-                        },
-                        color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold
-                    )
-                    Text("Твоя новая VK. Твой стиль. ♡", color = PinkSoft, fontSize = 14.sp)
-                    Text(
-                        when {
-                            hasLegacySession -> "Сохранённая сессия Fast Messenger доступна для нативных функций."
-                            hasWebSession -> "Вход на официальном сайте VK доступен внутри приложения."
-                            else -> "Открой официальный сайт VK или восстанови сохранённую сессию."
-                        },
-                        color = Muted, fontSize = 12.sp, lineHeight = 18.sp
-                    )
-                    Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = Pink)) {
-                        Icon(Icons.Default.AccountCircle, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(when {
-                            hasLegacySession -> "Аккаунт VK"
-                            hasWebSession -> "Открыть VK"
-                            else -> "Открыть VK"
-                        })
+                    Box(
+                        Modifier.size(42.dp).clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(Pink, YagodkaVisual.DeepViolet))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = null, tint = White)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            when {
+                                hasLegacySession -> "Сессия VK подключена"
+                                hasWebSession -> "Вход на VK найден"
+                                else -> "Подключите VK"
+                            },
+                            color = White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            if (hasLegacySession || hasWebSession) "Что у Вас нового?" else "Войдите, чтобы публиковать записи",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
+                    }
+                    IconButton(onClick = { if (hasLegacySession || hasWebSession) onOpen(YagodkaPage.FEED) else onSignIn() }) {
+                        Icon(Icons.Default.Add, contentDescription = "Создать запись", tint = PinkSoft)
                     }
                 }
             }
         }
-        item { SectionHeader("БЫСТРЫЙ ДОСТУП", "Все разделы") { onOpen(YagodkaPage.SERVICES) } }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickTile("Сообщения", Icons.Default.ChatBubbleOutline, Modifier.weight(1f)) { onOpen(YagodkaPage.MESSAGES) }
-                    QuickTile("Лента", Icons.Default.DynamicFeed, Modifier.weight(1f)) { onOpen(YagodkaPage.FEED) }
-                    QuickTile("Друзья", Icons.Default.PeopleAlt, Modifier.weight(1f)) { onOpen(YagodkaPage.FRIENDS) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickTile("Сообщества", Icons.Default.Groups, Modifier.weight(1f)) { onOpen(YagodkaPage.COMMUNITIES) }
-                    QuickTile("Уведомления", Icons.Default.NotificationsNone, Modifier.weight(1f)) { onOpen(YagodkaPage.NOTIFICATIONS) }
-                    QuickTile("Поиск", Icons.Default.Search, Modifier.weight(1f)) { onOpen(YagodkaPage.SEARCH) }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Истории", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Все", color = PinkSoft, fontSize = 12.sp, modifier = Modifier.clickable { onOpen(YagodkaPage.FEED) })
+            }
+            YagodkaGlassCard(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(46.dp).border(2.dp, YagodkaVisual.Accent, CircleShape)
+                            .padding(3.dp).clip(CircleShape).background(Color(0x331A101D)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = PinkSoft)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Истории появятся здесь", color = White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("Покажем только реальные истории аккаунта.", color = Muted, fontSize = 11.sp)
+                    }
                 }
             }
         }
-        item { SectionHeader("НЕДАВНЯЯ АКТИВНОСТЬ", " ") {} }
-        item { EmptyPanel(Icons.Default.History, "Активность появится здесь", "После подключения VK покажем реальные события аккаунта.") }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Публикации", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = { onOpen(YagodkaPage.FEED) }) { Text("Открыть ленту", color = PinkSoft) }
+            }
+            EmptyPanel(
+                Icons.Default.DynamicFeed,
+                "Пока нет публикаций",
+                if (hasLegacySession || hasWebSession) "В ленте пока нет загруженных записей." else "Подключите VK, чтобы увидеть публикации и подписки."
+            )
+        }
     }
 }
 
