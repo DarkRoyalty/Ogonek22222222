@@ -46,7 +46,7 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;arm64-v8a"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
 
       - name: Download and verify exact VK 10.2 host
         shell: bash
@@ -263,8 +263,8 @@ jobs:
           adb start-server > "$LOGDIR/adb-start.log" 2>&1
           adb devices -l > "$LOGDIR/adb-devices-before.txt" 2>&1
           emulator -list-avds > "$LOGDIR/avd-list-before.txt" 2>&1
-          echo "=== Create API 35 ARM64 AVD ===" > "$LOGDIR/avd-create.log"
-          echo "no" | avdmanager create avd --force --name yagodka-api35-arm64 --package "system-images;android-35;google_apis;arm64-v8a" --device pixel_2 >> "$LOGDIR/avd-create.log" 2>&1
+          echo "=== Create API 35 x86_64 AVD ===" > "$LOGDIR/avd-create.log"
+          echo "no" | avdmanager create avd --force --name yagodka-api35-arm64 --package "system-images;android-35;google_apis;x86_64" --device pixel_2 >> "$LOGDIR/avd-create.log" 2>&1
           AVD_STATUS=$?
           echo "avd_create_exit=$AVD_STATUS" >> "$REPORT"
           if [[ $AVD_STATUS -ne 0 ]]; then
@@ -382,8 +382,8 @@ jobs:
             echo "Host: com.vkontakte.android 10.2 (62837)"
             echo "Base SHA-256: 8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495"
             echo "Native insertion: SettingsListFragment.mr(II)V, before BaseRecyclerFragment.sr(List, boolean)"
-            echo "Native row adapter: SettingsListFragment$e / xsna.ars0"
-            echo "Native row model: SettingsListFragment$a / xsna.ars0$a; view type 1"
+            echo 'Native row adapter: SettingsListFragment$e / xsna.ars0'
+            echo 'Native row model: SettingsListFragment$a / xsna.ars0$a; view type 1'
             echo "Rows: Настройки YAGODKA; Voice Studio; Тема оформления"
             echo "Drawer route and native SettingsListFragment are preserved"
             echo "Overlay/SYSTEM_ALERT_WINDOW preview is not included"
