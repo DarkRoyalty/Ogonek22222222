@@ -42,11 +42,11 @@ import dev.meloda.fast.domain.MessagesUseCase
 import dev.meloda.fast.model.ConvosFilter
 import kotlinx.coroutines.launch
 
-private val NativePink = Color(0xFFE84AAE)
-private val NativeWhite = Color(0xFFFFF4FB)
-private val NativeMuted = Color(0xFFB49AAF)
-private val NativeCard = Color(0xFF1B101D)
-private val NativeBackground = Color(0xFF0E0810)
+private val NativePink = YagodkaVisual.Pink
+private val NativeWhite = YagodkaVisual.Text
+private val NativeMuted = YagodkaVisual.Muted
+private val NativeCard = Color(0xB31A101D)
+private val NativeBackground = Color.Transparent
 
 @Composable
 fun YagodkaNativeProfileScreen(
@@ -257,7 +257,12 @@ fun YagodkaNativeFriendsScreen(
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     items(visibleFriends, key = { it.id }) { user ->
-                        Surface(color = NativeCard, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            color = NativeCard,
+                            shape = RoundedCornerShape(18.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF35152E)), contentAlignment = Alignment.Center) {
                                     val photo = user.photo200 ?: user.photo100 ?: user.photo50
@@ -407,7 +412,12 @@ fun YagodkaNativeCommunitiesScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(groups, key = { it.id }) { group ->
-                        Surface(color = NativeCard, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            color = NativeCard,
+                            shape = RoundedCornerShape(18.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Row(
                                 Modifier.padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
