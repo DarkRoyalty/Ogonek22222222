@@ -3,4 +3,7 @@
     <files-path
         name="crash_logs"
         path="crashlogs/" />
+    <files-path
+        name="voice_studio_recordings"
+        path="voice-studio/" />
 </paths>
