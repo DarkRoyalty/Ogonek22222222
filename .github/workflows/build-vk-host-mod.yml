@@ -40,7 +40,7 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
       - name: Download and verify exact VK 10.2 host
         shell: bash
@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/bridge-classes
-          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-37/android.jar" \
+          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-37.0/android.jar" \
             -d work/bridge-classes \
             host-mod/src/main/java/dev/yagodka/host/VkYagodkaSettingsActivity.java
           test -f work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
