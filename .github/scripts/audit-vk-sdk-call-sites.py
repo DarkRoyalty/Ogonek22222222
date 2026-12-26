@@ -61,7 +61,7 @@ def main():
             im=INVOKE.match(line)
             if not im or is_sdk_caller(owner,rel):
                 continue
-            target_class=im.group(1)+";"
+            target_class=im.group(1)
             target=target_class+"->"+im.group(2)+im.group(3)
             for label,prefixes in TARGETS.items():
                 if target_class.startswith(prefixes):
