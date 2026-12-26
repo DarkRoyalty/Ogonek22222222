@@ -136,5 +136,7 @@ stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", ve
 # they resolve to YAGODKA-owned plugins and do not load Fast Messenger build logic.
 yagodka-android-library = { id = "yagodka.android.library", version = "unspecified" }
 yagodka-android-library-compose = { id = "yagodka.android.library.compose", version = "unspecified" }
-fast-android-library = { id = "yagodka.android.library", version = "unspecified" }
-fast-android-library-compose = { id = "yagodka.android.library.compose", version = "unspecified" }
+fast-android-library = { id = "fast.android.library", version = "unspecified" }
+fast-android-library-compose = { id = "fast.android.library.compose", version = "unspecified" }
+fast-android-feature = { id = "fast.android.feature", version = "unspecified" }
+fast-android-room = { id = "fast.android.room", version = "unspecified" }
