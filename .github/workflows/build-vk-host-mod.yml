@@ -135,7 +135,8 @@ jobs:
         run: |
           set -uo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/37.0.0"
-          ANDROID_JAR="$ANDROID_HOME/platforms/android-37/android.jar"
+          ANDROID_JAR="$(find "$ANDROID_HOME/platforms" -mindepth 2 -maxdepth 2 -type f -name android.jar -print | sort -V | tail -n1)"
+          test -n "$ANDROID_JAR" && test -s "$ANDROID_JAR" || { echo "No installed Android platform android.jar found"; find "$ANDROID_HOME/platforms" -maxdepth 3 -type f -name android.jar -print || true; exit 21; }
           D8="$BUILD_TOOLS/d8"
           D8_JAR="$BUILD_TOOLS/lib/d8.jar"
           CONCENTUS_JAR="$(cat work/concentus-path.txt)"
@@ -159,7 +160,7 @@ jobs:
             done
           } > work/d8-diagnostics/toolchain-and-inputs.log 2>&1
           set +e
-          "$D8" --verbose --min-api 26 --lib "$ANDROID_JAR" --classpath work/d8-classpath.jar --output work/bridge-dex work/bridge-input/yagodka-ui.jar work/bridge-input/voice-studio.jar "$CONCENTUS_JAR" > work/d8-diagnostics/d8.stdout.log 2> work/d8-diagnostics/d8.stderr.log
+          "$D8" --min-api 26 --lib "$ANDROID_JAR" --classpath work/d8-classpath.jar --output work/bridge-dex work/bridge-input/yagodka-ui.jar work/bridge-input/voice-studio.jar "$CONCENTUS_JAR" > work/d8-diagnostics/d8.stdout.log 2> work/d8-diagnostics/d8.stderr.log
           D8_STATUS=$?
           set -e
           echo "D8_EXIT_CODE=$D8_STATUS"
