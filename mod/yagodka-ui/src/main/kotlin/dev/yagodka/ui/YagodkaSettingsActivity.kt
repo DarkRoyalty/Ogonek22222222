@@ -7,11 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
-/**
- * Standalone YAGODKA settings surface embedded into the VK host APK.
- * Category ownership is returned to the host; original VK settings are never
- * reimplemented or shadowed by this Activity.
- */
+/** YAGODKA settings surface embedded into the VK host APK. */
 class YagodkaSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,11 +16,17 @@ class YagodkaSettingsActivity : ComponentActivity() {
 
         setContent {
             YagodkaSettingsNavigation(
-                onHostCategorySelected = { category ->
-                    setResult(
-                        RESULT_OK,
-                        Intent().putExtra(EXTRA_CATEGORY_ID, category.id),
+                initialCategoryId = intent.getStringExtra(EXTRA_CATEGORY_ID),
+                onOpenVoiceStudio = {
+                    startActivity(
+                        Intent().setClassName(
+                            packageName,
+                            "com.vknofeelings.yagodka.voice.VoiceStudioActivity",
+                        ),
                     )
+                },
+                onHostCategorySelected = { category ->
+                    setResult(RESULT_OK, Intent().putExtra(EXTRA_CATEGORY_ID, category.id))
                     finish()
                 },
             )
@@ -34,7 +36,9 @@ class YagodkaSettingsActivity : ComponentActivity() {
     companion object {
         const val EXTRA_CATEGORY_ID = "dev.yagodka.ui.extra.CATEGORY_ID"
 
-        fun createIntent(context: Context): Intent =
-            Intent(context, YagodkaSettingsActivity::class.java)
+        fun createIntent(context: Context, categoryId: String? = null): Intent =
+            Intent(context, YagodkaSettingsActivity::class.java).apply {
+                if (categoryId != null) putExtra(EXTRA_CATEGORY_ID, categoryId)
+            }
     }
 }
