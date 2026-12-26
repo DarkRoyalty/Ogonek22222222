@@ -46,11 +46,13 @@ def main():
     root=Path(a.root)
     rows=[]
     model_rows=[]
+    source_cache={}
     scanned=0
     for p in sorted(root.glob("smali*/**/*.smali")):
         rel=p.relative_to(root).as_posix()
         try: lines=p.read_text(encoding="utf-8",errors="replace").splitlines()
         except OSError: continue
+        source_cache[rel]=lines
         owner=""
         method=""
         for n,line in enumerate(lines,1):
@@ -90,6 +92,31 @@ def main():
     out += ["","## MyTarget Newsfeed model references (non-SDK callers)",""]
     for path,n,owner,method,line in model_rows:
         out.append(f"- {path}:{n} {owner} {method} — {line}")
+
+    out += ["","## Focused integration method contexts","",
+      "Only high-level public collection/configuration calls are expanded below. This is static code evidence; runtime reachability still requires review.",
+      ""]
+    focus_tokens = (
+      "FirebaseAnalytics;->getInstance", "FirebaseAnalytics;->setCurrentScreen",
+      "FirebaseAnalytics;->logEvent", "FirebaseAnalytics;->setAnalyticsCollectionEnabled",
+      "Lcom/my/tracker/MyTracker;->trackEvent", "Lcom/my/tracker/MyTracker;->init",
+      "Lio/appmetrica/analytics/AppMetrica;->activate",
+      "Lio/appmetrica/analytics/AppMetrica;->reportEvent",
+      "Lio/appmetrica/analytics/AppMetrica;->requestStartupParams",
+      "Lio/appmetrica/analytics/AppMetricaLibraryAdapter;->activate",
+      "Lio/appmetrica/analytics/AppMetricaLibraryAdapter;->reportEvent",
+    )
+    focus_methods={}
+    for row in rows:
+        label,path,n,owner,method,target,_=row
+        if any(token in target for token in focus_tokens):
+            focus_methods.setdefault((path,method), (label,n,target))
+    for (path,signature),(label,line_no,target) in sorted(focus_methods.items()):
+        src=source_cache.get(path,[])
+        start=max(1,line_no-14); end=min(len(src),line_no+14)
+        out += [f"### {label}: {path}:{line_no}", "", f"Target: {target}", f"Method: {signature}", "", "    " + "smali"]
+        out.extend(f"    {idx}: {src[idx-1]}" for idx in range(start,end+1))
+        out += ["",""]
     out += ["","## Safety boundaries","",
       "- This report does not modify Smali or the APK.",
       "- Do not remove SDK classes based on counts alone; inspect manifest providers, DI registration, reflection, and call chains.",
