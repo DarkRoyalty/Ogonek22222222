@@ -229,3 +229,14 @@ This final status supersedes the earlier in-progress run #25 note above.
 - The APK is signed with a YAGODKA-controlled key, not VK's signer. It cannot update the official VK installation in place. Uninstalling the official app may be required; back up important local data before doing so.
 - No new VK API methods were added. The VK host patch remains on `mod/vk-62837-yagodka-prototype`; `main` was not changed by this APK-specific work.
 - This build is a prototype artifact, **not ready for general distribution** until runtime display/navigation is verified. Composer handoff and global Theme Engine remain separate unfinished stages.
+
+## APK privacy and size reduction — audit-first status (2026-12-26)
+
+- Added `.github/scripts/inventory-vk-apk-size-and-sdk.py`, a read-only inventory of APK compressed/uncompressed size by DEX, resources, assets, native libraries and other ZIP entries; native library size by ABI; largest entries; manifest permissions/components; and candidate MyTracker, AppMetrica, Firebase Analytics/Crashlytics, StatsHouse and ad-SDK indicators.
+- The inventory is included in the private encrypted host-build bundle together with an original-versus-final APK byte comparison. The encrypted artifact size is not used as the APK size.
+- No SDK classes, ad methods, services, receivers, permissions or network responses have been removed or stubbed at this stage. DEX string hits and package names alone do not prove that a component is active or safe to remove. A follow-up change requires traced initialization/call sites and targeted regression checks.
+- No x86 ABI is present in the pinned baseline according to the prior intake inventory; both shipped ARM ABIs (arm64-v8a and armeabi-v7a) are retained to preserve device coverage. No locale/resource shrinking is applied before the actual resource-configuration inventory and tests.
+- No runtime switch is exposed yet: a toggle that does not control a verified host hook would be misleading. A future switch may control YAGODKA-owned optional diagnostics; VK ad/analytics suppression can only be described as static after each verified component is actually disabled.
+- Authentication, messages, feed, profile, push delivery and host networking are protected boundaries. No blanket network blocking, empty-response substitution, or generic SDK no-op patch is permitted.
+- Runtime verification remains required. If the emulator does not boot, record `NOT_VERIFIED`; do not claim login or core VK flows have passed.
+- Voice Studio composer handoff and global Theme Engine remain unfinished. `main` remains free of VK host patches; no new VK API methods are added.
