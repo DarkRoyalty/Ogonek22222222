@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only SDK call-site audit, excluding SDK-owned caller classes."""
+"""Read-only external SDK call-site audit; never mutates the APK."""
 from __future__ import annotations
 import argparse
 import re
