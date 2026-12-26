@@ -87,10 +87,13 @@ public final class VkYagodkaSettingsActivity extends Activity {
         glow.setText("Свечение фона");
         glow.setTextColor(TEXT);
         glow.setTextSize(15);
-        glow.setChecked(getPreferences(MODE_PRIVATE).getBoolean("glow", true));
-        glow.setOnCheckedChangeListener((button, checked) ->
-            getPreferences(MODE_PRIVATE).edit().putBoolean("glow", checked).apply()
-        );
+        boolean glowEnabled = getPreferences(MODE_PRIVATE).getBoolean("glow", true);
+        glow.setChecked(glowEnabled);
+        applyGlow(page, glowEnabled);
+        glow.setOnCheckedChangeListener((button, checked) -> {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("glow", checked).apply();
+            applyGlow(page, checked);
+        });
         LinearLayout.LayoutParams glowParams = matchWrap();
         glowParams.topMargin = dp(18);
         card.addView(glow, glowParams);
@@ -109,6 +112,18 @@ public final class VkYagodkaSettingsActivity extends Activity {
         page.addView(back, backParams);
 
         setContentView(scroll);
+    }
+
+    private void applyGlow(LinearLayout page, boolean enabled) {
+        if (enabled) {
+            GradientDrawable background = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] { Color.rgb(43, 13, 38), BG }
+            );
+            page.setBackground(background);
+        } else {
+            page.setBackgroundColor(BG);
+        }
     }
 
     private TextView text(String value, float size, int color, boolean bold) {
