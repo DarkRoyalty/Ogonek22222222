@@ -14,3 +14,18 @@ dependencies {
     implementation("io.github.jaredmdobson:concentus:1.0.2")
     testImplementation(libs.junit)
 }
+
+tasks.register("exportReleaseCompileClasspath") {
+    doLast {
+        val compileClasspath = configurations.getByName("releaseCompileClasspath")
+        val output = rootProject.layout.buildDirectory
+            .file("host-mod-classpath/${project.name}-release.txt")
+            .get()
+            .asFile
+        output.parentFile.mkdirs()
+        output.writeText(
+            compileClasspath.files.joinToString(java.io.File.pathSeparator) { it.absolutePath }
+        )
+        println("Exported ${project.path} release compile classpath to ${output.absolutePath}")
+    }
+}
