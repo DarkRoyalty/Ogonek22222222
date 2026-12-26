@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/build-vk-host-mod.yml'
       - '.github/scripts/audit-vk-settings-list.py'
-      - '.github/scripts/patch-vk-native-settings.py'
+      - '.github/scripts/patch-vk-native-settings.py'\n      - '.github/scripts/inventory-vk-apk-size-and-sdk.py'
       - '.github/scripts/flatten-d8-classpath.py'
       - '.github/scripts/merge-vk-host-dex.py'
       - 'mod/yagodka-ui/**'
@@ -81,6 +81,15 @@ jobs:
           set -euo pipefail
           java -jar apktool.jar d -f work/vk-host.apk -o work/vk-decoded
           test -s work/vk-decoded/AndroidManifest.xml
+\n      - name: Inventory APK size contributors and SDK indicators (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python .github/scripts/inventory-vk-apk-size-and-sdk.py \
+            --apk work/vk-host.apk \
+            --decoded work/vk-decoded \
+            --output work/vk-apk-inventory.md
+          cat work/vk-apk-inventory.md
 
       - name: Audit the native SettingsListFragment before patching
         shell: bash
@@ -242,6 +251,14 @@ jobs:
           head -1 work/badging.txt | tee work/package-verification.txt
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
           grep -q "versionCode='62837'" work/package-verification.txt
+          ORIGINAL_BYTES="$(stat -c '%s' work/vk-host.apk)"
+          FINAL_BYTES="$(stat -c '%s' work/vk-yagodka-signed.apk)"
+          {
+            echo "Original VK APK: $ORIGINAL_BYTES bytes"
+            echo "Final YAGODKA APK: $FINAL_BYTES bytes"
+            echo "Delta: $((FINAL_BYTES - ORIGINAL_BYTES)) bytes"
+            echo "Note: encrypted GitHub artifact size is not APK size."
+          } | tee work/apk-size-comparison.txt
 
       - name: Launch ARM64 emulator and verify YAGODKA screens
         id: emulator_smoke
@@ -361,6 +378,9 @@ jobs:
           cp work/signature-verification.txt work/private-bundle/
           cp work/package-verification.txt work/private-bundle/
           cp work/native-settings-audit.md work/private-bundle/
+          cp work/vk-apk-inventory.md work/private-bundle/
+          cp work/vk-apk-inventory.json work/private-bundle/
+          cp work/apk-size-comparison.txt work/private-bundle/
           if [[ -f work/runtime-report.txt ]]; then
             cp work/runtime-report.txt work/private-bundle/
           else
