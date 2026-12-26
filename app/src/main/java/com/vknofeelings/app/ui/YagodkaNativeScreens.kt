@@ -2,6 +2,7 @@ package com.vknofeelings.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -102,7 +103,7 @@ fun YagodkaNativeProfileScreen(
             NativeAuthRequired(onSignIn)
         } else {
             Box(
-                Modifier.size(112.dp).clip(CircleShape).background(NativeCard),
+                Modifier.size(112.dp).border(2.dp, YagodkaVisual.Accent, CircleShape).padding(4.dp).clip(CircleShape).background(NativeCard),
                 contentAlignment = Alignment.Center
             ) {
                 val photoUrl = profile?.photo400Orig ?: profile?.photo200 ?: profile?.photo100 ?: profile?.photo50
@@ -590,7 +591,8 @@ fun YagodkaNativeMessagesScreen(
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenConversation(item.peerId, item.title) },
                         color = NativeCard,
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder)
                     ) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -700,7 +702,8 @@ fun YagodkaNativeChatScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromMe) Arrangement.End else Arrangement.Start) {
                         Surface(
                             color = if (message.fromMe) Color(0xFF55204C) else NativeCard,
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, if (message.fromMe) Color(0x99FF4DB8) else YagodkaVisual.GlassBorder)
                         ) {
                             Text(message.text.ifBlank { " " }, Modifier.widthIn(max = 300.dp).padding(12.dp), color = NativeWhite, fontSize = 13.sp)
                         }
@@ -719,7 +722,12 @@ fun YagodkaNativeChatScreen(
 
 @Composable
 private fun NativeAuthRequired(onSignIn: () -> Unit) {
-    Surface(Modifier.fillMaxWidth(), color = NativeCard, shape = RoundedCornerShape(18.dp)) {
+    Surface(
+        Modifier.fillMaxWidth(),
+        color = NativeCard,
+        shape = RoundedCornerShape(18.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, YagodkaVisual.GlassBorder)
+    ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Нужна авторизация VK", color = NativeWhite, fontWeight = FontWeight.Bold)
             Text("Официальный вход открывает страницы VK. Для нативных сообщений нужна ранее сохранённая сессия Fast Messenger.", color = NativeMuted, fontSize = 12.sp)
