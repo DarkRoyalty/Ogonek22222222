@@ -212,3 +212,20 @@ This section supersedes earlier statements in this document that no VK host patc
 - The Theme screen Activity is packaged, but the YAGODKA Theme Engine has not yet been applied across native VK screens. Do not describe global theme integration as complete.
 - The derivative is signed with a YAGODKA-controlled key, not VK's key. It cannot update the official VK installation in place under the same package name.
 - No new VK API methods were added. Authentication/session bypasses, cookie/token extraction, overlays, Akane code and media/API replacements remain out of scope.
+
+## Final status — VK 10.2 native Settings build #26 (2026-12-26)
+
+This final status supersedes the earlier in-progress run #25 note above.
+
+- Primary workflow run #26: [51953342784](https://github.com/DarkRoyalty/Ogonek22222222/actions/runs/51953342784), commit `a450940046bfe93e10176252c99e2b861d7c8742`, conclusion: success.
+- Uploaded artifact: `encrypted-vk-yagodka-native-settings-26`, artifact ID `17914138862`, 219,371,469 bytes. GitHub reports it is not expired. The artifact was downloaded and its ZIP contents checked: `private-bundle.enc`, `private-bundle.key.enc`, and `private-bundle.hmac`.
+- The archive is encrypted. The AES-256-CBC key and IV are wrapped using the repository RSA public key with OAEP-SHA256. Decryption requires the matching private RSA key. The private RSA key is not included in the artifact or public repository and must not be published.
+- The encrypted private payload contains the rebuilt APK, signature/package verification, native-list audit, runtime report and emulator diagnostics, plus the YAGODKA APK signing keystore and its private signing information. Keep the decrypted payload and signing material private.
+- Static build checks passed: exact host hash/DEX inventory, native patch, D8, APK rebuild, DEX merge, zipalign, APK signature verification and package/version verification.
+- Runtime result is **NOT_VERIFIED**. The x86_64 API 35 AVD was created, but the emulator did not become an online boot-complete ADB device within the 15-minute wait; `sys.boot_completed=1` was not observed. The archive includes ADB device snapshots, emulator output, process/port diagnostics and the runtime report. No claim is made that the three rows rendered or their Activity transitions worked on a device.
+- The native row patch statically appends the three entries to `SettingsListFragment.mr(II)V` immediately before the original list submission. Physical-device or successful emulator testing is still required to confirm display and click navigation.
+- Voice Studio → VK native composer/attachment handoff is **NOT_IMPLEMENTED**. Local recording, preview and export are not equivalent to composer integration.
+- The YAGODKA Theme Engine applied across native VK screens is **NOT_IMPLEMENTED**. Packaging the theme Activity does not prove global theming.
+- The APK is signed with a YAGODKA-controlled key, not VK's signer. It cannot update the official VK installation in place. Uninstalling the official app may be required; back up important local data before doing so.
+- No new VK API methods were added. The VK host patch remains on `mod/vk-62837-yagodka-prototype`; `main` was not changed by this APK-specific work.
+- This build is a prototype artifact, **not ready for general distribution** until runtime display/navigation is verified. Composer handoff and global Theme Engine remain separate unfinished stages.
