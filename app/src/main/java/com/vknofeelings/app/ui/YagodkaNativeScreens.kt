@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import dev.meloda.fast.model.api.domain.VkUser
 import dev.meloda.fast.domain.LoadUserByIdUseCase
 import dev.meloda.fast.domain.LoadMyGroupsUseCase
@@ -749,12 +750,26 @@ fun YagodkaNativeChatScreen(
                 }
             }
         }
-        Text(
-            "История загружается через сохранённую сессию с правом messages. Отправка сообщений пока не подключена.",
-            Modifier.fillMaxWidth().padding(12.dp),
-            color = NativeMuted,
-            fontSize = 11.sp
-        )
+        YagodkaGlassCard(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = "",
+                    onValueChange = {},
+                    enabled = false,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text("Отправка сообщений пока не подключена") },
+                    shape = RoundedCornerShape(22.dp)
+                )
+                IconButton(onClick = {}, enabled = false) {
+                    Icon(Icons.Default.Lock, contentDescription = "Отправка недоступна", tint = NativeMuted)
+                }
+            }
+        }
     }
 }
 
