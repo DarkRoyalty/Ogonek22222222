@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, re
 
-METHOD_RE = re.compile(r"^\\.method\\s+.*?\\s([^ ]+)$")
+METHOD_RE = re.compile(r"^\.method\s+.*?\s([^ ]+)$")
 
 def methods(path):
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -34,7 +34,7 @@ def main():
     for p in files:
         lines, ms = methods(p)
         parsed[p] = ms
-        metadata[p] = "\\n".join(lines[:40])
+        metadata[p] = "\n".join(lines[:40])
 
     targets = set()
     for p in files:
@@ -59,14 +59,13 @@ def main():
     for p in sorted(targets):
         rel = p.relative_to(args.root)
         out += [f"## {rel}", "", "SMALI_CLASS_BEGIN"]
-        # Class/interface declarations and fields are needed to identify the callback contracts.
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
         for line in lines:
             if line.startswith((".class ", ".super ", ".implements ", ".source ")):
                 out.append(line)
         out += ["SMALI_CLASS_META_END", ""]
         for sig, line_no, body in parsed[p]:
-            joined = "\\n".join(body)
+            joined = "\n".join(body)
             selected = (
                 p.name in {"UsableRecyclerView.smali", "MenuListView$i.smali",
                            "MenuListView$j.smali", "jqs0.smali"}
@@ -87,7 +86,7 @@ def main():
     if not emitted:
         raise SystemExit("No RecyclerView click-dispatch methods found")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text("\\n".join(out) + "\\n", encoding="utf-8")
+    args.output.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"Emitted {emitted} targeted methods from {len(targets)} Smali classes")
 
 if __name__ == "__main__":
