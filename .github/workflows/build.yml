@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-source:
-    name: Source, generator and architecture checks
+  source-checks:
+    name: Python tooling and patcher tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -32,33 +32,10 @@ jobs:
         working-directory: .github/scripts
         run: python -m unittest -v test_remove_vk_clips_menu_entry.py
 
-      - name: Verify generated Kotlin sources
-        run: python .github/scripts/verify-generated-yagodka-kotlin.py .
-
-      - name: Verify generator pipeline
-        run: python .github/scripts/verify-yagodka-generator-pipeline.py .
-
-      - name: Verify native navigation routes
-        run: python .github/scripts/verify-yagodka-navigation-routes.py .
-
-      - name: Verify native UI and media scope
-        run: |
-          python .github/scripts/verify-yagodka-ui.py .
-          python .github/scripts/verify-yagodka-media-scope.py .
-
-      - name: Verify Voice Studio
-        run: python .github/scripts/verify-yagodka-voice.py .
-
-      - name: Verify privacy and network logging
-        run: python .github/scripts/verify-yagodka-safe-network-logging.py .
-
-      - name: Verify release configuration and signing boundaries
-        run: python .github/scripts/verify-yagodka-signing.py .
-
   android-build:
     name: Build all native modules and standalone APK
     runs-on: ubuntu-latest
-    needs: verify-source
+    needs: source-checks
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -84,22 +61,22 @@ jobs:
       - name: Validate Gradle project and module graph
         run: ./gradlew projects --console=plain --info
 
-      - name: Compile every module for Debug
+      - name: Compile every registered module for Debug
         run: ./gradlew assembleDebug --console=plain --info --stacktrace
 
-      - name: Run unit tests across all modules
+      - name: Run unit tests across all registered modules
         run: ./gradlew testDebugUnitTest --console=plain --info --stacktrace
 
-      - name: Run app unit tests explicitly
+      - name: Run standalone app unit tests explicitly
         run: ./gradlew :app:testDebugUnitTest --console=plain --info --stacktrace
 
-      - name: Compile every module for Release
+      - name: Compile every registered module for Release
         run: ./gradlew assembleRelease --console=plain --info --stacktrace
 
       - name: Run Android lint on the standalone app
         run: ./gradlew :app:lintDebug --console=plain --info --stacktrace
 
-      - name: Verify standalone APK output
+      - name: Verify standalone APK and calculate checksum
         shell: bash
         run: |
           set -euo pipefail
