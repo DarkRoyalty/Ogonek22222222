@@ -47,3 +47,30 @@ They are appended after the native VK rows; they do not replace the native Setti
 - No overlay Activity, floating panel, or SYSTEM_ALERT_WINDOW permission is added by the patch.
 - Voice Studio's local recording/library/processing UI is supplied by the YAGODKA module. Direct composer handoff still requires a host bridge that uses an already-supported host path; the current bridge defaults to no conversation list until such a path is wired.
 - A decoded Smali audit proves the insertion contract, not successful runtime rendering. Final acceptance requires the signed APK and runtime test results.
+
+
+## Expanded YAGODKA category rows — 2026-12-26
+
+This addendum supersedes the earlier "three rows" description for the current branch implementation. The patcher now appends thirteen YAGODKA entries to the native list:
+
+- Настройки YAGODKA
+- Voice Studio
+- Тема оформления
+- Внешний вид
+- Сообщения
+- Навигация
+- Лента
+- Приватность
+- Сеть
+- Резервные копии
+- Обновления
+- Хранилище
+- Специальные возможности
+
+All entries continue to use VK's existing clickable row factory and callback dispatch. Category rows pass a stable category ID into YagodkaSettingsActivity; the root, direct theme and Voice Studio entries keep their explicit destinations. The patch remains pinned to the audited mr(II)V method shape and fails closed if the method/register/callback contract changes.
+
+The YAGODKA settings catalog now documents each reference area, intended behavior, adapter and availability. Unsupported or unconnected rows are informational and disabled; they are not fake switches. Voice Studio has a persistent Parameters tab for Original/Clean/Studio profiles, 48–128 kbit/s bitrate, NoiseSuppressor, AcousticEchoCanceler and AutomaticGainControl. System effects are conditional on Android device support.
+
+The original VK settings rows and routes remain unchanged. No new VK API methods, Akane code/assets, password grant, secrets, AkaneClientIdentity, cookie extraction or VK 15 bypass are introduced. See docs/YAGODKA_AKANE_SETTINGS_ADAPTER_MATRIX.md for the full feature-to-adapter matrix.
+
+CI and runtime verification for this expanded patch are pending.
