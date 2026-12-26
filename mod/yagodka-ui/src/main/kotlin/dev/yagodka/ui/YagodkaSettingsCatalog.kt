@@ -36,6 +36,7 @@ object YagodkaSettingsCatalog {
         YagodkaSettingCategory("voice_studio", "Voice Studio", "Профили записи и обработка голоса", YagodkaSettingOwnership.LOCAL),
         YagodkaSettingCategory("storage", "Хранилище", "Локальные записи, файлы и кэш", YagodkaSettingOwnership.LOCAL),
         YagodkaSettingCategory("accessibility", "Специальные возможности", "Анимации, контраст и размер текста", YagodkaSettingOwnership.LOCAL),
+        YagodkaSettingCategory("calls", "Звонки", "Только штатные возможности VK; новые call API исключены", YagodkaSettingOwnership.DEFERRED),
         YagodkaSettingCategory("vk_original", "Настройки ВКонтакте", "Оригинальные настройки VK без подмены", YagodkaSettingOwnership.VK_HOST),
     )
 
@@ -58,6 +59,7 @@ object YagodkaSettingsCatalog {
             YagodkaSettingEntry("Скрытые чаты и архив", "Локальное скрытие/архивирование списка", "Local Messages Core; не скрывает серверные данные", pending),
             YagodkaSettingEntry("Планирование", "Отложенная отправка только штатным механизмом VK", "Оригинальный VK host", host),
             YagodkaSettingEntry("Черновики", "Локальное хранение черновиков YAGODKA", "Local Messages Core / приватное хранилище", pending),
+            YagodkaSettingEntry("WebView vk.com/im", "Возможный резервный просмотр через официальный сайт", "Android WebView; отдельная авторизация и cookie extraction не используются", pending),
         )
         "navigation" -> listOf(
             YagodkaSettingEntry("Нижняя панель", "Настройка пунктов и порядка YAGODKA", "Yagodka Navigation Adapter", pending),
@@ -104,6 +106,9 @@ object YagodkaSettingsCatalog {
         "accessibility" -> listOf(
             YagodkaSettingEntry("Уменьшить анимации", "Декоративные анимации экранов YAGODKA", "YagodkaLocalSettingsStore", YagodkaAdapterStatus.ACTIVE),
             YagodkaSettingEntry("Размер текста и контраст", "Настройки дополнительных экранов", "Android system font scale / Yagodka Theme Engine", pending),
+        )
+        "calls" -> listOf(
+            YagodkaSettingEntry("Звонки VK", "Сохраняется оригинальная реализация VK", "VK host; новые call API и private signaling исключены", YagodkaAdapterStatus.UNSUPPORTED),
         )
         "vk_original" -> listOf(
             YagodkaSettingEntry("Настройки аккаунта, сети и уведомлений", "Используйте штатные экраны VK", "Оригинальный VK SettingsListFragment", host),
