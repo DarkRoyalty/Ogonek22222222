@@ -17,6 +17,13 @@ on:
     paths:
       - '.github/workflows/decode-vk-host.yml'
       - '.github/scripts/**'
+      - 'apktool.jar'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/decode-vk-host.yml'
+      - '.github/scripts/**'
+      - 'apktool.jar'
 
 permissions:
   contents: read
@@ -83,8 +90,6 @@ jobs:
           ns = '{http://schemas.android.com/apk/res/android}'
           package = root.attrib.get('package', '')
           version = root.attrib.get(ns + 'versionCode', '')
-          # Apktool 3 may omit versionCode from the decoded XML while preserving
-          # it in apktool.yml. Read that canonical decoded metadata as fallback.
           if not version:
               meta = open('work/vk-host-decoded/apktool.yml', encoding='utf-8').read()
               for line in meta.splitlines():
@@ -104,9 +109,9 @@ jobs:
             sha256sum work/vk-host.apk | awk '{print "- " $1}'
             echo "- Decoded manifest: present"
             echo "- DEX files:"
-            find work/vk-host-decoded -maxdepth 1 -type f -name '*.dex' -printf '%f\n' | sort | sed 's/^/- /'
+            find work/vk-host-decoded -maxdepth 1 -type f -name '*.dex' -printf '%f\\n' | sort | sed 's/^/- /'
             echo "- Smali directories:"
-            find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\n' | sort | sed 's/^/- /'
+            find work/vk-host-decoded -maxdepth 1 -type d -name 'smali*' -printf '%f\\n' | sort | sed 's/^/- /'
           } > work/decode-report.md
       - name: Audit VK Smali integration seams
         shell: bash
@@ -121,10 +126,10 @@ jobs:
             done
             echo
             echo '## MenuListView methods'
-            find work/vk-host-decoded -type f -name 'MenuListView.smali' -exec grep -nE '^\.method .* (e\(Z\)V|c\(\)Ljava/util/ArrayList;|g\(\)V|d\(I\)Landroid/view/MenuItem;|setCurrentItemId\(I\)V)' {} +
+            find work/vk-host-decoded -type f -name 'MenuListView.smali' -exec grep -nE '^\\.method .* (e\\(Z\\)V|c\\(\\)Ljava/util/ArrayList;|g\\(\\)V|d\\(I\\)Landroid/view/MenuItem;|setCurrentItemId\\(I\\)V)' {} +
             echo
             echo '## Dispatcher methods'
-            find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\.method .* (d\(|e\()' {} +
+            find work/vk-host-decoded -type f -name 'svb0.smali' -exec grep -nE '^\\.method .* (d\\(|e\\()' {} +
           } > work/smali-seam-report.md
           python .github/scripts/audit-vk-smali-seams.py --root work/vk-host-decoded --output work/smali-structure-report.md
           cat work/smali-seam-report.md >> work/decode-report.md
