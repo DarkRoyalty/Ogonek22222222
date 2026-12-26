@@ -8,8 +8,6 @@
     <application
         android:name="dev.meloda.fast.common.AppGlobal"
         android:allowBackup="false"
-        android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="YAGODKA NEXT"
         android:icon="@drawable/ic_launcher_foreground"
         android:supportsRtl="true"
