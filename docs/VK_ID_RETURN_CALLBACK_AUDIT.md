@@ -1,89 +1,88 @@
 # VK ID return callback audit
 
-Status: **original VK host APK and three available YAGODKA preview APKs inspected; none confirms the previously reported HostedVkId callback contract. Runtime patch remains blocked because the exact target host/callback contract is not established.**
+Status: **the exact YAGODKA-NEXT-2.0-test.apk has now been obtained and inspected. The callback implementation exists, but its manifest configuration is deliberately left unconfigured and disabled. A narrow manifest-only fix is technically identifiable; no patch has been applied yet because the APK is produced from a different repository than this PR's source branch.**
 
-Audit base: `main` at `fb59d9ce215598d741cfa3a748638d845c2b7252`.
-Working branch: `fix/vk-id-return-callback`.
+## Exact target artifact
 
-## Original host APK inspected
+Source workflow: [Ogonek3333333 Actions run 52019954586](https://github.com/DarkRoyalty/Ogonek3333333/actions/runs/52019954586)
 
-Library artifact: `com.vkontakte.android_62837_rs.apk`
-- Package: `com.vkontakte.android`
-- Version: `10.2`, versionCode `62837`
-- SHA-256: `8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495`
-- APK ZIP integrity: readable; binary AndroidManifest.xml parsed locally.
+- Artifact: `YAGODKA-NEXT-2.0-installable-test` (artifact ID `17939649901`)
+- APK inside: `YAGODKA-NEXT-2.0-test.apk`
+- APK SHA-256: `62d60f6f4092b7801d5631c859351879cb37725f9c4f991a1cba7f4941ca2bad`
+- Package: `app.vkcat.next`
+- Version: `VK CAT 2.2.4-test`, versionCode `10`
+- Label: `YAGODKA NEXT 2.0`
+- Signing: APK Signature Scheme v3 verified; signer certificate DN `CN=YAGODKA NEXT Test, O=YAGODKA, C=US`.
+- Workflow head branch: `ui/yagodka-next-eight-screens`
+- Workflow head SHA: `5fe227d79282d4b4aa705f09ba0c770376e35a08`
+- Build job `build-branding-apk`: completed successfully; align/sign and artifact upload steps succeeded.
 
-## What the original host manifest actually declares
+This is the target APK for this callback investigation. The three Library `yagodka-preview-debug*.apk` files are unrelated preview artifacts and are excluded from the target analysis below.
 
-- Launcher: `com.vkontakte.android.MainActivity`, exported, `singleTask`.
-- Internal auth activities include `com.vk.auth.main.AuthActivity` and `com.vk.auth.main.AuthActivity$OauthActivity`; neither declares the VK ID custom-scheme callback filter in the inspected manifest.
-- The exported deep-link receiver is `com.vkontakte.android.LinkRedirActivity` (`singleTask`).
-- Its filters include `ACTION_VIEW` + `DEFAULT` + `BROWSABLE` for `vklink://`, `vkontakte://...`, `vk://...`, and verified HTTP/HTTPS links for VK domains including `vk.ru`.
-- The manifest does **not** declare a `vk2274003` scheme, `HostedVkIdReturnActivity`, or `HostedVkIdBrowserActivity`.
+## Confirmed callback contract in the target APK
 
-## YAGODKA APK artifacts available and inspected
+The target APK contains:
+- `app.vkcat.next.auth.HostedVkIdReturnActivity`
+- `app.vkcat.next.auth.HostedVkIdBrowserActivity`
+- `HostedVkIdFlow` and `HostedVkIdRequest`
 
-Three APKs were present in the Library and were materialized and inspected:
+The decompiled implementation establishes this contract:
 
-| Artifact | Package / version | SHA-256 |
-|---|---|---|
-| `yagodka-preview-debug-2477.apk` | `com.vknofeelings.yagodka.preview`, `0.1.0-preview`, versionCode `1` | `94c6ae68113711cd8c54ae1751430a8ff76fa08ecfc398bd6c269116f8d49493` |
-| `yagodka-preview-debug-2491.apk` | `com.vknofeelings.yagodka.preview`, `0.1.0-preview`, versionCode `1` | `5c0fd602597a9db61be3cf63177233085f01d9d427289c1ea1e4b798bb445a41` |
-| `yagodka-preview-debug.apk` | `com.vknofeelings.yagodka.preview`, `0.1.0-preview`, versionCode `1` | `16c4722568952121babd548ca71623ea0e168254dbcf276e1d9931cbd14bd550` |
+1. `HostedVkIdRequest` derives the redirect URI as `vk` + VK ID client ID + `://vk.ru/blank.html`. For the previously confirmed client ID `2274003`, that resolves to `vk2274003://vk.ru/blank.html`.
+2. `HostedVkIdReturnActivity` receives only `ACTION_VIEW`, passes the URI to the existing `HostedVkIdFlow.receive(...)`, then launches the existing `HostedVkIdBrowserActivity` when the flow accepts the return.
+3. `HostedVkIdRequest.callback(...)` checks the exact redirect URI and the per-attempt `state`; the existing flow rejects malformed/provider-error responses and completes the existing authentication attempt. The browser activity retrieves the already-pending browser URL from the flow.
+4. `HostedVkIdActivitiesKt.hostedVkIdClientId(...)` reads the activity metadata key `app.vkcat.next.VK_ID_SCHEME`; it accepts only a value matching `vk([1-9][0-9]{0,9})` and only when `HostedVkIdReturnActivity` is enabled.
 
-For all three:
-- The manifest declares `com.vknofeelings.yagodka.preview.MainActivity` as the exported launcher.
-- The other app activities declared are `dev.yagodka.ui.YagodkaSettingsActivity` and `com.vknofeelings.yagodka.voice.VoiceStudioActivity`; both are non-exported.
-- No `vk2274003` scheme or callback `<data>` entry is declared.
-- No `HostedVkIdReturnActivity` or `HostedVkIdBrowserActivity` is declared.
-- Exact byte-string searches across the DEX files did not find `HostedVkIdReturnActivity`, `HostedVkIdBrowserActivity`, `vk2274003`, or `vk.ru/blank.html`.
+## Root cause confirmed in the target APK manifest
 
-These are preview APKs, not the previously described YAGODKA test/target APK containing `HostedVkId*`. They do not establish the target callback contract and must not be used as evidence to wire a callback.
+The target APK's `AndroidManifest.xml` currently declares:
 
-## Important distinction about the previously observed URI
+- `HostedVkIdReturnActivity` with `android:enabled="false"` and `android:exported="true"`.
+- Metadata `app.vkcat.next.VK_ID_SCHEME="vkcat-unconfigured"`.
+- An existing `VIEW/DEFAULT/BROWSABLE` filter with `scheme="vkcat-unconfigured"`, `host="vk.ru"`, and `path="/blank.html"`.
+- `HostedVkIdBrowserActivity` is present and non-exported, as expected for the internal browser handoff.
 
-An earlier decompilation of a separate YAGODKA test APK reportedly showed:
-- Client ID `2274003`;
-- URI `vk2274003://vk.ru/blank.html`;
-- classes named `HostedVkIdReturnActivity` and `HostedVkIdBrowserActivity`.
+Therefore the callback is **not registered for the actual client ID** and the return activity is disabled. The helper necessarily returns no configured client ID, which explains the “return not configured” state. This is not a missing callback Activity or missing `onNewIntent()` implementation.
 
-Those names and that custom scheme are **not present in the original VK 10.2 APK or in the three preview APKs inspected here**. They therefore cannot be treated as the original host's callback contract without confirming which exact target build produced that earlier decompilation. The original host DEX contains the string `://vk.ru/blank.html`, but a DEX string alone does not establish a registered redirect URI or receiving Activity.
+## Minimal manifest-only configuration identified
 
-## Current YAGODKA repository findings
+For the confirmed client ID `2274003`, the existing receiver/filter can be activated by changing only the manifest configuration:
 
-1. `app/src/main/AndroidManifest.xml` declares only `.MainActivity` with `MAIN` + `LAUNCHER`; no VK ID callback intent filter.
-2. `app/src/main/java/com/vknofeelings/app/MainActivity.kt` is `singleTop` and has no `onNewIntent()` callback dispatch.
-3. `app/src/main/java/com/vknofeelings/app/VkWebLoginScreen.kt` opens `https://vk.com/login` in an embedded WebView and blocks non-VK/custom-scheme navigation.
-4. `app/build.gradle.kts` declares no VK ID SDK dependency.
-5. The architecture documentation keeps the existing host authentication and does not add a separate VK ID SDK/OAuth flow.
+- Set `HostedVkIdReturnActivity android:enabled="true"`.
+- Change `app.vkcat.next.VK_ID_SCHEME` metadata value from `vkcat-unconfigured` to `vk2274003`.
+- Change the existing filter's `android:scheme` from `vkcat-unconfigured` to `vk2274003`.
+- Keep `host="vk.ru"`, `path="/blank.html"`, `VIEW`, `DEFAULT`, `BROWSABLE`, and the existing Activity classes unchanged.
 
-## Why no runtime patch is applied
+No new receiver, custom callback scheme guess, MainActivity callback dispatch, SDK dependency, or replacement OAuth flow is needed. The existing flow remains responsible for validating the callback and its state.
 
-The original host's `LinkRedirActivity` is an implementation inside the proprietary VK APK. This standalone YAGODKA source does not contain that Activity. Adding an intent filter to YAGODKA's `.MainActivity` would only deliver a URI; it would not reproduce VK's internal callback processing or validate/consume VK ID state. Creating a placeholder named `HostedVkIdReturnActivity` would be equally unsafe.
+## Repository boundary / why this PR has no runtime patch
 
-The three available YAGODKA preview APKs also do not contain the reported `HostedVkId*` components or `vk2274003` URI. They are not a substitute for the missing target artifact. A callback filter must not be invented or pointed at a component that does not exist.
+The APK above was built from `DarkRoyalty/Ogonek3333333`, branch `ui/yagodka-next-eight-screens`, whose reconstruction tree contains `reconstruction/yagodka-next/apktool/AndroidManifest.xml`.
 
-Do not infer that the QR/checkpoint screen is an application defect. VK verification remains server-controlled and must complete normally.
+This PR is in `DarkRoyalty/Ogonek22222222`, branch `fix/vk-id-return-callback`. Its current standalone source uses a different application/package layout and does not contain these `app.vkcat.next.auth.HostedVkId*` classes. Applying the manifest-only configuration to this PR's unrelated manifest would not activate the receiver in the target APK.
+
+The correct runtime patch location is the target APK's producing source/reconstruction repository and branch, unless the user explicitly chooses to port the receiver implementation into the other codebase. This audit PR does not silently switch repositories or modify a different project.
 
 ## Preserved scope
 
-No runtime code has been changed. This branch does not modify:
-- VK authentication, VK ID, OAuth, QR/checkpoint handling, password or recovery UI;
-- login/session/token/cookie handling;
-- VK API methods;
-- launcher activity, navigation, or WebView behavior.
+No authentication/runtime code has been changed. The intended narrow configuration does not modify:
+- VK authentication implementation, VK ID flow, OAuth logic, state validation, code exchange, session/token/cookie handling;
+- QR scanner or QR authentication;
+- password, recovery, “Forgot password?”, or Cancel UI;
+- VK verification/checkpoint behavior;
+- VK API methods.
 
-## Required next input
-
-Provide the exact YAGODKA target/test APK from which `HostedVkIdReturnActivity` / `HostedVkIdBrowserActivity` were decompiled, or the full manifest and complete implementations for those classes. Also confirm which app is the intended receiving host for the login handoff: the installed original VK app (`com.vkontakte.android`) or a YAGODKA-hosted login build. The three available preview APKs are not that target artifact.
+No verification or checkpoint is disabled or bypassed.
 
 ## Verification status
 
-- Original VK host APK intake, SHA-256, and manifest inspection: completed.
-- Three available YAGODKA preview APKs intake, SHA-256, manifest, and DEX string inspection: completed.
-- Original host callback component matching `vk2274003://vk.ru/blank.html`: **not found**.
-- Matching callback component in the three available YAGODKA preview APKs: **not found**.
-- Exact YAGODKA target callback URI: reported by earlier separate test-APK decompilation; target artifact re-verification pending.
-- Runtime device test: **not run**.
-- APK build/sign: **not run** — no runtime patch applied.
-- QR/password/“Забыли пароль?”/“Отмена” regression test: **not run** — authentication code remains unchanged.
+- Exact target artifact downloaded from run `52019954586`: completed.
+- APK SHA-256, package/version, signer, and workflow job status: inspected.
+- Target manifest and callback Activity declarations: inspected.
+- Existing Hosted VK ID receiver/browser/flow/request implementation: decompiled and inspected.
+- Actual redirect derivation and state validation: confirmed statically.
+- Root cause (disabled receiver + placeholder scheme): confirmed statically.
+- Manifest-only fix: identified, **not yet applied**.
+- New APK build/sign after fix: not run.
+- Device/runtime return test: not run.
+- QR/password/recovery/cancel regression test: not run.
