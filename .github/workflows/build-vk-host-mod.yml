@@ -25,7 +25,7 @@ permissions:
 
 concurrency:
   group: vk-62837-yagodka-host-mod
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -93,15 +93,6 @@ jobs:
             --decoded work/vk-decoded \
             --output work/vk-apk-inventory.md
           cat work/vk-apk-inventory.md
-
-      - name: Audit SDK and advertising call sites (read-only)
-        shell: bash
-        run: |
-          set -euo pipefail
-          python .github/scripts/audit-vk-sdk-call-sites.py \
-            --root work/vk-decoded \
-            --output work/vk-sdk-call-sites.md
-          cat work/vk-sdk-call-sites.md
 
       - name: Audit the native SettingsListFragment before patching
         shell: bash
