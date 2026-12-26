@@ -40,7 +40,7 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Download and verify exact VK 10.2 host
         shell: bash
@@ -75,12 +75,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/bridge-classes
-          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-37.0/android.jar" \
+          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d work/bridge-classes \
             host-mod/src/main/java/dev/yagodka/host/VkYagodkaSettingsActivity.java
           test -f work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
-          "$ANDROID_HOME/build-tools/37.0.0/d8" --min-api 28 \
-            --lib "$ANDROID_HOME/platforms/android-37/android.jar" \
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
+            --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
             --output work/bridge-dex \
             work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
           test -s work/bridge-dex/classes.dex
@@ -101,8 +101,8 @@ jobs:
           PY
           mapfile -t DEX_INPUTS < <(find work/rebuilt-dex -maxdepth 1 -name 'classes*.dex' -type f | sort -V)
           test "\${#DEX_INPUTS[@]}" -ge 1
-          "$ANDROID_HOME/build-tools/37.0.0/d8" --min-api 28 \
-            --lib "$ANDROID_HOME/platforms/android-37/android.jar" \
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 28 \
+            --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
             --output work/merged-dex \
             "\${DEX_INPUTS[@]}" \
             work/bridge-classes/dev/yagodka/host/VkYagodkaSettingsActivity.class
@@ -126,18 +126,18 @@ jobs:
           fi
           mkdir -p work/signing
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > work/signing/mod.keystore
-          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 \
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 \
             work/vk-yagodka-unsigned.apk work/vk-yagodka-aligned.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
             --ks work/signing/mod.keystore \
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --key-pass env:ANDROID_KEY_PASSWORD \
             --out work/vk-yagodka-signed.apk \
             work/vk-yagodka-aligned.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs work/vk-yagodka-signed.apk \
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs work/vk-yagodka-signed.apk \
             | tee work/signature-verification.txt
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging work/vk-yagodka-signed.apk > work/badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging work/vk-yagodka-signed.apk > work/badging.txt
           head -1 work/badging.txt | tee work/package-verification.txt
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
 
