@@ -137,7 +137,8 @@ jobs:
             work/vk-yagodka-aligned.apk
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs work/vk-yagodka-signed.apk \
             | tee work/signature-verification.txt
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging work/vk-yagodka-signed.apk | head -1 | tee work/package-verification.txt
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging work/vk-yagodka-signed.apk > work/badging.txt
+          head -1 work/badging.txt | tee work/package-verification.txt
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
 
       - name: Prepare encrypted private delivery bundle
@@ -152,7 +153,7 @@ jobs:
             echo "Host: com.vkontakte.android 10.2 (62837)"
             echo "Base SHA-256: 8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495"
             echo "Menu item intercepted: 0x7f0b1d7f"
-            echo "Callback: MenuListView$i.onClick()V"
+            echo "Callback: MenuListView\$i.onClick()V"
             echo "YAGODKA activity: dev.yagodka.host.VkYagodkaSettingsActivity"
             echo "Original VK menu routes: unchanged for every other item ID"
             echo "Signing: configured YAGODKA mod keystore"
