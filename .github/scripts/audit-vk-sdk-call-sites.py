@@ -110,12 +110,64 @@ def main():
     for row in rows:
         label,path,n,owner,method,target,_=row
         if any(token in target for token in focus_tokens):
-            focus_methods.setdefault((path,method), (label,n,target))
-    for (path,signature),(label,line_no,target) in sorted(focus_methods.items()):
+            focus_methods.setdefault((path,method), (label,n,target,owner))
+    # Keep whole method bodies, not arbitrary line windows. This lets reviewers
+    # see guards, exception handling, and all side effects surrounding each SDK call.
+    method_bodies={}
+    for path,src in source_cache.items():
+        current=None
+        body=[]
+        for idx,line in enumerate(src,1):
+            if METHOD.match(line):
+                if current is not None:
+                    method_bodies[(path,current[0])] = (current[1], body)
+                current=(line.strip(),idx)
+                body=[(idx,line)]
+            elif current is not None:
+                body.append((idx,line))
+                if line.strip()==".end method":
+                    method_bodies[(path,current[0])] = (current[1], body)
+                    current=None
+                    body=[]
+        if current is not None:
+            method_bodies[(path,current[0])] = (current[1], body)
+
+    # Build a reverse index for callers that reference focused app-side methods.
+    reverse={}
+    for path,src in source_cache.items():
+        owner=""
+        method=""
+        for idx,line in enumerate(src,1):
+            cm=CLASS.match(line)
+            if cm: owner=cm.group(1)
+            if METHOD.match(line): method=line.strip()
+            im=INVOKE.match(line)
+            if im and owner and not is_sdk_caller(owner,path):
+                key=(im.group(1),im.group(2),im.group(3))
+                reverse.setdefault(key,[]).append((path,idx,owner,method,line.strip()))
+
+    for (path,signature),(label,line_no,target,owner) in sorted(focus_methods.items()):
         src=source_cache.get(path,[])
-        start=max(1,line_no-65); end=min(len(src),line_no+65)
-        out += [f"### {label}: {path}:{line_no}", "", f"Target: {target}", f"Method: {signature}", "", "    " + "smali"]
-        out.extend(f"    {idx}: {src[idx-1]}" for idx in range(start,end+1))
+        body_info=method_bodies.get((path,signature))
+        out += [f"### {label}: {path}:{line_no}", "", f"Target: {target}", f"Method: {signature}", ""]
+        if body_info:
+            out.append("Complete caller method:")
+            out.extend(f"    {idx}: {line}" for idx,line in body_info[1])
+        else:
+            out.append("Complete caller method could not be delimited.")
+        out += ["", "Incoming references to this caller method:", ""]
+        # Dalvik method descriptors are indexed by exact owner + name + prototype.
+        if body_info:
+            name_match=re.search(r"\\s([^\\s(]+)(\\([^)]*\\).+)$",signature)
+            if name_match:
+                key=(owner,name_match.group(1),name_match.group(2))
+                incoming=reverse.get(key,[])
+                if incoming:
+                    out.extend(f"- {p}:{ln} {cl} {m} — {ins}" for p,ln,cl,m,ins in incoming[:100])
+                else:
+                    out.append("- No direct Smali invoke reference found (may be reflection, framework/DI, or native entry).")
+            else:
+                out.append("- Could not parse method signature for reverse lookup.")
         out += ["",""]
     out += ["","## Safety boundaries","",
       "- This report does not modify Smali or the APK.",
