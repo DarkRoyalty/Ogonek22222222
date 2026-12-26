@@ -24,13 +24,13 @@
 - `MenuListView$i.S5()Z` (lines 679–725) is therefore the long-press callback and calls `svb0.d(...)`.
 - The ordinary tap and long-press paths are distinct.
 
-## Minimal Settings-only interception
+## Current integration decision
 
-The host patcher `.github/scripts/patch-vk-62837-settings.py` changes only `MenuListView$i.onClick()V` for the verified Settings ID `0x7f0b1d7f`:
+The drawer callback proof is useful for understanding how VK opens Settings, but it is **not** the insertion point for the requested YAGODKA rows.
 
-- For that one ID, launch `dev.yagodka.host.VkYagodkaSettingsActivity`.
-- For every other ID, preserve the original `svb0.c(...)` call unchanged.
-- `S5()Z`, `svb0.d(...)`, all other menu entries, VK login/session, and VK API calls remain unchanged.
-- The Activity is declared non-exported in the decoded host manifest and uses only local native UI/preferences.
+- Do not replace the drawer Settings action with a separate Activity.
+- Do not patch `MenuListView$i.onClick()V` to bypass `SettingsListFragment`.
+- Preserve the native route through `svb0.c(...)` / `svb0.d(...)` / `svb0.e(...)`.
+- The required next audit is the complete `SettingsListFragment` class, its adapter/list model, and the concrete row ViewHolder/click routing. Only then choose a minimal append-only adapter hook.
 
-This document records the audited integration contract. It does not claim that a host APK has been built, signed, installed, or runtime-tested.
+The earlier separate-Activity interception approach has been removed from the working branch. No host APK is currently being built by the VK workflow; it has been replaced with a diagnostic-only SettingsListFragment audit.
