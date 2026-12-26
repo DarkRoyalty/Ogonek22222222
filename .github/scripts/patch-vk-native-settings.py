@@ -26,7 +26,6 @@ ACTION_SMALI = r""".class public final Ldev/yagodka/host/YagodkaSettingsAction;
 
 .method public constructor <init>(Landroid/content/Context;I)V
     .locals 0
-
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
     iput-object p1, p0, Ldev/yagodka/host/YagodkaSettingsAction;->a:Landroid/content/Context;
     iput p2, p0, Ldev/yagodka/host/YagodkaSettingsAction;->b:I
@@ -34,32 +33,79 @@ ACTION_SMALI = r""".class public final Ldev/yagodka/host/YagodkaSettingsAction;
 .end method
 
 .method public final invoke()Ljava/lang/Object;
-    .locals 3
-
+    .locals 4
     new-instance v0, Landroid/content/Intent;
     invoke-direct {v0}, Landroid/content/Intent;-><init>()V
-
     iget v1, p0, Ldev/yagodka/host/YagodkaSettingsAction;->b:I
     if-eqz v1, :settings
     const/4 v2, 0x1
     if-eq v1, v2, :voice
-    const-string v2, "dev.yagodka.ui.YagodkaThemeActivity"
+    const/4 v2, 0x2
+    if-eq v1, v2, :theme
+    const/4 v2, 0x3
+    if-eq v1, v2, :appearance
+    const/4 v2, 0x4
+    if-eq v1, v2, :messages
+    const/4 v2, 0x5
+    if-eq v1, v2, :navigation
+    const/4 v2, 0x6
+    if-eq v1, v2, :feed
+    const/4 v2, 0x7
+    if-eq v1, v2, :privacy
+    const/4 v2, 0x8
+    if-eq v1, v2, :network
+    const/4 v2, 0x9
+    if-eq v1, v2, :backup
+    const/4 v2, 0xa
+    if-eq v1, v2, :updates
+    const/4 v2, 0xb
+    if-eq v1, v2, :storage
+    const-string v2, "accessibility"
+    goto :category
+    :appearance
+    const-string v2, "appearance"
+    goto :category
+    :messages
+    const-string v2, "messages"
+    goto :category
+    :navigation
+    const-string v2, "navigation"
+    goto :category
+    :feed
+    const-string v2, "feed"
+    goto :category
+    :privacy
+    const-string v2, "privacy"
+    goto :category
+    :network
+    const-string v2, "network"
+    goto :category
+    :backup
+    const-string v2, "backup"
+    goto :category
+    :updates
+    const-string v2, "updates"
+    goto :category
+    :storage
+    const-string v2, "storage"
+    :category
+    const-string v3, "dev.yagodka.ui.YagodkaSettingsActivity"
+    const-string v1, "dev.yagodka.ui.extra.CATEGORY_ID"
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
     goto :launch
-
     :settings
-    const-string v2, "dev.yagodka.ui.YagodkaSettingsActivity"
+    const-string v3, "dev.yagodka.ui.YagodkaSettingsActivity"
     goto :launch
-
     :voice
-    const-string v2, "com.vknofeelings.yagodka.voice.VoiceStudioActivity"
-
+    const-string v3, "com.vknofeelings.yagodka.voice.VoiceStudioActivity"
+    goto :launch
+    :theme
+    const-string v3, "dev.yagodka.ui.YagodkaThemeActivity"
     :launch
     const-string v1, "com.vkontakte.android"
-    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
-
+    invoke-virtual {v0, v1, v3}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
     iget-object v1, p0, Ldev/yagodka/host/YagodkaSettingsAction;->a:Landroid/content/Context;
     invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
-
     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
     return-object v0
 .end method
@@ -284,6 +330,16 @@ def patch_fragment(decoded: Path, icons: dict[str, int]) -> tuple[Path, int]:
         + row_block("Настройки YAGODKA", 0, icons["yagodka_settings"])
         + row_block("Voice Studio", 1, icons["yagodka_voice"])
         + row_block("Тема оформления", 2, icons["yagodka_theme"])
+        + row_block("Внешний вид", 3, icons["yagodka_theme"])
+        + row_block("Сообщения", 4, icons["yagodka_settings"])
+        + row_block("Навигация", 5, icons["yagodka_settings"])
+        + row_block("Лента", 6, icons["yagodka_settings"])
+        + row_block("Приватность", 7, icons["yagodka_settings"])
+        + row_block("Сеть", 8, icons["yagodka_settings"])
+        + row_block("Резервные копии", 9, icons["yagodka_settings"])
+        + row_block("Обновления", 10, icons["yagodka_settings"])
+        + row_block("Хранилище", 11, icons["yagodka_settings"])
+        + row_block("Специальные возможности", 12, icons["yagodka_settings"])
         + "    # YAGODKA_NATIVE_SETTINGS_ROWS_END\n"
     )
     method_line = source[:match.start()].count("\n") + 1
@@ -312,7 +368,7 @@ def main() -> None:
     print("Native VK SettingsListFragment patch applied.")
     print(f"Fragment: {fragment.relative_to(root)}")
     print(f"Method: mr(II)V (starts at Smali line {method_line}); rows appended before native sr(List, boolean).")
-    print(f"Rows: Настройки YAGODKA, Voice Studio, Тема оформления (native view type 1 / VkCell row).")
+    print(f"Rows: YAGODKA root, Voice Studio, theme and 10 Akane-shaped categories (native view type 1 / VkCell row).")
     print(f"Callback: {callback.relative_to(root)} implements xsna.klz.invoke() and opens only same-package YAGODKA Activities.")
     print("Manifest: YAGODKA Settings, Theme, Voice Studio, RECORD_AUDIO, FileProvider.")
     print("No SYSTEM_ALERT_WINDOW permission or overlay service is added.")
