@@ -9,9 +9,9 @@ TARGETS={
  "svb0.smali":{"d(Lxsna/jhg0;IZLandroid/os/Bundle;I)Ljava/lang/Class;","e(Lxsna/jhg0;Ljava/lang/Class;Landroid/os/Bundle;Z)V"},
  "pig0.smali":{"w0(Landroid/view/View;)V"},
 }
-KEEP=re.compile(r"^(?:const(?:/[^ ]+)?|move(?:-result(?:-object|-wide)?|-object|-wide)?|invoke-[^ ]+|if-[^ ]+|goto(?:/[^ ]+)?|packed-switch|sparse-switch|return(?:-object|-void)?|check-cast|instance-of|iget(?:-[^ ]+)?|iput(?:-[^ ]+)?|sget(?:-[^ ]+)?|new-instance|throw|monitor-[^ ]+)(?:\\s|$)")
-METHOD=re.compile(r"^\\.method\\s+.*?\\s([^ ]+)$")
-CLASS=re.compile(r"^\\.class\\s+(.+)$")
+KEEP=re.compile(r"^(?:const(?:/[^ ]+)?|move(?:-result(?:-object|-wide)?|-object|-wide)?|invoke-[^ ]+|if-[^ ]+|goto(?:/[^ ]+)?|packed-switch|sparse-switch|return(?:-object|-void)?|check-cast|instance-of|iget(?:-[^ ]+)?|iput(?:-[^ ]+)?|sget(?:-[^ ]+)?|new-instance|throw|monitor-[^ ]+)(?:\s|$)")
+METHOD=re.compile(r"^\.method\s+.*?\s([^ ]+)$")
+CLASS=re.compile(r"^\.class\s+(.+)$")
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--root",type=Path,required=True); ap.add_argument("--output",type=Path,required=True); a=ap.parse_args()
  out=["# VK drawer callback control-flow map","","Only selected methods and control-flow-relevant instructions are summarized; no APK or decoded source is included.",""]; found=set()
