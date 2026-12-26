@@ -389,6 +389,13 @@ jobs:
             echo "Overlay/SYSTEM_ALERT_WINDOW preview is not included"
             echo "Signing source: $SIGNING_SOURCE"
             echo "New VK API methods: none"
+            echo "Runtime status: see runtime-report.txt; NOT_VERIFIED means no device/emulator confirmation."
+            echo "Voice Studio to VK composer bridge: NOT_IMPLEMENTED; local recording/export only."
+            echo "YAGODKA Theme Engine across native VK screens: NOT_IMPLEMENTED."
+            echo "Signer: YAGODKA key, not VK signer; this APK cannot update official VK in place."
+            echo "Before replacing official VK, back up important local data; uninstall may be required."
+            echo "Bundle encryption: AES-256-CBC; AES key/IV wrapped to repository RSA public key with OAEP-SHA256."
+            echo "Decryption requires the matching private RSA key; never publish that private key."
             echo "VK source APK and original signing identity are not redistributed as official"
           } > work/private-bundle/BUILD-REPORT.txt
           (cd work/private-bundle && zip -q -0 ../private-bundle.zip ./*)
