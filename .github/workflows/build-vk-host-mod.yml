@@ -243,51 +243,115 @@ jobs:
           grep -q "package: name='com.vkontakte.android'" work/package-verification.txt
           grep -q "versionCode='62837'" work/package-verification.txt
 
-      - name: Install and launch YAGODKA screens on ARM64 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        continue-on-error: true
-        with:
-          api-level: 35
-          target: google_apis
-          arch: arm64-v8a
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -noaudio -no-boot-anim
-          script: |
-            set +e
-            mkdir -p work
-            echo "ARM64 emulator smoke test" > work/runtime-report.txt
-            adb install -r work/vk-yagodka-signed.apk > work/runtime-install.log 2>&1
-            INSTALL_STATUS=$?
-            echo "adb_install_exit=$INSTALL_STATUS" >> work/runtime-report.txt
-            if [[ $INSTALL_STATUS -ne 0 ]]; then
-              cat work/runtime-install.log >> work/runtime-report.txt
-              exit 0
-            fi
-            for ACTIVITY in \
-              dev.yagodka.ui.YagodkaSettingsActivity \
-              com.vknofeelings.yagodka.voice.VoiceStudioActivity \
-              dev.yagodka.ui.YagodkaThemeActivity; do
-              adb shell am force-stop com.vkontakte.android
-              adb shell am start -n "com.vkontakte.android/$ACTIVITY" > work/runtime-start.log 2>&1
-              START_STATUS=$?
-              echo "$ACTIVITY start_exit=$START_STATUS" >> work/runtime-report.txt
+      - name: Launch ARM64 emulator and verify YAGODKA screens
+        id: emulator_smoke
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set +e
+          mkdir -p work/emulator-diagnostics
+          REPORT=work/runtime-report.txt
+          LOGDIR=work/emulator-diagnostics
+          echo "runtime_status=NOT_VERIFIED" > "$REPORT"
+          echo "reason=emulator startup has not completed" >> "$REPORT"
+          echo "=== SDK / emulator binaries ===" > "$LOGDIR/environment.log"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$LOGDIR/environment.log"
+          command -v adb >> "$LOGDIR/environment.log" 2>&1
+          command -v emulator >> "$LOGDIR/environment.log" 2>&1
+          command -v avdmanager >> "$LOGDIR/environment.log" 2>&1
+          emulator -version >> "$LOGDIR/environment.log" 2>&1
+          emulator -accel-check >> "$LOGDIR/accel-check.log" 2>&1
+          adb start-server > "$LOGDIR/adb-start.log" 2>&1
+          adb devices -l > "$LOGDIR/adb-devices-before.txt" 2>&1
+          emulator -list-avds > "$LOGDIR/avd-list-before.txt" 2>&1
+          echo "=== Create API 35 ARM64 AVD ===" > "$LOGDIR/avd-create.log"
+          echo "no" | avdmanager create avd --force --name yagodka-api35-arm64 --package "system-images;android-35;google_apis;arm64-v8a" --device pixel_2 >> "$LOGDIR/avd-create.log" 2>&1
+          AVD_STATUS=$?
+          echo "avd_create_exit=$AVD_STATUS" >> "$REPORT"
+          if [[ $AVD_STATUS -ne 0 ]]; then
+            echo "reason=AVD creation failed; see emulator-diagnostics/avd-create.log" >> "$REPORT"
+          else
+            emulator -avd yagodka-api35-arm64 -port 5554 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data > "$LOGDIR/emulator.log" 2>&1 &
+            EMULATOR_PID=$!
+            echo "emulator_pid=$EMULATOR_PID" >> "$REPORT"
+            READY=0
+            SERIAL=""
+            for attempt in $(seq 1 180); do
+              adb devices -l > "$LOGDIR/adb-devices-latest.txt" 2>&1
+              SERIAL="$(awk '$2 == "device" && $1 ~ /^emulator-/ {print $1; exit}' "$LOGDIR/adb-devices-latest.txt")"
+              if [[ -n "$SERIAL" ]]; then
+                adb -s "$SERIAL" wait-for-device > "$LOGDIR/adb-wait.log" 2>&1
+                BOOT="$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+                if [[ "$BOOT" == "1" ]]; then
+                  READY=1
+                  break
+                fi
+              fi
+              if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then
+                echo "emulator_process_exited=yes" >> "$REPORT"
+                break
+              fi
               sleep 5
-              adb logcat -d -t 2000 > work/runtime-logcat.txt 2>&1
-              if grep -E "FATAL EXCEPTION|NoClassDefFoundError|NoSuchMethodError|ClassNotFoundException" work/runtime-logcat.txt | tail -20 >> work/runtime-report.txt; then
-                echo "$ACTIVITY runtime_exception=YES" >> work/runtime-report.txt
-              else
-                echo "$ACTIVITY runtime_exception=NO" >> work/runtime-report.txt
-              fi
-              adb shell dumpsys activity activities > work/runtime-activities.txt 2>&1
-              if grep -Fq "$ACTIVITY" work/runtime-activities.txt; then
-                echo "$ACTIVITY activity_present=YES" >> work/runtime-report.txt
-              else
-                echo "$ACTIVITY activity_present=NO" >> work/runtime-report.txt
-              fi
             done
-            adb shell pidof com.vkontakte.android >> work/runtime-report.txt 2>&1
-            exit 0
+            echo "adb_serial=${SERIAL:-none}" >> "$REPORT"
+            echo "sys_boot_completed=${BOOT:-unavailable}" >> "$REPORT"
+            if [[ $READY -ne 1 ]]; then
+              echo "runtime_status=NOT_VERIFIED" > "$REPORT"
+              echo "reason=emulator did not become an online boot-complete ADB device within 15 minutes" >> "$REPORT"
+              adb devices -l > "$LOGDIR/adb-devices-final.txt" 2>&1
+              ps -ef | grep -E '[e]mulator|[q]emu' > "$LOGDIR/emulator-processes.txt" 2>&1
+              ss -ltnp > "$LOGDIR/listening-ports.txt" 2>&1
+              emulator -accel-check > "$LOGDIR/accel-check-final.log" 2>&1
+            else
+              echo "runtime_status=DEVICE_READY" > "$REPORT"
+              echo "adb_serial=$SERIAL" >> "$REPORT"
+              echo "sys_boot_completed=1" >> "$REPORT"
+              adb -s "$SERIAL" install -r work/vk-yagodka-signed.apk > "$LOGDIR/install.log" 2>&1
+              INSTALL_STATUS=$?
+              echo "adb_install_exit=$INSTALL_STATUS" >> "$REPORT"
+              if [[ $INSTALL_STATUS -ne 0 ]]; then
+                echo "runtime_status=NOT_VERIFIED" > "$REPORT"
+                echo "reason=APK install failed; see emulator-diagnostics/install.log" >> "$REPORT"
+              else
+                TEST_FAILURE=0
+                for ACTIVITY in dev.yagodka.ui.YagodkaSettingsActivity com.vknofeelings.yagodka.voice.VoiceStudioActivity dev.yagodka.ui.YagodkaThemeActivity; do
+                  SAFE_NAME="${ACTIVITY##*.}"
+                  adb -s "$SERIAL" shell am force-stop com.vkontakte.android > "$LOGDIR/${SAFE_NAME}-force-stop.log" 2>&1
+                  adb -s "$SERIAL" shell am start -W -n "com.vkontakte.android/$ACTIVITY" > "$LOGDIR/${SAFE_NAME}-start.log" 2>&1
+                  START_STATUS=$?
+                  echo "$ACTIVITY start_exit=$START_STATUS" >> "$REPORT"
+                  sleep 5
+                  adb -s "$SERIAL" logcat -d -t 3000 > "$LOGDIR/${SAFE_NAME}-logcat.txt" 2>&1
+                  if grep -E "FATAL EXCEPTION|NoClassDefFoundError|NoSuchMethodError|ClassNotFoundException|Unable to start activity" "$LOGDIR/${SAFE_NAME}-logcat.txt" > "$LOGDIR/${SAFE_NAME}-exceptions.txt"; then
+                    echo "$ACTIVITY runtime_exception=YES" >> "$REPORT"
+                    TEST_FAILURE=1
+                  else
+                    echo "$ACTIVITY runtime_exception=NO" >> "$REPORT"
+                  fi
+                  adb -s "$SERIAL" shell dumpsys activity activities > "$LOGDIR/${SAFE_NAME}-activities.txt" 2>&1
+                  if grep -Fq "$ACTIVITY" "$LOGDIR/${SAFE_NAME}-activities.txt"; then
+                    echo "$ACTIVITY activity_present=YES" >> "$REPORT"
+                  else
+                    echo "$ACTIVITY activity_present=NO" >> "$REPORT"
+                    TEST_FAILURE=1
+                  fi
+                done
+                if [[ $TEST_FAILURE -eq 0 ]]; then
+                  echo "runtime_status=SCREENS_LAUNCHED_NO_MATCHING_FATAL_EXCEPTION" > "$REPORT"
+                else
+                  echo "runtime_status=SCREEN_CHECK_FAILED" > "$REPORT"
+                fi
+                echo "adb_serial=$SERIAL" >> "$REPORT"
+                adb -s "$SERIAL" shell pidof com.vkontakte.android >> "$REPORT" 2>&1
+              fi
+            fi
+          fi
+          echo "=== Final ADB devices ===" >> "$LOGDIR/environment.log"
+          adb devices -l >> "$LOGDIR/environment.log" 2>&1
+          echo "=== Emulator process summary ===" >> "$LOGDIR/environment.log"
+          ps -ef | grep -E '[e]mulator|[q]emu' >> "$LOGDIR/environment.log" 2>&1
+          cat "$REPORT"
+          exit 0
 
       - name: Prepare encrypted private delivery bundle
         shell: bash
@@ -301,7 +365,11 @@ jobs:
           if [[ -f work/runtime-report.txt ]]; then
             cp work/runtime-report.txt work/private-bundle/
           else
-            echo "ARM64 emulator smoke test could not be started by the runner." > work/private-bundle/runtime-report.txt
+            echo "runtime_status=NOT_VERIFIED" > work/private-bundle/runtime-report.txt
+            echo "reason=runtime report missing" >> work/private-bundle/runtime-report.txt
+          fi
+          if [[ -d work/emulator-diagnostics ]]; then
+            cp -R work/emulator-diagnostics work/private-bundle/
           fi
           cp work/signing/mod.keystore work/private-bundle/VK-YAGODKA-SIGNING-KEY.p12
           {
