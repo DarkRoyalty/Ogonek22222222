@@ -20,7 +20,7 @@ TARGETS = {
     "Unity Ads": ("Lcom/unity3d/ads/", "Lcom/unity3d/services/"),
 }
 SDK_CALLER_PREFIXES = tuple(prefix for values in TARGETS.values() for prefix in values)
-APP_MODEL = re.compile(r"OpenMyTargetAds|MyTargetAd")
+APP_MODEL = re.compile(r"OpenMyTargetAds|com/vk/feed/design/view/newsfeed/ads_mytarget|com/vk/libvideo/ad")
 INVOKE = re.compile(r"^\s*invoke-\S+\s+\{[^}]*\},\s*(L[^;]+;)->([^\s(]+)(\([^ ]*)")
 CLASS = re.compile(r"^\s*\.class\b.*?(L[^;]+;)")
 METHOD = re.compile(r"^\s*\.method\b.*")
@@ -94,7 +94,7 @@ def main():
         out.append(f"- {path}:{n} {owner} {method} — {line}")
 
     out += ["","## Focused integration method contexts","",
-      "Only high-level public collection/configuration calls are expanded below. This is static code evidence; runtime reachability still requires review.",
+      "High-level analytics calls are expanded with surrounding method context. Ad model references are limited to feed ad packages. This remains static evidence; runtime reachability still requires review.",
       ""]
     focus_tokens = (
       "FirebaseAnalytics;->getInstance", "FirebaseAnalytics;->setCurrentScreen",
@@ -113,7 +113,7 @@ def main():
             focus_methods.setdefault((path,method), (label,n,target))
     for (path,signature),(label,line_no,target) in sorted(focus_methods.items()):
         src=source_cache.get(path,[])
-        start=max(1,line_no-14); end=min(len(src),line_no+14)
+        start=max(1,line_no-65); end=min(len(src),line_no+65)
         out += [f"### {label}: {path}:{line_no}", "", f"Target: {target}", f"Method: {signature}", "", "    " + "smali"]
         out.extend(f"    {idx}: {src[idx-1]}" for idx in range(start,end+1))
         out += ["",""]
