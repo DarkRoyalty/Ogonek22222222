@@ -14,6 +14,7 @@ This is an independent implementation plan and status record based on the Akane 
 | Messages: edit history | Show history when exposed by VK | Original VK UI/data; no new API methods | VK-owned; no YAGODKA override |
 | Messages: hidden/archive | Local hide/archive controls | Local Messages Core; never server deletion | Not connected |
 | Messages: scheduling/drafts | Scheduled send via VK; local drafts via YAGODKA | Original VK host + Local Messages Core | Not connected; do not simulate scheduled server send |
+| Messages: WebView fallback | Optional official vk.com/im page where native route is unavailable | Android WebView; no cookie extraction or credential bridge | Cataloged only; not connected |
 | Navigation: bottom bar/menu/routes/gestures | Configure YAGODKA navigation | Yagodka Navigation Adapter | Cataloged; host navigation adapter not connected |
 | Feed: filters/cards/pagination | Adjust feed presentation | Original VK feed; narrow host adapter only if verified | VK remains authoritative; no feed replacement |
 | Privacy: app lock | Device credential/biometrics | Android BiometricPrompt + Keystore | Not wired into this APK mod |
@@ -27,6 +28,7 @@ This is an independent implementation plan and status record based on the Akane 
 | Voice Studio: send to chat | Attach recording to composer | Verified YagodkaVkHostPort / original VK composer | Not verified; export remains fallback |
 | Storage: cache | Safe cache inspection/cleanup | Original VK storage owner; YAGODKA-owned files separately | No VK cache deletion adapter connected |
 | Accessibility: motion/contrast/text | Reduce motion, improve readability | Yagodka UI + Android system settings | Reduced motion preference exists; broader controls pending |
+| Calls | Preserve native VK call experience | Original VK host only; no new call API or private signaling | YAGODKA call adapter explicitly excluded |
 
 ## Native VK SettingsListFragment
 
