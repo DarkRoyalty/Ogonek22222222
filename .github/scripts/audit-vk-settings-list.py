@@ -56,14 +56,19 @@ def main():
     # recycler-fragment parents. Adapter candidates are selected from exact
     # class descriptors referenced by the fragment, then verified by metadata.
     selected = {target}
+    exact_support = {
+        "Lcom/vkontakte/android/fragments/CardRecyclerFragment;",
+        "Lme/grishka/appkit/fragments/BaseRecyclerFragment;",
+        "Lme/grishka/appkit/fragments/AppKitFragment;",
+        "Lxsna/ars0;",
+        "Lxsna/ars0$a;",
+        "Lxsna/tep0;",
+        "Lxsna/tep0$a;",
+        "Lxsna/klz;",
+        "Lxsna/jqs0;",
+    }
     for path, (desc, lines) in parsed.items():
-        if desc.startswith(target_desc[:-1] + "$"):
-            selected.add(path)
-        if desc in {
-            "Lcom/vkontakte/android/fragments/CardRecyclerFragment;",
-            "Lme/grishka/appkit/fragments/BaseRecyclerFragment;",
-            "Lme/grishka/appkit/fragments/AppKitFragment;",
-        }:
+        if desc.startswith(target_desc[:-1] + "$") or desc in exact_support:
             selected.add(path)
 
     refs = set()
