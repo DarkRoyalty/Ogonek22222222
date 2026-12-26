@@ -196,3 +196,19 @@ The active workflow `.github/workflows/build.yml` now builds and tests the three
 **This artifact is an extension payload, not an installable VK APK.** The current repository does not yet contain a verified patch that wires the extension into the original VK `MainActivity`/drawer. The workflow explicitly records that the VK host APK was not built; it must not package the standalone `:app` as a substitute.
 
 The original VK APK and signing material remain excluded from the public repository. A later host-packaging job can be added only after the exact host menu integration has been verified and a secure private input/signing arrangement is configured. The derivative must use its own signing identity; it must not impersonate VK's signer.
+
+
+## VK 10.2 native Settings integration — implementation status (2026-12-26)
+
+This section supersedes earlier statements in this document that no VK host patcher or derivative APK exists.
+
+- Target: the pinned com.vkontakte.android 10.2 (62837) APK with SHA-256 8c9c0b8a90fea719a2606f72af280f69394d001b21dd55ff8d726b4c7e465495.
+- Work is isolated on branch mod/vk-62837-yagodka-prototype and draft PR #60. The main branch has not received the VK host patch.
+- The patcher appends three native rows to SettingsListFragment.mr(II)V immediately before the existing BaseRecyclerFragment.sr(List, boolean) submission: Настройки YAGODKA, Voice Studio, and Тема оформления. The original VK settings rows and Settings route are retained; this is not an overlay.
+- The first complete packaging attempt passed D8, host rebuild, DEX merge, zipalign and YAGODKA-key signing. Its emulator step was cancelled while the emulator runner failed to expose emulator-5554; that attempt did not produce an artifact and is not a runtime pass.
+- The replacement emulator step creates an explicit API 35 ARM64 AVD, records adb devices -l before/during/after startup, discovers the actual online serial instead of assuming emulator-5554, waits for sys.boot_completed=1, and saves emulator/ADB/process/port diagnostics. If startup or installation fails, the bundle records runtime_status=NOT_VERIFIED with the reason; it does not mark the screen tests successful.
+- Current validation run: GitHub Actions run #25, ID 51952045179, on commit 7db7f2788b98900fa82bf90b7355ef93e81b4c44. At the time this note was added, the job was still in progress; no encrypted APK artifact had yet been confirmed.
+- Voice Studio is currently launchable as an Activity in the packaged host, but the verified VK composer/attachment handoff is not wired. Local recording/preview/export only; direct composer insertion remains incomplete.
+- The Theme screen Activity is packaged, but the YAGODKA Theme Engine has not yet been applied across native VK screens. Do not describe global theme integration as complete.
+- The derivative is signed with a YAGODKA-controlled key, not VK's key. It cannot update the official VK installation in place under the same package name.
+- No new VK API methods were added. Authentication/session bypasses, cookie/token extraction, overlays, Akane code and media/API replacements remain out of scope.
