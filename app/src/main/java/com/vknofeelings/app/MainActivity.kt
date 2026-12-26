@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 import dev.meloda.fast.presentation.YagodkaPrivacyGate
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -139,7 +140,7 @@ private fun YagodkaRoot() {
         containerColor = NFBackground
     ) { padding ->
         YagodkaScreenBackground(Modifier.padding(padding)) {
-            androidx.compose.foundation.layout.Box(Modifier.then(androidx.compose.foundation.layout.fillMaxSize())) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 when (page) {
                 YagodkaPage.HOME -> YagodkaHomeScreen(
                     onOpen = { target -> navigate(target) },
