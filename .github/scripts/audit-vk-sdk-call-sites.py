@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only external SDK call-site audit; never mutates the APK."""
+"""Read-only external SDK call-site audit; never mutates the APK.
+
+This scanner is diagnostic only; its output must be reviewed before any patch.
+"""
 from __future__ import annotations
 import argparse
 import re
