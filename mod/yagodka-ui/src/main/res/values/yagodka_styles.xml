@@ -1,0 +1,10 @@
+<resources>
+    <style name="YagodkaSettingsTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/yagodka_window_background</item>
+        <item name="android:statusBarColor">@color/yagodka_window_background</item>
+        <item name="android:navigationBarColor">@color/yagodka_window_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/yagodka_accent_pink</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

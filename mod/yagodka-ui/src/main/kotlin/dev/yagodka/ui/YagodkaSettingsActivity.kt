@@ -8,7 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
 /**
- * Standalone YAGODKA settings surface embedded into the official VK host APK.
+ * Standalone YAGODKA settings surface embedded into the VK host APK.
  * Category ownership is returned to the host; original VK settings are never
  * reimplemented or shadowed by this Activity.
  */
@@ -19,8 +19,8 @@ class YagodkaSettingsActivity : ComponentActivity() {
         window.navigationBarColor = Color.rgb(14, 8, 16)
 
         setContent {
-            YagodkaSettingsHostScreen(
-                onCategorySelected = { category ->
+            YagodkaSettingsNavigation(
+                onHostCategorySelected = { category ->
                     setResult(
                         RESULT_OK,
                         Intent().putExtra(EXTRA_CATEGORY_ID, category.id),
