@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 import dev.meloda.fast.presentation.YagodkaPrivacyGate
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -21,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
@@ -86,7 +88,7 @@ private fun YagodkaRoot() {
         YagodkaPage.FEED, YagodkaPage.MESSAGES_WEB, YagodkaPage.COMMUNITIES, YagodkaPage.FRIENDS,
         YagodkaPage.PHOTOS, YagodkaPage.VIDEO, YagodkaPage.MUSIC,
         YagodkaPage.MEDIA, YagodkaPage.NOTIFICATIONS, YagodkaPage.SEARCH,
-        YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS,
+        YagodkaPage.WALL, YagodkaPage.BOOKMARKS, YagodkaPage.GIFTS, YagodkaPage.VK_SETTINGS,
         YagodkaPage.ANSWERS, YagodkaPage.FULL_PROFILE
     )
     BackHandler(enabled = page != YagodkaPage.HOME && page !in webPages && !(page == YagodkaPage.AUTH && authWebViewVisible)) { goBack() }
@@ -113,13 +115,24 @@ private fun YagodkaRoot() {
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = androidx.compose.ui.graphics.Color(0xF20E0810),
+                    contentColor = NFText,
+                    tonalElevation = 0.dp
+                ) {
                     rootTabs.forEach { item ->
                         NavigationBarItem(
                             selected = page == item.page,
                             onClick = { navigate(item.page) },
                             icon = { Icon(item.icon, contentDescription = item.page.title) },
-                            label = { Text(item.page.title) }
+                            label = { Text(item.page.title) },
+                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                selectedIconColor = NFText,
+                                selectedTextColor = NFViolet,
+                                indicatorColor = androidx.compose.ui.graphics.Color(0x553F173B),
+                                unselectedIconColor = NFMuted,
+                                unselectedTextColor = YagodkaVisual.Tertiary
+                            )
                         )
                     }
                 }
@@ -127,8 +140,9 @@ private fun YagodkaRoot() {
         },
         containerColor = NFBackground
     ) { padding ->
-        androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
-            when (page) {
+        YagodkaScreenBackground(Modifier.padding(padding)) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                when (page) {
                 YagodkaPage.HOME -> YagodkaHomeScreen(
                     onOpen = { target -> navigate(target) },
                     onSignIn = { navigate(YagodkaPage.AUTH) },
@@ -184,7 +198,7 @@ private fun YagodkaRoot() {
                 )
                 YagodkaPage.COMMUNITIES_WEB -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/groups", pageTitle = "Сообщества VK")
                 YagodkaPage.VOICE -> YagodkaVoiceScreen(onBack = ::goBack)
-                YagodkaPage.SETTINGS -> YagodkaSettingsScreen()
+                YagodkaPage.SETTINGS -> YagodkaSettingsScreen(onOpen = ::navigate)
                 YagodkaPage.AUTH_DIAGNOSTICS -> YagodkaAuthDiagnosticsScreen(
                     onBack = ::goBack,
                     authRevision = authRevision
@@ -217,7 +231,9 @@ private fun YagodkaRoot() {
                 YagodkaPage.GIFTS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/gifts", pageTitle = "Подарки")
                 YagodkaPage.ANSWERS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/feed?section=notifications", pageTitle = "Ответы")
                 YagodkaPage.FULL_PROFILE -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/id0", pageTitle = "Полный профиль")
-                else -> YagodkaGenericScreen(page)
+                YagodkaPage.VK_SETTINGS -> VkWebLoginScreen(onBack = ::goBack, onSessionChanged = { authRevision++ }, initialUrl = "https://vk.com/settings", pageTitle = "Настройки VK")
+                    else -> YagodkaGenericScreen(page)
+                }
             }
         }
     }
