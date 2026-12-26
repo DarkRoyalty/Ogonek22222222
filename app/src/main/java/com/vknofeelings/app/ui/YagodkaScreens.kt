@@ -1,5 +1,6 @@
-import android.widget.Toast
 package com.vknofeelings.app.ui
+
+import android.widget.Toast
 
 import com.vknofeelings.yagodka.voice.VoiceStudioPanel
 
