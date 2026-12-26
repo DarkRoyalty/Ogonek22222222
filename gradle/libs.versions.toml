@@ -2,9 +2,9 @@
 #noinspection UnusedVersionCatalogEntry
 minSdk = "23"
 #noinspection UnusedVersionCatalogEntry
-compileSdk = "37"
+compileSdk = "36"
 #noinspection UnusedVersionCatalogEntry
-targetSdk = "37"
+targetSdk = "36"
 
 agp = "9.4.0"
 retrofit = "3.0.0"
