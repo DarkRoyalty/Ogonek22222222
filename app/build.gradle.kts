@@ -4,6 +4,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+val otaBaseUrl = providers.gradleProperty("YAGODKA_OTA_BASE_URL").orElse("").get()
+val otaManifestPublicKey = providers.gradleProperty("YAGODKA_OTA_MANIFEST_PUBLIC_KEY_B64").orElse("").get()
+val otaChannel = providers.gradleProperty("YAGODKA_OTA_CHANNEL").orElse("stable-akane").get()
+val otaVariant = providers.gradleProperty("YAGODKA_OTA_VARIANT").orElse("akane").get()
+fun buildConfigString(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "com.vknofeelings.app"
     compileSdk = 36
@@ -19,6 +25,14 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigField("String", "YAGODKA_OTA_BASE_URL", buildConfigString(otaBaseUrl))
+        buildConfigField("String", "YAGODKA_OTA_MANIFEST_PUBLIC_KEY_B64", buildConfigString(otaManifestPublicKey))
+        buildConfigField("String", "YAGODKA_OTA_CHANNEL", buildConfigString(otaChannel))
+        buildConfigField("String", "YAGODKA_OTA_VARIANT", buildConfigString(otaVariant))
     }
 
     // Stable insertion points consumed by the ordered YAGODKA identity/signing generator.
@@ -100,6 +114,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // YAGODKA-owned networking and media stack stays intact.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
