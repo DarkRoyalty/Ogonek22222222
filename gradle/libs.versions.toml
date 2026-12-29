@@ -2,7 +2,7 @@
 #noinspection UnusedVersionCatalogEntry
 minSdk = "23"
 #noinspection UnusedVersionCatalogEntry
-compileSdk = "37"
+compileSdk = "36"
 #noinspection UnusedVersionCatalogEntry
 targetSdk = "36"
 
