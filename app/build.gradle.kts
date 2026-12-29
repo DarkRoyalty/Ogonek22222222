@@ -21,6 +21,10 @@ android {
         versionCode = 12
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "YAGODKA_OTA_BASE_URL", buildConfigString(otaBaseUrl))
+        buildConfigField("String", "YAGODKA_OTA_MANIFEST_PUBLIC_KEY_B64", buildConfigString(otaManifestPublicKey))
+        buildConfigField("String", "YAGODKA_OTA_CHANNEL", buildConfigString(otaChannel))
+        buildConfigField("String", "YAGODKA_OTA_VARIANT", buildConfigString(otaVariant))
     }
 
     buildFeatures {
@@ -28,12 +32,6 @@ android {
         buildConfig = true
     }
 
-    defaultConfig {
-        buildConfigField("String", "YAGODKA_OTA_BASE_URL", buildConfigString(otaBaseUrl))
-        buildConfigField("String", "YAGODKA_OTA_MANIFEST_PUBLIC_KEY_B64", buildConfigString(otaManifestPublicKey))
-        buildConfigField("String", "YAGODKA_OTA_CHANNEL", buildConfigString(otaChannel))
-        buildConfigField("String", "YAGODKA_OTA_VARIANT", buildConfigString(otaVariant))
-    }
 
     // Stable insertion points consumed by the ordered YAGODKA identity/signing generator.
     signingConfigs {
