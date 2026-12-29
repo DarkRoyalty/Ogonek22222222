@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -40,6 +41,7 @@ object YagodkaOtaUpdater {
     private const val KEY_INSTALL_ID = "installation_id"
     private const val KEY_PENDING_VERSION = "pending_version_code"
     private const val KEY_PENDING_ARTIFACT = "pending_artifact_id"
+    private const val KEY_LAST_CHECK = "last_manifest_check"
     private const val KEY_ID = "primary"
     private const val MAX_APK_BYTES = 300L * 1024L * 1024L
 
@@ -57,6 +59,10 @@ object YagodkaOtaUpdater {
         ) return
 
         reportPendingInstall(activity.applicationContext)
+        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong(KEY_LAST_CHECK, 0L) < TimeUnit.HOURS.toMillis(12)) return
+        prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
         checkForUpdate(activity)
     }
 
@@ -123,8 +129,9 @@ object YagodkaOtaUpdater {
         val percent = rollout.long("percent").toInt().coerceIn(0, 100)
         if (status == "paused" || status == "rolled_back") return null
         if (status !in setOf("active", "completed", "not_started")) return null
-        if (stage == "internal" && !BuildConfig.DEBUG) return null
-        if (!isInCohort(context, payload.string("channel_id"), rollout.string("cohort_salt"), percent)) return null
+        val inCohort = if (stage == "internal") BuildConfig.DEBUG
+            else isInCohort(context, payload.string("channel_id"), rollout.string("cohort_salt"), percent)
+        if (!inCohort) return null
 
         return Candidate(
             artifactId = payload.string("artifact_id"),
