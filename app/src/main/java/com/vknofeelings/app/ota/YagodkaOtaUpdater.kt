@@ -41,6 +41,7 @@ object YagodkaOtaUpdater {
     private const val KEY_INSTALL_ID = "installation_id"
     private const val KEY_PENDING_VERSION = "pending_version_code"
     private const val KEY_PENDING_ARTIFACT = "pending_artifact_id"
+    private const val KEY_PENDING_CHANNEL = "pending_channel_id"
     private const val KEY_LAST_CHECK = "last_manifest_check"
     private const val KEY_ID = "primary"
     private const val MAX_APK_BYTES = 300L * 1024L * 1024L
@@ -80,7 +81,7 @@ object YagodkaOtaUpdater {
                     scope.launch {
                         val apk = withContext(Dispatchers.IO) {
                             runCatching { downloadAndVerify(activity.applicationContext, candidate) }
-                                .onFailure { report(activity.applicationContext, candidate.artifactId, "failed", "download_or_verify") }
+                                .onFailure { report(activity.applicationContext, candidate.artifactId, candidate.channelId, "failed", "download_or_verify") }
                                 .getOrNull()
                         } ?: return@launch
                         launchSystemInstaller(activity, apk, candidate)
@@ -196,7 +197,7 @@ object YagodkaOtaUpdater {
         val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
         require(actualHash == candidate.sha256) { "APK SHA-256 verification failed" }
         verifyApkIdentity(context, destination, candidate)
-        report(context, candidate.artifactId, "downloaded")
+        report(context, candidate.artifactId, candidate.channelId, "downloaded")
         return destination
     }
 
@@ -226,6 +227,7 @@ object YagodkaOtaUpdater {
         prefs.edit()
             .putLong(KEY_PENDING_VERSION, candidate.versionCode)
             .putString(KEY_PENDING_ARTIFACT, candidate.artifactId)
+            .putString(KEY_PENDING_CHANNEL, candidate.channelId)
             .apply()
         val uri: Uri = FileProvider.getUriForFile(
             activity,
@@ -238,8 +240,8 @@ object YagodkaOtaUpdater {
         }
         runCatching { activity.startActivity(intent) }
             .onFailure {
-                report(activity.applicationContext, candidate.artifactId, "failed", "installer_launch")
-                prefs.edit().remove(KEY_PENDING_VERSION).remove(KEY_PENDING_ARTIFACT).apply()
+                report(activity.applicationContext, candidate.artifactId, candidate.channelId, "failed", "installer_launch")
+                prefs.edit().remove(KEY_PENDING_VERSION).remove(KEY_PENDING_ARTIFACT).remove(KEY_PENDING_CHANNEL).apply()
             }
     }
 
@@ -247,18 +249,20 @@ object YagodkaOtaUpdater {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val pendingVersion = prefs.getLong(KEY_PENDING_VERSION, -1L)
         val artifact = prefs.getString(KEY_PENDING_ARTIFACT, null) ?: return
+        val channel = prefs.getString(KEY_PENDING_CHANNEL, null) ?: return
         if (pendingVersion > 0 && BuildConfig.VERSION_CODE.toLong() >= pendingVersion) {
-            report(context, artifact, "installed")
-            prefs.edit().remove(KEY_PENDING_VERSION).remove(KEY_PENDING_ARTIFACT).apply()
+            report(context, artifact, channel, "installed")
+            prefs.edit().remove(KEY_PENDING_VERSION).remove(KEY_PENDING_ARTIFACT).remove(KEY_PENDING_CHANNEL).apply()
         }
     }
 
-    private fun report(context: Context, artifactId: String, event: String, failureCode: String? = null) {
+    private fun report(context: Context, artifactId: String, channelId: String, event: String, failureCode: String? = null) {
         scope.launch(Dispatchers.IO) {
             runCatching {
                 val installId = installationId(context)
                 val fields = mutableMapOf(
                     "install_id" to installId,
+                    "channel_id" to channelId,
                     "artifact_id" to artifactId,
                     "event" to event
                 )
