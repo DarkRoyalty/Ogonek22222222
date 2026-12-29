@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.vknofeelings.app.data.FastMessengerSessionRestorer
+import com.vknofeelings.app.ota.YagodkaOtaUpdater
 import dev.meloda.fast.service.longpolling.LongPollingService
 import dev.meloda.fast.data.UserConfig
 import org.koin.androidx.compose.koinInject
@@ -40,6 +41,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        YagodkaOtaUpdater.onAppStarted(this)
         setContent {
             YagodkaPrivacyGate {
                 NoFeelingsTheme { YagodkaRoot() }
