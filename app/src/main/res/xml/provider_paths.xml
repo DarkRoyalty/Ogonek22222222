@@ -6,4 +6,5 @@
     <files-path
         name="voice_studio_recordings"
         path="voice-studio/" />
+    <cache-path name="ota_apk" path="ota/" />
 </paths>
